@@ -1,0 +1,17 @@
+{
+  "name": "lutea-probe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lutea browser probe: DOM to probe fragments (P1.2). Runs on Node 24 directly, no build step.",
+  "type": "module",
+  "engines": {
+    "node": ">=24.16"
+  },
+  "license": "MIT OR Apache-2.0",
+  "scripts": {
+    "test": "node --test test/*.test.ts ../conformance/probe-pages/run.test.ts"
+  },
+  "dependencies": {
+    "playwright-core": "1.65.2"
+  }
+}
