@@ -1,0 +1,249 @@
+{
+  "id": "mt-x009-noto_ar_w900_wd62",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x009",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "گُلِ پَژمُرده در کوچه",
+    "variations": {
+      "wght": 900,
+      "wdth": 62.5
+    }
+  },
+  "expected": {
+    "glyphs": [
+      [
+        85,
+        20,
+        536,
+        0,
+        0,
+        0
+      ],
+      [
+        323,
+        19,
+        0,
+        0,
+        116,
+        -5
+      ],
+      [
+        27,
+        19,
+        593,
+        0,
+        0,
+        0
+      ],
+      [
+        100,
+        18,
+        490,
+        0,
+        0,
+        0
+      ],
+      [
+        61,
+        17,
+        406,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        16,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        30,
+        15,
+        364,
+        0,
+        0,
+        0
+      ],
+      [
+        28,
+        14,
+        468,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        13,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        92,
+        12,
+        459,
+        0,
+        0,
+        0
+      ],
+      [
+        28,
+        11,
+        468,
+        0,
+        0,
+        0
+      ],
+      [
+        31,
+        10,
+        357,
+        0,
+        -30,
+        0
+      ],
+      [
+        371,
+        8,
+        0,
+        0,
+        124,
+        -4
+      ],
+      [
+        79,
+        8,
+        544,
+        0,
+        0,
+        0
+      ],
+      [
+        292,
+        7,
+        0,
+        0,
+        -52,
+        -24
+      ],
+      [
+        31,
+        7,
+        347,
+        0,
+        -40,
+        0
+      ],
+      [
+        370,
+        5,
+        0,
+        0,
+        27,
+        51
+      ],
+      [
+        323,
+        5,
+        0,
+        0,
+        10,
+        -5
+      ],
+      [
+        21,
+        5,
+        369,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        4,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        426,
+        2,
+        0,
+        0,
+        173,
+        -230
+      ],
+      [
+        69,
+        2,
+        710,
+        0,
+        0,
+        0
+      ],
+      [
+        371,
+        0,
+        0,
+        0,
+        -142,
+        348
+      ],
+      [
+        304,
+        0,
+        0,
+        0,
+        -66,
+        2
+      ],
+      [
+        61,
+        0,
+        406,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 7297,
+    "ink": [
+      25,
+      -404,
+      7305,
+      1193.0
+    ],
+    "control": [
+      25,
+      -404,
+      7305,
+      1193.0
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    },
+    "control": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    }
+  },
+  "annotations": {
+    "note": "Persian gaf, peh, jeh, keheh",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

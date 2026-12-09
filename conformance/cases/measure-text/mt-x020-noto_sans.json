@@ -1,0 +1,149 @@
+{
+  "id": "mt-x020-noto_sans",
+  "kind": "measure-text",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/corpus/typeset.json#x020",
+  "input": {
+    "font": "conformance/fonts/NotoSans-Regular.ttf",
+    "text": "ÅÉÎÕÜ Ǻǻ Ḗḗ ẞ"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        135,
+        0,
+        639,
+        0,
+        0,
+        0
+      ],
+      [
+        139,
+        1,
+        556,
+        0,
+        0,
+        0
+      ],
+      [
+        144,
+        2,
+        339,
+        0,
+        0,
+        0
+      ],
+      [
+        151,
+        3,
+        781,
+        0,
+        0,
+        0
+      ],
+      [
+        158,
+        4,
+        731,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        5,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        322,
+        6,
+        640,
+        0,
+        0,
+        0
+      ],
+      [
+        323,
+        7,
+        561,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        8,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        1472,
+        9,
+        556,
+        0,
+        0,
+        0
+      ],
+      [
+        1473,
+        10,
+        564,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        11,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        2008,
+        12,
+        709,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 6856,
+    "ink": [
+      0,
+      -10,
+      6821,
+      1067
+    ],
+    "control": [
+      0,
+      -10,
+      6821,
+      1067
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "stacked accents over capitals (outside the Roboto Flex subset: .notdef)",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

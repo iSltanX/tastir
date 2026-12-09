@@ -1,0 +1,193 @@
+{
+  "id": "mt-x028-roboto_flex_o144_w1000",
+  "kind": "measure-text",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/corpus/typeset.json#x028",
+  "input": {
+    "font": "conformance/fonts/RobotoFlex.subset.ttf",
+    "text": "Lutea measures ink",
+    "variations": {
+      "opsz": 144,
+      "wght": 1000
+    }
+  },
+  "expected": {
+    "glyphs": [
+      [
+        45,
+        0,
+        1144,
+        0,
+        0,
+        0
+      ],
+      [
+        86,
+        1,
+        1327,
+        0,
+        0,
+        0
+      ],
+      [
+        85,
+        2,
+        923,
+        0,
+        0,
+        0
+      ],
+      [
+        70,
+        3,
+        1276,
+        0,
+        0,
+        0
+      ],
+      [
+        66,
+        4,
+        1325,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        5,
+        612,
+        0,
+        0,
+        0
+      ],
+      [
+        78,
+        6,
+        1989,
+        0,
+        0,
+        0
+      ],
+      [
+        70,
+        7,
+        1276,
+        0,
+        0,
+        0
+      ],
+      [
+        66,
+        8,
+        1325,
+        0,
+        0,
+        0
+      ],
+      [
+        84,
+        9,
+        1243,
+        0,
+        0,
+        0
+      ],
+      [
+        86,
+        10,
+        1327,
+        0,
+        0,
+        0
+      ],
+      [
+        83,
+        11,
+        997,
+        0,
+        0,
+        0
+      ],
+      [
+        70,
+        12,
+        1276,
+        0,
+        0,
+        0
+      ],
+      [
+        84,
+        13,
+        1243,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        14,
+        612,
+        0,
+        0,
+        0
+      ],
+      [
+        74,
+        15,
+        683,
+        0,
+        0,
+        0
+      ],
+      [
+        79,
+        16,
+        1327,
+        0,
+        0,
+        0
+      ],
+      [
+        76,
+        17,
+        1470,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 21375,
+    "ink": [
+      40,
+      -29,
+      21394,
+      1487.0
+    ],
+    "control": [
+      40,
+      -29,
+      21394,
+      1487.0
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    },
+    "control": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    }
+  },
+  "annotations": {
+    "note": "the project's own sentence",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

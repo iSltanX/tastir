@@ -1,0 +1,245 @@
+{
+  "id": "mt-x015-plex_ar",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x015",
+  "input": {
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf",
+    "text": "میں نے کہا کہ وہ ٹھیک ہیں"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        532,
+        24,
+        714,
+        0,
+        0,
+        0
+      ],
+      [
+        340,
+        23,
+        310,
+        0,
+        0,
+        0
+      ],
+      [
+        948,
+        22,
+        480,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        21,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        885,
+        20,
+        970,
+        0,
+        0,
+        0
+      ],
+      [
+        340,
+        19,
+        310,
+        0,
+        0,
+        0
+      ],
+      [
+        951,
+        18,
+        468,
+        0,
+        0,
+        0
+      ],
+      [
+        395,
+        17,
+        253,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        16,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        925,
+        15,
+        448,
+        0,
+        0,
+        0
+      ],
+      [
+        953,
+        14,
+        455,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        13,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        945,
+        12,
+        589,
+        0,
+        0,
+        0
+      ],
+      [
+        855,
+        11,
+        332,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        10,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        291,
+        9,
+        270,
+        0,
+        0,
+        0
+      ],
+      [
+        937,
+        8,
+        575,
+        0,
+        0,
+        0
+      ],
+      [
+        855,
+        7,
+        332,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        6,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        1032,
+        5,
+        293,
+        0,
+        0,
+        0
+      ],
+      [
+        405,
+        4,
+        253,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        3,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        532,
+        2,
+        714,
+        0,
+        0,
+        0
+      ],
+      [
+        340,
+        1,
+        310,
+        0,
+        0,
+        0
+      ],
+      [
+        918,
+        0,
+        483,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 9975,
+    "ink": [
+      40,
+      -270,
+      9930,
+      751
+    ],
+    "control": [
+      40,
+      -270,
+      9930,
+      751
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "noon ghunna, yeh barree, heh doachashmee, heh goal",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

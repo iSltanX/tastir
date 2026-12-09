@@ -1,0 +1,229 @@
+{
+  "id": "mt-x016-amiri",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x016",
+  "input": {
+    "font": "conformance/fonts/Amiri-Regular.ttf",
+    "text": "بچّے گھر میں کھیلتے ہیں"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        3919,
+        22,
+        1112,
+        0,
+        0,
+        0
+      ],
+      [
+        3915,
+        21,
+        447,
+        0,
+        0,
+        0
+      ],
+      [
+        2199,
+        20,
+        926,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        19,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        6364,
+        18,
+        640,
+        0,
+        0,
+        0
+      ],
+      [
+        6347,
+        17,
+        420,
+        0,
+        0,
+        0
+      ],
+      [
+        2270,
+        16,
+        405,
+        0,
+        0,
+        0
+      ],
+      [
+        2091,
+        15,
+        500,
+        0,
+        0,
+        0
+      ],
+      [
+        6109,
+        14,
+        800,
+        0,
+        0,
+        0
+      ],
+      [
+        2233,
+        13,
+        1350,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        12,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        3919,
+        11,
+        1112,
+        0,
+        0,
+        0
+      ],
+      [
+        3915,
+        10,
+        447,
+        0,
+        0,
+        0
+      ],
+      [
+        2278,
+        9,
+        797,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        8,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        2309,
+        7,
+        703,
+        0,
+        0,
+        0
+      ],
+      [
+        6109,
+        6,
+        800,
+        0,
+        0,
+        0
+      ],
+      [
+        2232,
+        5,
+        1350,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        4,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        5957,
+        3,
+        1170,
+        0,
+        0,
+        0
+      ],
+      [
+        430,
+        1,
+        0,
+        0,
+        -247,
+        0
+      ],
+      [
+        4004,
+        1,
+        113,
+        0,
+        0,
+        0
+      ],
+      [
+        4207,
+        0,
+        1204,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 16696,
+    "ink": [
+      109.8682634730539,
+      -656.3333333333334,
+      16589.083333333332,
+      2057.0851063829787
+    ],
+    "control": [
+      89,
+      -659,
+      16592,
+      2059
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "aspirates with heh doachashmee, shadda",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

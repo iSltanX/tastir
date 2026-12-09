@@ -7,42 +7,90 @@ measurement), so run it with the research environment:
     research/.venv/bin/python conformance/generate.py           # rewrite cases/, documents/, fonts/
     research/.venv/bin/python conformance/generate.py --check   # generate to a temp dir and diff
 
-The expected values of `measure-text` come from the oracle and are cross-checked against D1's Rust
-output (the generator fails on any difference). The expected values of `ink-prediction` are measured
-on the Chromium raster. The expected statuses of `check` come from the research labels, never from
-the oracle.
+The research archive is read from `research/` (`archive/` and `decisive/`), or from the directory
+named by the environment variable `LUTEA_RESEARCH_ROOT` (a git worktree has no archive of its own).
+
+The expected values of the text kinds (measure-text, glyph-bounds, mark-split, script-ink) come from
+the oracle, and every one is compared with the Rust implementation (`lutea conformance-impl`, built
+with cargo, or the command in `LUTEA_RUST_IMPL`): the generator fails on any difference above the
+case's tolerance, and on glyphs or advances that are not identical. The D1 cases are also compared
+with D1's own Rust output. The expected values of `ink-prediction` are measured on the Chromium
+raster. The expected statuses of `check` come from the research labels, never from the oracle.
 """
 import argparse
 import hashlib
 import json
+import os
+import re
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "oracle"))
+sys.path.insert(0, str(ROOT / "conformance"))
 
 import numpy as np  # noqa: E402
+from fontTools.ttLib import TTFont  # noqa: E402
 from PIL import Image  # noqa: E402
 
-from lutea_oracle.text import load_font, measure_text  # noqa: E402
+from lutea_oracle.text import glyph_bounds, load_font, mark_split, measure_text, script_ink  # noqa: E402
+from run import Impl  # noqa: E402
 
-VG = ROOT / "research/archive/visual-geometry"
-D1 = ROOT / "research/decisive/d1-kernel-parity"
-D2 = ROOT / "research/decisive/d2-arabic-ink-in-browser"
+RESEARCH = Path(os.environ.get("LUTEA_RESEARCH_ROOT") or ROOT / "research").resolve()
+VG = RESEARCH / "archive/visual-geometry"
+D1 = RESEARCH / "decisive/d1-kernel-parity"
+D2 = RESEARCH / "decisive/d2-arabic-ink-in-browser"
 FONT_SRC = VG / "type/fonts"
+RESVG_FONTS = VG / "sources/resvg/crates/resvg/tests/fonts"
+CORPUS = ROOT / "conformance/corpus/typeset.json"
 FONT_FILES = ["IBMPlexSansArabic-Regular.otf", "NotoSansArabic.ttf", "IBMPlexSans-Regular.otf"]
-FONT_LICENSES = {
-    "IBMPlexSansArabic-Regular.otf": "Plex-OFL.txt",
-    "IBMPlexSans-Regular.otf": "Plex-OFL.txt",
-    "NotoSansArabic.ttf": "Noto-OFL.txt",
-}
 GENERATED = ("cases", "documents", "fonts")
+
+# key: (file, source directory, license file written next to it, license source; None = composed
+# from the font's own copyright line and the local OFL text, see gen_fonts)
+FONTS = {
+    "plex_ar": ("IBMPlexSansArabic-Regular.otf", FONT_SRC, "Plex-OFL.txt", FONT_SRC / "Plex-OFL.txt"),
+    "noto_ar": ("NotoSansArabic.ttf", FONT_SRC, "Noto-OFL.txt", FONT_SRC / "Noto-OFL.txt"),
+    "plex_la": ("IBMPlexSans-Regular.otf", FONT_SRC, "Plex-OFL.txt", FONT_SRC / "Plex-OFL.txt"),
+    "amiri": ("Amiri-Regular.ttf", RESVG_FONTS, "Amiri-OFL.txt", RESVG_FONTS / "Amiri-LICENSE-OFL.txt"),
+    "noto_sans": ("NotoSans-Regular.ttf", RESVG_FONTS, "NotoSans-NotoSerif-OFL.txt", None),
+    "noto_serif": ("NotoSerif-Regular.ttf", RESVG_FONTS, "NotoSans-NotoSerif-OFL.txt", None),
+    "source_sans": ("SourceSansPro-Regular.ttf", RESVG_FONTS, "SourceSansPro-OFL.md",
+                    RESVG_FONTS / "SourceSansPro-LICENSE-OFL.md"),
+    "roboto_flex": ("RobotoFlex.subset.ttf", RESVG_FONTS, "RobotoFlex-OFL.txt", RESVG_FONTS / "RobotoFlex-LICENSE-OFL.txt"),
+}
+NOTO_OFL_TEXT = RESVG_FONTS / "Noto-LICENSE-OFL.txt"  # the OFL text without a copyright line
+
+# Font instances: (font key, variation location in user space)
+INSTANCES = {
+    "plex_ar": ("plex_ar", {}),
+    "noto_ar": ("noto_ar", {}),
+    "noto_ar_w700": ("noto_ar", {"wght": 700}),
+    "noto_ar_w900_wd62": ("noto_ar", {"wght": 900, "wdth": 62.5}),
+    "amiri": ("amiri", {}),
+    "plex_la": ("plex_la", {}),
+    "noto_sans": ("noto_sans", {}),
+    "noto_serif": ("noto_serif", {}),
+    "source_sans": ("source_sans", {}),
+    "roboto_flex": ("roboto_flex", {}),
+    "roboto_flex_w700": ("roboto_flex", {"wght": 700}),
+    "roboto_flex_o144_w1000": ("roboto_flex", {"opsz": 144, "wght": 1000}),
+}
+AR_INSTANCES = ["plex_ar", "noto_ar", "noto_ar_w700", "noto_ar_w900_wd62", "amiri"]
+LA_INSTANCES = ["plex_la", "noto_sans", "noto_serif", "source_sans", "roboto_flex", "roboto_flex_w700",
+                "roboto_flex_o144_w1000", "amiri"]
 
 
 def rel(path):
     return path.relative_to(ROOT).as_posix()
+
+
+def research_ref(path):
+    """A research path as the cases name it: `research/...`, wherever the archive was read from."""
+    return "research/" + path.relative_to(RESEARCH).as_posix()
 
 
 def dump(obj):
@@ -72,46 +120,144 @@ def scripts_of(text):
     found = set()
     for ch in text:
         cp = ord(ch)
-        if 0x0600 <= cp <= 0x06FF or 0x0750 <= cp <= 0x077F or 0x08A0 <= cp <= 0x08FF \
+        if 0x0600 <= cp <= 0x06FF or 0x0750 <= cp <= 0x077F or 0x0870 <= cp <= 0x08FF \
                 or 0xFB50 <= cp <= 0xFDFF or 0xFE70 <= cp <= 0xFEFF:
             found.add("Arab")
-        elif ch.isascii() and ch.isalnum() or 0x00C0 <= cp <= 0x024F:
+        elif ch.isascii() and ch.isalnum() or 0x00C0 <= cp <= 0x024F or 0x1E00 <= cp <= 0x1EFF:
             found.add("Latn")
     return sorted(found)
 
 
 # ---------------------------------------------------------------- fonts
 
+def font_source(key):
+    name, src, _lic, _lic_src = FONTS[key]
+    return src / name
+
+
+def font_ref(key):
+    return f"conformance/fonts/{FONTS[key][0]}"
+
+
+def copyright_line(path):
+    return TTFont(path)["name"].getDebugName(0).splitlines()[0].strip()
+
+
 def gen_fonts(w):
-    rows = []
-    for name in FONT_FILES:
-        data = (FONT_SRC / name).read_bytes()
+    rows, licenses = [], {}
+    for key, (name, src, lic, lic_src) in FONTS.items():
+        data = (src / name).read_bytes()
         w.bytes(f"fonts/{name}", data)
-        rows.append((name, hashlib.sha256(data).hexdigest(), FONT_LICENSES[name]))
-    for lic in sorted(set(FONT_LICENSES.values())):
-        w.bytes(f"fonts/{lic}", (FONT_SRC / lic).read_bytes())
+        tt = TTFont(src / name)
+        axes = ", ".join(f"`{a.axisTag}` {a.minValue:g}–{a.maxValue:g} ({a.defaultValue:g})" for a in tt["fvar"].axes) \
+            if "fvar" in tt else "—"
+        rows.append((key, name, hashlib.sha256(data).hexdigest(), lic, research_ref(src / name),
+                     copyright_line(src / name), axes))
+        if lic_src is not None:
+            licenses[lic] = lic_src.read_bytes()
+        else:
+            # No local license file carries these fonts' copyright line: the OFL text of the same
+            # directory, after the copyright lines read from the fonts' own `name` table (ID 0).
+            owners = [k for k, v in FONTS.items() if v[2] == lic]
+            head = "".join(f"{copyright_line(font_source(k))} ({FONTS[k][0]}, name ID 0)\n" for k in owners)
+            licenses[lic] = (head + "\n").encode("utf-8") + NOTO_OFL_TEXT.read_bytes()
+    for lic in sorted(licenses):
+        w.bytes(f"fonts/{lic}", licenses[lic])
     lines = [
         "# خطوط حزمة المطابقة",
         "",
-        "نسخ حرفية من `research/archive/visual-geometry/type/fonts/` (المصدر للقراءة فقط). كل الخطوط مرخَّصة "
-        "بترخيص SIL Open Font License 1.1، ونصوص الترخيص بجوارها. تحقق منها بـ`shasum -a 256 *.otf *.ttf`.",
+        "نسخ حرفية من الأرشيف البحثي المحلي (للقراءة فقط)، بلا تنزيل. كل الخطوط مرخَّصة بترخيص SIL Open Font "
+        "License 1.1، ونصوص الترخيص بجوارها. تحقق منها بـ`shasum -a 256 *.otf *.ttf`. ويولّد هذا الملف "
+        "`conformance/generate.py`.",
         "",
-        "| الملف | SHA-256 | الترخيص | نص الترخيص |",
-        "|---|---|---|---|",
+        "| المفتاح | الملف | SHA-256 | المحاور (الافتراضي) | نص الترخيص | المصدر | حقوق النشر (`name` ID 0) |",
+        "|---|---|---|---|---|---|---|",
     ]
-    for name, digest, lic in rows:
-        lines.append(f"| `{name}` | `{digest}` | SIL OFL 1.1 | `{lic}` |")
-    lines.append("")
+    for key, name, digest, lic, src, owner, axes in rows:
+        lines.append(f"| `{key}` | `{name}` | `{digest}` | {axes} | `{lic}` | `{src}` | {owner} |")
+    lines += [
+        "",
+        "- `NotoSans-NotoSerif-OFL.txt`: الملف المحلي `Noto-LICENSE-OFL.txt` في مصدرهما لا يحمل سطر حقوق النشر، "
+        "فكُتب قبله سطر حقوق النشر من جدول `name` في الخطين.",
+        "- `research/archive/visual-geometry/sources/hyperglot/tests/Noto_Sans_Arabic/NotoSansArabic[wdth,wght].ttf` "
+        "مطابق بايتًا ببايت لـ`NotoSansArabic.ttf` (البصمة نفسها)، فهو الخط المتغير نفسه ولم يُنسخ مرتين.",
+        "- `RobotoFlex.subset.ttf` مجموعة جزئية (U+0020–U+007E) بكل محاورها، كما أعدّها مشروع resvg "
+        "(`README.md` في مصدره)؛ فما خرج عنها من حروف يُرسم بـ`.notdef`.",
+        "- **لا خط نستعليق محليًّا:** الأردية والفارسية في الحزمة بخط النسخ (Amiri وNoto وPlex العربي).",
+        "",
+    ]
     w.bytes("fonts/README.md", "\n".join(lines).encode("utf-8"))
 
 
-# ---------------------------------------------------------------- measure-text (D1)
+# ---------------------------------------------------------------- Rust cross-check
+
+class RustCheck:
+    """The Rust implementation over the protocol, and the worst difference seen per tolerance class."""
+
+    def __init__(self):
+        cmd = os.environ.get("LUTEA_RUST_IMPL")
+        if not cmd:
+            subprocess.run(["cargo", "build", "-q", "--release", "--locked", "-p", "lutea-cli"], cwd=ROOT, check=True)
+            cmd = str(ROOT / "target/release/lutea") + " conformance-impl"
+        self.impl = Impl(cmd)
+        self.worst = {}
+        self.problems = []
+        self.n = 0
+
+    def compare(self, case_id, kind, inp, expected, tolerance):
+        self.n += 1
+        resp = self.impl.ask({"id": case_id, "kind": kind, "input": inp}, 120)
+        if "output" not in resp:
+            self.problems.append((case_id, f"no output: {resp}"))
+            return
+        out = resp["output"]
+        for field, exp in expected.items():
+            tol = tolerance.get(field, {}).get("value", 0)
+            d = maxdiff(exp, out.get(field))
+            key = (kind, tol)
+            self.worst[key] = max(self.worst.get(key, 0.0), d)
+            if d > tol:
+                self.problems.append((case_id, f"{field}: oracle {exp!r}, Rust {out.get(field)!r} (difference {d:.3g} > {tol:g})"))
+
+    def finish(self):
+        self.impl.close()
+        if self.problems:
+            sys.exit(f"Rust cross-check FAILED for {len(self.problems)} comparisons, first: {self.problems[:5]}")
+        rows = ", ".join(f"{k} (tolerance {t:g}): {d:.3g}" for (k, t), d in sorted(self.worst.items()))
+        print(f"oracle vs Rust (lutea conformance-impl): {self.n} cases agree; worst difference per kind and tolerance: {rows}")
+
+
+def maxdiff(a, b):
+    """Largest numeric difference between two JSON values; inf when their shapes differ."""
+    if a is None or b is None:
+        return 0.0 if a is None and b is None else float("inf")
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return abs(a - b)
+    if isinstance(a, list) and isinstance(b, list):
+        if len(a) != len(b):
+            return float("inf")
+        return max((maxdiff(x, y) for x, y in zip(a, b)), default=0.0)
+    return 0.0 if a == b else float("inf")
+
+
+# ---------------------------------------------------------------- measure-text (D1 + extended corpus)
 
 TOL_MEASURE = {
     "value": 1e-6, "unit": "font-unit",
     "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; "
     "1e-6 leaves room for float noise and none for a real geometry difference",
 }
+TOL_VARIED = {
+    "value": 1e-3, "unit": "font-unit",
+    "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, "
+    "drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator "
+    "measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, "
+    "0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px",
+}
+
+
+def tol_for(variations):
+    return TOL_VARIED if variations else TOL_MEASURE
 
 
 def utf8_to_codepoint(text):
@@ -123,26 +269,32 @@ def utf8_to_codepoint(text):
     return m
 
 
-def maxdiff(a, b):
-    if a is None or b is None:
-        return 0.0 if a is None and b is None else float("inf")
-    return max(abs(x - y) for x, y in zip(a, b))
+def text_input(key, text, absolute=False):
+    """Case input for an instance: the repo-relative font, or the source font for the generator's own runs."""
+    font, variations = INSTANCES[key]
+    inp = {"font": str(font_source(font)) if absolute else font_ref(font), "text": text}
+    if variations:
+        inp["variations"] = variations
+    return inp
 
 
-def gen_measure_text(w):
+def gen_measure_text(w, rust):
     corpus = json.loads((D1 / "corpus.json").read_text(encoding="utf-8"))
     native = {c["id"]: c for c in json.loads((D1 / "results/native.json").read_text(encoding="utf-8"))["cases"]}
     problems, worst, n = [], 0.0, 0
     for c in corpus["cases"]:
-        out = measure_text({"font": str(FONT_SRC / c["font"]), "text": c["text"]})
-        rust = native[c["id"]]
+        abs_inp = {"font": str(FONT_SRC / c["font"]), "text": c["text"]}
+        out = measure_text(abs_inp)
+        d1 = native[c["id"]]
         m = utf8_to_codepoint(c["text"])
-        rust_glyphs = [[g[0], m[g[1]], *g[2:]] for g in rust["glyphs"]]
-        d_ink, d_ctl = maxdiff(out["ink"], rust["tight"]), maxdiff(out["control"], rust["control"])
+        d1_glyphs = [[g[0], m[g[1]], *g[2:]] for g in d1["glyphs"]]
+        d_ink, d_ctl = maxdiff(out["ink"], d1["tight"]), maxdiff(out["control"], d1["control"])
         worst = max(worst, d_ink, d_ctl)
-        if rust_glyphs != out["glyphs"] or rust["advance"] != out["advance"] or max(d_ink, d_ctl) > 1e-6:
+        if d1_glyphs != out["glyphs"] or d1["advance"] != out["advance"] or max(d_ink, d_ctl) > 1e-6:
             problems.append((c["id"], c["text"], c["font"]))
         case_id = f"mt-{c['id']}"
+        tolerance = {"ink": TOL_MEASURE, "control": TOL_MEASURE}
+        rust.compare(case_id, "measure-text", abs_inp, out, tolerance)
         w.json(f"cases/measure-text/{case_id}.json", {
             "id": case_id,
             "kind": "measure-text",
@@ -150,13 +302,169 @@ def gen_measure_text(w):
             "source": f"research/decisive/d1-kernel-parity/corpus.json#{c['id']}",
             "input": {"font": f"conformance/fonts/{c['font']}", "text": c["text"]},
             "expected": out,
-            "tolerance": {"ink": TOL_MEASURE, "control": TOL_MEASURE},
+            "tolerance": tolerance,
             "annotations": {"cross_checked_against": "research/decisive/d1-kernel-parity/results/native.json (harfrust 0.16.2 + skrifa)"},
         })
         n += 1
     if problems:
         sys.exit(f"D1 cross-check FAILED for {len(problems)} cases, first: {problems[:5]}")
-    print(f"measure-text: {n} cases; oracle vs D1 Rust: glyphs and advance identical, worst ink/control difference {worst:.3g} font units")
+    print(f"measure-text (D1): {n} cases; oracle vs D1 Rust: glyphs and advance identical, worst ink/control difference {worst:.3g} font units")
+
+    texts = json.loads(CORPUS.read_text(encoding="utf-8"))["texts"]
+    n = 0
+    for t in texts:
+        keys = LA_INSTANCES if t["group"] == "la" else AR_INSTANCES
+        for key in keys:
+            out = measure_text(text_input(key, t["text"], absolute=True))
+            tolerance = {"ink": tol_for(INSTANCES[key][1]), "control": tol_for(INSTANCES[key][1])}
+            case_id = f"mt-{t['id']}-{key}"
+            rust.compare(case_id, "measure-text", text_input(key, t["text"], absolute=True), out, tolerance)
+            w.json(f"cases/measure-text/{case_id}.json", {
+                "id": case_id,
+                "kind": "measure-text",
+                "scripts": scripts_of(t["text"]),
+                "source": f"conformance/corpus/typeset.json#{t['id']}",
+                "input": text_input(key, t["text"]),
+                "expected": out,
+                "tolerance": tolerance,
+                "annotations": {"note": t["note"], "cross_checked_against": "lutea conformance-impl (Rust)"},
+            })
+            n += 1
+    print(f"measure-text (extended corpus): {n} cases over {len(INSTANCES)} font instances")
+
+
+# ---------------------------------------------------------------- glyph-bounds (D1 glyph_bounds)
+
+GLYPH_EXCESS = 0.5  # font units: D1's threshold for "the control box exceeds the ink"
+ARABIC_GLYPH_NAME = re.compile(r"^(uni(06|07|08|FB|FC|FD|FE)[0-9A-F]{2}|[A-Za-z]+ar)(\.|$)")
+
+
+def gen_glyph_bounds(w, rust):
+    """Single glyphs whose control box exceeds the ink by more than 0.5 font unit on some edge, from
+    D1's glyph_bounds: the cases where a confusion of `control` with `ink` shows."""
+    native = json.loads((D1 / "results/native.json").read_text(encoding="utf-8"))["glyph_bounds"]
+    tol = {"ink": TOL_MEASURE, "control": TOL_MEASURE}
+    counts = {}
+    for key in ("plex_ar", "noto_ar"):
+        name = FONTS[key][0]
+        tt = TTFont(font_source(key))
+        order = tt.getGlyphOrder()
+        reverse = {}
+        for cp, g in tt.getBestCmap().items():
+            reverse.setdefault(g, []).append(cp)
+        rows = [r for r in native[name] if r[1] is not None
+                and max(abs(a - b) for a, b in zip(r[1], r[2])) > GLYPH_EXCESS]
+        counts[key] = len(rows)
+        for gid, d1_ink, d1_control in rows:
+            gname = order[gid]
+            cps = reverse.get(gname, [])
+            scripts = scripts_of("".join(chr(c) for c in cps)) if cps else (["Arab"] if ARABIC_GLYPH_NAME.match(gname) else [])
+            if scripts != ["Arab"]:
+                sys.exit(f"glyph-bounds: cannot tell the script of glyph {gid} ({gname}) in {name}")
+            abs_inp = {"font": str(font_source(key)), "glyph_id": gid}
+            out = glyph_bounds(abs_inp)
+            if maxdiff(out["ink"], d1_ink) > 1e-6 or maxdiff(out["control"], d1_control) > 1e-6:
+                sys.exit(f"glyph-bounds: oracle and D1 Rust differ on glyph {gid} of {name}")
+            case_id = f"gb-{key}-g{gid:04d}"
+            rust.compare(case_id, "glyph-bounds", abs_inp, out, tol)
+            w.json(f"cases/glyph-bounds/{case_id}.json", {
+                "id": case_id,
+                "kind": "glyph-bounds",
+                "scripts": scripts,
+                "source": f"research/decisive/d1-kernel-parity/results/native.json#glyph_bounds.{name}[{gid}]",
+                "input": {"font": font_ref(key), "glyph_id": gid},
+                "expected": out,
+                "tolerance": tol,
+                "annotations": {
+                    "glyph_name": gname,
+                    "codepoints": [f"U+{c:04X}" for c in sorted(cps)],
+                    "control_exceeds_ink_by": round(max(abs(a - b) for a, b in zip(out["ink"], out["control"])), 6),
+                    "cross_checked_against": "D1 native.json glyph_bounds and lutea conformance-impl (Rust)",
+                },
+            })
+    if counts != {"plex_ar": 27, "noto_ar": 52}:
+        sys.exit(f"glyph-bounds: expected 27 and 52 glyphs (D1), found {counts}")
+    print(f"glyph-bounds: {sum(counts.values())} cases ({counts['plex_ar']} IBM Plex Sans Arabic, {counts['noto_ar']} Noto Sans Arabic)")
+
+
+# ---------------------------------------------------------------- mark-split
+
+MARK_AR_INSTANCES = ["plex_ar", "noto_ar", "noto_ar_w700", "amiri"]
+MARK_LA_INSTANCES = ["plex_la", "noto_sans", "noto_serif", "source_sans", "amiri"]
+MARK_LA_TEXTS = ["x024", "x027", "x028"]
+
+
+def gen_mark_split(w, rust):
+    corpus = json.loads(CORPUS.read_text(encoding="utf-8"))
+    by_id = {t["id"]: t for t in corpus["texts"]}
+    jobs = [(f"ar{k}", text, f"conformance/corpus/typeset.json#ink_corpora.ar-stacking[{k}]", MARK_AR_INSTANCES)
+            for k, text in enumerate(corpus["ink_corpora"]["ar-stacking"])]
+    jobs += [(tid, by_id[tid]["text"], f"conformance/corpus/typeset.json#{tid}", MARK_LA_INSTANCES) for tid in MARK_LA_TEXTS]
+    n = 0
+    for tag, text, source, keys in jobs:
+        for key in keys:
+            tol = {"base_ink": tol_for(INSTANCES[key][1]), "marks_ink": tol_for(INSTANCES[key][1])}
+            abs_inp = text_input(key, text, absolute=True)
+            out = mark_split(abs_inp)
+            case_id = f"ms-{tag}-{key}"
+            rust.compare(case_id, "mark-split", abs_inp, out, tol)
+            w.json(f"cases/mark-split/{case_id}.json", {
+                "id": case_id,
+                "kind": "mark-split",
+                "scripts": scripts_of(text),
+                "source": source,
+                "input": text_input(key, text),
+                "expected": out,
+                "tolerance": tol,
+                "annotations": {"cross_checked_against": "lutea conformance-impl (Rust)"},
+            })
+            n += 1
+    print(f"mark-split: {n} cases")
+
+
+# ---------------------------------------------------------------- script-ink
+
+INK_CORPUS_INSTANCES = {
+    "ar-stacking": AR_INSTANCES,
+    "fa": AR_INSTANCES,
+    "ur": AR_INSTANCES,
+    "la": LA_INSTANCES,
+}
+SCRIPT_INK_FIELDS = ("ink_ascent", "ink_descent", "arabic_body", "x_height", "cap_height")
+
+
+def gen_script_ink(w, rust):
+    corpora = json.loads(CORPUS.read_text(encoding="utf-8"))["ink_corpora"]
+    n = 0
+    for name, keys in INK_CORPUS_INSTANCES.items():
+        texts = corpora[name]
+        scripts = sorted({s for t in texts for s in scripts_of(t)})
+        for key in keys:
+            font, variations = INSTANCES[key]
+            inp = {"font": font_ref(font), "texts": texts}
+            abs_inp = {"font": str(font_source(font)), "texts": texts}
+            if variations:
+                inp["variations"] = abs_inp["variations"] = variations
+            out = script_ink(abs_inp)
+            tol = {f: tol_for(variations) for f in SCRIPT_INK_FIELDS}
+            case_id = f"si-{name}-{key}"
+            rust.compare(case_id, "script-ink", abs_inp, out, tol)
+            w.json(f"cases/script-ink/{case_id}.json", {
+                "id": case_id,
+                "kind": "script-ink",
+                "scripts": scripts,
+                "source": f"conformance/corpus/typeset.json#ink_corpora.{name}",
+                "input": inp,
+                "expected": out,
+                "tolerance": tol,
+                "annotations": {
+                    "methods": "corpus-ink/v1, arabic-body/v1, x-height/v1, cap-height/v1 "
+                               "(crates/lutea-core/src/typeset/metrics.rs)",
+                    "cross_checked_against": "lutea conformance-impl (Rust)",
+                },
+            })
+            n += 1
+    print(f"script-ink: {n} cases")
 
 
 # ---------------------------------------------------------------- ink-prediction (D2)
@@ -408,7 +716,15 @@ def gen_check(w):
 def generate(out):
     w = Writer(out)
     gen_fonts(w)
-    gen_measure_text(w)
+    rust = RustCheck()
+    try:
+        gen_measure_text(w, rust)
+        gen_glyph_bounds(w, rust)
+        gen_mark_split(w, rust)
+        gen_script_ink(w, rust)
+    finally:
+        rust.impl.close()
+    rust.finish()
     gen_ink_prediction(w)
     gen_check(w)
 

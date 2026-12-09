@@ -1,0 +1,165 @@
+{
+  "id": "mt-x022-amiri",
+  "kind": "measure-text",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/corpus/typeset.json#x022",
+  "input": {
+    "font": "conformance/fonts/Amiri-Regular.ttf",
+    "text": "office affluent ffi ffl"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        82,
+        0,
+        1018,
+        0,
+        0,
+        0
+      ],
+      [
+        786,
+        1,
+        1630,
+        0,
+        0,
+        0
+      ],
+      [
+        70,
+        4,
+        846,
+        0,
+        0,
+        0
+      ],
+      [
+        72,
+        5,
+        860,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        6,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        68,
+        7,
+        862,
+        0,
+        0,
+        0
+      ],
+      [
+        787,
+        8,
+        1666,
+        0,
+        0,
+        0
+      ],
+      [
+        88,
+        11,
+        1030,
+        0,
+        0,
+        0
+      ],
+      [
+        72,
+        12,
+        860,
+        0,
+        0,
+        0
+      ],
+      [
+        81,
+        13,
+        1064,
+        0,
+        0,
+        0
+      ],
+      [
+        87,
+        14,
+        622,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        15,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        786,
+        16,
+        1630,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        19,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        787,
+        20,
+        1666,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 15554,
+    "ink": [
+      82,
+      -16,
+      15520.90909090909,
+      1390
+    ],
+    "control": [
+      82,
+      -16,
+      15522,
+      1390
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "f-ligatures",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "ms-ar0-plex_ar",
+  "kind": "mark-split",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#ink_corpora.ar-stacking[0]",
+  "input": {
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf",
+    "text": "مُصَمِّمٌ وَمُطَوِّرٌ"
+  },
+  "expected": {
+    "base_ink": [
+      -60,
+      -306,
+      5048,
+      740
+    ],
+    "marks_ink": [
+      -40,
+      354,
+      5004,
+      785
+    ]
+  },
+  "tolerance": {
+    "base_ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "marks_ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

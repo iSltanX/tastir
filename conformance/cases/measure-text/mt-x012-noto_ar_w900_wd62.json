@@ -1,0 +1,241 @@
+{
+  "id": "mt-x012-noto_ar_w900_wd62",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x012",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "خانه‌ای در کنار دریا",
+    "variations": {
+      "wght": 900,
+      "wdth": 62.5
+    }
+  },
+  "expected": {
+    "glyphs": [
+      [
+        9,
+        19,
+        294,
+        0,
+        0,
+        0
+      ],
+      [
+        318,
+        18,
+        0,
+        0,
+        28,
+        -5
+      ],
+      [
+        21,
+        18,
+        369,
+        0,
+        0,
+        0
+      ],
+      [
+        30,
+        17,
+        334,
+        0,
+        -30,
+        0
+      ],
+      [
+        28,
+        16,
+        468,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        15,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        30,
+        14,
+        364,
+        0,
+        0,
+        0
+      ],
+      [
+        9,
+        13,
+        294,
+        0,
+        0,
+        0
+      ],
+      [
+        282,
+        12,
+        0,
+        0,
+        64,
+        -21
+      ],
+      [
+        16,
+        12,
+        325,
+        0,
+        0,
+        0
+      ],
+      [
+        61,
+        11,
+        406,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        10,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        30,
+        9,
+        364,
+        0,
+        0,
+        0
+      ],
+      [
+        28,
+        8,
+        468,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        7,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        103,
+        6,
+        792,
+        0,
+        0,
+        0
+      ],
+      [
+        8,
+        5,
+        302,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        85,
+        3,
+        536,
+        0,
+        0,
+        0
+      ],
+      [
+        282,
+        2,
+        0,
+        0,
+        6,
+        68
+      ],
+      [
+        19,
+        2,
+        285,
+        0,
+        0,
+        0
+      ],
+      [
+        9,
+        1,
+        294,
+        0,
+        0,
+        0
+      ],
+      [
+        282,
+        0,
+        0,
+        0,
+        77,
+        62
+      ],
+      [
+        27,
+        0,
+        593,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 7268,
+    "ink": [
+      55,
+      -237,
+      7253,
+      766.0
+    ],
+    "control": [
+      55,
+      -237,
+      7253,
+      766.0
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    },
+    "control": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    }
+  },
+  "annotations": {
+    "note": "zero-width non-joiner",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

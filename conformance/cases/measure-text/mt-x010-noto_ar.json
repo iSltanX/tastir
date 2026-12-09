@@ -1,0 +1,253 @@
+{
+  "id": "mt-x010-noto_ar",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x010",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "کتابِ یِکی از دوستان"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        282,
+        19,
+        0,
+        0,
+        256,
+        -168
+      ],
+      [
+        80,
+        19,
+        685,
+        0,
+        0,
+        0
+      ],
+      [
+        9,
+        18,
+        291,
+        0,
+        0,
+        0
+      ],
+      [
+        287,
+        17,
+        0,
+        0,
+        54,
+        -180
+      ],
+      [
+        18,
+        17,
+        373,
+        0,
+        0,
+        0
+      ],
+      [
+        37,
+        16,
+        784,
+        0,
+        0,
+        0
+      ],
+      [
+        98,
+        15,
+        447,
+        0,
+        0,
+        0
+      ],
+      [
+        28,
+        14,
+        477,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        13,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        282,
+        12,
+        0,
+        0,
+        101,
+        -112
+      ],
+      [
+        30,
+        12,
+        367,
+        0,
+        0,
+        0
+      ],
+      [
+        8,
+        11,
+        238,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        10,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        104,
+        9,
+        736,
+        0,
+        0,
+        0
+      ],
+      [
+        60,
+        8,
+        508,
+        0,
+        0,
+        0
+      ],
+      [
+        426,
+        6,
+        0,
+        0,
+        -26,
+        -191
+      ],
+      [
+        318,
+        6,
+        0,
+        0,
+        -28,
+        -5
+      ],
+      [
+        21,
+        6,
+        299,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        5,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        426,
+        3,
+        0,
+        0,
+        344,
+        -211
+      ],
+      [
+        316,
+        3,
+        0,
+        0,
+        410,
+        -23
+      ],
+      [
+        14,
+        3,
+        993,
+        0,
+        0,
+        0
+      ],
+      [
+        9,
+        2,
+        291,
+        0,
+        0,
+        0
+      ],
+      [
+        287,
+        1,
+        0,
+        0,
+        54,
+        -180
+      ],
+      [
+        18,
+        1,
+        373,
+        0,
+        0,
+        0
+      ],
+      [
+        61,
+        0,
+        412,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 8054,
+    "ink": [
+      30,
+      -382,
+      8064,
+      714
+    ],
+    "control": [
+      30,
+      -382,
+      8064,
+      714
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "Persian kaf and yeh",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

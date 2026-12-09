@@ -1,0 +1,289 @@
+{
+  "id": "mt-x016-noto_ar_w900_wd62",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x016",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "بچّے گھر میں کھیلتے ہیں",
+    "variations": {
+      "wght": 900,
+      "wdth": 62.5
+    }
+  },
+  "expected": {
+    "glyphs": [
+      [
+        83,
+        22,
+        688,
+        0,
+        0,
+        0
+      ],
+      [
+        318,
+        21,
+        0,
+        0,
+        38,
+        -5
+      ],
+      [
+        18,
+        21,
+        405,
+        0,
+        0,
+        0
+      ],
+      [
+        91,
+        20,
+        285,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        19,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        106,
+        18,
+        494,
+        0,
+        0,
+        0
+      ],
+      [
+        287,
+        17,
+        0,
+        0,
+        40,
+        -33
+      ],
+      [
+        18,
+        17,
+        405,
+        0,
+        0,
+        0
+      ],
+      [
+        70,
+        16,
+        321,
+        0,
+        0,
+        0
+      ],
+      [
+        318,
+        15,
+        0,
+        0,
+        38,
+        -5
+      ],
+      [
+        18,
+        15,
+        405,
+        0,
+        0,
+        0
+      ],
+      [
+        96,
+        14,
+        533,
+        0,
+        0,
+        0
+      ],
+      [
+        61,
+        13,
+        406,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        12,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        83,
+        11,
+        688,
+        0,
+        0,
+        0
+      ],
+      [
+        318,
+        10,
+        0,
+        0,
+        38,
+        -5
+      ],
+      [
+        18,
+        10,
+        405,
+        0,
+        0,
+        0
+      ],
+      [
+        79,
+        9,
+        544,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        8,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        31,
+        7,
+        387,
+        0,
+        0,
+        0
+      ],
+      [
+        96,
+        6,
+        533,
+        0,
+        0,
+        0
+      ],
+      [
+        304,
+        5,
+        0,
+        0,
+        -66,
+        2
+      ],
+      [
+        61,
+        5,
+        406,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        4,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        106,
+        3,
+        494,
+        0,
+        0,
+        0
+      ],
+      [
+        367,
+        1,
+        0,
+        0,
+        10,
+        45
+      ],
+      [
+        323,
+        1,
+        0,
+        0,
+        134,
+        0
+      ],
+      [
+        26,
+        1,
+        592,
+        0,
+        0,
+        0
+      ],
+      [
+        316,
+        0,
+        0,
+        0,
+        2,
+        -5
+      ],
+      [
+        19,
+        0,
+        285,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 9316,
+    "ink": [
+      24,
+      -390.0,
+      9266,
+      904
+    ],
+    "control": [
+      24,
+      -390.0,
+      9266,
+      904
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    },
+    "control": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    }
+  },
+  "annotations": {
+    "note": "aspirates with heh doachashmee, shadda",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

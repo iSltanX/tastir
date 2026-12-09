@@ -1,0 +1,269 @@
+{
+  "id": "mt-x023-roboto_flex",
+  "kind": "measure-text",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/corpus/typeset.json#x023",
+  "input": {
+    "font": "conformance/fonts/RobotoFlex.subset.ttf",
+    "text": "Typography: kerning AV To Wa"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        53,
+        0,
+        1054,
+        0,
+        0,
+        0
+      ],
+      [
+        90,
+        1,
+        942,
+        0,
+        0,
+        0
+      ],
+      [
+        81,
+        2,
+        1170,
+        0,
+        0,
+        0
+      ],
+      [
+        80,
+        3,
+        1162,
+        0,
+        0,
+        0
+      ],
+      [
+        72,
+        4,
+        1170,
+        0,
+        0,
+        0
+      ],
+      [
+        83,
+        5,
+        660,
+        0,
+        0,
+        0
+      ],
+      [
+        66,
+        6,
+        1106,
+        0,
+        0,
+        0
+      ],
+      [
+        81,
+        7,
+        1170,
+        0,
+        0,
+        0
+      ],
+      [
+        73,
+        8,
+        1138,
+        0,
+        0,
+        0
+      ],
+      [
+        90,
+        9,
+        942,
+        0,
+        0,
+        0
+      ],
+      [
+        27,
+        10,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        11,
+        500,
+        0,
+        0,
+        0
+      ],
+      [
+        76,
+        12,
+        1008,
+        0,
+        0,
+        0
+      ],
+      [
+        70,
+        13,
+        1088,
+        0,
+        0,
+        0
+      ],
+      [
+        83,
+        14,
+        700,
+        0,
+        0,
+        0
+      ],
+      [
+        79,
+        15,
+        1138,
+        0,
+        0,
+        0
+      ],
+      [
+        74,
+        16,
+        500,
+        0,
+        0,
+        0
+      ],
+      [
+        79,
+        17,
+        1138,
+        0,
+        0,
+        0
+      ],
+      [
+        72,
+        18,
+        1170,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        19,
+        500,
+        0,
+        0,
+        0
+      ],
+      [
+        34,
+        20,
+        1193,
+        0,
+        0,
+        0
+      ],
+      [
+        55,
+        21,
+        1260,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        22,
+        460,
+        0,
+        0,
+        0
+      ],
+      [
+        53,
+        23,
+        1026,
+        0,
+        0,
+        0
+      ],
+      [
+        80,
+        24,
+        1162,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        25,
+        500,
+        0,
+        0,
+        0
+      ],
+      [
+        56,
+        26,
+        1779,
+        0,
+        0,
+        0
+      ],
+      [
+        66,
+        27,
+        1106,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 27342,
+    "ink": [
+      24,
+      -436,
+      27238,
+      1536
+    ],
+    "control": [
+      24,
+      -436,
+      27238,
+      1536
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "kerning pairs",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

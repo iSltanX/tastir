@@ -1,0 +1,224 @@
+{
+  "id": "mt-x021-roboto_flex_w700",
+  "kind": "measure-text",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/corpus/typeset.json#x021",
+  "input": {
+    "font": "conformance/fonts/RobotoFlex.subset.ttf",
+    "text": "gjpqy (brackets) [{|}]",
+    "variations": {
+      "wght": 700
+    }
+  },
+  "expected": {
+    "glyphs": [
+      [
+        72,
+        0,
+        1240,
+        0,
+        0,
+        0
+      ],
+      [
+        75,
+        1,
+        568,
+        0,
+        0,
+        0
+      ],
+      [
+        81,
+        2,
+        1240,
+        0,
+        0,
+        0
+      ],
+      [
+        82,
+        3,
+        1240,
+        0,
+        0,
+        0
+      ],
+      [
+        90,
+        4,
+        1057,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        5,
+        500,
+        0,
+        0,
+        0
+      ],
+      [
+        9,
+        6,
+        758,
+        0,
+        0,
+        0
+      ],
+      [
+        67,
+        7,
+        1240,
+        0,
+        0,
+        0
+      ],
+      [
+        83,
+        8,
+        705,
+        0,
+        0,
+        0
+      ],
+      [
+        66,
+        9,
+        1193,
+        0,
+        0,
+        0
+      ],
+      [
+        68,
+        10,
+        1137,
+        0,
+        0,
+        0
+      ],
+      [
+        76,
+        11,
+        1096,
+        0,
+        0,
+        0
+      ],
+      [
+        70,
+        12,
+        1149,
+        0,
+        0,
+        0
+      ],
+      [
+        85,
+        13,
+        690,
+        0,
+        0,
+        0
+      ],
+      [
+        84,
+        14,
+        1085,
+        0,
+        0,
+        0
+      ],
+      [
+        10,
+        15,
+        758,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        16,
+        500,
+        0,
+        0,
+        0
+      ],
+      [
+        60,
+        17,
+        740,
+        0,
+        0,
+        0
+      ],
+      [
+        92,
+        18,
+        752,
+        0,
+        0,
+        0
+      ],
+      [
+        93,
+        19,
+        639,
+        0,
+        0,
+        0
+      ],
+      [
+        94,
+        20,
+        752,
+        0,
+        0,
+        0
+      ],
+      [
+        62,
+        21,
+        740,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 19779,
+    "ink": [
+      73.0,
+      -437.0,
+      19639,
+      1531
+    ],
+    "control": [
+      73.0,
+      -437,
+      19639,
+      1531
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    },
+    "control": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    }
+  },
+  "annotations": {
+    "note": "descenders and brackets",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

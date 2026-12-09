@@ -1,0 +1,221 @@
+{
+  "id": "mt-x007-plex_ar",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x007",
+  "input": {
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf",
+    "text": "مَعَهُمْ جِيَمٌ يُعِينُ"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        1650,
+        20,
+        0,
+        0,
+        207,
+        120
+      ],
+      [
+        1368,
+        20,
+        970,
+        0,
+        0,
+        0
+      ],
+      [
+        1596,
+        18,
+        0,
+        0,
+        138,
+        -574
+      ],
+      [
+        760,
+        18,
+        478,
+        0,
+        0,
+        0
+      ],
+      [
+        1650,
+        16,
+        0,
+        0,
+        6,
+        91
+      ],
+      [
+        407,
+        16,
+        253,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        15,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        1667,
+        13,
+        0,
+        0,
+        141,
+        80
+      ],
+      [
+        910,
+        13,
+        646,
+        0,
+        0,
+        0
+      ],
+      [
+        1595,
+        11,
+        0,
+        0,
+        24,
+        40
+      ],
+      [
+        334,
+        11,
+        310,
+        0,
+        0,
+        0
+      ],
+      [
+        1596,
+        9,
+        0,
+        0,
+        194,
+        -775
+      ],
+      [
+        623,
+        9,
+        634,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        8,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        1568,
+        6,
+        0,
+        0,
+        210,
+        80
+      ],
+      [
+        910,
+        6,
+        646,
+        0,
+        0,
+        0
+      ],
+      [
+        1650,
+        4,
+        0,
+        0,
+        108,
+        -40
+      ],
+      [
+        935,
+        4,
+        468,
+        0,
+        0,
+        0
+      ],
+      [
+        1595,
+        2,
+        0,
+        0,
+        110,
+        109
+      ],
+      [
+        760,
+        2,
+        478,
+        0,
+        0,
+        0
+      ],
+      [
+        1595,
+        0,
+        0,
+        0,
+        152,
+        86
+      ],
+      [
+        918,
+        0,
+        483,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 5838,
+    "ink": [
+      40,
+      -421,
+      5793,
+      744
+    ],
+    "control": [
+      40,
+      -421,
+      5793,
+      744
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "deep descenders (meem, ain, jeem, yeh) with marks",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

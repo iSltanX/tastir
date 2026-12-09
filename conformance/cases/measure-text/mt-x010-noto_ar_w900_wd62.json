@@ -1,0 +1,257 @@
+{
+  "id": "mt-x010-noto_ar_w900_wd62",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x010",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "کتابِ یِکی از دوستان",
+    "variations": {
+      "wght": 900,
+      "wdth": 62.5
+    }
+  },
+  "expected": {
+    "glyphs": [
+      [
+        282,
+        19,
+        0,
+        0,
+        221,
+        -57
+      ],
+      [
+        80,
+        19,
+        657,
+        0,
+        0,
+        0
+      ],
+      [
+        9,
+        18,
+        294,
+        0,
+        0,
+        0
+      ],
+      [
+        287,
+        17,
+        0,
+        0,
+        40,
+        -33
+      ],
+      [
+        18,
+        17,
+        405,
+        0,
+        0,
+        0
+      ],
+      [
+        37,
+        16,
+        898,
+        0,
+        0,
+        0
+      ],
+      [
+        98,
+        15,
+        482,
+        0,
+        0,
+        0
+      ],
+      [
+        28,
+        14,
+        468,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        13,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        282,
+        12,
+        0,
+        0,
+        39,
+        -22
+      ],
+      [
+        30,
+        12,
+        364,
+        0,
+        0,
+        0
+      ],
+      [
+        8,
+        11,
+        302,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        10,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        104,
+        9,
+        706,
+        0,
+        0,
+        0
+      ],
+      [
+        60,
+        8,
+        442,
+        0,
+        0,
+        0
+      ],
+      [
+        426,
+        6,
+        0,
+        0,
+        39,
+        -245
+      ],
+      [
+        318,
+        6,
+        0,
+        0,
+        28,
+        -5
+      ],
+      [
+        21,
+        6,
+        369,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        5,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        426,
+        3,
+        0,
+        0,
+        372,
+        -241
+      ],
+      [
+        316,
+        3,
+        0,
+        0,
+        403,
+        -25
+      ],
+      [
+        14,
+        3,
+        983,
+        0,
+        0,
+        0
+      ],
+      [
+        9,
+        2,
+        294,
+        0,
+        0,
+        0
+      ],
+      [
+        287,
+        1,
+        0,
+        0,
+        40,
+        -33
+      ],
+      [
+        18,
+        1,
+        405,
+        0,
+        0,
+        0
+      ],
+      [
+        61,
+        0,
+        406,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 8255,
+    "ink": [
+      24,
+      -419,
+      8263,
+      760
+    ],
+    "control": [
+      24,
+      -419,
+      8263,
+      760
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    },
+    "control": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    }
+  },
+  "annotations": {
+    "note": "Persian kaf and yeh",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

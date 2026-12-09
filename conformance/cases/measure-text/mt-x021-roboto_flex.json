@@ -1,0 +1,221 @@
+{
+  "id": "mt-x021-roboto_flex",
+  "kind": "measure-text",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/corpus/typeset.json#x021",
+  "input": {
+    "font": "conformance/fonts/RobotoFlex.subset.ttf",
+    "text": "gjpqy (brackets) [{|}]"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        72,
+        0,
+        1170,
+        0,
+        0,
+        0
+      ],
+      [
+        75,
+        1,
+        500,
+        0,
+        0,
+        0
+      ],
+      [
+        81,
+        2,
+        1170,
+        0,
+        0,
+        0
+      ],
+      [
+        82,
+        3,
+        1170,
+        0,
+        0,
+        0
+      ],
+      [
+        90,
+        4,
+        942,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        5,
+        500,
+        0,
+        0,
+        0
+      ],
+      [
+        9,
+        6,
+        700,
+        0,
+        0,
+        0
+      ],
+      [
+        67,
+        7,
+        1170,
+        0,
+        0,
+        0
+      ],
+      [
+        83,
+        8,
+        660,
+        0,
+        0,
+        0
+      ],
+      [
+        66,
+        9,
+        1106,
+        0,
+        0,
+        0
+      ],
+      [
+        68,
+        10,
+        1068,
+        0,
+        0,
+        0
+      ],
+      [
+        76,
+        11,
+        1008,
+        0,
+        0,
+        0
+      ],
+      [
+        70,
+        12,
+        1088,
+        0,
+        0,
+        0
+      ],
+      [
+        85,
+        13,
+        650,
+        0,
+        0,
+        0
+      ],
+      [
+        84,
+        14,
+        1010,
+        0,
+        0,
+        0
+      ],
+      [
+        10,
+        15,
+        700,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        16,
+        500,
+        0,
+        0,
+        0
+      ],
+      [
+        60,
+        17,
+        700,
+        0,
+        0,
+        0
+      ],
+      [
+        92,
+        18,
+        700,
+        0,
+        0,
+        0
+      ],
+      [
+        93,
+        19,
+        592,
+        0,
+        0,
+        0
+      ],
+      [
+        94,
+        20,
+        700,
+        0,
+        0,
+        0
+      ],
+      [
+        62,
+        21,
+        700,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 18504,
+    "ink": [
+      85,
+      -436,
+      18360,
+      1536
+    ],
+    "control": [
+      85,
+      -436,
+      18360,
+      1536
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "descenders and brackets",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

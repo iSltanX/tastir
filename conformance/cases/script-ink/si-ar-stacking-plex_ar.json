@@ -1,0 +1,64 @@
+{
+  "id": "si-ar-stacking-plex_ar",
+  "kind": "script-ink",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#ink_corpora.ar-stacking",
+  "input": {
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf",
+    "texts": [
+      "مُصَمِّمٌ وَمُطَوِّرٌ",
+      "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+      "كِتَابًا جَمِيلًا",
+      "أُمٌّ وَإِبِلٌ وَآبَاءٌ",
+      "لِلَّهِ الْأَمْرُ",
+      "طُلَّابٌ كُتَّابٌ",
+      "مَعَهُمْ جِيَمٌ يُعِينُ",
+      "ظِلٌّ ضَلَّ غُصْنٌ",
+      "إِنَّ الْعِلْمَ نُورٌ",
+      "شَدَّ وَمَدَّ وَعَدَّ"
+    ]
+  },
+  "expected": {
+    "ink_ascent": 1199,
+    "ink_descent": -460,
+    "arabic_body": [
+      -12,
+      289
+    ],
+    "x_height": 516,
+    "cap_height": 698
+  },
+  "tolerance": {
+    "ink_ascent": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "ink_descent": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "arabic_body": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "x_height": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "cap_height": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "methods": "corpus-ink/v1, arabic-body/v1, x-height/v1, cap-height/v1 (crates/lutea-core/src/typeset/metrics.rs)",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

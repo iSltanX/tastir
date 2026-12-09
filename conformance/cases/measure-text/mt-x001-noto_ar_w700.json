@@ -1,0 +1,272 @@
+{
+  "id": "mt-x001-noto_ar_w700",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x001",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "أُمٌّ وَإِبِلٌ وَآبَاءٌ",
+    "variations": {
+      "wght": 700
+    }
+  },
+  "expected": {
+    "glyphs": [
+      [
+        375,
+        21,
+        0,
+        0,
+        -26,
+        19
+      ],
+      [
+        4,
+        21,
+        470,
+        0,
+        0,
+        0
+      ],
+      [
+        9,
+        20,
+        318,
+        0,
+        0,
+        0
+      ],
+      [
+        370,
+        18,
+        0,
+        0,
+        -19,
+        6
+      ],
+      [
+        316,
+        18,
+        0,
+        0,
+        27,
+        -2
+      ],
+      [
+        19,
+        18,
+        317,
+        0,
+        0,
+        0
+      ],
+      [
+        301,
+        17,
+        0,
+        0,
+        -53,
+        144
+      ],
+      [
+        12,
+        17,
+        271,
+        0,
+        0,
+        0
+      ],
+      [
+        370,
+        15,
+        0,
+        0,
+        91,
+        -75
+      ],
+      [
+        98,
+        15,
+        498,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        14,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        375,
+        12,
+        0,
+        0,
+        387,
+        274
+      ],
+      [
+        69,
+        12,
+        791,
+        0,
+        0,
+        0
+      ],
+      [
+        426,
+        10,
+        0,
+        0,
+        -19,
+        -235
+      ],
+      [
+        316,
+        10,
+        0,
+        0,
+        27,
+        -2
+      ],
+      [
+        19,
+        10,
+        317,
+        0,
+        0,
+        0
+      ],
+      [
+        426,
+        8,
+        0,
+        0,
+        15,
+        -275
+      ],
+      [
+        325,
+        8,
+        0,
+        0,
+        30,
+        0
+      ],
+      [
+        8,
+        8,
+        273,
+        0,
+        0,
+        0
+      ],
+      [
+        370,
+        6,
+        0,
+        0,
+        91,
+        -75
+      ],
+      [
+        98,
+        6,
+        498,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        5,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        375,
+        2,
+        0,
+        0,
+        63,
+        206
+      ],
+      [
+        367,
+        2,
+        0,
+        0,
+        115,
+        -14
+      ],
+      [
+        74,
+        2,
+        548,
+        0,
+        0,
+        0
+      ],
+      [
+        371,
+        0,
+        0,
+        0,
+        -66,
+        442
+      ],
+      [
+        297,
+        0,
+        0,
+        0,
+        -21,
+        144
+      ],
+      [
+        12,
+        0,
+        271,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 5092,
+    "ink": [
+      -20.0,
+      -457.9996870109544,
+      5041.001721439749,
+      1288.0018779342722
+    ],
+    "control": [
+      -20.0,
+      -457.9996870109544,
+      5041.001721439749,
+      1288.0018779342722
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    },
+    "control": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    }
+  },
+  "annotations": {
+    "note": "hamza above and below, madda, shadda with tanween",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

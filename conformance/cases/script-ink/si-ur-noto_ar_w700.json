@@ -1,0 +1,62 @@
+{
+  "id": "si-ur-noto_ar_w700",
+  "kind": "script-ink",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#ink_corpora.ur",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "texts": [
+      "یہ ایک کتاب ہے",
+      "ٹوپی ڈالی اور گاڑی چلی",
+      "میں نے کہا کہ وہ ٹھیک ہیں",
+      "بچّے گھر میں کھیلتے ہیں",
+      "ۀ ے ں ھ ڑ ڈ ٹ"
+    ],
+    "variations": {
+      "wght": 700
+    }
+  },
+  "expected": {
+    "ink_ascent": 880.9998435054773,
+    "ink_descent": -338.00876369327074,
+    "arabic_body": [
+      -5,
+      410.00641627543035
+    ],
+    "x_height": 536.0026604068858,
+    "cap_height": 714.0
+  },
+  "tolerance": {
+    "ink_ascent": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    },
+    "ink_descent": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    },
+    "arabic_body": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    },
+    "x_height": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    },
+    "cap_height": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    }
+  },
+  "annotations": {
+    "methods": "corpus-ink/v1, arabic-body/v1, x-height/v1, cap-height/v1 (crates/lutea-core/src/typeset/metrics.rs)",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

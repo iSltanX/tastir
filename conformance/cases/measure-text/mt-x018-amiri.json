@@ -1,0 +1,173 @@
+{
+  "id": "mt-x018-amiri",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x018",
+  "input": {
+    "font": "conformance/fonts/Amiri-Regular.ttf",
+    "text": "پاکستان زندہ باد"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        396,
+        15,
+        923,
+        0,
+        0,
+        0
+      ],
+      [
+        1962,
+        14,
+        470,
+        0,
+        0,
+        0
+      ],
+      [
+        2031,
+        13,
+        390,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        12,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        542,
+        11,
+        756,
+        0,
+        0,
+        0
+      ],
+      [
+        2691,
+        10,
+        986,
+        0,
+        0,
+        0
+      ],
+      [
+        2667,
+        9,
+        349,
+        0,
+        0,
+        0
+      ],
+      [
+        399,
+        8,
+        819,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        7,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        419,
+        6,
+        1173,
+        0,
+        0,
+        0
+      ],
+      [
+        1962,
+        5,
+        470,
+        0,
+        0,
+        0
+      ],
+      [
+        2078,
+        4,
+        500,
+        0,
+        0,
+        0
+      ],
+      [
+        2351,
+        3,
+        1165,
+        0,
+        0,
+        0
+      ],
+      [
+        2233,
+        2,
+        1350,
+        0,
+        0,
+        0
+      ],
+      [
+        1962,
+        1,
+        470,
+        0,
+        0,
+        0
+      ],
+      [
+        2029,
+        0,
+        390,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 11411,
+    "ink": [
+      162.6745283018868,
+      -746.3333333333334,
+      11487.923076923076,
+      1545
+    ],
+    "control": [
+      125,
+      -749,
+      11491,
+      1545
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "Urdu phrase",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

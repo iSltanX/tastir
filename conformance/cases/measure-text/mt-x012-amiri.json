@@ -1,0 +1,205 @@
+{
+  "id": "mt-x012-amiri",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x012",
+  "input": {
+    "font": "conformance/fonts/Amiri-Regular.ttf",
+    "text": "خانه‌ای در کنار دریا"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        1962,
+        19,
+        470,
+        0,
+        0,
+        0
+      ],
+      [
+        2050,
+        18,
+        390,
+        0,
+        0,
+        0
+      ],
+      [
+        398,
+        17,
+        1069,
+        0,
+        250,
+        0
+      ],
+      [
+        396,
+        16,
+        923,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        15,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        398,
+        14,
+        819,
+        0,
+        0,
+        0
+      ],
+      [
+        1962,
+        13,
+        470,
+        0,
+        0,
+        0
+      ],
+      [
+        2919,
+        12,
+        449,
+        0,
+        0,
+        0
+      ],
+      [
+        2891,
+        11,
+        715,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        10,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        398,
+        9,
+        819,
+        0,
+        0,
+        0
+      ],
+      [
+        396,
+        8,
+        923,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        7,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        553,
+        6,
+        1566,
+        0,
+        0,
+        0
+      ],
+      [
+        388,
+        5,
+        446,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        2193,
+        3,
+        777,
+        0,
+        0,
+        0
+      ],
+      [
+        2034,
+        2,
+        390,
+        0,
+        0,
+        0
+      ],
+      [
+        1962,
+        1,
+        470,
+        0,
+        0,
+        0
+      ],
+      [
+        4316,
+        0,
+        1242,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 13738,
+    "ink": [
+      84.0,
+      -534.8571428571429,
+      13612.05,
+      1487.5825242718447
+    ],
+    "control": [
+      80,
+      -540,
+      13617,
+      1511
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "zero-width non-joiner",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

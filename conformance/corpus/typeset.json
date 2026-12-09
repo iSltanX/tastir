@@ -1,0 +1,69 @@
+{
+  "description": "Input of conformance/generate.py for the P1.1 kinds beyond D1: texts for measure-text and mark-split (Arabic, Persian, Urdu and Latin), and the ink corpora of script-ink. Written by hand; the corpora under `ink_corpora` are the same lists as the constants of crates/lutea-core/src/typeset/metrics.rs (a unit test checks they agree).",
+  "texts": [
+    {"id": "x000", "group": "ar", "text": "كِتَابًا جَمِيلًا", "note": "tanween fath over alef, kasra and fatha"},
+    {"id": "x001", "group": "ar", "text": "أُمٌّ وَإِبِلٌ وَآبَاءٌ", "note": "hamza above and below, madda, shadda with tanween"},
+    {"id": "x002", "group": "ar", "text": "لِلَّهِ الْأَمْرُ", "note": "shadda with superscript vowel over lam, the Allah ligature context"},
+    {"id": "x003", "group": "ar", "text": "طُلَّابٌ كُتَّابٌ", "note": "marks over tall letters (tah, lam, kaf)"},
+    {"id": "x004", "group": "ar", "text": "ظِلٌّ ضَلَّ غُصْنٌ", "note": "shadda with tanween kasr, dots and marks together"},
+    {"id": "x005", "group": "ar", "text": "شَدَّ وَمَدَّ وَعَدَّ", "note": "shadda with fatha after ascending and descending letters"},
+    {"id": "x006", "group": "ar", "text": "إِنَّ الْعِلْمَ نُورٌ", "note": "kasra under hamza-below alef"},
+    {"id": "x007", "group": "ar", "text": "مَعَهُمْ جِيَمٌ يُعِينُ", "note": "deep descenders (meem, ain, jeem, yeh) with marks"},
+    {"id": "x008", "group": "ar", "text": "حرف 😀 خارج", "note": "an astral character (U+1F600) between Arabic words: clusters count code points"},
+    {"id": "x009", "group": "fa", "text": "گُلِ پَژمُرده در کوچه", "note": "Persian gaf, peh, jeh, keheh"},
+    {"id": "x010", "group": "fa", "text": "کتابِ یِکی از دوستان", "note": "Persian kaf and yeh"},
+    {"id": "x011", "group": "fa", "text": "چِرا ژاله پیش گرگ نرفت", "note": "tcheh, jeh, peh, gaf"},
+    {"id": "x012", "group": "fa", "text": "خانه‌ای در کنار دریا", "note": "zero-width non-joiner"},
+    {"id": "x013", "group": "fa", "text": "۱۴۰۳ هجری شمسی", "note": "Extended Arabic-Indic (Persian) digits"},
+    {"id": "x014", "group": "ur", "text": "ٹوپی ڈالی اور گاڑی چلی", "note": "Urdu tteh, ddal, rreh, gaf"},
+    {"id": "x015", "group": "ur", "text": "میں نے کہا کہ وہ ٹھیک ہیں", "note": "noon ghunna, yeh barree, heh doachashmee, heh goal"},
+    {"id": "x016", "group": "ur", "text": "بچّے گھر میں کھیلتے ہیں", "note": "aspirates with heh doachashmee, shadda"},
+    {"id": "x017", "group": "ur", "text": "ۀ ے ں ھ ڑ ڈ ٹ", "note": "the Urdu letters isolated"},
+    {"id": "x018", "group": "ur", "text": "پاکستان زندہ باد", "note": "Urdu phrase"},
+    {"id": "x019", "group": "la", "text": "Hamburgefonstiv", "note": "the classic proof word"},
+    {"id": "x020", "group": "la", "text": "ÅÉÎÕÜ Ǻǻ Ḗḗ ẞ", "note": "stacked accents over capitals (outside the Roboto Flex subset: .notdef)"},
+    {"id": "x021", "group": "la", "text": "gjpqy (brackets) [{|}]", "note": "descenders and brackets"},
+    {"id": "x022", "group": "la", "text": "office affluent ffi ffl", "note": "f-ligatures"},
+    {"id": "x023", "group": "la", "text": "Typography: kerning AV To Wa", "note": "kerning pairs"},
+    {"id": "x024", "group": "la", "text": "q́ ẍ w̧ ŋ̃ b̤", "note": "combining marks with no precomposed form (q U+0301, x U+0308, w U+0327, eng U+0303, b U+0324)"},
+    {"id": "x025", "group": "la", "text": "The 2nd edition, 1984–2024.", "note": "digits and en dash"},
+    {"id": "x026", "group": "la", "text": "Sphinx of black quartz, judge my vow", "note": "pangram"},
+    {"id": "x027", "group": "la", "text": "x H x H", "note": "x-height and cap height glyphs"},
+    {"id": "x028", "group": "la", "text": "Lutea measures ink", "note": "the project's own sentence"}
+  ],
+  "ink_corpora": {
+    "ar-stacking": [
+      "مُصَمِّمٌ وَمُطَوِّرٌ",
+      "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+      "كِتَابًا جَمِيلًا",
+      "أُمٌّ وَإِبِلٌ وَآبَاءٌ",
+      "لِلَّهِ الْأَمْرُ",
+      "طُلَّابٌ كُتَّابٌ",
+      "مَعَهُمْ جِيَمٌ يُعِينُ",
+      "ظِلٌّ ضَلَّ غُصْنٌ",
+      "إِنَّ الْعِلْمَ نُورٌ",
+      "شَدَّ وَمَدَّ وَعَدَّ"
+    ],
+    "fa": [
+      "پژوهش چگونه گفت",
+      "گُلِ پَژمُرده در کوچه",
+      "کتابِ یِکی از دوستان",
+      "چِرا ژاله پیش گرگ نرفت",
+      "خانه‌ای در کنار دریا"
+    ],
+    "ur": [
+      "یہ ایک کتاب ہے",
+      "ٹوپی ڈالی اور گاڑی چلی",
+      "میں نے کہا کہ وہ ٹھیک ہیں",
+      "بچّے گھر میں کھیلتے ہیں",
+      "ۀ ے ں ھ ڑ ڈ ٹ"
+    ],
+    "la": [
+      "The quick brown fox jumps over the lazy dog",
+      "ÅÉÎÕÜ Ǻǻ Ḗḗ ẞ",
+      "gjpqy (brackets) [{|}]",
+      "Ægir façade naïve résumé",
+      "0123456789 %&@ ¶§"
+    ]
+  }
+}

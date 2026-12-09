@@ -1,0 +1,269 @@
+{
+  "id": "mt-x023-noto_serif",
+  "kind": "measure-text",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/corpus/typeset.json#x023",
+  "input": {
+    "font": "conformance/fonts/NotoSerif-Regular.ttf",
+    "text": "Typography: kerning AV To Wa"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        55,
+        0,
+        613,
+        0,
+        0,
+        0
+      ],
+      [
+        92,
+        1,
+        565,
+        0,
+        0,
+        0
+      ],
+      [
+        83,
+        2,
+        614,
+        0,
+        0,
+        0
+      ],
+      [
+        82,
+        3,
+        577,
+        0,
+        0,
+        0
+      ],
+      [
+        74,
+        4,
+        538,
+        0,
+        0,
+        0
+      ],
+      [
+        85,
+        5,
+        451,
+        0,
+        0,
+        0
+      ],
+      [
+        68,
+        6,
+        563,
+        0,
+        0,
+        0
+      ],
+      [
+        83,
+        7,
+        614,
+        0,
+        0,
+        0
+      ],
+      [
+        75,
+        8,
+        615,
+        0,
+        0,
+        0
+      ],
+      [
+        92,
+        9,
+        565,
+        0,
+        0,
+        0
+      ],
+      [
+        29,
+        10,
+        286,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        11,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        78,
+        12,
+        565,
+        0,
+        0,
+        0
+      ],
+      [
+        72,
+        13,
+        535,
+        0,
+        0,
+        0
+      ],
+      [
+        85,
+        14,
+        471,
+        0,
+        0,
+        0
+      ],
+      [
+        81,
+        15,
+        645,
+        0,
+        0,
+        0
+      ],
+      [
+        76,
+        16,
+        320,
+        0,
+        0,
+        0
+      ],
+      [
+        81,
+        17,
+        645,
+        0,
+        0,
+        0
+      ],
+      [
+        74,
+        18,
+        538,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        19,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        36,
+        20,
+        625,
+        0,
+        0,
+        0
+      ],
+      [
+        57,
+        21,
+        675,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        22,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        55,
+        23,
+        563,
+        0,
+        0,
+        0
+      ],
+      [
+        82,
+        24,
+        577,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        25,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        58,
+        26,
+        977,
+        0,
+        0,
+        0
+      ],
+      [
+        68,
+        27,
+        563,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 14740,
+    "ink": [
+      20,
+      -240,
+      14697,
+      760
+    ],
+    "control": [
+      20,
+      -240,
+      14697,
+      760
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "kerning pairs",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "ms-ar3-noto_ar_w700",
+  "kind": "mark-split",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#ink_corpora.ar-stacking[3]",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "أُمٌّ وَإِبِلٌ وَآبَاءٌ",
+    "variations": {
+      "wght": 700
+    }
+  },
+  "expected": {
+    "base_ink": [
+      9.000156494522692,
+      -393.0,
+      5039.0053208137715,
+      732.0043818466354
+    ],
+    "marks_ink": [
+      -20.0,
+      -457.9996870109544,
+      5041.001721439749,
+      1288.0018779342722
+    ]
+  },
+  "tolerance": {
+    "base_ink": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    },
+    "marks_ink": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    }
+  },
+  "annotations": {
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

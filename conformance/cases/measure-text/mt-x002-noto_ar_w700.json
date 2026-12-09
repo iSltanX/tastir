@@ -1,0 +1,192 @@
+{
+  "id": "mt-x002-noto_ar_w700",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x002",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "لِلَّهِ الْأَمْرُ",
+    "variations": {
+      "wght": 700
+    }
+  },
+  "expected": {
+    "glyphs": [
+      [
+        371,
+        15,
+        0,
+        0,
+        33,
+        -66
+      ],
+      [
+        31,
+        15,
+        450,
+        0,
+        0,
+        0
+      ],
+      [
+        378,
+        13,
+        0,
+        0,
+        205,
+        -41
+      ],
+      [
+        79,
+        13,
+        582,
+        0,
+        0,
+        0
+      ],
+      [
+        370,
+        11,
+        0,
+        0,
+        -45,
+        360
+      ],
+      [
+        297,
+        11,
+        0,
+        0,
+        -24,
+        62
+      ],
+      [
+        10,
+        11,
+        376,
+        0,
+        0,
+        0
+      ],
+      [
+        378,
+        9,
+        0,
+        0,
+        -71,
+        280
+      ],
+      [
+        73,
+        9,
+        256,
+        0,
+        0,
+        0
+      ],
+      [
+        8,
+        8,
+        273,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        7,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        426,
+        5,
+        0,
+        0,
+        187,
+        0
+      ],
+      [
+        85,
+        5,
+        556,
+        0,
+        0,
+        0
+      ],
+      [
+        370,
+        2,
+        0,
+        0,
+        -8,
+        494
+      ],
+      [
+        367,
+        2,
+        0,
+        0,
+        0,
+        274
+      ],
+      [
+        70,
+        2,
+        344,
+        0,
+        0,
+        0
+      ],
+      [
+        426,
+        0,
+        0,
+        0,
+        -24,
+        0
+      ],
+      [
+        72,
+        0,
+        297,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 3394,
+    "ink": [
+      -35.00031298904538,
+      -231.0,
+      3349.0012519561815,
+      1224.0
+    ],
+    "control": [
+      -35.00031298904538,
+      -231.0,
+      3349.0012519561815,
+      1224.0
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    },
+    "control": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    }
+  },
+  "annotations": {
+    "note": "shadda with superscript vowel over lam, the Allah ligature context",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

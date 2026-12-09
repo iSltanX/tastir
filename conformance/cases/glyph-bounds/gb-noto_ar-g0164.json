@@ -1,0 +1,46 @@
+{
+  "id": "gb-noto_ar-g0164",
+  "kind": "glyph-bounds",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "research/decisive/d1-kernel-parity/results/native.json#glyph_bounds.NotoSansArabic.ttf[164]",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "glyph_id": 164
+  },
+  "expected": {
+    "ink": [
+      0,
+      -152,
+      208.32258064516128,
+      180
+    ],
+    "control": [
+      0,
+      -152,
+      212,
+      180
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "glyph_name": "uni066B",
+    "codepoints": [
+      "U+066B"
+    ],
+    "control_exceeds_ink_by": 3.677419,
+    "cross_checked_against": "D1 native.json glyph_bounds and lutea conformance-impl (Rust)"
+  }
+}

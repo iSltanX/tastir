@@ -1,0 +1,149 @@
+{
+  "id": "mt-x013-plex_ar",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x013",
+  "input": {
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf",
+    "text": "۱۴۰۳ هجری شمسی"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        1134,
+        12,
+        1358,
+        0,
+        0,
+        0
+      ],
+      [
+        914,
+        11,
+        524,
+        0,
+        0,
+        0
+      ],
+      [
+        371,
+        10,
+        749,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        9,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        998,
+        8,
+        726,
+        0,
+        0,
+        0
+      ],
+      [
+        452,
+        7,
+        319,
+        0,
+        0,
+        0
+      ],
+      [
+        605,
+        6,
+        663,
+        0,
+        0,
+        0
+      ],
+      [
+        938,
+        5,
+        626,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        4,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        1384,
+        3,
+        630,
+        0,
+        0,
+        0
+      ],
+      [
+        1381,
+        2,
+        282,
+        0,
+        0,
+        0
+      ],
+      [
+        1385,
+        1,
+        541,
+        0,
+        0,
+        0
+      ],
+      [
+        1382,
+        0,
+        263,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 7153,
+    "ink": [
+      40,
+      -306,
+      7078,
+      618
+    ],
+    "control": [
+      40,
+      -306,
+      7078,
+      618
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "Extended Arabic-Indic (Persian) digits",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

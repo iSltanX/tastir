@@ -1,0 +1,101 @@
+{
+  "id": "mt-x027-noto_sans",
+  "kind": "measure-text",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/corpus/typeset.json#x027",
+  "input": {
+    "font": "conformance/fonts/NotoSans-Regular.ttf",
+    "text": "x H x H"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        91,
+        0,
+        529,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        1,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        43,
+        2,
+        741,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        3,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        91,
+        4,
+        529,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        5,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        43,
+        6,
+        741,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 3320,
+    "ink": [
+      18,
+      0,
+      3222,
+      714
+    ],
+    "control": [
+      18,
+      0,
+      3222,
+      714
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "x-height and cap height glyphs",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}
