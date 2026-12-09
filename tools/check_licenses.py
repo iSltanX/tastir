@@ -14,7 +14,8 @@ Usage:
   python3 tools/check_licenses.py                  check (exit 1 on a violation or a missing notice)
   python3 tools/check_licenses.py --write-notices  regenerate THIRD-PARTY-NOTICES.md from the
                                                    licence files in the local cargo registry
-Standard library only; runs `cargo metadata --locked`.
+Standard library only; runs `cargo metadata --locked` on the workspace and on the Cargo projects
+outside it that ship (`crates/lutea-py`, the Python binding, a workspace of its own: MANIFESTS).
 """
 import json
 import re
@@ -24,6 +25,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTICES = ROOT / "THIRD-PARTY-NOTICES.md"
+# The root workspace, then the projects that ship but are not its members (the Python binding is
+# built by maturin and has its own Cargo.lock).
+MANIFESTS = [None, "crates/lutea-py/Cargo.toml"]
 
 # ADR-0009, «الرخص المسموحة للاعتماديات». Unicode-3.0 and Zlib approved by Sultan on 2026-12-10.
 DISTRIBUTION = {"MIT", "Apache-2.0", "Unicode-3.0", "Zlib"}
@@ -73,9 +77,11 @@ def satisfiable(expr, allowed):
     return disjunction()
 
 
-def metadata():
-    out = subprocess.run(["cargo", "metadata", "--format-version", "1", "--locked"],
-                         cwd=ROOT, check=True, capture_output=True, text=True).stdout
+def metadata(manifest=None):
+    cmd = ["cargo", "metadata", "--format-version", "1", "--locked"]
+    if manifest:
+        cmd += ["--manifest-path", manifest]
+    out = subprocess.run(cmd, cwd=ROOT, check=True, capture_output=True, text=True).stdout
     return json.loads(out)
 
 
@@ -126,17 +132,26 @@ def write_notices(pkgs):
 
 
 def main():
-    meta = metadata()
-    shipped = shipped_ids(meta)
+    # Every package of every resolution, once by (name, version); shipped if it ships in any.
+    found = {}
+    shipped_count = 0
+    for manifest in MANIFESTS:
+        meta = metadata(manifest)
+        shipped = shipped_ids(meta)
+        shipped_count += len(shipped) - len(meta["workspace_members"])
+        for p in meta["packages"]:
+            if not p["source"]:
+                continue
+            key = (p["name"], p["version"])
+            was = found.get(key, (p, False))[1]
+            found[key] = (p, was or p["id"] in shipped)
     bad = []
-    for p in meta["packages"]:
-        if not p["source"]:
-            continue
-        allowed = DISTRIBUTION if p["id"] in shipped else DISTRIBUTION | DEV_ONLY_EXTRA
+    for p, is_shipped in found.values():
+        allowed = DISTRIBUTION if is_shipped else DISTRIBUTION | DEV_ONLY_EXTRA
         if not satisfiable(p.get("license") or "", allowed):
             bad.append(f"{p['name']} {p['version']}: {p.get('license')!r} "
-                       f"({'shipped' if p['id'] in shipped else 'dev-only'})")
-    noticed = needs_notice(meta["packages"])
+                       f"({'shipped' if is_shipped else 'dev-only'})")
+    noticed = needs_notice([p for p, _ in found.values()])
     if "--write-notices" in sys.argv:
         write_notices(noticed)
     text = NOTICES.read_text() if NOTICES.exists() else ""
@@ -146,11 +161,10 @@ def main():
         print(f"licence not allowed: {b}")
     for m in missing:
         print(f"notice missing in THIRD-PARTY-NOTICES.md: {m}")
-    n = sum(1 for p in meta["packages"] if p["source"])
     if bad or missing:
         sys.exit(1)
-    print(f"licences: {n} packages allowed ({len(shipped) - len(meta['workspace_members'])} shipped), "
-          f"{len(noticed)} with a notice in THIRD-PARTY-NOTICES.md")
+    print(f"licences: {len(found)} packages allowed ({shipped_count} shipped, "
+          f"{len(MANIFESTS)} resolutions), {len(noticed)} with a notice in THIRD-PARTY-NOTICES.md")
 
 
 if __name__ == "__main__":
