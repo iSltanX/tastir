@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>P2.2: an Arabic label pushed out of its clipping button</title>
+<!-- The button clips its content (overflow: hidden). Shifting the label down by 20 px moves no
+     other box, but puts the label outside the clip (a new clip: rejected). -->
+<style>
+@font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
+html,body{margin:0;background:#fff}
+button{all:unset;position:absolute;right:24px;top:24px;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 18px;background:#eee;color:#000;font:16px plex_ar;overflow:hidden}
+</style>
+<button id="send"><span class="lab">إرسال</span></button>
+</html>

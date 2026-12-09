@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>P2.2: an Arabic paragraph whose wrap an edit changes</title>
+<!-- Both paragraphs are absolutely positioned, so narrowing the first moves nothing else: the only
+     side effect is the wrap of the edited paragraph itself (rejected). Latin mirror: wrap-la.html. -->
+<style>
+@font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
+html,body{margin:0;background:#fff}
+p{position:absolute;margin:0;font:18px/1.6 plex_ar;color:#000}
+</style>
+<p id="note" style="right:24px;top:24px;width:360px">يقيس المدقق ما رُسم فعلًا ثم يتحقق من أن الإصلاح المقترح أزال المخالفة دون أن يحرّك ما حولها.</p>
+<p id="aside" style="right:24px;top:220px;width:360px">سطر لا يتحرك.</p>
+</html>

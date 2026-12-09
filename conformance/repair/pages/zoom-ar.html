@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>P2.2: an Arabic button inside a zoomed container</title>
+<!-- `zoom: 1.5` scales the layout, so `top: 1px` inside it moves the label 1.5 CSS px of the page:
+     the direct projection (1 px of shift for 1 px of deviation) falls short, and the response
+     measured between two renders gives the value that centres the ink (sensitivity by trial
+     rendering). -->
+<style>
+@font-face{font-family:noto_ar;src:url("../../fonts/NotoSansArabic.ttf")}
+html,body{margin:0;background:#fff}
+.zoomed{zoom:1.5;padding:16px;font-family:noto_ar}
+button{all:unset;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 18px;background:#eee;color:#000;font-size:16px;line-height:normal}
+</style>
+<div class="zoomed"><button id="share"><span class="lab">مشاركة</span></button></div>
+</html>
