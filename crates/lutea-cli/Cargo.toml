@@ -1,6 +1,6 @@
 [package]
 name = "lutea-cli"
-description = "The `lutea` command line: schema generation, document validation, and the conformance-suite implementation."
+description = "The `lutea` command line: schema generation, document validation, page measurement (`lutea measure`), and the conformance-suite implementation."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
