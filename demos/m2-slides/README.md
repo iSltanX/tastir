@@ -37,3 +37,11 @@ bash scripts/m2-gate.sh
 - **عقدتا نص في عنصر واحد:** حين يلفّ المسبار عناقيد عقدتين نصيتين لعنصر واحد يُرسم كلٌّ منهما بأكثر من وجه (`<li>حتى <span>6</span> حسابات</li>`)، كانت الأولى تزيح فهرس الثانية، فانهار المسبار. صارت العقد تُثبَّت قبل أي تعديل.
 
 وصفحة `conformance/probe-pages/pages/split-text.html` تحرس العطلين معًا.
+
+## إنذارات أداة التصميم
+
+العرض مادة اختبار تُقاس كما كتبها الوكيل، فلا يُعاد تصميمها. وإنذار فاحص التصميم (impeccable) على لوحتها الكريمية لا يُصلح فيها. وإعداد الفاحص `.impeccable/` خارج التتبع، فهذه قاعدته في المشروع، لكل ملف وحده:
+
+| القاعدة | النطاق | الأمر |
+|---|---|---|
+| `cream-palette` | `demos/m2-slides/deck.badges.html` و`demos/m2-slides/deck.titles.html` (نسختا الإصلاح المولَّدتان) | `impeccable hooks ignore-value cream-palette "*" --file <الملف> --reason "generated repair copy of the M2 gate test input; its palette is the evidence under test"` |
