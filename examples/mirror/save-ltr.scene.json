@@ -1,5 +1,5 @@
 {
-  "format": "lutea.scene/0.1",
+  "format": "lutea.scene/0.2",
   "source": {
     "media": "html",
     "uri": "examples/mirror/save-ltr (synthetic page, real shaping)"

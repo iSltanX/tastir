@@ -256,6 +256,12 @@ pub fn scene(s: &Scene) -> Vec<Issue> {
     o.0
 }
 
+/// Units a contract may use for a length (a font unit or a ratio is not a length of the page).
+fn is_length_unit(u: crate::common::Unit) -> bool {
+    use crate::common::Unit;
+    matches!(u, Unit::CssPx | Unit::DevicePx | Unit::Pt | Unit::Mm)
+}
+
 fn provenance(o: &mut Out, path: String, p: &Provenance, derivations: &HashSet<&str>) {
     match (&p.origin, &p.derivation) {
         (Origin::Planned, None) => o.push(
@@ -482,6 +488,13 @@ pub fn contract(c: &Contract) -> Vec<Issue> {
             RuleKind::SizeInTokens { allowed, .. } | RuleKind::Spacing { allowed, .. } => {
                 check_allowed(&mut o, format!("{p}/kind/allowed"), allowed)
             }
+            RuleKind::Center {
+                offset: Some(q), ..
+            } if !q.value.is_finite() || !is_length_unit(q.unit) => o.push(
+                format!("{p}/kind/offset"),
+                "offset-ill-formed",
+                "a centring offset is a finite length (css-px, device-px, pt or mm)",
+            ),
             RuleKind::FontIdentity { families, sha256 }
                 if families.is_empty() && sha256.is_empty() =>
             {

@@ -1,5 +1,5 @@
 {
-  "format": "lutea.contract/0.1",
+  "format": "lutea.contract/0.2",
   "id": "bilingual-ui-sample",
   "description": "A bilingual (Arabic/Latin) UI system with planned values. Hand-computed for the M0 format sample from D1 per-glyph ink bounds; the `plan` verb and its corpus-based methods arrive in PP.2.",
   "profile": {

@@ -96,7 +96,7 @@
       "additionalProperties": false,
       "properties": { "x0": { "type": "number" }, "y0": { "type": "number" }, "x1": { "type": "number" }, "y1": { "type": "number" } }
     },
-    "UnknownReason": { "enum": ["not-computed", "font-file-unavailable", "glyph-outline-missing", "unsupported-by-adapter", "not-applicable"] },
+    "UnknownReason": { "enum": ["not-computed", "font-file-unavailable", "glyph-outline-missing", "unsupported-by-adapter", "not-applicable", "adapter-perturbed"] },
     "Unknown": {
       "type": "object",
       "required": ["unknown"],

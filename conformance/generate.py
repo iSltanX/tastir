@@ -969,7 +969,7 @@ def gen_check(w):
     width, height = browser["viewport"]
     grid = contract["system"]["grids"][0]
     challenge_contract = {
-        "format": "lutea.contract/0.1",
+        "format": "lutea.contract/0.2",
         "id": "challenge-template",
         "description": "The research template reduced to what the challenge scenes measure: the four panels and "
         "the grid rule. The challenge scenes carry layout boxes only, no text.",
@@ -1009,7 +1009,7 @@ def gen_check(w):
         by_id = {b["id"]: b for b in boxes}
         assert by_id["panel-1"]["x"] == 208 + ch["delta"] and [by_id[f"panel-{k}"]["x"] for k in (0, 2, 3)] == [48, 368, 528]
         scene = {
-            "format": "lutea.scene/0.1",
+            "format": "lutea.scene/0.2",
             "source": {"media": "html",
                        "uri": f"research/archive/visual-geometry/fixtures/{c['source']}.html "
                               f"(panel-1 left += {ch['delta']}px in the browser, case {c['case']})"},

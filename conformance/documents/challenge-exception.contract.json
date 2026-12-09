@@ -1,5 +1,5 @@
 {
-  "format": "lutea.contract/0.1",
+  "format": "lutea.contract/0.2",
   "id": "challenge-template-with-exception",
   "description": "The research template reduced to what the challenge scenes measure: the four panels and the grid rule. The challenge scenes carry layout boxes only, no text. A declared exception covers panel-1: this is how the research's `override` (a designer-annotated, intended offset) is expressed.",
   "profile": {

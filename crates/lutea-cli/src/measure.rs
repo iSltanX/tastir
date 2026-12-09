@@ -49,6 +49,7 @@ fn reason_str(r: UnknownReason) -> &'static str {
         UnknownReason::GlyphOutlineMissing => "glyph-outline-missing",
         UnknownReason::UnsupportedByAdapter => "unsupported-by-adapter",
         UnknownReason::NotApplicable => "not-applicable",
+        UnknownReason::AdapterPerturbed => "adapter-perturbed",
     }
 }
 
@@ -398,7 +399,7 @@ pub fn scene_from_fragment(
     copy(&fragment["source"], &mut source, &["uri", "sha256"]);
 
     let scene = json!({
-        "format": "lutea.scene/0.1",
+        "format": "lutea.scene/0.2",
         "source": source,
         "adapter": adapter,
         "root_frame": root,
@@ -461,11 +462,11 @@ fn text_block(
                 "baseline": strip_detail(&line["baseline"]),
             }));
             let Some(baseline) = line["baseline"].as_f64() else {
-                fail(
-                    UnknownReason::UnsupportedByAdapter,
-                    format!("line {index}: no baseline"),
-                    notes,
-                );
+                // The probe's own reason (for example `adapter-perturbed`), when it gave one.
+                let reason =
+                    serde_json::from_value::<UnknownReason>(line["baseline"]["unknown"].clone())
+                        .unwrap_or(UnknownReason::UnsupportedByAdapter);
+                fail(reason, format!("line {index}: no baseline"), notes);
                 continue;
             };
             let Some(size) = size else {

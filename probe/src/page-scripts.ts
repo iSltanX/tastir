@@ -440,7 +440,7 @@ export function measureBaselines(input: { requests: BaselineRequest[]; options: 
         failures.push(outcome.fail);
         if (options.naive) break;
       }
-      res.lines.push({ unknown: 'unsupported-by-adapter', detail: 'no marker position left the layout unchanged and on its line: ' + failures.join('; ') });
+      res.lines.push({ unknown: 'adapter-perturbed', detail: 'no marker position left the layout unchanged and on its line: ' + failures.join('; ') });
     });
     results.push(res);
   }

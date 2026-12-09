@@ -369,7 +369,7 @@ fn a_typeset_line_is_a_valid_scene_text_run() {
         .collect();
     let ink = l.ink.unwrap();
     let scene = json!({
-        "format": "lutea.scene/0.1",
+        "format": "lutea.scene/0.2",
         "source": {"media": "html"},
         "adapter": {"name": "crates/lutea-core/tests/typeset.rs", "version": "P1.1"},
         "root_frame": "page",

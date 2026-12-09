@@ -15,9 +15,9 @@ use crate::text::TextRange;
 /// Format tag of a scene document.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub enum SceneFormat {
-    /// Scene format, major version 0, minor version 1.
-    #[serde(rename = "lutea.scene/0.1")]
-    V0_1,
+    /// Scene format, major version 0, minor version 2 (ADR-0012).
+    #[serde(rename = "lutea.scene/0.2")]
+    V0_2,
 }
 
 /// A scene: the elements of one rendered document (or page) with their geometries.
@@ -275,7 +275,8 @@ pub struct Element {
     pub tag: Option<String>,
     /// Inline base direction of the element's own content.
     pub direction: Direction,
-    /// Clip rectangle applied to the element, if any.
+    /// Clip rectangle applied to the element, if any, in the element's own frame (`frame`):
+    /// the intersection of the clipping ancestors' clip boxes, mapped into that frame.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub clip: Option<Rect>,
     /// Paint, if the element paints.
@@ -366,7 +367,9 @@ pub struct TextBlock {
 pub struct TextLine {
     /// The logical range of the line.
     pub range: TextRange,
-    /// The line box.
+    /// The line's rectangle as the adapter reports it. For HTML (the browser probe) it is the
+    /// union of the line's text rectangles: the content area of the font used (ascent plus
+    /// descent), not the CSS line box, whose height comes from `line-height`.
     pub layout: Rect,
     /// y of the line's alphabetic baseline, in the element's frame.
     pub baseline: Measured<f64>,
@@ -394,7 +397,9 @@ pub struct TextRun {
     /// Index of the line the run sits on, when lines are known.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line: Option<u32>,
-    /// Pen origin on the baseline where the run starts, in the element's frame.
+    /// Pen origin of the run on the baseline, in the element's frame: the point from which its
+    /// glyphs are placed left to right in visual order, so its visual left edge whatever the
+    /// run's direction (an RTL run starts logically at its right).
     pub origin: Measured<Point>,
     /// Shaped glyphs, when the run was shaped.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -451,7 +456,8 @@ pub struct ShapedGlyph {
     /// True for a mark glyph (from the font's GDEF class), when known.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub is_mark: Option<bool>,
-    /// Analytic ink of the glyph in font units, relative to its own origin.
+    /// Analytic ink of the glyph in font units (y up), relative to the glyph's own origin: the
+    /// pen position before its advance, before `x_offset` and `y_offset` are applied.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ink: Option<Measured<Rect>>,
 }
