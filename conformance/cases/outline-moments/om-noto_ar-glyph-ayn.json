@@ -1,0 +1,87 @@
+{
+  "id": "om-noto_ar-glyph-ayn",
+  "kind": "outline-moments",
+  "scripts": ["Arab"],
+  "source": "conformance/fonts/NotoSansArabic.ttf#U+0639",
+  "input": {
+    "path": [
+      ["M", 343, -394],
+      ["Q", 289, -394, 231, -381.5],
+      ["Q", 173, -369, 123, -338.5],
+      ["Q", 73, -308, 41.5, -256.5],
+      ["Q", 10, -205, 10, -127],
+      ["Q", 10, -55, 39, 8],
+      ["Q", 68, 71, 121.5, 122],
+      ["Q", 175, 173, 248, 208],
+      ["Q", 321, 243, 409, 258],
+      ["L", 430, 180],
+      ["Q", 357, 167, 295, 141],
+      ["Q", 233, 115, 187.5, 77.5],
+      ["Q", 142, 40, 117, -8.5],
+      ["Q", 92, -57, 92, -115],
+      ["Q", 92, -162, 108, -196],
+      ["Q", 124, -230, 150.5, -252.5],
+      ["Q", 177, -275, 210, -288],
+      ["Q", 243, -301, 277.5, -306.5],
+      ["Q", 312, -312, 343, -312],
+      ["Q", 396, -312, 451, -302.5],
+      ["Q", 506, -293, 551, -274],
+      ["L", 577, -344],
+      ["Q", 553, -356, 513.5, -367.5],
+      ["Q", 474, -379, 429, -386.5],
+      ["Q", 384, -394, 343, -394],
+      ["Z"],
+      ["M", 178, 136],
+      ["Q", 138, 146, 106, 172],
+      ["Q", 74, 198, 55.5, 234],
+      ["Q", 37, 270, 37, 310],
+      ["Q", 37, 373, 66.5, 415],
+      ["Q", 96, 457, 142.5, 478],
+      ["Q", 189, 499, 241, 499],
+      ["Q", 264, 499, 290, 495],
+      ["Q", 316, 491, 340, 483],
+      ["L", 323, 406],
+      ["Q", 303, 411, 281, 414],
+      ["Q", 259, 417, 241, 417],
+      ["Q", 205, 417, 177, 404],
+      ["Q", 149, 391, 133, 368.5],
+      ["Q", 117, 346, 117, 316],
+      ["Q", 117, 289, 132.5, 267.5],
+      ["Q", 148, 246, 172, 230.5],
+      ["Q", 196, 215, 221, 207.5],
+      ["Q", 246, 200, 265, 201],
+      ["Z"]
+    ],
+    "units_per_em": 1000
+  },
+  "expected": {
+    "area": -0.14235100000000003,
+    "centroid": [0.20510001399123767, 0.026312492770218302],
+    "covariance": [0.017703774626997, 0.08176346059985808, -0.009848559753661182]
+  },
+  "tolerance": {
+    "area": {
+      "value": 1e-09,
+      "unit": "em2",
+      "reason": "the signed area, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    },
+    "centroid": {
+      "value": 1e-09,
+      "unit": "em",
+      "reason": "the centre of mass, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    },
+    "covariance": {
+      "value": 1e-09,
+      "unit": "em2",
+      "reason": "the second central moments divided by the area, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    }
+  },
+  "annotations": {
+    "text": "ع",
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "glyph_ids": [46],
+    "derivation": "shaped with HarfBuzz (uharfbuzz); outlines recorded with fontTools DecomposingRecordingPen and moved to each glyph's pen position (advance plus offset); TrueType implied on-curve points made explicit by fontTools BasePen",
+    "ink_box_em": [0.01, -0.394, 0.577, 0.499],
+    "centroid_minus_ink_box_center_em": [-0.08839998600876231, -0.026187507229781696]
+  }
+}

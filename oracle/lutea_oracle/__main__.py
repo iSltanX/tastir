@@ -9,9 +9,15 @@ import json
 import sys
 
 from .check import Unsupported, check
+from .moments import outline_moments
 from .text import measure_text, predict_ink
 
-HANDLERS = {"measure-text": measure_text, "ink-prediction": predict_ink, "check": check}
+HANDLERS = {
+    "measure-text": measure_text,
+    "ink-prediction": predict_ink,
+    "check": check,
+    "outline-moments": outline_moments,
+}
 
 
 def handle(request):

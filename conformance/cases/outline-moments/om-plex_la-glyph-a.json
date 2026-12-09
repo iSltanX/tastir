@@ -1,0 +1,66 @@
+{
+  "id": "om-plex_la-glyph-a",
+  "kind": "outline-moments",
+  "scripts": ["Latn"],
+  "source": "conformance/fonts/IBMPlexSans-Regular.otf#U+0061",
+  "input": {
+    "path": [
+      ["M", 505, 0],
+      ["L", 505, 70],
+      ["L", 446, 70],
+      ["L", 446, 354],
+      ["C", 446, 463, 372, 528, 248, 528],
+      ["C", 155, 528, 93, 482, 65, 427],
+      ["L", 113, 382],
+      ["C", 141, 429, 182, 459, 244, 459],
+      ["C", 326, 459, 366, 419, 366, 346],
+      ["L", 366, 295],
+      ["L", 264, 295],
+      ["C", 114, 295, 44, 241, 44, 144],
+      ["C", 44, 48, 108, -12, 217, -12],
+      ["C", 289, -12, 344, 21, 366, 84],
+      ["L", 371, 84],
+      ["C", 377, 36, 401, 0, 460, 0],
+      ["Z"],
+      ["M", 230, 56],
+      ["C", 168, 56, 128, 85, 128, 136],
+      ["L", 128, 157],
+      ["C", 128, 207, 169, 235, 260, 235],
+      ["L", 366, 235],
+      ["L", 366, 150],
+      ["C", 366, 97, 309, 56, 230, 56],
+      ["Z"]
+    ],
+    "units_per_em": 1000
+  },
+  "expected": {
+    "area": 0.1096079,
+    "centroid": [0.27575405743911663, 0.23832226231173206],
+    "covariance": [0.016076163753494355, 0.02646002539453028, 0.00014049869919794845]
+  },
+  "tolerance": {
+    "area": {
+      "value": 1e-09,
+      "unit": "em2",
+      "reason": "the signed area, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    },
+    "centroid": {
+      "value": 1e-09,
+      "unit": "em",
+      "reason": "the centre of mass, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    },
+    "covariance": {
+      "value": 1e-09,
+      "unit": "em2",
+      "reason": "the second central moments divided by the area, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    }
+  },
+  "annotations": {
+    "text": "a",
+    "font": "conformance/fonts/IBMPlexSans-Regular.otf",
+    "glyph_ids": [1],
+    "derivation": "shaped with HarfBuzz (uharfbuzz); outlines recorded with fontTools DecomposingRecordingPen and moved to each glyph's pen position (advance plus offset); TrueType implied on-curve points made explicit by fontTools BasePen",
+    "ink_box_em": [0.044, -0.012, 0.505, 0.528],
+    "centroid_minus_ink_box_center_em": [0.001254057439116607, -0.019677737688267943]
+  }
+}

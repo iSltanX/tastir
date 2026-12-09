@@ -31,12 +31,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = ROOT / "conformance/cases"
-KINDS = ("measure-text", "ink-prediction", "check")
+KINDS = ("measure-text", "ink-prediction", "check", "outline-moments")
 STATUSES = ("violation", "pass", "abstain")
 EXPECTED_FIELDS = {
     "measure-text": {"glyphs", "advance", "ink", "control"},
     "ink-prediction": {"ink"},
     "check": {"findings", "rule_types"},
+    "outline-moments": {"area", "centroid", "covariance"},
 }
 
 

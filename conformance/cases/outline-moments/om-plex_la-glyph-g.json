@@ -1,0 +1,82 @@
+{
+  "id": "om-plex_la-glyph-g",
+  "kind": "outline-moments",
+  "scripts": ["Latn"],
+  "source": "conformance/fonts/IBMPlexSans-Regular.otf#U+0067",
+  "input": {
+    "path": [
+      ["M", 520, -57],
+      ["C", 520, 28, 465, 80, 337, 80],
+      ["L", 227, 80],
+      ["C", 180, 80, 148, 88, 148, 119],
+      ["C", 148, 151, 182, 168, 216, 177],
+      ["C", 231, 174, 249, 172, 266, 172],
+      ["C", 384, 172, 461, 245, 461, 350],
+      ["C", 461, 405, 439, 451, 402, 483],
+      ["L", 402, 516],
+      ["L", 500, 516],
+      ["L", 500, 586],
+      ["L", 423, 586],
+      ["C", 380, 586, 363, 557, 363, 517],
+      ["L", 363, 508],
+      ["C", 335, 521, 302, 528, 265, 528],
+      ["C", 148, 528, 71, 455, 71, 350],
+      ["C", 71, 278, 107, 221, 168, 192],
+      ["L", 168, 188],
+      ["C", 116, 175, 79, 150, 79, 98],
+      ["C", 79, 63, 96, 40, 125, 26],
+      ["L", 125, 15],
+      ["C", 74, 1, 43, -29, 43, -85],
+      ["C", 43, -166, 109, -212, 270, -212],
+      ["C", 436, -212, 520, -163, 520, -57],
+      ["Z"],
+      ["M", 445, -63],
+      ["C", 445, -119, 393, -147, 304, -147],
+      ["L", 230, -147],
+      ["C", 149, -147, 118, -110, 118, -65],
+      ["C", 118, -33, 133, -10, 166, 5],
+      ["L", 338, 5],
+      ["C", 418, 5, 445, -22, 445, -63],
+      ["Z"],
+      ["M", 266, 236],
+      ["C", 198, 236, 155, 268, 155, 336],
+      ["L", 155, 364],
+      ["C", 155, 432, 198, 464, 266, 464],
+      ["C", 334, 464, 377, 432, 377, 364],
+      ["L", 377, 336],
+      ["C", 377, 268, 334, 236, 266, 236],
+      ["Z"]
+    ],
+    "units_per_em": 1000
+  },
+  "expected": {
+    "area": 0.16040600000000005,
+    "centroid": [0.27759161306013375, 0.16104709428545305],
+    "covariance": [0.01762422489598292, 0.055787535943532335, 0.0024767508801413953]
+  },
+  "tolerance": {
+    "area": {
+      "value": 1e-09,
+      "unit": "em2",
+      "reason": "the signed area, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    },
+    "centroid": {
+      "value": 1e-09,
+      "unit": "em",
+      "reason": "the centre of mass, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    },
+    "covariance": {
+      "value": 1e-09,
+      "unit": "em2",
+      "reason": "the second central moments divided by the area, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    }
+  },
+  "annotations": {
+    "text": "g",
+    "font": "conformance/fonts/IBMPlexSans-Regular.otf",
+    "glyph_ids": [8],
+    "derivation": "shaped with HarfBuzz (uharfbuzz); outlines recorded with fontTools DecomposingRecordingPen and moved to each glyph's pen position (advance plus offset); TrueType implied on-curve points made explicit by fontTools BasePen",
+    "ink_box_em": [0.043, -0.212, 0.52, 0.586],
+    "centroid_minus_ink_box_center_em": [-0.003908386939866226, -0.025952905714546948]
+  }
+}

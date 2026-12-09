@@ -1,0 +1,41 @@
+{
+  "id": "om-synthetic-right-triangle",
+  "kind": "outline-moments",
+  "scripts": ["Zyyy"],
+  "source": "conformance/generate.py#SYNTHETIC",
+  "input": {
+    "path": [
+      ["M", 0, 0],
+      ["L", 600, 0],
+      ["L", 0, 300],
+      ["Z"]
+    ],
+    "units_per_em": 1000
+  },
+  "expected": {
+    "area": 0.09,
+    "centroid": [0.2, 0.1],
+    "covariance": [0.02, 0.005, -0.005]
+  },
+  "tolerance": {
+    "area": {
+      "value": 1e-09,
+      "unit": "em2",
+      "reason": "the signed area, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    },
+    "centroid": {
+      "value": 1e-09,
+      "unit": "em",
+      "reason": "the centre of mass, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    },
+    "covariance": {
+      "value": 1e-09,
+      "unit": "em2",
+      "reason": "the second central moments divided by the area, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    }
+  },
+  "annotations": {
+    "description": "a right triangle with legs b = 600 and h = 300: A = bh/2, centroid (b/3, h/3), xx = b²/18, yy = h²/18, xy = -bh/36",
+    "closed_form": true
+  }
+}
