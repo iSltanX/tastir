@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>قراءة · Qira'a — إطلاق المنتج</title>
+<style>
+@font-face { font-family: "Plex Arabic"; src: url("../../conformance/fonts/IBMPlexSansArabic-Regular.otf") format("opentype"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Plex Latin"; src: url("../../conformance/fonts/IBMPlexSans-Regular.otf") format("opentype"); font-weight: 400; font-style: normal; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: "Noto Arabic Title"; src: url("../../conformance/fonts/NotoSansArabic.ttf") format("truetype"); font-weight: 100 900; font-style: normal; }
+
+:root {
+  /* type scale (px) */
+  --t-display: 96;  --t-h1: 64; --t-h2: 40; --t-h3: 28; --t-body: 22; --t-small: 18; --t-caption: 16;
+  /* spacing scale: 8px base */
+  --s-1: 8px; --s-2: 16px; --s-3: 24px; --s-4: 32px; --s-5: 48px; --s-6: 64px;
+  /* grid */
+  --margin: 64px; --gutter: 24px;
+  /* color */
+  --ink: #12202f; --ink-2: #1c3247; --paper: #f6f1e7; --card: #ffffff;
+  --amber: #e8a33d; --teal: #1f7a74; --text: #12202f; --muted: #4a5b6a; --on-dark: #f6f1e7; --on-dark-muted: #c3cdd6;
+  --line: #d9d0be;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Plex Arabic", "Plex Latin", sans-serif;
+  font-weight: 400; font-synthesis: none;
+  font-size: 22px; line-height: 1.7; color: var(--text);
+  letter-spacing: 0; background: var(--paper);
+}
+.latin, [lang="en"] { font-family: "Plex Latin", "Plex Arabic", sans-serif; direction: ltr; unicode-bidi: isolate; line-height: 1.35; }
+.num { font-family: "Plex Latin", sans-serif; direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+.slide {
+  position: relative; display: block;
+  width: 1280px; height: 720px; overflow: hidden;
+  padding: var(--s-6) var(--margin);
+}
+.grid {
+  display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter);
+  width: 1152px; height: 592px; align-content: start;
+}
+.slide-dark { background: var(--ink); color: var(--on-dark); }
+.slide-light { background: var(--paper); color: var(--text); }
+
+.brand { grid-column: 1 / span 6; font-size: 18px; line-height: 1.4; color: var(--amber); display: flex; align-items: center; gap: var(--s-2); }
+.slide-light .brand { color: var(--teal); }
+.folio { grid-column: 7 / span 6; text-align: left; font-size: 16px; line-height: 1.4; color: var(--on-dark-muted); font-family: "Plex Latin", sans-serif; direction: ltr; }
+.slide-light .folio { color: var(--muted); }
+.brand .latin { font-size: 18px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+/* ---------- titles ---------- */
+.slide-title { font-family: "Noto Arabic Title", "Plex Arabic", sans-serif; font-weight: 700; letter-spacing: 0; line-height: 1.4; }
+.slide-title.display { font-size: 96px; line-height: 1.3; }
+.slide-title.h1 { font-size: 56px; }
+.slide-title-en { font-family: "Plex Latin", sans-serif; font-weight: 400; direction: ltr; unicode-bidi: isolate; line-height: 1.3; }
+.sub { font-size: 28px; line-height: 1.6; color: var(--on-dark-muted); }
+.slide-light .sub { color: var(--muted); }
+
+/* ---------- slide 1 ---------- */
+.s1 .brand, .s1 .folio { margin-bottom: 0; }
+.s1 .hero { grid-column: 1 / span 9; grid-row: 2; margin-top: 64px; }
+.s1 .hero .slide-title-en { font-size: 40px; color: var(--amber); margin-top: var(--s-1); text-align: right; }
+.s1 .hero .sub { margin-top: var(--s-4); max-width: 760px; }
+.s1 .actions { grid-column: 1 / span 12; grid-row: 3; margin-top: var(--s-5); display: flex; gap: var(--s-3); }
+.s1 .rule { grid-column: 1 / span 12; grid-row: 4; height: 1px; background: rgba(246,241,231,.2); margin-top: 56px; }
+
+/* ---------- buttons ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 64px; padding: 0 var(--s-5); border-radius: 32px; font-size: 22px; line-height: 1; border: 2px solid transparent; }
+.btn-primary { background: var(--amber); color: var(--ink); }
+.btn-secondary { background: transparent; color: var(--on-dark); border-color: var(--on-dark); font-family: "Plex Latin", sans-serif; direction: ltr; }
+
+/* ---------- slide 2 ---------- */
+.s2 .head { grid-column: 1 / span 12; margin-top: var(--s-5); }
+.s2 .head .sub { margin-top: var(--s-1); font-size: 22px; }
+.cards { grid-column: 1 / span 12; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: var(--gutter); margin-top: var(--s-5); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: var(--s-4); min-height: 340px; }
+.card .num-tag { font-family: "Plex Latin", sans-serif; direction: ltr; font-size: 16px; color: var(--teal); line-height: 1.4; display: block; text-align: right; }
+.card-title { font-family: "Noto Arabic Title", "Plex Arabic", sans-serif; font-weight: 700; font-size: 32px; line-height: 1.5; margin-top: var(--s-2); }
+.card-title-en { font-family: "Plex Latin", sans-serif; direction: ltr; unicode-bidi: isolate; text-align: right; font-size: 20px; line-height: 1.4; color: var(--teal); margin-top: var(--s-1); }
+.card-body { font-size: 20px; line-height: 1.8; color: var(--muted); margin-top: var(--s-3); }
+.card-body span { display: block; }
+
+/* ---------- slide 3 ---------- */
+.s3 .head { grid-column: 1 / span 12; margin-top: var(--s-5); }
+.plans { grid-column: 1 / span 12; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: var(--gutter); margin-top: var(--s-5); align-items: stretch; }
+.plan { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: var(--s-4); min-height: 360px; }
+.plan-featured { background: var(--ink); color: var(--on-dark); border-color: var(--ink); }
+.plan-name { font-family: "Noto Arabic Title", "Plex Arabic", sans-serif; font-weight: 700; font-size: 28px; line-height: 1.5; }
+.plan-name-en { font-family: "Plex Latin", sans-serif; direction: ltr; unicode-bidi: isolate; text-align: right; font-size: 16px; line-height: 1.4; color: var(--teal); }
+.plan-featured .plan-name-en { color: var(--amber); }
+.price { margin-top: var(--s-3); font-family: "Plex Latin", sans-serif; direction: ltr; text-align: right; font-size: 64px; line-height: 1.1; }
+.price small { font-family: "Plex Arabic", sans-serif; font-size: 18px; color: var(--muted); }
+.plan-featured .price small { color: var(--on-dark-muted); }
+.plan ul { list-style: none; margin-top: var(--s-3); border-top: 1px solid var(--line); }
+.plan-featured ul { border-top-color: rgba(246,241,231,.25); }
+.plan li { font-size: 20px; line-height: 1.5; padding: var(--s-2) 0; border-bottom: 1px solid var(--line); }
+.plan-featured li { border-bottom-color: rgba(246,241,231,.25); }
+.plan li .num { font-size: 20px; }
+.plan .badge-top { position: absolute; top: -20px; inset-inline-start: var(--s-4); }
+
+/* ---------- badges ---------- */
+.badge { display: inline-flex; align-items: center; height: 40px; padding: 0 var(--s-3); border-radius: 20px; font-size: 18px; line-height: 1; background: var(--amber); color: var(--ink); }
+.badge-outline { background: transparent; color: var(--on-dark); border: 1.5px solid rgba(246,241,231,.55); height: 48px; padding: 0 var(--s-4); font-size: 20px; border-radius: 24px; }
+
+/* ---------- slide 4 ---------- */
+.s4 .quote-wrap { grid-column: 2 / span 10; margin-top: var(--s-5); text-align: center; }
+.quote { font-family: "Noto Arabic Title", "Plex Arabic", sans-serif; font-weight: 700; font-size: 112px; line-height: 1.9; color: var(--amber); letter-spacing: 0; padding-top: var(--s-2); }
+.quote-en { font-family: "Plex Latin", sans-serif; direction: ltr; unicode-bidi: isolate; font-size: 32px; line-height: 1.4; color: var(--on-dark); margin-top: var(--s-2); }
+.s4 .badges { grid-column: 2 / span 10; display: flex; justify-content: center; gap: var(--s-3); margin-top: var(--s-5); }
+.s4 .cta { grid-column: 2 / span 10; text-align: center; margin-top: var(--s-4); font-size: 20px; color: var(--on-dark-muted); }
+</style>
+</head>
+<body>
+
+<!-- ============ Slide 1 ============ -->
+<section class="slide slide-dark s1">
+  <div class="grid">
+    <div class="brand"><span class="dot"></span><span>قراءة</span><span class="latin">Qira'a</span></div>
+    <div class="folio">01 / 04</div>
+    <div class="hero">
+      <h1 class="slide-title display">قراءة</h1>
+      <div class="slide-title-en" lang="en">Qira'a — read more, every day</div>
+      <p class="sub">تطبيق يجمع مكتبتك وملاحظاتك وعادتك اليومية في مكان واحد، بإطلاق جديد هذا الربيع.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-primary">ابدأ الآن</a>
+      <a class="btn btn-secondary" lang="en">Learn more</a>
+    </div>
+    <div class="rule"></div>
+  </div>
+</section>
+
+<!-- ============ Slide 2 ============ -->
+<section class="slide slide-light s2">
+  <div class="grid">
+    <div class="brand"><span class="dot"></span><span>قراءة</span><span class="latin">Qira'a</span></div>
+    <div class="folio">02 / 04</div>
+    <div class="head">
+      <h2 class="slide-title h1">ثلاث مزايا تغيّر عادتك</h2>
+      <p class="sub">كل ما تحتاجه لتقرأ أكثر وتتذكّر أكثر.</p>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <span class="num-tag">01</span>
+        <h3 class="card-title">مكتبة ذكية</h3>
+        <div class="card-title-en" lang="en">Smart library</div>
+        <p class="card-body"><span>ترتّب كتبك تلقائيًا بحسب موضوعها.</span><span>وتقترح عليك التالي بما يناسب ذوقك.</span></p>
+      </article>
+      <article class="card">
+        <span class="num-tag">02</span>
+        <h3 class="card-title">تظليل وملاحظات</h3>
+        <div class="card-title-en" lang="en">Highlights &amp; notes</div>
+        <p class="card-body"><span>دوّن فكرتك على الهامش بلمسة واحدة.</span><span>وارجع إليها مجمّعةً في أي وقت.</span></p>
+      </article>
+      <article class="card">
+        <span class="num-tag">03</span>
+        <h3 class="card-title">وِرد يومي</h3>
+        <div class="card-title-en" lang="en">Daily streak</div>
+        <p class="card-body"><span>حدّد هدفك اليومي ودع التذكير يرافقك.</span><span>وشاهد تقدّمك يكبر أسبوعًا بعد أسبوع.</span></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Slide 3 ============ -->
+<section class="slide slide-light s3">
+  <div class="grid">
+    <div class="brand"><span class="dot"></span><span>قراءة</span><span class="latin">Qira'a</span></div>
+    <div class="folio">03 / 04</div>
+    <div class="head">
+      <h2 class="slide-title h1">خطط تناسب كل قارئ</h2>
+    </div>
+    <div class="plans">
+      <article class="plan">
+        <div class="plan-name">مجانية</div>
+        <div class="plan-name-en" lang="en">Free</div>
+        <div class="price">$0<small> / شهريًا</small></div>
+        <ul>
+          <li><span class="num">50</span> كتابًا في المكتبة</li>
+          <li>تظليل أساسي</li>
+        </ul>
+      </article>
+      <article class="plan plan-featured">
+        <span class="badge badge-top">الأكثر طلبًا</span>
+        <div class="plan-name">قارئ</div>
+        <div class="plan-name-en" lang="en">Reader</div>
+        <div class="price">$4.99<small> / شهريًا</small></div>
+        <ul>
+          <li>مكتبة غير محدودة</li>
+          <li>ملاحظات ووِرد يومي</li>
+        </ul>
+      </article>
+      <article class="plan">
+        <div class="plan-name">عائلية</div>
+        <div class="plan-name-en" lang="en">Family</div>
+        <div class="price">$9.99<small> / شهريًا</small></div>
+        <ul>
+          <li>حتى <span class="num">6</span> حسابات</li>
+          <li>مكتبة مشتركة</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Slide 4 ============ -->
+<section class="slide slide-dark s4">
+  <div class="grid">
+    <div class="brand"><span class="dot"></span><span>قراءة</span><span class="latin">Qira'a</span></div>
+    <div class="folio">04 / 04</div>
+    <div class="quote-wrap">
+      <p class="quote">اقْرَأْ وَارْتَقِ</p>
+      <p class="quote-en" lang="en">Read, and rise.</p>
+    </div>
+    <div class="badges">
+      <span class="badge badge-outline">متاح على iOS وAndroid</span>
+      <span class="badge badge-outline">تجربة مجانية</span>
+      <span class="badge badge-outline">يعمل دون اتصال</span>
+    </div>
+    <p class="cta">حمّل «قراءة» اليوم وابدأ كتابك التالي.</p>
+  </div>
+</section>
+
+</body>
+</html>
