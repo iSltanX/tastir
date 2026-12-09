@@ -1,0 +1,125 @@
+{
+  "id": "mt-x008-amiri",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x008",
+  "input": {
+    "font": "conformance/fonts/Amiri-Regular.ttf",
+    "text": "حرف 😀 خارج"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        393,
+        9,
+        1355,
+        0,
+        0,
+        0
+      ],
+      [
+        398,
+        8,
+        819,
+        0,
+        0,
+        0
+      ],
+      [
+        1962,
+        7,
+        470,
+        0,
+        0,
+        0
+      ],
+      [
+        4316,
+        6,
+        1242,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        5,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        748,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        3,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        414,
+        2,
+        2015,
+        0,
+        0,
+        0
+      ],
+      [
+        3956,
+        1,
+        613,
+        0,
+        0,
+        0
+      ],
+      [
+        3927,
+        0,
+        1187,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 9649,
+    "ink": [
+      129.0690607734807,
+      -1054.3266129032259,
+      9519.78125,
+      1487.5825242718447
+    ],
+    "control": [
+      59,
+      -1096,
+      9524,
+      1511
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "an astral character (U+1F600) between Arabic words: clusters count code points",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

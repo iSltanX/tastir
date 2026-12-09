@@ -1,0 +1,229 @@
+{
+  "id": "mt-x007-amiri",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x007",
+  "input": {
+    "font": "conformance/fonts/Amiri-Regular.ttf",
+    "text": "مَعَهُمْ جِيَمٌ يُعِينُ"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        428,
+        21,
+        0,
+        0,
+        -44,
+        0
+      ],
+      [
+        3917,
+        21,
+        1112,
+        0,
+        0,
+        0
+      ],
+      [
+        3889,
+        20,
+        447,
+        0,
+        0,
+        0
+      ],
+      [
+        429,
+        18,
+        0,
+        0,
+        -234,
+        0
+      ],
+      [
+        1991,
+        18,
+        750,
+        0,
+        0,
+        0
+      ],
+      [
+        428,
+        16,
+        0,
+        0,
+        -450,
+        0
+      ],
+      [
+        2024,
+        16,
+        390,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        15,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        425,
+        13,
+        0,
+        0,
+        -310,
+        0
+      ],
+      [
+        2590,
+        13,
+        457,
+        0,
+        0,
+        0
+      ],
+      [
+        427,
+        11,
+        0,
+        0,
+        -256,
+        0
+      ],
+      [
+        2562,
+        11,
+        692,
+        0,
+        0,
+        0
+      ],
+      [
+        429,
+        9,
+        0,
+        0,
+        76,
+        0
+      ],
+      [
+        2164,
+        9,
+        1343,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        8,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        431,
+        6,
+        0,
+        0,
+        102,
+        0
+      ],
+      [
+        2275,
+        6,
+        1070,
+        0,
+        0,
+        0
+      ],
+      [
+        428,
+        4,
+        0,
+        0,
+        -170,
+        0
+      ],
+      [
+        2200,
+        4,
+        800,
+        0,
+        0,
+        0
+      ],
+      [
+        427,
+        2,
+        0,
+        0,
+        -206,
+        0
+      ],
+      [
+        1991,
+        2,
+        750,
+        0,
+        0,
+        0
+      ],
+      [
+        427,
+        0,
+        0,
+        0,
+        -156,
+        0
+      ],
+      [
+        2278,
+        0,
+        797,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 9808,
+    "ink": [
+      109.8682634730539,
+      -1295.142857142857,
+      9678.75,
+      2490.5040650406504
+    ],
+    "control": [
+      89,
+      -1297,
+      9681,
+      2524
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "deep descenders (meem, ain, jeem, yeh) with marks",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

@@ -1,0 +1,261 @@
+{
+  "id": "mt-x025-source_sans",
+  "kind": "measure-text",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/corpus/typeset.json#x025",
+  "input": {
+    "font": "conformance/fonts/SourceSansPro-Regular.ttf",
+    "text": "The 2nd edition, 1984–2024."
+  },
+  "expected": {
+    "glyphs": [
+      [
+        21,
+        0,
+        536,
+        0,
+        0,
+        0
+      ],
+      [
+        35,
+        1,
+        544,
+        0,
+        0,
+        0
+      ],
+      [
+        32,
+        2,
+        496,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        3,
+        200,
+        0,
+        0,
+        0
+      ],
+      [
+        1205,
+        4,
+        497,
+        0,
+        0,
+        0
+      ],
+      [
+        41,
+        5,
+        547,
+        0,
+        0,
+        0
+      ],
+      [
+        31,
+        6,
+        555,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        7,
+        200,
+        0,
+        0,
+        0
+      ],
+      [
+        32,
+        8,
+        496,
+        0,
+        0,
+        0
+      ],
+      [
+        31,
+        9,
+        555,
+        0,
+        0,
+        0
+      ],
+      [
+        36,
+        10,
+        247,
+        0,
+        0,
+        0
+      ],
+      [
+        47,
+        11,
+        339,
+        0,
+        0,
+        0
+      ],
+      [
+        36,
+        12,
+        247,
+        0,
+        0,
+        0
+      ],
+      [
+        42,
+        13,
+        542,
+        0,
+        0,
+        0
+      ],
+      [
+        41,
+        14,
+        547,
+        0,
+        0,
+        0
+      ],
+      [
+        1258,
+        15,
+        250,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        16,
+        200,
+        0,
+        0,
+        0
+      ],
+      [
+        1204,
+        17,
+        497,
+        0,
+        0,
+        0
+      ],
+      [
+        1212,
+        18,
+        497,
+        0,
+        0,
+        0
+      ],
+      [
+        1211,
+        19,
+        497,
+        0,
+        0,
+        0
+      ],
+      [
+        1207,
+        20,
+        497,
+        0,
+        0,
+        0
+      ],
+      [
+        1280,
+        21,
+        480,
+        0,
+        0,
+        0
+      ],
+      [
+        1205,
+        22,
+        497,
+        0,
+        0,
+        0
+      ],
+      [
+        1203,
+        23,
+        497,
+        0,
+        0,
+        0
+      ],
+      [
+        1205,
+        24,
+        497,
+        0,
+        0,
+        0
+      ],
+      [
+        1207,
+        25,
+        497,
+        0,
+        0,
+        0
+      ],
+      [
+        1257,
+        26,
+        250,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 11704,
+    "ink": [
+      28,
+      -170,
+      11639,
+      712
+    ],
+    "control": [
+      28,
+      -170,
+      11639,
+      712
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "digits and en dash",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

@@ -1,0 +1,117 @@
+//! The Lutea core as a wasm32 module, with a raw memory ABI and no wasm-bindgen, as in D1.
+//!
+//! The host (`tools/conformance-wasm.mjs` for the conformance suite) writes bytes into the
+//! module's memory and reads the answer back:
+//!
+//! ```text
+//! alloc(len) -> ptr                    reserve len bytes the host then fills
+//! dealloc(ptr, len)                    give them back
+//! add_font(path_ptr, path_len, data_ptr, data_len)
+//!                                      register the bytes of the font a case names by path
+//! handle(line_ptr, line_len) -> len    answer one protocol line; read len bytes at out_ptr()
+//! out_ptr() -> ptr                     the last answer (valid until the next handle call)
+//! ```
+//!
+//! The protocol itself is `lutea_conformance`, the same code the CLI runs natively; that is what
+//! makes a byte-for-byte comparison of native and wasm32 answers meaningful.
+
+use std::collections::HashMap;
+
+use lutea_conformance::FontSource;
+
+/// Fonts the host has handed over, by the path the cases use.
+#[derive(Default)]
+pub struct HostFonts(pub HashMap<String, Vec<u8>>);
+
+impl FontSource for HostFonts {
+    fn font_bytes(&mut self, path: &str) -> Result<Vec<u8>, String> {
+        self.0
+            .get(path)
+            .cloned()
+            .ok_or_else(|| format!("font `{path}` was not provided by the host (add_font)"))
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+#[allow(unsafe_code)]
+// Why `unsafe` is allowed here, and only here: without wasm-bindgen, a wasm32 module exchanges data
+// with its host through its linear memory. The exports must keep their names (`no_mangle`, an
+// unsafe attribute in edition 2024), and the module must turn the host's (pointer, length) pairs
+// back into slices (`slice::from_raw_parts`). Each pointer comes from `alloc` below, and the host
+// writes exactly `len` bytes there before the call, so the slices are valid for their length.
+mod abi {
+    use std::cell::RefCell;
+
+    use lutea_conformance::Implementation;
+
+    use super::HostFonts;
+
+    thread_local! {
+        static IMP: RefCell<Implementation<HostFonts>> =
+            RefCell::new(Implementation::new(HostFonts::default()));
+        static OUT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
+    }
+
+    /// Reserve `len` bytes for the host to fill.
+    #[unsafe(no_mangle)]
+    pub extern "C" fn alloc(len: usize) -> *mut u8 {
+        // A boxed slice has exactly `len` bytes, so `dealloc` can rebuild the same layout.
+        Box::into_raw(vec![0u8; len].into_boxed_slice()).cast::<u8>()
+    }
+
+    /// Give back bytes from `alloc`.
+    ///
+    /// # Safety
+    /// `ptr` and `len` must come from one `alloc(len)` call, not freed yet.
+    #[unsafe(no_mangle)]
+    pub unsafe extern "C" fn dealloc(ptr: *mut u8, len: usize) {
+        drop(unsafe { Box::from_raw(std::ptr::slice_from_raw_parts_mut(ptr, len)) });
+    }
+
+    unsafe fn bytes<'a>(ptr: *const u8, len: usize) -> &'a [u8] {
+        if len == 0 {
+            return &[];
+        }
+        unsafe { std::slice::from_raw_parts(ptr, len) }
+    }
+
+    /// Register the bytes of a font under the path the cases use.
+    ///
+    /// # Safety
+    /// Both (pointer, length) pairs must point to bytes the host wrote into memory from `alloc`.
+    #[unsafe(no_mangle)]
+    pub unsafe extern "C" fn add_font(
+        path_ptr: *const u8,
+        path_len: usize,
+        data_ptr: *const u8,
+        data_len: usize,
+    ) {
+        let path = String::from_utf8_lossy(unsafe { bytes(path_ptr, path_len) }).into_owned();
+        let data = unsafe { bytes(data_ptr, data_len) }.to_vec();
+        IMP.with(|imp| {
+            let mut imp = imp.borrow_mut();
+            imp.forget_font(&path);
+            imp.source_mut().0.insert(path, data);
+        });
+    }
+
+    /// Answer one protocol line; returns the length of the answer, read at `out_ptr()`.
+    ///
+    /// # Safety
+    /// The pair must point to `line_len` bytes the host wrote into memory from `alloc`.
+    #[unsafe(no_mangle)]
+    pub unsafe extern "C" fn handle(line_ptr: *const u8, line_len: usize) -> usize {
+        let line = String::from_utf8_lossy(unsafe { bytes(line_ptr, line_len) }).into_owned();
+        let answer = IMP.with(|imp| imp.borrow_mut().handle_line(&line));
+        OUT.with(|o| {
+            *o.borrow_mut() = answer.into_bytes();
+            o.borrow().len()
+        })
+    }
+
+    /// The last answer.
+    #[unsafe(no_mangle)]
+    pub extern "C" fn out_ptr() -> *const u8 {
+        OUT.with(|o| o.borrow().as_ptr())
+    }
+}

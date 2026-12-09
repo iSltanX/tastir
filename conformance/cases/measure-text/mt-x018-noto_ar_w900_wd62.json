@@ -1,0 +1,225 @@
+{
+  "id": "mt-x018-noto_ar_w900_wd62",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x018",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "پاکستان زندہ باد",
+    "variations": {
+      "wght": 900,
+      "wdth": 62.5
+    }
+  },
+  "expected": {
+    "glyphs": [
+      [
+        28,
+        15,
+        468,
+        0,
+        0,
+        0
+      ],
+      [
+        9,
+        14,
+        294,
+        0,
+        0,
+        0
+      ],
+      [
+        316,
+        13,
+        0,
+        0,
+        2,
+        -5
+      ],
+      [
+        19,
+        13,
+        285,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        12,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        88,
+        11,
+        459,
+        0,
+        0,
+        0
+      ],
+      [
+        29,
+        10,
+        499,
+        0,
+        0,
+        0
+      ],
+      [
+        282,
+        9,
+        0,
+        0,
+        6,
+        68
+      ],
+      [
+        19,
+        9,
+        285,
+        0,
+        0,
+        0
+      ],
+      [
+        282,
+        8,
+        0,
+        0,
+        9,
+        -22
+      ],
+      [
+        30,
+        8,
+        334,
+        0,
+        -30,
+        0
+      ],
+      [
+        3,
+        7,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        282,
+        6,
+        0,
+        0,
+        221,
+        -57
+      ],
+      [
+        80,
+        6,
+        657,
+        0,
+        0,
+        0
+      ],
+      [
+        9,
+        5,
+        294,
+        0,
+        0,
+        0
+      ],
+      [
+        287,
+        4,
+        0,
+        0,
+        40,
+        -33
+      ],
+      [
+        18,
+        4,
+        405,
+        0,
+        0,
+        0
+      ],
+      [
+        36,
+        3,
+        950,
+        0,
+        0,
+        0
+      ],
+      [
+        61,
+        2,
+        406,
+        0,
+        0,
+        0
+      ],
+      [
+        9,
+        1,
+        294,
+        0,
+        0,
+        0
+      ],
+      [
+        323,
+        0,
+        0,
+        0,
+        10,
+        -5
+      ],
+      [
+        21,
+        0,
+        369,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 6519,
+    "ink": [
+      25,
+      -395.0,
+      6484,
+      766.0
+    ],
+    "control": [
+      25,
+      -395.0,
+      6484.0,
+      766.0
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    },
+    "control": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    }
+  },
+  "annotations": {
+    "note": "Urdu phrase",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

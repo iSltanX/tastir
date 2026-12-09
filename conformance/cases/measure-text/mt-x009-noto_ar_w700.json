@@ -1,0 +1,248 @@
+{
+  "id": "mt-x009-noto_ar_w700",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x009",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "گُلِ پَژمُرده در کوچه",
+    "variations": {
+      "wght": 700
+    }
+  },
+  "expected": {
+    "glyphs": [
+      [
+        85,
+        20,
+        556,
+        0,
+        0,
+        0
+      ],
+      [
+        323,
+        19,
+        0,
+        0,
+        154,
+        1
+      ],
+      [
+        27,
+        19,
+        629,
+        0,
+        0,
+        0
+      ],
+      [
+        100,
+        18,
+        524,
+        0,
+        0,
+        0
+      ],
+      [
+        61,
+        17,
+        454,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        16,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        30,
+        15,
+        409,
+        0,
+        0,
+        0
+      ],
+      [
+        28,
+        14,
+        517,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        13,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        92,
+        12,
+        471,
+        0,
+        0,
+        0
+      ],
+      [
+        28,
+        11,
+        517,
+        0,
+        0,
+        0
+      ],
+      [
+        31,
+        10,
+        420,
+        0,
+        -30,
+        0
+      ],
+      [
+        371,
+        8,
+        0,
+        0,
+        158,
+        -41
+      ],
+      [
+        79,
+        8,
+        582,
+        0,
+        0,
+        0
+      ],
+      [
+        292,
+        7,
+        0,
+        0,
+        37,
+        -59
+      ],
+      [
+        31,
+        7,
+        410,
+        0,
+        -40,
+        0
+      ],
+      [
+        370,
+        5,
+        0,
+        0,
+        21,
+        6
+      ],
+      [
+        323,
+        5,
+        0,
+        0,
+        9,
+        1
+      ],
+      [
+        21,
+        5,
+        359,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        4,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        426,
+        2,
+        0,
+        0,
+        196,
+        -231
+      ],
+      [
+        69,
+        2,
+        791,
+        0,
+        0,
+        0
+      ],
+      [
+        371,
+        0,
+        0,
+        0,
+        -99,
+        317
+      ],
+      [
+        304,
+        0,
+        0,
+        0,
+        -18,
+        0
+      ],
+      [
+        61,
+        0,
+        454,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 7873,
+    "ink": [
+      27.001251956181534,
+      -413.9996870109545,
+      7881.004851330204,
+      1163.0018779342722
+    ],
+    "control": [
+      27.001251956181534,
+      -413.9996870109545,
+      7881.004851330204,
+      1163.0018779342722
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    },
+    "control": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    }
+  },
+  "annotations": {
+    "note": "Persian gaf, peh, jeh, keheh",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

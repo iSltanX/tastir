@@ -9,9 +9,16 @@ import json
 import sys
 
 from .check import Unsupported, check
-from .text import measure_text, predict_ink
+from .text import glyph_bounds, mark_split, measure_text, predict_ink, script_ink
 
-HANDLERS = {"measure-text": measure_text, "ink-prediction": predict_ink, "check": check}
+HANDLERS = {
+    "measure-text": measure_text,
+    "ink-prediction": predict_ink,
+    "glyph-bounds": glyph_bounds,
+    "mark-split": mark_split,
+    "script-ink": script_ink,
+    "check": check,
+}
 
 
 def handle(request):

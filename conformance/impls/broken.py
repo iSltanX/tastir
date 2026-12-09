@@ -1,8 +1,9 @@
 """A deliberately wrong implementation, to prove the runner rejects what it should.
 
-It is the oracle with two injected mistakes: `measure-text` returns the control box as the ink box, and
-every `check` result has its first status flipped (pass <-> violation). `ink-prediction` is left correct,
-so a partial failure is visible too.
+It is the oracle with three injected mistakes: `measure-text` and `glyph-bounds` return the control box
+as the ink box (the confusion ADR-0005 forbids; every `glyph-bounds` case is a glyph where the two
+differ), and every `check` result has its first status flipped (pass <-> violation). `ink-prediction`,
+`mark-split` and `script-ink` are left correct, so a partial failure is visible too.
 
     python3 conformance/run.py --impl "python3 -I conformance/impls/broken.py"
 """
@@ -20,6 +21,12 @@ def broken_measure_text(inp):
     return out
 
 
+def broken_glyph_bounds(inp):
+    out = oracle.glyph_bounds(inp)
+    out["ink"] = out["control"]
+    return out
+
+
 def broken_check(inp):
     out = oracle.check(inp)
     if out["findings"]:
@@ -29,6 +36,7 @@ def broken_check(inp):
 
 
 oracle.HANDLERS["measure-text"] = broken_measure_text
+oracle.HANDLERS["glyph-bounds"] = broken_glyph_bounds
 oracle.HANDLERS["check"] = broken_check
 
 if __name__ == "__main__":

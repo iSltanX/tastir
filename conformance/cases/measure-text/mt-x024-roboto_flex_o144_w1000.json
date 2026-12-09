@@ -1,0 +1,161 @@
+{
+  "id": "mt-x024-roboto_flex_o144_w1000",
+  "kind": "measure-text",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/corpus/typeset.json#x024",
+  "input": {
+    "font": "conformance/fonts/RobotoFlex.subset.ttf",
+    "text": "q́ ẍ w̧ ŋ̃ b̤",
+    "variations": {
+      "opsz": 144,
+      "wght": 1000
+    }
+  },
+  "expected": {
+    "glyphs": [
+      [
+        82,
+        0,
+        1341,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        908,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        2,
+        612,
+        0,
+        0,
+        0
+      ],
+      [
+        89,
+        3,
+        1259,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        3,
+        908,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        5,
+        612,
+        0,
+        0,
+        0
+      ],
+      [
+        88,
+        6,
+        2028,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        6,
+        908,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        8,
+        612,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        9,
+        908,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        9,
+        908,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        11,
+        612,
+        0,
+        0,
+        0
+      ],
+      [
+        67,
+        12,
+        1340,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        12,
+        908,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 13864,
+    "ink": [
+      20,
+      -418,
+      12936,
+      1456
+    ],
+    "control": [
+      20,
+      -418,
+      12936,
+      1456
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    },
+    "control": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    }
+  },
+  "annotations": {
+    "note": "combining marks with no precomposed form (q U+0301, x U+0308, w U+0327, eng U+0303, b U+0324)",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

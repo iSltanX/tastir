@@ -32,8 +32,11 @@ jobs:
           python-version: "3.12"
       - name: Install the oracle's pinned dependencies
         run: pip install -r oracle/requirements.txt
-      - name: Install the pinned Rust toolchain (for `lutea validate`)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install the pinned Rust toolchain (validate, the Rust implementation, native and wasm32)
         run: rustup show active-toolchain || rustup toolchain install
-      - name: Conformance gate (validate documents, oracle passes, broken implementation rejected)
+      - name: Conformance gate (documents, oracle, Rust native and wasm32 byte-identical, broken implementation rejected)
         shell: bash
         run: bash scripts/conformance.sh

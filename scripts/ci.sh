@@ -18,6 +18,10 @@ cargo test --workspace --locked
 step "core builds for wasm32 (proves it does no I/O)"
 cargo build -p lutea-core --target wasm32-unknown-unknown --release --locked
 
+step "the wasm32 module builds, and its ABI (compiled only for wasm32) passes clippy"
+cargo build -p lutea-wasm --target wasm32-unknown-unknown --release --locked
+cargo clippy -p lutea-wasm --target wasm32-unknown-unknown --locked -- -D warnings
+
 step "schemas are generated from the types"
 cargo run -q -p lutea-cli --locked -- schema --check schemas
 

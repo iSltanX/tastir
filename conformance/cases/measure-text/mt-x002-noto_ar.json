@@ -1,0 +1,189 @@
+{
+  "id": "mt-x002-noto_ar",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x002",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "لِلَّهِ الْأَمْرُ"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        371,
+        15,
+        0,
+        0,
+        -12,
+        -107
+      ],
+      [
+        31,
+        15,
+        396,
+        0,
+        0,
+        0
+      ],
+      [
+        378,
+        13,
+        0,
+        0,
+        177,
+        -100
+      ],
+      [
+        79,
+        13,
+        525,
+        0,
+        0,
+        0
+      ],
+      [
+        370,
+        11,
+        0,
+        0,
+        -50,
+        326
+      ],
+      [
+        297,
+        11,
+        0,
+        0,
+        -6,
+        50
+      ],
+      [
+        10,
+        11,
+        363,
+        0,
+        0,
+        0
+      ],
+      [
+        378,
+        9,
+        0,
+        0,
+        -79,
+        256
+      ],
+      [
+        73,
+        9,
+        219,
+        0,
+        0,
+        0
+      ],
+      [
+        8,
+        8,
+        238,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        7,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        426,
+        5,
+        0,
+        0,
+        111,
+        0
+      ],
+      [
+        85,
+        5,
+        486,
+        0,
+        0,
+        0
+      ],
+      [
+        370,
+        2,
+        0,
+        0,
+        -35,
+        456
+      ],
+      [
+        367,
+        2,
+        0,
+        0,
+        -27,
+        256
+      ],
+      [
+        70,
+        2,
+        300,
+        0,
+        0,
+        0
+      ],
+      [
+        426,
+        0,
+        0,
+        0,
+        -12,
+        0
+      ],
+      [
+        72,
+        0,
+        260,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 3047,
+    "ink": [
+      -25,
+      -232,
+      3039,
+      1180
+    ],
+    "control": [
+      -25,
+      -232,
+      3039,
+      1180
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "shadda with superscript vowel over lam, the Allah ligature context",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

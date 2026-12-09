@@ -1,0 +1,189 @@
+{
+  "id": "mt-x004-amiri",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x004",
+  "input": {
+    "font": "conformance/fonts/Amiri-Regular.ttf",
+    "text": "ظِلٌّ ضَلَّ غُصْنٌ"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        425,
+        16,
+        0,
+        0,
+        170,
+        0
+      ],
+      [
+        2283,
+        16,
+        1260,
+        0,
+        0,
+        0
+      ],
+      [
+        431,
+        14,
+        0,
+        0,
+        368,
+        0
+      ],
+      [
+        2326,
+        14,
+        1480,
+        0,
+        0,
+        0
+      ],
+      [
+        428,
+        12,
+        0,
+        0,
+        -170,
+        0
+      ],
+      [
+        1979,
+        12,
+        978,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        11,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        1877,
+        8,
+        0,
+        0,
+        583,
+        104
+      ],
+      [
+        430,
+        8,
+        0,
+        0,
+        173,
+        0
+      ],
+      [
+        2258,
+        8,
+        1320,
+        0,
+        0,
+        0
+      ],
+      [
+        427,
+        6,
+        0,
+        0,
+        74,
+        0
+      ],
+      [
+        2319,
+        6,
+        1430,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        5,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        5917,
+        2,
+        0,
+        0,
+        -17,
+        304
+      ],
+      [
+        430,
+        2,
+        0,
+        0,
+        173,
+        0
+      ],
+      [
+        2258,
+        2,
+        1320,
+        0,
+        0,
+        0
+      ],
+      [
+        429,
+        0,
+        0,
+        0,
+        -34,
+        0
+      ],
+      [
+        2363,
+        0,
+        1163,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 10151,
+    "ink": [
+      130.18032786885246,
+      -1020.7796610169491,
+      10021.545454545454,
+      2746.864253393665
+    ],
+    "control": [
+      121,
+      -1034,
+      10027,
+      2777
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "shadda with tanween kasr, dots and marks together",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

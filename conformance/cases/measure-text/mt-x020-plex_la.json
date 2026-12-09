@@ -1,0 +1,165 @@
+{
+  "id": "mt-x020-plex_la",
+  "kind": "measure-text",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/corpus/typeset.json#x020",
+  "input": {
+    "font": "conformance/fonts/IBMPlexSans-Regular.otf",
+    "text": "ÅÉÎÕÜ Ǻǻ Ḗḗ ẞ"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        369,
+        0,
+        641,
+        0,
+        0,
+        0
+      ],
+      [
+        392,
+        1,
+        583,
+        0,
+        0,
+        0
+      ],
+      [
+        418,
+        2,
+        400,
+        0,
+        0,
+        0
+      ],
+      [
+        453,
+        3,
+        708,
+        0,
+        0,
+        0
+      ],
+      [
+        483,
+        4,
+        678,
+        0,
+        0,
+        0
+      ],
+      [
+        905,
+        5,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        370,
+        6,
+        644,
+        0,
+        0,
+        0
+      ],
+      [
+        188,
+        7,
+        534,
+        0,
+        0,
+        0
+      ],
+      [
+        905,
+        8,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        401,
+        9,
+        583,
+        0,
+        0,
+        0
+      ],
+      [
+        849,
+        9,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        241,
+        10,
+        549,
+        0,
+        0,
+        0
+      ],
+      [
+        849,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        905,
+        11,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        474,
+        12,
+        700,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 6728,
+    "ink": [
+      23,
+      -12,
+      6676,
+      1119
+    ],
+    "control": [
+      23,
+      -12,
+      6676,
+      1119
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "stacked accents over capitals (outside the Roboto Flex subset: .notdef)",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

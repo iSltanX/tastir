@@ -1,0 +1,125 @@
+{
+  "id": "mt-x008-plex_ar",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x008",
+  "input": {
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf",
+    "text": "حرف 😀 خارج"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        583,
+        9,
+        601,
+        0,
+        0,
+        0
+      ],
+      [
+        449,
+        8,
+        285,
+        0,
+        0,
+        0
+      ],
+      [
+        291,
+        7,
+        270,
+        0,
+        0,
+        0
+      ],
+      [
+        634,
+        6,
+        634,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        5,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        472,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        3,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        777,
+        2,
+        901,
+        0,
+        0,
+        0
+      ],
+      [
+        452,
+        1,
+        319,
+        0,
+        0,
+        0
+      ],
+      [
+        622,
+        0,
+        634,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 4588,
+    "ink": [
+      35,
+      -304,
+      4568,
+      780
+    ],
+    "control": [
+      35,
+      -304,
+      4568,
+      780
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "an astral character (U+1F600) between Arabic words: clusters count code points",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}
