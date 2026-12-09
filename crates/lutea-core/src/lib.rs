@@ -17,6 +17,10 @@
 //! and scripts), shaping (harfrust), analytic ink (skrifa outlines, kurbo extrema) with marks
 //! apart from bases, and measured metrics.
 //!
+//! Milestone M2 adds [`verify`] (the difference between the scenes before and after an edit, with
+//! its side effects) and [`repair`] (the repair request and the computation of an edit:
+//! projection, then sensitivity by trial rendering), ADR-0007.
+//!
 //! The crate does no I/O: it builds for `wasm32-unknown-unknown` in CI to prove it.
 
 pub mod common;
@@ -25,11 +29,13 @@ pub mod findings;
 pub mod geom;
 pub mod logical;
 pub mod measure;
+pub mod repair;
 pub mod scene;
 pub mod schema;
 pub mod text;
 pub mod typeset;
 pub mod validate;
+pub mod verify;
 
 use serde::de::DeserializeOwned;
 
