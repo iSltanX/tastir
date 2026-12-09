@@ -1,0 +1,7 @@
+# Lutea research environment (Python 3.12). Exact versions used by every Python experiment in research/.
+# Wheels for macOS arm64 / cp312 were verified against PyPI digests (see artifacts.lock.json).
+fonttools==4.69.1
+uharfbuzz==0.57.0
+pillow==13.0.0
+numpy==2.5.5
+scipy==1.18.1

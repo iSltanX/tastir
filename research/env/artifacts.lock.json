@@ -1,0 +1,118 @@
+{
+ "_purpose": "Third-party artifacts that were present in the research package (visual-geometry/tools/) and were NOT copied into the project because they are re-installable from their public registries with an identical digest (verified 2026-12-09). Re-fetch with research/env/setup.sh, which checks every sha256.",
+ "pypi_wheels": [
+  {
+   "file": "brotli-1.2.1-cp312-cp312-macosx_10_13_universal2.whl",
+   "sha256": "3975fb11f63e212b87a087e4a910187b522c6969a4989ca362d6f85f9dc36acd",
+   "registry": "https://pypi.org",
+   "verified": "sha256 identical to PyPI JSON API on 2026-12-09"
+  },
+  {
+   "file": "click-8.5.1-py3-none-any.whl",
+   "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+   "registry": "https://pypi.org",
+   "verified": "sha256 identical to PyPI JSON API on 2026-12-09"
+  },
+  {
+   "file": "colorlog-6.12.0-py3-none-any.whl",
+   "sha256": "30d392604e9110045a2c2aeefc27d7a017abbab63f3a8aee594eac0801df784e",
+   "registry": "https://pypi.org",
+   "verified": "sha256 identical to PyPI JSON API on 2026-12-09"
+  },
+  {
+   "file": "fonttools-4.69.1-cp312-cp312-macosx_10_13_universal2.whl",
+   "sha256": "42d8b7c35023553e4adeaab89266fbcf47871675bea53111c93c030e733c3160",
+   "registry": "https://pypi.org",
+   "verified": "sha256 identical to PyPI JSON API on 2026-12-09"
+  },
+  {
+   "file": "iniconfig-2.3.1-py3-none-any.whl",
+   "sha256": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+   "registry": "https://pypi.org",
+   "verified": "sha256 identical to PyPI JSON API on 2026-12-09"
+  },
+  {
+   "file": "packaging-26.4-py3-none-any.whl",
+   "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+   "registry": "https://pypi.org",
+   "verified": "sha256 identical to PyPI JSON API on 2026-12-09"
+  },
+  {
+   "file": "pillow-13.0.0-cp312-cp312-macosx_11_0_arm64.whl",
+   "sha256": "fc481f742ccda20e9ed760b8f978dff50f2a4e9bc253ac167fb0a05b0783ef52",
+   "registry": "https://pypi.org",
+   "verified": "sha256 identical to PyPI JSON API on 2026-12-09"
+  },
+  {
+   "file": "pluggy-1.7.0-py3-none-any.whl",
+   "sha256": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec",
+   "registry": "https://pypi.org",
+   "verified": "sha256 identical to PyPI JSON API on 2026-12-09"
+  },
+  {
+   "file": "pygments-2.21.0-py3-none-any.whl",
+   "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+   "registry": "https://pypi.org",
+   "verified": "sha256 identical to PyPI JSON API on 2026-12-09"
+  },
+  {
+   "file": "pytest-9.2.0-py3-none-any.whl",
+   "sha256": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588",
+   "registry": "https://pypi.org",
+   "verified": "sha256 identical to PyPI JSON API on 2026-12-09"
+  },
+  {
+   "file": "pyyaml-6.0.4-cp312-cp312-macosx_11_0_arm64.whl",
+   "sha256": "4d30c2f186612bd2f9f07c08a4c96721af59cfc8da3ec7cb27dfa2834e8bb019",
+   "registry": "https://pypi.org",
+   "verified": "sha256 identical to PyPI JSON API on 2026-12-09"
+  },
+  {
+   "file": "setuptools-84.2.1-py3-none-any.whl",
+   "sha256": "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2",
+   "registry": "https://pypi.org",
+   "verified": "sha256 identical to PyPI JSON API on 2026-12-09"
+  },
+  {
+   "file": "uharfbuzz-0.57.0-cp311-abi3-macosx_10_9_universal2.whl",
+   "sha256": "e3901acbed68995516ba272bb3ff3777adb07d832b328941da7915dd6cd145fd",
+   "registry": "https://pypi.org",
+   "verified": "sha256 identical to PyPI JSON API on 2026-12-09"
+  },
+  {
+   "file": "zopfli-0.4.3-cp310-abi3-macosx_10_9_universal2.whl",
+   "sha256": "88f4fbe429aad72bc206275d81fab11a097e0f951a5848d1f51083c37ea73073",
+   "registry": "https://pypi.org",
+   "verified": "sha256 identical to PyPI JSON API on 2026-12-09"
+  }
+ ],
+ "npm": [
+  {
+   "package": "@impeccable/cli-darwin-arm64",
+   "version": "0.1.35",
+   "original_file": "impeccable-cli-darwin-arm64-0.1.35.tgz",
+   "sha256": "08ef3eed006703fdebe08836ba32a185c8043c85ce115f3550dd6071114f1a47",
+   "npm_integrity": "sha512-jSCv3c5PtmibAE+wm8kDaiwannveK6NAo30jiaNsHjcIDphSsqM9QebyTxVLu+lCcoycjv25aOv+7Cj9X3Nnyg==",
+   "verified": "sha1 and sha512 identical to `npm view` dist on 2026-12-09"
+  }
+ ],
+ "github_releases": [
+  {
+   "name": "git-lfs",
+   "version": "3.7.1",
+   "original_file": "git-lfs.zip",
+   "asset": "git-lfs-darwin-arm64-v3.7.1.zip",
+   "url": "https://github.com/git-lfs/git-lfs/releases/download/v3.7.1/git-lfs-darwin-arm64-v3.7.1.zip",
+   "sha256": "76260fb34f4ee622ff0a66b857e5954aa49c7e343a92e57a1ec4a760618c94b2",
+   "verified": "identical to GitHub asset digest on 2026-12-09"
+  }
+ ],
+ "kept_in_archive_not_verifiable": [
+  {
+   "file": "visual-geometry/tools/galen-bin-2.4.4.zip",
+   "sha256": "b89ed0ccef4e5ea310563ab3220965f72d5fc182e89e6faadf44780f1c43b88d",
+   "url": "https://github.com/galenframework/galen/releases/download/galen-2.4.4/galen-bin-2.4.4.zip",
+   "reason": "GitHub publishes no digest for this 2019 asset; size matches (13614019) but content cannot be verified without download, so the local copy is kept"
+  }
+ ]
+}
