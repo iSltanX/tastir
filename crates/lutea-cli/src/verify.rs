@@ -4,42 +4,25 @@
 //!
 //! ```text
 //! lutea verify <before> <after> [--target <id>]... [--objectives <objectives.json>]
-//!              [--tolerance <css-px>] [--out report.json]
+//!              [--tolerance <css-px>] [--out report.json] [--max-bytes n|agent]
 //! ```
 //!
 //! `--objectives` reads a JSON array of objectives (`lutea_core::verify::Objective`). The report
 //! (`lutea.verify/0.1`) goes to `--out` or standard output, a one-line verdict to standard error.
+//! `--max-bytes` cuts what goes to standard output to a size budget, explicitly
+//! (`lutea_surface::budget`); a file written by `--out` is always whole.
 //! Exit 0 when the edit is accepted, 1 when it is rejected, 2 on a usage or input error.
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use lutea_core::Document;
-use lutea_core::common::{ElementId, Unit};
-use lutea_core::contract::Tolerance;
+use lutea_core::common::ElementId;
 use lutea_core::scene::Scene;
-use lutea_core::verify::{Objective, Verification, VerifyRequest};
+use lutea_core::verify::{Objective, Verification};
+use lutea_surface::budget;
 
-/// The default tolerance below which a geometry has not moved, in CSS px: 1/64.
-pub const LAYOUT_UNIT: f64 = 1.0 / 64.0;
-
-/// The default verification tolerance, with its reason.
-pub fn default_tolerance(value: Option<f64>) -> Tolerance {
-    match value {
-        Some(value) => Tolerance {
-            value,
-            unit: Unit::CssPx,
-            reason: "given on the command line".into(),
-        },
-        None => Tolerance {
-            value: LAYOUT_UNIT,
-            unit: Unit::CssPx,
-            reason: "one layout unit of Chromium (LayoutUnit, 1/64 CSS px): a smaller difference \
-                     is below the resolution of the layout itself, not a move"
-                .into(),
-        },
-    }
-}
+pub use lutea_surface::verify::{LAYOUT_UNIT, default_tolerance, summary};
 
 /// Read a scene document.
 pub fn read_scene(path: &Path) -> Result<Scene, String> {
@@ -54,40 +37,6 @@ pub fn read_scene(path: &Path) -> Result<Scene, String> {
     }
 }
 
-/// One line for a person: the verdict, its reasons and the objectives' trends.
-pub fn summary(v: &Verification) -> String {
-    let reasons: Vec<String> = v
-        .verdict
-        .reasons
-        .iter()
-        .map(|r| {
-            serde_json::to_value(r)
-                .ok()
-                .and_then(|j| j.as_str().map(str::to_owned))
-                .unwrap_or_default()
-        })
-        .collect();
-    format!(
-        "{}{}: {} element(s) changed, {} side effect(s); objectives improved {}, worsened {}, unchanged {}, unknown {}",
-        if v.verdict.accepted {
-            "accepted"
-        } else {
-            "rejected"
-        },
-        if reasons.is_empty() {
-            String::new()
-        } else {
-            format!(" ({})", reasons.join(", "))
-        },
-        v.changes.len(),
-        v.side_effects.len(),
-        v.trends.improved,
-        v.trends.worsened,
-        v.trends.unchanged,
-        v.trends.unknown,
-    )
-}
-
 /// The `lutea verify` command.
 pub fn command(args: &[String], usage: &str) -> ExitCode {
     let mut files: Vec<PathBuf> = Vec::new();
@@ -95,6 +44,7 @@ pub fn command(args: &[String], usage: &str) -> ExitCode {
     let mut objectives_path = None;
     let mut tolerance = None;
     let mut out = None;
+    let mut max_bytes = 0;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match (a.as_str(), it.clone().next()) {
@@ -108,6 +58,13 @@ pub fn command(args: &[String], usage: &str) -> ExitCode {
                 }
             },
             ("--out", Some(v)) => out = Some(PathBuf::from(v)),
+            ("--max-bytes", Some(v)) => match budget::parse_max_bytes(v) {
+                Ok(n) => max_bytes = n,
+                Err(e) => {
+                    eprintln!("{e}");
+                    return ExitCode::from(2);
+                }
+            },
             (s, _) if !s.starts_with("--") => {
                 files.push(PathBuf::from(s));
                 continue;
@@ -132,12 +89,7 @@ pub fn command(args: &[String], usage: &str) -> ExitCode {
             None => Vec::new(),
         };
         let (b, a) = (read_scene(before)?, read_scene(after)?);
-        let request = VerifyRequest {
-            targets: targets.clone(),
-            tolerance: default_tolerance(tolerance),
-            objectives,
-        };
-        lutea_core::verify::diff(&b, &a, &request).map_err(|e| e.to_string())
+        lutea_surface::verify::diff(&b, &a, targets.clone(), objectives, tolerance)
     };
     let v = match run() {
         Ok(v) => v,
@@ -146,15 +98,15 @@ pub fn command(args: &[String], usage: &str) -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    let text = serde_json::to_string_pretty(&v).expect("a report serialises");
+    let text = lutea_surface::verify::render(&v) + "\n";
     match &out {
         Some(p) => {
-            if let Err(e) = std::fs::write(p, text + "\n") {
+            if let Err(e) = std::fs::write(p, text) {
                 eprintln!("{}: {e}", p.display());
                 return ExitCode::from(2);
             }
         }
-        None => println!("{text}"),
+        None => print!("{}", budget::finish(text, max_bytes)),
     }
     eprintln!("verify: {}", summary(&v));
     if v.verdict.accepted {

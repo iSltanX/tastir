@@ -658,16 +658,26 @@ pub fn measure_page(page: &str, opts: &ProbeOptions) -> Result<Measured, String>
     result
 }
 
-/// Write a scene as pretty JSON (to standard output when `out` is `None`).
-pub fn write_scene(scene: &Scene, out: Option<&Path>) -> Result<(), String> {
-    let text = serde_json::to_string_pretty(scene).expect("a scene serialises");
+/// Write a scene as pretty JSON (to standard output when `out` is `None`, cut to `max_bytes` by
+/// the size budget when that is not 0; a file is always written whole).
+pub fn write_scene_budgeted(
+    scene: &Scene,
+    out: Option<&Path>,
+    max_bytes: usize,
+) -> Result<(), String> {
+    let text = serde_json::to_string_pretty(scene).expect("a scene serialises") + "\n";
     match out {
-        Some(p) => std::fs::write(p, text + "\n").map_err(|e| format!("{}: {e}", p.display())),
+        Some(p) => std::fs::write(p, text).map_err(|e| format!("{}: {e}", p.display())),
         None => {
-            println!("{text}");
+            print!("{}", lutea_surface::budget::finish(text, max_bytes));
             Ok(())
         }
     }
+}
+
+/// Write a scene as pretty JSON (to standard output when `out` is `None`).
+pub fn write_scene(scene: &Scene, out: Option<&Path>) -> Result<(), String> {
+    write_scene_budgeted(scene, out, 0)
 }
 
 /// `lutea measure`: run the browser probe on a page (or read a fragment it wrote), then build the
@@ -678,10 +688,22 @@ pub fn command(args: &[String], usage: &str) -> ExitCode {
     let mut fragment_path = None;
     let mut fonts_dir = None;
     let mut out = None;
+    let mut max_bytes = 0;
     let mut opts = ProbeOptions::default();
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
+            "--max-bytes" => match it.next().map(|v| lutea_surface::budget::parse_max_bytes(v)) {
+                Some(Ok(n)) => max_bytes = n,
+                Some(Err(e)) => {
+                    eprintln!("{e}");
+                    return ExitCode::from(2);
+                }
+                None => {
+                    eprintln!("{usage}");
+                    return ExitCode::from(2);
+                }
+            },
             "--fragment" => fragment_path = it.next().map(PathBuf::from),
             "--fonts-dir" => fonts_dir = it.next().map(PathBuf::from),
             "--out" => out = it.next().map(PathBuf::from),
@@ -715,7 +737,7 @@ pub fn command(args: &[String], usage: &str) -> ExitCode {
         eprintln!("note: {n}");
     }
     let issues = lutea_core::validate::scene(&measured.scene);
-    if let Err(e) = write_scene(&measured.scene, out.as_deref()) {
+    if let Err(e) = write_scene_budgeted(&measured.scene, out.as_deref(), max_bytes) {
         eprintln!("{e}");
         return ExitCode::from(2);
     }

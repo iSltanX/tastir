@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! lutea check <scene.json> <contract.json> [--format json|sarif] [--annotate out.svg]
-//!             [--background page.png] [--tokens tokens.json]...
+//!             [--background page.png] [--tokens tokens.json]... [--max-bytes n|agent]
 //! ```
 //!
 //! The report goes to standard output (the Findings document by default, or SARIF 2.1.0). Notes
@@ -10,23 +10,18 @@
 //! error. `--annotate` writes an SVG drawn from the scene, over the PNG given by `--background`
 //! (a screenshot of the same page, taken elsewhere). `--tokens` imports a DTCG 2025.10 token file
 //! into the contract's tokens before checking (repeatable; a path already in the contract with
-//! another value is an error).
+//! another value is an error). `--max-bytes` cuts what goes to standard output to a size budget,
+//! explicitly (`lutea_surface::budget`); the SVG is not cut.
 //!
 //! Exit codes: 0 no violation, 1 at least one violation, 2 usage, I/O or invalid documents.
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use lutea_core::Document;
-use lutea_core::findings::DocumentRef;
+use lutea_surface::budget;
+use lutea_surface::check::{Format, Source, render, summary_line};
 
-const USAGE: &str = "usage: lutea check <scene.json> <contract.json> [--format json|sarif] [--annotate out.svg] [--background page.png] [--tokens tokens.json]...";
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Format {
-    Json,
-    Sarif,
-}
+const USAGE: &str = "usage: lutea check <scene.json> <contract.json> [--format json|sarif] [--annotate out.svg] [--background page.png] [--tokens tokens.json]... [--max-bytes n|agent]";
 
 struct Args {
     scene: PathBuf,
@@ -35,6 +30,7 @@ struct Args {
     annotate: Option<PathBuf>,
     background: Option<PathBuf>,
     tokens: Vec<PathBuf>,
+    max_bytes: usize,
 }
 
 fn parse(args: &[String]) -> Option<Args> {
@@ -43,19 +39,15 @@ fn parse(args: &[String]) -> Option<Args> {
     let mut annotate = None;
     let mut background = None;
     let mut tokens = Vec::new();
+    let mut max_bytes = 0;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
-            "--format" => {
-                format = match it.next()?.as_str() {
-                    "json" => Format::Json,
-                    "sarif" => Format::Sarif,
-                    _ => return None,
-                }
-            }
+            "--format" => format = Format::parse(it.next()?)?,
             "--annotate" => annotate = Some(PathBuf::from(it.next()?)),
             "--background" => background = Some(PathBuf::from(it.next()?)),
             "--tokens" => tokens.push(PathBuf::from(it.next()?)),
+            "--max-bytes" => max_bytes = budget::parse_max_bytes(it.next()?).ok()?,
             s if !s.starts_with("--") => paths.push(PathBuf::from(s)),
             _ => return None,
         }
@@ -71,6 +63,7 @@ fn parse(args: &[String]) -> Option<Args> {
             annotate,
             background,
             tokens,
+            max_bytes,
         }),
         Err(_) => None,
     }
@@ -81,19 +74,10 @@ fn fail(msg: impl std::fmt::Display) -> ExitCode {
     ExitCode::from(2)
 }
 
-/// Read a document of the expected format, with a reference to it (path as given, SHA-256).
-fn read(path: &Path) -> Result<(Document, DocumentRef), String> {
+/// Read a document's text (it must be UTF-8).
+fn read_text(path: &Path) -> Result<String, String> {
     let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let text =
-        String::from_utf8(bytes.clone()).map_err(|_| format!("{}: not UTF-8", path.display()))?;
-    let doc = Document::from_json(&text).map_err(|e| format!("{}: {e}", path.display()))?;
-    Ok((
-        doc,
-        DocumentRef {
-            uri: Some(path.to_string_lossy().replace('\\', "/")),
-            sha256: Some(lutea_core::typeset::sha256_hex(&bytes)),
-        },
-    ))
+    String::from_utf8(bytes).map_err(|_| format!("{}: not UTF-8", path.display()))
 }
 
 /// Run `lutea check` with the arguments after `check`.
@@ -101,74 +85,48 @@ pub fn run(args: &[String]) -> ExitCode {
     let Some(args) = parse(args) else {
         return fail(USAGE);
     };
-    let (scene, scene_ref) = match read(&args.scene) {
-        Ok((Document::Scene(s), r)) => (*s, r),
-        Ok((d, _)) => {
-            return fail(format!(
-                "{}: a {} document, not a scene",
-                args.scene.display(),
-                d.format()
-            ));
-        }
-        Err(e) => return fail(e),
+    let (scene_text, contract_text) = match (read_text(&args.scene), read_text(&args.contract)) {
+        (Ok(s), Ok(c)) => (s, c),
+        (Err(e), _) | (_, Err(e)) => return fail(e),
     };
-    let (mut contract, contract_ref) = match read(&args.contract) {
-        Ok((Document::Contract(c), r)) => (*c, r),
-        Ok((d, _)) => {
-            return fail(format!(
-                "{}: a {} document, not a contract",
-                args.contract.display(),
-                d.format()
-            ));
-        }
-        Err(e) => return fail(e),
-    };
+    let mut tokens = Vec::new();
     for path in &args.tokens {
-        let value: serde_json::Value = match std::fs::read_to_string(path)
+        match std::fs::read_to_string(path)
             .map_err(|e| e.to_string())
-            .and_then(|t| serde_json::from_str(&t).map_err(|e| e.to_string()))
+            .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).map_err(|e| e.to_string()))
         {
-            Ok(v) => v,
+            Ok(v) => tokens.push((path.display().to_string(), v)),
             Err(e) => return fail(format!("{}: {e}", path.display())),
-        };
-        let imported = match lutea_core::dtcg::import(&value) {
-            Ok(i) => i,
-            Err(errors) => {
-                eprintln!("{}: not a usable DTCG 2025.10 token file:", path.display());
-                for e in errors {
-                    eprintln!("  {e}");
-                }
-                return ExitCode::from(2);
-            }
-        };
-        for (p, why) in &imported.skipped {
-            eprintln!("note: {}: token `{p}` not imported: {why}", path.display());
-        }
-        if let Err(conflicts) = lutea_core::dtcg::merge_into(&mut contract, &imported) {
-            for c in conflicts {
-                eprintln!("{}: {c}", path.display());
-            }
-            return ExitCode::from(2);
         }
     }
-    let checked = match lutea_core::check::check(&scene, &contract) {
-        Ok(c) => c,
+    let (scene_label, contract_label) = (
+        args.scene.display().to_string(),
+        args.contract.display().to_string(),
+    );
+    let checked = lutea_surface::check::run(
+        Source {
+            label: &scene_label,
+            uri: Some(&args.scene.to_string_lossy()),
+            text: &scene_text,
+        },
+        Source {
+            label: &contract_label,
+            uri: Some(&args.contract.to_string_lossy()),
+            text: &contract_text,
+        },
+        &tokens,
+    );
+    let run = match checked {
+        Ok(r) => r,
         Err(e) => return fail(e),
     };
-    for n in &checked.notes {
+    for n in &run.notes {
         eprintln!("note: {n}");
     }
-    let findings = checked.to_document(scene_ref, contract_ref);
-    let out = match args.format {
-        Format::Json => lutea_core::report::json(&findings),
-        Format::Sarif => {
-            let log = lutea_core::report::sarif(&findings, &scene, &contract, &checked.notes);
-            let mut s = serde_json::to_string_pretty(&log).expect("a SARIF log serialises");
-            s.push('\n');
-            s
-        }
-    };
-    print!("{out}");
+    print!(
+        "{}",
+        budget::finish(render(&run, args.format), args.max_bytes)
+    );
     if let Some(svg_path) = &args.annotate {
         let background = match &args.background {
             None => None,
@@ -177,20 +135,18 @@ pub fn run(args: &[String]) -> ExitCode {
                 Err(e) => return fail(format!("{}: {e}", p.display())),
             },
         };
-        let svg = match lutea_core::report::annotate_svg(&scene, &checked, background.as_deref()) {
-            Ok(s) => s,
-            Err(e) => return fail(e),
-        };
+        let svg =
+            match lutea_core::report::annotate_svg(&run.scene, &run.checked, background.as_deref())
+            {
+                Ok(s) => s,
+                Err(e) => return fail(e),
+            };
         if let Err(e) = std::fs::write(svg_path, svg) {
             return fail(format!("{}: {e}", svg_path.display()));
         }
     }
-    let s = findings.summary;
-    eprintln!(
-        "check: {} violation, {} pass, {} abstain",
-        s.violation, s.pass, s.abstain
-    );
-    if s.violation > 0 {
+    eprintln!("{}", summary_line(&run.findings));
+    if run.findings.summary.violation > 0 {
         ExitCode::from(1)
     } else {
         ExitCode::SUCCESS
