@@ -374,6 +374,17 @@
             "null"
           ]
         },
+        "direction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Direction"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Inline base direction of the content laid out directly in this frame: for a page or a\nviewport, the direction of the document's root element. It decides `inline-start` for\nelements without a parent element. Required on the root frame (validation\n`root-direction-missing`)."
+        },
         "extent": {
           "anyOf": [
             {

@@ -1,0 +1,58 @@
+{
+  "id": "ck-challenge-en-legal-exception-1-rtl",
+  "kind": "check",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "research/archive/visual-geometry/fixtures/challenge.json#en-legal-exception-1 + results/challenges.json#scenes.en-legal-exception-1",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/challenge-en-legal-exception-1.rtl.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/challenge-exception.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "align-edge"
+    ],
+    "findings": [
+      {
+        "rule": "grid.panels",
+        "element": "panel-0",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.panels",
+        "element": "panel-1",
+        "status": "abstain"
+      },
+      {
+        "rule": "grid.panels",
+        "element": "panel-2",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.panels",
+        "element": "panel-3",
+        "status": "pass"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "case": "en-legal-exception-1",
+    "truth_issue": false,
+    "override": 1,
+    "lang": "en",
+    "family": "legal-exception",
+    "change": {
+      "id": "panel-1",
+      "property": "left",
+      "delta": 1
+    },
+    "direction": "rtl",
+    "mirror_of": "ck-challenge-en-legal-exception-1-ltr"
+  }
+}

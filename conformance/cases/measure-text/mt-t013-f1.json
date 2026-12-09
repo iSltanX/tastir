@@ -1,0 +1,116 @@
+{
+  "id": "mt-t013-f1",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "research/decisive/d1-kernel-parity/corpus.json#t013-f1",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "عرض الكل"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        69,
+        7,
+        730,
+        0,
+        0,
+        0
+      ],
+      [
+        60,
+        6,
+        508,
+        0,
+        0,
+        0
+      ],
+      [
+        72,
+        5,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        8,
+        4,
+        238,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        3,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        282,
+        2,
+        0,
+        0,
+        979,
+        -89
+      ],
+      [
+        38,
+        2,
+        1306,
+        0,
+        0,
+        0
+      ],
+      [
+        31,
+        1,
+        366,
+        0,
+        -30,
+        0
+      ],
+      [
+        49,
+        0,
+        503,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 4171,
+    "ink": [
+      30,
+      -232,
+      4141,
+      714
+    ],
+    "control": [
+      30,
+      -232,
+      4141,
+      714
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "cross_checked_against": "research/decisive/d1-kernel-parity/results/native.json (harfrust 0.16.2 + skrifa)"
+  }
+}

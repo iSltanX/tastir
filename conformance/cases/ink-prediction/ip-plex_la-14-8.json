@@ -1,0 +1,44 @@
+{
+  "id": "ip-plex_la-14-8",
+  "kind": "ink-prediction",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "research/decisive/d2-arabic-ink-in-browser/results/probe.json#plex_la-14-8 + page@4x.png",
+  "input": {
+    "font": "conformance/fonts/IBMPlexSans-Regular.otf",
+    "text": "Delete",
+    "font_size": 14,
+    "units_per_em": 1000,
+    "origin": {
+      "x": 731.765625,
+      "y": 427
+    }
+  },
+  "expected": {
+    "ink": [
+      733.0,
+      416.75,
+      772.25,
+      427.25
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 0.75,
+      "unit": "css-px",
+      "reason": "D2 observed a maximum edge error of 0.62 px and a 95th percentile of 0.55 px between the analytic prediction and the Chromium raster (macOS, Chromium 159, device pixel ratio 4, threshold luminance 128)"
+    }
+  },
+  "annotations": {
+    "button_box": [
+      713.765625,
+      400,
+      790.890625,
+      444
+    ],
+    "chromium": "159.0.8154.6",
+    "device_pixel_ratio": 4,
+    "ink_threshold_luminance": 128
+  }
+}

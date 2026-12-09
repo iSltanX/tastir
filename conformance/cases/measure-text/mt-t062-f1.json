@@ -1,0 +1,124 @@
+{
+  "id": "mt-t062-f1",
+  "kind": "measure-text",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "research/decisive/d1-kernel-parity/corpus.json#t062-f1",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "0123456789"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        118,
+        0,
+        572,
+        0,
+        0,
+        0
+      ],
+      [
+        119,
+        1,
+        572,
+        0,
+        0,
+        0
+      ],
+      [
+        120,
+        2,
+        572,
+        0,
+        0,
+        0
+      ],
+      [
+        121,
+        3,
+        572,
+        0,
+        0,
+        0
+      ],
+      [
+        122,
+        4,
+        572,
+        0,
+        0,
+        0
+      ],
+      [
+        123,
+        5,
+        572,
+        0,
+        0,
+        0
+      ],
+      [
+        124,
+        6,
+        572,
+        0,
+        0,
+        0
+      ],
+      [
+        125,
+        7,
+        572,
+        0,
+        0,
+        0
+      ],
+      [
+        126,
+        8,
+        572,
+        0,
+        0,
+        0
+      ],
+      [
+        127,
+        9,
+        572,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 5720,
+    "ink": [
+      49,
+      -10,
+      5668,
+      725
+    ],
+    "control": [
+      49,
+      -10,
+      5668,
+      725
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "cross_checked_against": "research/decisive/d1-kernel-parity/results/native.json (harfrust 0.16.2 + skrifa)"
+  }
+}

@@ -119,6 +119,7 @@ def research_scene(name):
                 "id": "page",
                 "unit": "css-px",
                 "y_axis": "down",
+                "direction": "ltr",  # the fixtures' <html> is left-to-right
                 "transform": [1, 0, 0, 1, 0, 0],
                 "device_pixel_ratio": browser["deviceScaleFactor"],
                 "extent": rect(0, 0, W, H),
@@ -311,8 +312,8 @@ def label_scene(direction):
         "adapter": {"name": "tools/research_samples.py", "version": "M0",
                     "engine": "harfrust 0.16.2 + skrifa 0.50.0 + kurbo 0.13.1 (D1 native run)"},
         "root_frame": "page",
-        "frames": [{"id": "page", "unit": "css-px", "y_axis": "down", "transform": [1, 0, 0, 1, 0, 0],
-                    "device_pixel_ratio": 1, "extent": page}],
+        "frames": [{"id": "page", "unit": "css-px", "y_axis": "down", "direction": direction,
+                    "transform": [1, 0, 0, 1, 0, 0], "device_pixel_ratio": 1, "extent": page}],
         "fonts": [{
             "id": "plex-arabic", "requested": "IBM Plex Sans Arabic", "family": "IBM Plex Sans Arabic",
             "weight": 400, "file": {"kind": "web", "uri": f"research/archive/visual-geometry/type/fonts/{case['font']}"},

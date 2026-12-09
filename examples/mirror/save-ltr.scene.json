@@ -15,6 +15,7 @@
       "id": "page",
       "unit": "css-px",
       "y_axis": "down",
+      "direction": "ltr",
       "transform": [
         1,
         0,

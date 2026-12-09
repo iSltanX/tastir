@@ -7,3 +7,5 @@
 *.woff2 binary
 *.png binary
 *.pdf binary
+# Fonts and their licence texts are verbatim copies of upstream files (hashes in conformance/fonts/README.md).
+conformance/fonts/** -text

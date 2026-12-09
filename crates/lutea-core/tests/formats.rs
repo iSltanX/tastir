@@ -237,6 +237,11 @@ fn semantic_validation_catches_what_a_schema_cannot() {
     });
     assert!(semantic_codes(&utf16).contains(&"offset-unit-not-codepoint"));
 
+    let no_direction = mutate("examples/research/clean.scene.json", |v| {
+        v["frames"][0].as_object_mut().unwrap().remove("direction");
+    });
+    assert!(semantic_codes(&no_direction).contains(&"root-direction-missing"));
+
     let beyond = mutate("examples/mirror/save-ltr.scene.json", |v| {
         v["elements"][1]["text"]["runs"][0]["range"]["end"] = json!(4);
     });

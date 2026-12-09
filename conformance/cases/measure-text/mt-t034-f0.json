@@ -1,0 +1,124 @@
+{
+  "id": "mt-t034-f0",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "research/decisive/d1-kernel-parity/corpus.json#t034-f0",
+  "input": {
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf",
+    "text": "دفتر القياس"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        672,
+        10,
+        1133,
+        0,
+        0,
+        0
+      ],
+      [
+        291,
+        9,
+        270,
+        0,
+        0,
+        0
+      ],
+      [
+        334,
+        8,
+        310,
+        0,
+        0,
+        0
+      ],
+      [
+        799,
+        7,
+        442,
+        0,
+        0,
+        0
+      ],
+      [
+        475,
+        6,
+        269,
+        0,
+        0,
+        0
+      ],
+      [
+        284,
+        5,
+        224,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        4,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        1296,
+        2,
+        575,
+        0,
+        0,
+        0
+      ],
+      [
+        806,
+        1,
+        451,
+        0,
+        0,
+        0
+      ],
+      [
+        640,
+        0,
+        468,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 4378,
+    "ink": [
+      40,
+      -240,
+      4339,
+      770
+    ],
+    "control": [
+      40,
+      -240,
+      4339,
+      770
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "cross_checked_against": "research/decisive/d1-kernel-parity/results/native.json (harfrust 0.16.2 + skrifa)"
+  }
+}

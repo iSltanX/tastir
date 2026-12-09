@@ -1,0 +1,982 @@
+{
+  "format": "lutea.scene/0.1",
+  "source": {
+    "media": "html",
+    "uri": "research/archive/visual-geometry/fixtures/alternate.html",
+    "sha256": "071fa9e16632845581a11976d6af5916966d5ca3dc51d5b5c21ac3abb9ad6247"
+  },
+  "adapter": {
+    "name": "visual-geometry research probe (experiments/render.cjs)",
+    "version": "research archive 2026-12-09",
+    "engine": "Chromium 159.0.8154.6 via Playwright 1.62.1",
+    "platform": "darwin arm64"
+  },
+  "root_frame": "page",
+  "frames": [
+    {
+      "id": "page",
+      "unit": "css-px",
+      "y_axis": "down",
+      "direction": "ltr",
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "device_pixel_ratio": 1,
+      "extent": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 720,
+        "y1": 440
+      }
+    }
+  ],
+  "fonts": [
+    {
+      "id": "requested-arial",
+      "requested": "Arial, sans-serif",
+      "family": {
+        "unknown": "not-computed"
+      },
+      "file": {
+        "kind": "unresolved"
+      },
+      "sha256": {
+        "unknown": "font-file-unavailable"
+      },
+      "units_per_em": {
+        "unknown": "font-file-unavailable"
+      }
+    }
+  ],
+  "elements": [
+    {
+      "id": "running",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#running"
+      },
+      "frame": "page",
+      "paint_order": 0,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 25,
+            "x1": 184.046875,
+            "y1": 44.1875
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "400",
+        "font-size": "16px"
+      },
+      "text": {
+        "content": "FIELD NOTES  /  07",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 18,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "requested-arial",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "title",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#title"
+      },
+      "frame": "page",
+      "paint_order": 1,
+      "tag": "h1",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 64,
+            "x1": 196.828125,
+            "y1": 110.875
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "700",
+        "font-size": "39.0625px"
+      },
+      "text": {
+        "content": "دفتر القياس",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 11,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "requested-arial",
+            "font_size": 39.0625,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "subtitle",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#subtitle"
+      },
+      "frame": "page",
+      "paint_order": 2,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 122,
+            "x1": 268.96875,
+            "y1": 152
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "400",
+        "font-size": "25px"
+      },
+      "text": {
+        "content": "Geometry of a page",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 18,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "requested-arial",
+            "font_size": 25,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "rule-0",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#rule-0"
+      },
+      "frame": "page",
+      "paint_order": 3,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 186,
+            "x1": 192,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "400"
+      }
+    },
+    {
+      "id": "panel-0",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#panel-0"
+      },
+      "frame": "page",
+      "paint_order": 4,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 212,
+            "x1": 192,
+            "y1": 292
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "400"
+      }
+    },
+    {
+      "id": "value-0",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#value-0"
+      },
+      "frame": "page",
+      "paint_order": 5,
+      "tag": "h2",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 60,
+            "y0": 222,
+            "x1": 112.140625,
+            "y1": 259.5
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "700",
+        "font-size": "31.25px"
+      },
+      "text": {
+        "content": "144",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "requested-arial",
+            "font_size": 31.25,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "label-0",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#label-0"
+      },
+      "frame": "page",
+      "paint_order": 6,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 60,
+            "y0": 260,
+            "x1": 105.375,
+            "y1": 279.1875
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "400",
+        "font-size": "16px"
+      },
+      "text": {
+        "content": "Edges",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "requested-arial",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "rule-1",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#rule-1"
+      },
+      "frame": "page",
+      "paint_order": 7,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 208,
+            "y0": 186,
+            "x1": 352,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "400"
+      }
+    },
+    {
+      "id": "panel-1",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#panel-1"
+      },
+      "frame": "page",
+      "paint_order": 8,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 208,
+            "y0": 212,
+            "x1": 352,
+            "y1": 292
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "400"
+      }
+    },
+    {
+      "id": "value-1",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#value-1"
+      },
+      "frame": "page",
+      "paint_order": 9,
+      "tag": "h2",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 220,
+            "y0": 222,
+            "x1": 272.140625,
+            "y1": 259.5
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "700",
+        "font-size": "31.25px"
+      },
+      "text": {
+        "content": "160",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "requested-arial",
+            "font_size": 31.25,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "label-1",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#label-1"
+      },
+      "frame": "page",
+      "paint_order": 10,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 220,
+            "y0": 260,
+            "x1": 255.578125,
+            "y1": 279.1875
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "400",
+        "font-size": "16px"
+      },
+      "text": {
+        "content": "Pitch",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "requested-arial",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "rule-2",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#rule-2"
+      },
+      "frame": "page",
+      "paint_order": 11,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 368,
+            "y0": 186,
+            "x1": 512,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "400"
+      }
+    },
+    {
+      "id": "panel-2",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#panel-2"
+      },
+      "frame": "page",
+      "paint_order": 12,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 368,
+            "y0": 212,
+            "x1": 512,
+            "y1": 292
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "400"
+      }
+    },
+    {
+      "id": "value-2",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#value-2"
+      },
+      "frame": "page",
+      "paint_order": 13,
+      "tag": "h2",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 380,
+            "y0": 222,
+            "x1": 440.828125,
+            "y1": 259.5
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "700",
+        "font-size": "31.25px"
+      },
+      "text": {
+        "content": "1.25",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 4,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "requested-arial",
+            "font_size": 31.25,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "label-2",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#label-2"
+      },
+      "frame": "page",
+      "paint_order": 14,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 380,
+            "y0": 260,
+            "x1": 435.125,
+            "y1": 279.1875
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "400",
+        "font-size": "16px"
+      },
+      "text": {
+        "content": "Rhythm",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "requested-arial",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "rule-3",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#rule-3"
+      },
+      "frame": "page",
+      "paint_order": 15,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 528,
+            "y0": 186,
+            "x1": 672,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "400"
+      }
+    },
+    {
+      "id": "panel-3",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#panel-3"
+      },
+      "frame": "page",
+      "paint_order": 16,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 528,
+            "y0": 212,
+            "x1": 672,
+            "y1": 292
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "400"
+      }
+    },
+    {
+      "id": "value-3",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#value-3"
+      },
+      "frame": "page",
+      "paint_order": 17,
+      "tag": "h2",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 540,
+            "y0": 222,
+            "x1": 574.765625,
+            "y1": 259.5
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "700",
+        "font-size": "31.25px"
+      },
+      "text": {
+        "content": "16",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 2,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "requested-arial",
+            "font_size": 31.25,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "label-3",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#label-3"
+      },
+      "frame": "page",
+      "paint_order": 18,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 540,
+            "y0": 260,
+            "x1": 602.25,
+            "y1": 279.1875
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "400",
+        "font-size": "16px"
+      },
+      "text": {
+        "content": "Measure",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 7,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "requested-arial",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "footer",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#footer"
+      },
+      "frame": "page",
+      "paint_order": 19,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 338,
+            "x1": 235.890625,
+            "y1": 362
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "400",
+        "font-size": "20px"
+      },
+      "text": {
+        "content": "Reading the intervals",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 21,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "requested-arial",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "foot-rule",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#foot-rule"
+      },
+      "frame": "page",
+      "paint_order": 20,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 385,
+            "x1": 672,
+            "y1": 387
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "400"
+      }
+    },
+    {
+      "id": "folio",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#folio"
+      },
+      "frame": "page",
+      "paint_order": 21,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 397,
+            "x1": 65.796875,
+            "y1": 416.1875
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-weight": "400",
+        "font-size": "16px"
+      },
+      "text": {
+        "content": "07",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 2,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "requested-arial",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "id": "ck-research-clean-rtl",
+  "kind": "check",
+  "scripts": [
+    "Arab",
+    "Latn"
+  ],
+  "source": "research/archive/visual-geometry/results/browser.json#scenes.clean + fixtures/truth.json (via examples/research)",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/research-clean.rtl.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/research-template.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "align-edge",
+      "size-in-tokens"
+    ],
+    "findings": [
+      {
+        "rule": "grid.masthead",
+        "element": "running",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.masthead",
+        "element": "subtitle",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.masthead",
+        "element": "title",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.panels",
+        "element": "panel-0",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.panels",
+        "element": "panel-1",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.panels",
+        "element": "panel-2",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.panels",
+        "element": "panel-3",
+        "status": "pass"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "folio",
+        "status": "pass"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "footer",
+        "status": "pass"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "label-0",
+        "status": "pass"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "label-1",
+        "status": "pass"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "label-2",
+        "status": "pass"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "label-3",
+        "status": "pass"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "running",
+        "status": "pass"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "subtitle",
+        "status": "pass"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "title",
+        "status": "pass"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "value-0",
+        "status": "pass"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "value-1",
+        "status": "pass"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "value-2",
+        "status": "pass"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "value-3",
+        "status": "pass"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "sample": "clean",
+    "violations_injected": [],
+    "direction": "rtl",
+    "mirror_of": "ck-research-clean-ltr"
+  }
+}

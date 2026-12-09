@@ -68,6 +68,15 @@ pub fn scene(s: &Scene) -> Vec<Issue> {
     let fonts = o.unique("/fonts", s.fonts.iter().map(|f| f.id.as_str()));
     let elements = o.unique("/elements", s.elements.iter().map(|e| e.id.as_str()));
 
+    if let Some(root) = s.frames.iter().find(|f| f.id == s.root_frame)
+        && root.direction.is_none()
+    {
+        o.push(
+            "/root_frame",
+            "root-direction-missing",
+            "the root frame states its inline base direction: it decides inline-start for top-level elements",
+        );
+    }
     if !frames.contains(s.root_frame.as_str()) {
         o.push(
             "/root_frame",

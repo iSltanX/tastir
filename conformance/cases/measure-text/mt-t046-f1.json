@@ -1,0 +1,188 @@
+{
+  "id": "mt-t046-f1",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "research/decisive/d1-kernel-parity/corpus.json#t046-f1",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "یہ ایک کتاب ہے"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        106,
+        13,
+        549,
+        0,
+        0,
+        0
+      ],
+      [
+        91,
+        12,
+        269,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        11,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        316,
+        10,
+        0,
+        0,
+        410,
+        -23
+      ],
+      [
+        14,
+        10,
+        993,
+        0,
+        0,
+        0
+      ],
+      [
+        9,
+        9,
+        291,
+        0,
+        0,
+        0
+      ],
+      [
+        287,
+        8,
+        0,
+        0,
+        54,
+        -180
+      ],
+      [
+        18,
+        8,
+        373,
+        0,
+        0,
+        0
+      ],
+      [
+        61,
+        7,
+        412,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        6,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        63,
+        5,
+        975,
+        0,
+        0,
+        0
+      ],
+      [
+        318,
+        4,
+        0,
+        0,
+        -28,
+        -5
+      ],
+      [
+        21,
+        4,
+        299,
+        0,
+        0,
+        0
+      ],
+      [
+        8,
+        3,
+        238,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        2,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        89,
+        1,
+        479,
+        0,
+        0,
+        0
+      ],
+      [
+        318,
+        0,
+        0,
+        0,
+        -28,
+        -5
+      ],
+      [
+        21,
+        0,
+        299,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 5957,
+    "ink": [
+      0,
+      -276,
+      5897,
+      714
+    ],
+    "control": [
+      0,
+      -276,
+      5897,
+      714
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "cross_checked_against": "research/decisive/d1-kernel-parity/results/native.json (harfrust 0.16.2 + skrifa)"
+  }
+}

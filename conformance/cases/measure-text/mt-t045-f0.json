@@ -1,0 +1,164 @@
+{
+  "id": "mt-t045-f0",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "research/decisive/d1-kernel-parity/corpus.json#t045-f0",
+  "input": {
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf",
+    "text": "پژوهش چگونه گفت"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        546,
+        14,
+        919,
+        0,
+        0,
+        0
+      ],
+      [
+        794,
+        13,
+        442,
+        0,
+        0,
+        0
+      ],
+      [
+        861,
+        12,
+        332,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        11,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        931,
+        10,
+        476,
+        0,
+        0,
+        0
+      ],
+      [
+        405,
+        9,
+        253,
+        0,
+        0,
+        0
+      ],
+      [
+        969,
+        8,
+        450,
+        0,
+        0,
+        0
+      ],
+      [
+        845,
+        7,
+        452,
+        0,
+        0,
+        0
+      ],
+      [
+        624,
+        6,
+        634,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        5,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        688,
+        4,
+        1211,
+        0,
+        0,
+        0
+      ],
+      [
+        938,
+        3,
+        626,
+        0,
+        0,
+        0
+      ],
+      [
+        953,
+        2,
+        455,
+        0,
+        0,
+        0
+      ],
+      [
+        460,
+        1,
+        319,
+        0,
+        0,
+        0
+      ],
+      [
+        388,
+        0,
+        253,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 7294,
+    "ink": [
+      43,
+      -318,
+      7290,
+      871
+    ],
+    "control": [
+      43,
+      -318,
+      7290,
+      871
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "cross_checked_against": "research/decisive/d1-kernel-parity/results/native.json (harfrust 0.16.2 + skrifa)"
+  }
+}

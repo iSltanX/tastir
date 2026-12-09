@@ -108,6 +108,12 @@ pub struct Frame {
     pub unit: Unit,
     /// Orientation of the y axis.
     pub y_axis: YAxis,
+    /// Inline base direction of the content laid out directly in this frame: for a page or a
+    /// viewport, the direction of the document's root element. It decides `inline-start` for
+    /// elements without a parent element. Required on the root frame (validation
+    /// `root-direction-missing`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub direction: Option<Direction>,
     /// Affine map `[a, b, c, d, e, f]` from this frame to its parent:
     /// `x' = a·x + c·y + e`, `y' = b·x + d·y + f`. Identity for the root frame.
     pub transform: [f64; 6],
