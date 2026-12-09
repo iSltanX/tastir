@@ -1,13 +1,15 @@
-//! `lutea` — the command line. M0 offers the format tools only:
+//! `lutea` — the command line:
 //!
 //! ```text
 //! lutea schema --out <dir>     write the generated JSON Schemas
 //! lutea schema --check <dir>   fail if the schemas in <dir> differ from the generated ones
 //! lutea validate <file>...     read each document, check it against its format, report issues
+//! lutea conformance-impl       speak the conformance protocol (JSON Lines) on stdin/stdout
 //! ```
 //!
 //! Exit codes: 0 success, 1 a check or validation failed, 2 usage or I/O error.
 
+use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -16,13 +18,15 @@ use lutea_core::Document;
 const USAGE: &str = "usage:
   lutea schema --out <dir>
   lutea schema --check <dir>
-  lutea validate <file>...";
+  lutea validate <file>...
+  lutea conformance-impl";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
         Some("schema") => schema(&args[1..]),
         Some("validate") if args.len() > 1 => validate(&args[1..]),
+        Some("conformance-impl") if args.len() == 1 => conformance_impl(),
         Some("--version") => {
             println!("lutea {}", env!("CARGO_PKG_VERSION"));
             ExitCode::SUCCESS
@@ -118,4 +122,43 @@ fn validate_one(path: &Path) -> Result<Option<usize>, std::io::Error> {
             }
         }
     }
+}
+
+/// Fonts read from files, by the path a case gives (relative to the working directory, which the
+/// conformance runner sets to the repository root). This is the only place the engine's input
+/// touches the file system: the core and the protocol take bytes.
+struct FileFonts;
+
+impl lutea_conformance::FontSource for FileFonts {
+    fn font_bytes(&mut self, path: &str) -> Result<Vec<u8>, String> {
+        std::fs::read(path).map_err(|e| format!("{path}: {e}"))
+    }
+}
+
+/// The conformance-suite implementation: one JSON request per stdin line, one response per stdout
+/// line (conformance/README.md).
+fn conformance_impl() -> ExitCode {
+    let mut imp = lutea_conformance::Implementation::new(FileFonts);
+    let stdin = std::io::stdin();
+    let mut stdout = std::io::stdout().lock();
+    for line in stdin.lock().lines() {
+        let line = match line {
+            Ok(l) => l,
+            Err(e) => {
+                eprintln!("stdin: {e}");
+                return ExitCode::from(2);
+            }
+        };
+        if line.trim().is_empty() {
+            continue;
+        }
+        let answer = imp.handle_line(&line);
+        if writeln!(stdout, "{answer}")
+            .and_then(|_| stdout.flush())
+            .is_err()
+        {
+            return ExitCode::from(2);
+        }
+    }
+    ExitCode::SUCCESS
 }

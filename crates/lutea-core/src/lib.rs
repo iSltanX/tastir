@@ -12,6 +12,11 @@
 //!   abstain).
 //!
 //! JSON Schemas are generated from these types ([`schema`]), so there is one source of truth.
+//!
+//! Milestone M1 adds the typesetting engine ([`typeset`]): fonts from bytes, itemisation (UAX #9
+//! and scripts), shaping (harfrust), analytic ink (skrifa outlines, kurbo extrema) with marks
+//! apart from bases, and measured metrics.
+//!
 //! The crate does no I/O: it builds for `wasm32-unknown-unknown` in CI to prove it.
 
 pub mod common;
@@ -21,6 +26,7 @@ pub mod logical;
 pub mod scene;
 pub mod schema;
 pub mod text;
+pub mod typeset;
 pub mod validate;
 
 use serde::de::DeserializeOwned;
