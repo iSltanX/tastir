@@ -1,0 +1,229 @@
+{
+  "id": "mt-x022-noto_sans",
+  "kind": "measure-text",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/corpus/typeset.json#x022",
+  "input": {
+    "font": "conformance/fonts/NotoSans-Regular.ttf",
+    "text": "office affluent ffi ffl"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        82,
+        0,
+        605,
+        0,
+        0,
+        0
+      ],
+      [
+        73,
+        1,
+        344,
+        0,
+        0,
+        0
+      ],
+      [
+        73,
+        2,
+        344,
+        0,
+        0,
+        0
+      ],
+      [
+        76,
+        3,
+        258,
+        0,
+        0,
+        0
+      ],
+      [
+        70,
+        4,
+        480,
+        0,
+        0,
+        0
+      ],
+      [
+        72,
+        5,
+        564,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        6,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        68,
+        7,
+        561,
+        0,
+        0,
+        0
+      ],
+      [
+        73,
+        8,
+        344,
+        0,
+        0,
+        0
+      ],
+      [
+        73,
+        9,
+        344,
+        0,
+        0,
+        0
+      ],
+      [
+        79,
+        10,
+        258,
+        0,
+        0,
+        0
+      ],
+      [
+        88,
+        11,
+        618,
+        0,
+        0,
+        0
+      ],
+      [
+        72,
+        12,
+        564,
+        0,
+        0,
+        0
+      ],
+      [
+        81,
+        13,
+        618,
+        0,
+        0,
+        0
+      ],
+      [
+        87,
+        14,
+        361,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        15,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        73,
+        16,
+        344,
+        0,
+        0,
+        0
+      ],
+      [
+        73,
+        17,
+        344,
+        0,
+        0,
+        0
+      ],
+      [
+        76,
+        18,
+        258,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        19,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        73,
+        20,
+        344,
+        0,
+        0,
+        0
+      ],
+      [
+        73,
+        21,
+        344,
+        0,
+        0,
+        0
+      ],
+      [
+        79,
+        22,
+        258,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 8935,
+    "ink": [
+      55,
+      -10,
+      8850,
+      765
+    ],
+    "control": [
+      55,
+      -10,
+      8850,
+      765
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "f-ligatures",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>Characters outside the Basic Multilingual Plane</title>
+<!-- UTF-16 surrogate pairs. The DOM counts "𝒳" (U+1D4B3) as 2 units and "😀" (U+1F600) as 2; a scene counts code
+     points. The probe converts at the border and never cuts a pair: every range must lie on code point boundaries,
+     the cluster that holds an astral character has length 1 in code points, and the text length is in code points. -->
+<style>
+@font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
+@font-face{font-family:plex_la;src:url("../../fonts/IBMPlexSans-Regular.otf")}
+html,body{margin:0}
+p{margin:0;position:absolute;left:40px;white-space:pre;font-size:28px;line-height:44px;font-family:plex_ar,plex_la}
+</style>
+<body>
+<p id="astral" dir="ltr" style="top:20px">A𝒳B 😀 ج</p>
+<p id="astral-ar" dir="rtl" style="top:90px">شكرا 😀 لكم 𝒳</p>
+<p id="family" dir="ltr" style="top:160px">a👨‍👩‍👧b</p>
+</body>

@@ -1,0 +1,59 @@
+// The Lutea core compiled to wasm32, as a conformance-suite implementation (conformance/README.md).
+//
+//   node tools/conformance-wasm.mjs target/wasm32-unknown-unknown/release/lutea_wasm.wasm
+//
+// It speaks the same JSON Lines protocol as `lutea conformance-impl`, on stdin/stdout. The module
+// does no I/O: for each request that names a font (`input.font`, a path relative to the working
+// directory, which the runner sets to the repository root), this host reads the file once and hands
+// its bytes to the module (`add_font`), then passes the request line through unchanged and writes the
+// module's answer verbatim. So native and wasm32 answers can be compared byte for byte.
+import fs from 'node:fs';
+import readline from 'node:readline';
+
+const wasmPath = process.argv[2];
+if (!wasmPath) {
+  process.stderr.write('usage: node tools/conformance-wasm.mjs <lutea_wasm.wasm>\n');
+  process.exit(2);
+}
+const { instance } = await WebAssembly.instantiate(fs.readFileSync(wasmPath), {});
+const { memory, alloc, dealloc, add_font, handle, out_ptr } = instance.exports;
+
+const encoder = new TextEncoder();
+function put(bytes) {
+  const ptr = alloc(bytes.length);
+  new Uint8Array(memory.buffer, ptr, bytes.length).set(bytes);
+  return [ptr, bytes.length];
+}
+
+const given = new Set();
+function provideFont(path) {
+  if (typeof path !== 'string' || given.has(path)) return;
+  given.add(path);
+  let data;
+  try {
+    data = fs.readFileSync(path);
+  } catch {
+    return; // the module answers with an `error` naming the missing font
+  }
+  const [pp, pl] = put(encoder.encode(path));
+  const [dp, dl] = put(data);
+  add_font(pp, pl, dp, dl);
+  dealloc(pp, pl);
+  dealloc(dp, dl);
+}
+
+const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+for await (const line of rl) {
+  if (!line.trim()) continue;
+  try {
+    provideFont(JSON.parse(line)?.input?.font);
+  } catch {
+    // not JSON: the module reports it
+  }
+  const [lp, ll] = put(encoder.encode(line));
+  const len = handle(lp, ll);
+  dealloc(lp, ll);
+  // Copy before writing: the answer lives in module memory until the next call.
+  const answer = Buffer.from(new Uint8Array(memory.buffer, out_ptr(), len));
+  process.stdout.write(Buffer.concat([answer, Buffer.from('\n')]));
+}

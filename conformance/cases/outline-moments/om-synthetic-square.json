@@ -1,0 +1,42 @@
+{
+  "id": "om-synthetic-square",
+  "kind": "outline-moments",
+  "scripts": ["Zyyy"],
+  "source": "conformance/generate.py#SYNTHETIC",
+  "input": {
+    "path": [
+      ["M", 100, 200],
+      ["L", 500, 200],
+      ["L", 500, 600],
+      ["L", 100, 600],
+      ["Z"]
+    ],
+    "units_per_em": 1000
+  },
+  "expected": {
+    "area": 0.16,
+    "centroid": [0.3, 0.4],
+    "covariance": [0.013333333333333332, 0.013333333333333332, 0.0]
+  },
+  "tolerance": {
+    "area": {
+      "value": 1e-09,
+      "unit": "em2",
+      "reason": "the signed area, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    },
+    "centroid": {
+      "value": 1e-09,
+      "unit": "em",
+      "reason": "the centre of mass, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    },
+    "covariance": {
+      "value": 1e-09,
+      "unit": "em2",
+      "reason": "the second central moments divided by the area, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    }
+  },
+  "annotations": {
+    "description": "an axis-aligned square, counter-clockwise: A = s², centre at the middle, xx = yy = s²/12, xy = 0",
+    "closed_form": true
+  }
+}

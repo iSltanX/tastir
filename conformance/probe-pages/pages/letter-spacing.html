@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>letter-spacing</title>
+<!-- letter-spacing adds space after every cluster: the cluster boxes must widen by exactly that amount, and in the
+     Arabic line (where the browser keeps the letters joined and spaces the clusters) the computed value is reported
+     verbatim so the core can decide what it means for shaping. -->
+<style>
+@font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
+@font-face{font-family:plex_la;src:url("../../fonts/IBMPlexSans-Regular.otf")}
+html,body{margin:0}
+p{margin:0;position:absolute;left:40px;white-space:pre;font-size:28px;line-height:40px}
+</style>
+<body>
+<p id="la-0" style="top:20px;font-family:plex_la">Spacing</p>
+<p id="la-4" style="top:70px;font-family:plex_la;letter-spacing:4px">Spacing</p>
+<p id="ar-0" dir="rtl" style="top:120px;font-family:plex_ar">تباعد الحروف</p>
+<p id="ar-4" dir="rtl" style="top:170px;font-family:plex_ar;letter-spacing:4px">تباعد الحروف</p>
+</body>

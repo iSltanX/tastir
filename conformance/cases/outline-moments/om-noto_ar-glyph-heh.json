@@ -1,0 +1,95 @@
+{
+  "id": "om-noto_ar-glyph-heh",
+  "kind": "outline-moments",
+  "scripts": ["Arab"],
+  "source": "conformance/fonts/NotoSansArabic.ttf#U+0647",
+  "input": {
+    "path": [
+      ["M", 483, -8],
+      ["Q", 442, -8, 399, 3],
+      ["Q", 356, 14, 316.5, 35],
+      ["Q", 277, 56, 245.5, 86],
+      ["Q", 214, 116, 195.5, 154.5],
+      ["Q", 177, 193, 177, 238],
+      ["Q", 177, 283, 195.5, 321],
+      ["Q", 214, 359, 248, 382.5],
+      ["Q", 282, 406, 326, 406],
+      ["Q", 373, 406, 405.5, 381.5],
+      ["Q", 438, 357, 455.5, 318.5],
+      ["Q", 473, 280, 473, 239],
+      ["Q", 473, 192, 451.5, 153],
+      ["Q", 430, 114, 394.5, 84],
+      ["Q", 359, 54, 315.5, 33.5],
+      ["Q", 272, 13, 228.5, 2.5],
+      ["Q", 185, -8, 147, -8],
+      ["Q", 98, -8, 65.5, 4],
+      ["Q", 33, 16, 15, 23],
+      ["L", 38, 90],
+      ["Q", 55, 85, 82.5, 78],
+      ["Q", 110, 71, 147, 71],
+      ["Q", 177, 71, 202.5, 75],
+      ["Q", 228, 79, 250, 86],
+      ["Q", 272, 93, 290, 102],
+      ["Q", 348, 131, 373.5, 174.5],
+      ["Q", 399, 218, 399, 250],
+      ["Q", 399, 271, 390.5, 290.5],
+      ["Q", 382, 310, 366.5, 322.5],
+      ["Q", 351, 335, 329, 335],
+      ["Q", 307, 335, 289.5, 322.5],
+      ["Q", 272, 310, 262, 290],
+      ["Q", 252, 270, 252, 248],
+      ["Q", 252, 206, 273.5, 173.5],
+      ["Q", 295, 141, 329.5, 118],
+      ["Q", 364, 95, 403.5, 83],
+      ["Q", 443, 71, 479, 71],
+      ["Q", 513, 71, 529, 82.5],
+      ["Q", 545, 94, 545, 121],
+      ["Q", 545, 126, 542.5, 139.5],
+      ["Q", 540, 153, 526.5, 177],
+      ["Q", 513, 201, 481, 236.5],
+      ["Q", 449, 272, 391, 321.5],
+      ["Q", 333, 371, 241, 437],
+      ["L", 288, 499],
+      ["Q", 384, 429, 446.5, 375.5],
+      ["Q", 509, 322, 545.5, 282.5],
+      ["Q", 582, 243, 599.5, 213.5],
+      ["Q", 617, 184, 622, 161.5],
+      ["Q", 627, 139, 627, 119],
+      ["Q", 627, 86, 612.5, 57],
+      ["Q", 598, 28, 566.5, 10],
+      ["Q", 535, -8, 483, -8],
+      ["Z"]
+    ],
+    "units_per_em": 1000
+  },
+  "expected": {
+    "area": -0.14633962500000003,
+    "centroid": [0.3597786287377735, 0.18923242571290358],
+    "covariance": [0.01836616791469147, 0.017951730249846715, 0.0014617677362349095]
+  },
+  "tolerance": {
+    "area": {
+      "value": 1e-09,
+      "unit": "em2",
+      "reason": "the signed area, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    },
+    "centroid": {
+      "value": 1e-09,
+      "unit": "em",
+      "reason": "the centre of mass, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    },
+    "covariance": {
+      "value": 1e-09,
+      "unit": "em2",
+      "reason": "the second central moments divided by the area, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    }
+  },
+  "annotations": {
+    "text": "ه",
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "glyph_ids": [84],
+    "derivation": "shaped with HarfBuzz (uharfbuzz); outlines recorded with fontTools DecomposingRecordingPen and moved to each glyph's pen position (advance plus offset); TrueType implied on-curve points made explicit by fontTools BasePen",
+    "ink_box_em": [0.015, -0.008, 0.627, 0.499],
+    "centroid_minus_ink_box_center_em": [0.03877862873777349, -0.05626757428709642]
+  }
+}

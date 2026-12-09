@@ -1,0 +1,205 @@
+{
+  "id": "mt-x010-amiri",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x010",
+  "input": {
+    "font": "conformance/fonts/Amiri-Regular.ttf",
+    "text": "کتابِ یِکی از دوستان"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        419,
+        19,
+        1173,
+        0,
+        0,
+        0
+      ],
+      [
+        1962,
+        18,
+        470,
+        0,
+        0,
+        0
+      ],
+      [
+        2078,
+        17,
+        500,
+        0,
+        0,
+        0
+      ],
+      [
+        2340,
+        16,
+        1164,
+        0,
+        0,
+        0
+      ],
+      [
+        421,
+        15,
+        821,
+        0,
+        0,
+        0
+      ],
+      [
+        396,
+        14,
+        923,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        13,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        399,
+        12,
+        819,
+        0,
+        0,
+        0
+      ],
+      [
+        388,
+        11,
+        446,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        10,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        3479,
+        9,
+        966,
+        0,
+        0,
+        0
+      ],
+      [
+        3463,
+        8,
+        1000,
+        0,
+        0,
+        0
+      ],
+      [
+        429,
+        6,
+        0,
+        0,
+        -364,
+        0
+      ],
+      [
+        2050,
+        6,
+        390,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        5,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        429,
+        3,
+        0,
+        0,
+        566,
+        0
+      ],
+      [
+        389,
+        3,
+        1897,
+        0,
+        0,
+        0
+      ],
+      [
+        1962,
+        2,
+        470,
+        0,
+        0,
+        0
+      ],
+      [
+        2922,
+        1,
+        449,
+        0,
+        0,
+        0
+      ],
+      [
+        2891,
+        0,
+        715,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 14003,
+    "ink": [
+      130.17355371900825,
+      -1020.7796610169491,
+      13879.942857142858,
+      1612.0408163265306
+    ],
+    "control": [
+      121,
+      -1034,
+      13900,
+      1620
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "Persian kaf and yeh",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

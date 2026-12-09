@@ -1,0 +1,213 @@
+{
+  "id": "mt-x009-amiri",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x009",
+  "input": {
+    "font": "conformance/fonts/Amiri-Regular.ttf",
+    "text": "گُلِ پَژمُرده در کوچه"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        2193,
+        20,
+        777,
+        0,
+        0,
+        0
+      ],
+      [
+        4332,
+        19,
+        1242,
+        0,
+        0,
+        0
+      ],
+      [
+        2383,
+        18,
+        708,
+        0,
+        0,
+        0
+      ],
+      [
+        2233,
+        17,
+        1350,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        16,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        398,
+        15,
+        819,
+        0,
+        0,
+        0
+      ],
+      [
+        396,
+        14,
+        923,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        13,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        420,
+        12,
+        756,
+        0,
+        0,
+        0
+      ],
+      [
+        396,
+        11,
+        923,
+        0,
+        0,
+        0
+      ],
+      [
+        3046,
+        10,
+        970,
+        0,
+        0,
+        0
+      ],
+      [
+        428,
+        8,
+        0,
+        0,
+        -190,
+        0
+      ],
+      [
+        3032,
+        8,
+        710,
+        0,
+        0,
+        0
+      ],
+      [
+        2455,
+        7,
+        613,
+        0,
+        0,
+        0
+      ],
+      [
+        427,
+        5,
+        0,
+        0,
+        -312,
+        0
+      ],
+      [
+        2425,
+        5,
+        362,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        4,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        429,
+        2,
+        0,
+        0,
+        66,
+        -100
+      ],
+      [
+        4700,
+        2,
+        1233,
+        0,
+        0,
+        0
+      ],
+      [
+        428,
+        0,
+        0,
+        0,
+        -163,
+        0
+      ],
+      [
+        4626,
+        0,
+        1204,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 14390,
+    "ink": [
+      131.1818181818182,
+      -1120.7796610169491,
+      14214.0,
+      2348.5813953488373
+    ],
+    "control": [
+      126,
+      -1134,
+      14214,
+      2353
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "Persian gaf, peh, jeh, keheh",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "id": "mt-x020-amiri",
+  "kind": "measure-text",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/corpus/typeset.json#x020",
+  "input": {
+    "font": "conformance/fonts/Amiri-Regular.ttf",
+    "text": "ÅÉÎÕÜ Ǻǻ Ḗḗ ẞ"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        134,
+        0,
+        1254,
+        0,
+        0,
+        0
+      ],
+      [
+        138,
+        1,
+        1174,
+        0,
+        0,
+        0
+      ],
+      [
+        143,
+        2,
+        630,
+        0,
+        0,
+        0
+      ],
+      [
+        150,
+        3,
+        1482,
+        0,
+        0,
+        0
+      ],
+      [
+        157,
+        4,
+        1446,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        5,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        134,
+        6,
+        1254,
+        0,
+        0,
+        0
+      ],
+      [
+        334,
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        166,
+        7,
+        862,
+        0,
+        0,
+        0
+      ],
+      [
+        334,
+        7,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        8,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        211,
+        9,
+        1174,
+        0,
+        0,
+        0
+      ],
+      [
+        334,
+        9,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        212,
+        10,
+        860,
+        0,
+        0,
+        0
+      ],
+      [
+        334,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        11,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        12,
+        748,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 12684,
+    "ink": [
+      -28.0,
+      -20,
+      12548,
+      1722
+    ],
+    "control": [
+      -28,
+      -20,
+      12548,
+      1722
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "stacked accents over capitals (outside the Roboto Flex subset: .notdef)",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

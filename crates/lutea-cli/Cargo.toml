@@ -1,6 +1,6 @@
 [package]
 name = "lutea-cli"
-description = "The `lutea` command line: schema generation and document validation (M0)."
+description = "The `lutea` command line: schema generation, document validation, page measurement (`lutea measure`), and the conformance-suite implementation."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -13,6 +13,7 @@ path = "src/main.rs"
 
 [dependencies]
 lutea-core.workspace = true
+lutea-conformance.workspace = true
 serde_json.workspace = true
 
 [lints]

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>Arabic paragraph with harakat, wrapping</title>
+<!-- A fully vocalised Arabic paragraph that wraps to several lines in a narrow box, in two fonts; an inline span
+     that starts on one line and ends on another (its client rects are two fragments); and the same text in LTR
+     Latin for comparison. The line ranges must partition the text; every baseline must come from a marker that left
+     the layout unchanged. -->
+<style>
+@font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
+@font-face{font-family:noto_ar;src:url("../../fonts/NotoSansArabic.ttf")}
+@font-face{font-family:plex_la;src:url("../../fonts/IBMPlexSans-Regular.otf")}
+html,body{margin:0}
+p{margin:0;position:absolute;width:260px;font-size:22px;line-height:1.7}
+</style>
+<body>
+<p id="plex" style="right:30px;top:20px;font-family:plex_ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ، الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، الرَّحْمَٰنِ الرَّحِيمِ، مَالِكِ يَوْمِ الدِّينِ</p>
+<p id="noto" style="right:340px;top:20px;font-family:noto_ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ، الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، الرَّحْمَٰنِ الرَّحِيمِ، مَالِكِ يَوْمِ الدِّينِ</p>
+<p id="inline" style="right:30px;top:300px;font-family:plex_ar">هذه فقرة فيها <span id="span">كلمات مميزة تمتد على سطرين</span> ثم تنتهي بسلام</p>
+<p id="latin" dir="ltr" style="left:30px;top:300px;font-family:plex_la">The quick brown fox jumps over the lazy dog and keeps running past the old stone bridge</p>
+</body>

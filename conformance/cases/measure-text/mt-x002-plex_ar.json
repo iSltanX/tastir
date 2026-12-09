@@ -1,0 +1,165 @@
+{
+  "id": "mt-x002-plex_ar",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x002",
+  "input": {
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf",
+    "text": "لِلَّهِ الْأَمْرُ"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        1650,
+        15,
+        0,
+        0,
+        14,
+        0
+      ],
+      [
+        452,
+        15,
+        319,
+        0,
+        0,
+        0
+      ],
+      [
+        1568,
+        13,
+        0,
+        0,
+        170,
+        86
+      ],
+      [
+        918,
+        13,
+        483,
+        0,
+        0,
+        0
+      ],
+      [
+        1595,
+        9,
+        0,
+        0,
+        21,
+        531
+      ],
+      [
+        1568,
+        9,
+        0,
+        0,
+        303,
+        451
+      ],
+      [
+        1065,
+        9,
+        518,
+        0,
+        0,
+        0
+      ],
+      [
+        284,
+        8,
+        224,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        7,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        1596,
+        5,
+        0,
+        0,
+        122,
+        -574
+      ],
+      [
+        931,
+        5,
+        476,
+        0,
+        0,
+        0
+      ],
+      [
+        1674,
+        2,
+        0,
+        0,
+        10,
+        451
+      ],
+      [
+        379,
+        2,
+        314,
+        0,
+        0,
+        0
+      ],
+      [
+        1596,
+        0,
+        0,
+        0,
+        -16,
+        -574
+      ],
+      [
+        475,
+        0,
+        269,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 2839,
+    "ink": [
+      -60,
+      -240,
+      2796,
+      1144
+    ],
+    "control": [
+      -60,
+      -240,
+      2796,
+      1144
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "shadda with superscript vowel over lam, the Allah ligature context",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

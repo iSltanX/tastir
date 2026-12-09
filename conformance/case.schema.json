@@ -8,7 +8,7 @@
   "required": ["id", "kind", "scripts", "source", "input", "expected", "tolerance"],
   "properties": {
     "id": { "type": "string", "minLength": 1, "description": "Equal to the file name without .json; unique across the suite." },
-    "kind": { "enum": ["measure-text", "ink-prediction", "check"], "description": "Equal to the directory the file sits in." },
+    "kind": { "enum": ["measure-text", "ink-prediction", "glyph-bounds", "mark-split", "script-ink", "check", "outline-moments"], "description": "Equal to the directory the file sits in." },
     "scripts": {
       "type": "array", "minItems": 1, "uniqueItems": true,
       "items": { "type": "string", "pattern": "^[A-Z][a-z]{3}$", "description": "ISO 15924 code (Arab, Latn...)." }
@@ -18,7 +18,7 @@
       "type": "object",
       "description": "Sent to the implementation. Any object of the form {\"$ref\": \"<repo-relative path>\"} is replaced by that JSON document before sending."
     },
-    "expected": { "type": "object", "description": "Per kind: measure-text {glyphs, advance, ink, control}; ink-prediction {ink}; check {findings, rule_types}." },
+    "expected": { "type": "object", "description": "Per kind: measure-text {glyphs, advance, ink, control}; ink-prediction {ink}; glyph-bounds {ink, control}; mark-split {base_ink, marks_ink}; script-ink {ink_ascent, ink_descent, arabic_body, x_height, cap_height}; check {findings, rule_types}; outline-moments {area, centroid, covariance}." },
     "tolerance": {
       "type": "object",
       "description": "Per expected field. A field without an entry is compared exactly.",
@@ -48,6 +48,38 @@
       "if": { "properties": { "kind": { "const": "ink-prediction" } } },
       "then": { "properties": { "expected": { "type": "object", "additionalProperties": false, "required": ["ink"],
         "properties": { "ink": { "type": ["array", "null"], "minItems": 4, "maxItems": 4, "items": { "type": "number" } } } } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "glyph-bounds" } } },
+      "then": { "properties": { "expected": { "type": "object", "additionalProperties": false, "required": ["ink", "control"],
+        "properties": { "ink": { "type": ["array", "null"], "minItems": 4, "maxItems": 4, "items": { "type": "number" } }, "control": { "type": ["array", "null"], "minItems": 4, "maxItems": 4, "items": { "type": "number" } } } } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "mark-split" } } },
+      "then": { "properties": { "expected": { "type": "object", "additionalProperties": false, "required": ["base_ink", "marks_ink"],
+        "properties": { "base_ink": { "type": ["array", "null"], "minItems": 4, "maxItems": 4, "items": { "type": "number" } }, "marks_ink": { "type": ["array", "null"], "minItems": 4, "maxItems": 4, "items": { "type": "number" } } } } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "script-ink" } } },
+      "then": { "properties": { "expected": { "type": "object", "additionalProperties": false,
+        "required": ["ink_ascent", "ink_descent", "arabic_body", "x_height", "cap_height"],
+        "properties": { "ink_ascent": { "type": ["number", "null"] }, "ink_descent": { "type": ["number", "null"] }, "arabic_body": { "type": ["array", "null"], "minItems": 2, "maxItems": 2, "items": { "type": "number" } }, "x_height": { "type": ["number", "null"] }, "cap_height": { "type": ["number", "null"] } } } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "outline-moments" } } },
+      "then": { "properties": {
+        "input": { "type": "object", "additionalProperties": false, "required": ["path", "units_per_em"],
+          "properties": {
+            "units_per_em": { "type": "number", "exclusiveMinimum": 0 },
+            "path": { "type": "array", "items": { "type": "array", "minItems": 1, "prefixItems": [{ "enum": ["M", "L", "Q", "C", "Z"] }], "items": { "type": "number" } },
+              "description": "Explicit segments: [\"M\",x,y] [\"L\",x,y] [\"Q\",x1,y1,x,y] [\"C\",x1,y1,x2,y2,x,y] [\"Z\"]." }
+          } },
+        "expected": { "type": "object", "additionalProperties": false, "required": ["area", "centroid", "covariance"],
+          "properties": {
+            "area": { "type": "number" },
+            "centroid": { "type": ["array", "null"], "minItems": 2, "maxItems": 2, "items": { "type": "number" } },
+            "covariance": { "type": ["array", "null"], "minItems": 3, "maxItems": 3, "items": { "type": "number" } }
+          } } } }
     },
     {
       "if": { "properties": { "kind": { "const": "check" } } },

@@ -1,0 +1,152 @@
+{
+  "id": "mt-x008-noto_ar_w700",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x008",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "حرف 😀 خارج",
+    "variations": {
+      "wght": 700
+    }
+  },
+  "expected": {
+    "glyphs": [
+      [
+        333,
+        9,
+        0,
+        0,
+        334,
+        -35
+      ],
+      [
+        22,
+        9,
+        687,
+        0,
+        0,
+        0
+      ],
+      [
+        30,
+        8,
+        409,
+        0,
+        0,
+        0
+      ],
+      [
+        9,
+        7,
+        318,
+        0,
+        0,
+        0
+      ],
+      [
+        282,
+        6,
+        0,
+        0,
+        73,
+        -17
+      ],
+      [
+        27,
+        6,
+        629,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        5,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        3,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        282,
+        2,
+        0,
+        0,
+        682,
+        129
+      ],
+      [
+        50,
+        2,
+        1024,
+        0,
+        0,
+        0
+      ],
+      [
+        31,
+        1,
+        420,
+        0,
+        -30,
+        0
+      ],
+      [
+        27,
+        0,
+        629,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 5236,
+    "ink": [
+      16.002190923317684,
+      -394.0,
+      5211.008607198748,
+      821.0020344287949
+    ],
+    "control": [
+      16.002190923317684,
+      -394.0,
+      5211.008607198748,
+      821.0020344287949
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    },
+    "control": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    }
+  },
+  "annotations": {
+    "note": "an astral character (U+1F600) between Arabic words: clusters count code points",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

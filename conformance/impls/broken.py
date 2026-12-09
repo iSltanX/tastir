@@ -1,8 +1,10 @@
 """A deliberately wrong implementation, to prove the runner rejects what it should.
 
-It is the oracle with two injected mistakes: `measure-text` returns the control box as the ink box, and
-every `check` result has its first status flipped (pass <-> violation). `ink-prediction` is left correct,
-so a partial failure is visible too.
+It is the oracle with four injected mistakes: `measure-text` and `glyph-bounds` return the control box
+as the ink box (the confusion ADR-0005 forbids; every `glyph-bounds` case is a glyph where the two
+differ), every `check` result has its first status flipped (pass <-> violation), and `outline-moments`
+returns the centre of the control box as the centroid (the box centre is not the centre of mass).
+`ink-prediction`, `mark-split` and `script-ink` are left correct, so a partial failure is visible too.
 
     python3 conformance/run.py --impl "python3 -I conformance/impls/broken.py"
 """
@@ -20,6 +22,12 @@ def broken_measure_text(inp):
     return out
 
 
+def broken_glyph_bounds(inp):
+    out = oracle.glyph_bounds(inp)
+    out["ink"] = out["control"]
+    return out
+
+
 def broken_check(inp):
     out = oracle.check(inp)
     if out["findings"]:
@@ -28,8 +36,20 @@ def broken_check(inp):
     return out
 
 
+def broken_moments(inp):
+    out = oracle.outline_moments(inp)
+    points = [(seg[i], seg[i + 1]) for seg in inp["path"] for i in range(1, len(seg) - 1, 2)]
+    if out["centroid"] is not None and points:
+        xs, ys = [p[0] for p in points], [p[1] for p in points]
+        upem = inp["units_per_em"]
+        out["centroid"] = [(min(xs) + max(xs)) / 2 / upem, (min(ys) + max(ys)) / 2 / upem]
+    return out
+
+
 oracle.HANDLERS["measure-text"] = broken_measure_text
+oracle.HANDLERS["glyph-bounds"] = broken_glyph_bounds
 oracle.HANDLERS["check"] = broken_check
+oracle.HANDLERS["outline-moments"] = broken_moments
 
 if __name__ == "__main__":
     oracle.main()

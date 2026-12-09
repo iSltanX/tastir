@@ -1,0 +1,273 @@
+{
+  "id": "mt-x007-noto_ar_w900_wd62",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x007",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "مَعَهُمْ جِيَمٌ يُعِينُ",
+    "variations": {
+      "wght": 900,
+      "wdth": 62.5
+    }
+  },
+  "expected": {
+    "glyphs": [
+      [
+        371,
+        21,
+        0,
+        0,
+        153,
+        176
+      ],
+      [
+        282,
+        21,
+        0,
+        0,
+        221,
+        -57
+      ],
+      [
+        83,
+        21,
+        688,
+        0,
+        0,
+        0
+      ],
+      [
+        318,
+        20,
+        0,
+        0,
+        38,
+        -5
+      ],
+      [
+        18,
+        20,
+        405,
+        0,
+        0,
+        0
+      ],
+      [
+        426,
+        18,
+        0,
+        0,
+        123,
+        0
+      ],
+      [
+        48,
+        18,
+        531,
+        0,
+        0,
+        0
+      ],
+      [
+        371,
+        16,
+        0,
+        0,
+        15,
+        51
+      ],
+      [
+        318,
+        16,
+        0,
+        0,
+        28,
+        -5
+      ],
+      [
+        21,
+        16,
+        369,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        15,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        375,
+        13,
+        0,
+        0,
+        123,
+        -4
+      ],
+      [
+        77,
+        13,
+        628,
+        0,
+        0,
+        0
+      ],
+      [
+        370,
+        11,
+        0,
+        0,
+        67,
+        -48
+      ],
+      [
+        318,
+        11,
+        0,
+        0,
+        38,
+        -5
+      ],
+      [
+        18,
+        11,
+        405,
+        0,
+        0,
+        0
+      ],
+      [
+        426,
+        9,
+        0,
+        0,
+        145,
+        -221
+      ],
+      [
+        316,
+        9,
+        0,
+        0,
+        176,
+        -5
+      ],
+      [
+        27,
+        9,
+        593,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        8,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        378,
+        6,
+        0,
+        0,
+        189,
+        -4
+      ],
+      [
+        77,
+        6,
+        628,
+        0,
+        0,
+        0
+      ],
+      [
+        371,
+        4,
+        0,
+        0,
+        144,
+        90
+      ],
+      [
+        86,
+        4,
+        533,
+        0,
+        0,
+        0
+      ],
+      [
+        370,
+        2,
+        0,
+        0,
+        128,
+        49
+      ],
+      [
+        48,
+        2,
+        531,
+        0,
+        0,
+        0
+      ],
+      [
+        370,
+        0,
+        0,
+        0,
+        136,
+        -4
+      ],
+      [
+        79,
+        0,
+        544,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 6375,
+    "ink": [
+      24,
+      -395,
+      6325,
+      1021.0
+    ],
+    "control": [
+      24,
+      -395,
+      6325,
+      1021.0
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    },
+    "control": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    }
+  },
+  "annotations": {
+    "note": "deep descenders (meem, ain, jeem, yeh) with marks",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

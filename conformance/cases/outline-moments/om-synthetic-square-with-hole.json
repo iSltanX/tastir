@@ -1,0 +1,47 @@
+{
+  "id": "om-synthetic-square-with-hole",
+  "kind": "outline-moments",
+  "scripts": ["Zyyy"],
+  "source": "conformance/generate.py#SYNTHETIC",
+  "input": {
+    "path": [
+      ["M", 0, 0],
+      ["L", 1000, 0],
+      ["L", 1000, 1000],
+      ["L", 0, 1000],
+      ["Z"],
+      ["M", 300, 300],
+      ["L", 300, 700],
+      ["L", 700, 700],
+      ["L", 700, 300],
+      ["Z"]
+    ],
+    "units_per_em": 1000
+  },
+  "expected": {
+    "area": 0.84,
+    "centroid": [0.5, 0.5],
+    "covariance": [0.09666666666666664, 0.09666666666666664, 0.0]
+  },
+  "tolerance": {
+    "area": {
+      "value": 1e-09,
+      "unit": "em2",
+      "reason": "the signed area, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    },
+    "centroid": {
+      "value": 1e-09,
+      "unit": "em",
+      "reason": "the centre of mass, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    },
+    "covariance": {
+      "value": 1e-09,
+      "unit": "em2",
+      "reason": "the second central moments divided by the area, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    }
+  },
+  "annotations": {
+    "description": "a 1000 x 1000 square with a 400 x 400 hole drawn against its winding (A = 840000), as in the counter of a letter",
+    "closed_form": true
+  }
+}

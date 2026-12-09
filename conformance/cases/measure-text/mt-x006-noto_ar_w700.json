@@ -1,0 +1,240 @@
+{
+  "id": "mt-x006-noto_ar_w700",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x006",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "إِنَّ الْعِلْمَ نُورٌ",
+    "variations": {
+      "wght": 700
+    }
+  },
+  "expected": {
+    "glyphs": [
+      [
+        375,
+        19,
+        0,
+        0,
+        28,
+        -66
+      ],
+      [
+        30,
+        19,
+        409,
+        0,
+        0,
+        0
+      ],
+      [
+        100,
+        18,
+        524,
+        0,
+        0,
+        0
+      ],
+      [
+        371,
+        16,
+        0,
+        0,
+        -52,
+        247
+      ],
+      [
+        282,
+        16,
+        0,
+        0,
+        44,
+        13
+      ],
+      [
+        19,
+        16,
+        317,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        15,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        370,
+        13,
+        0,
+        0,
+        204,
+        -36
+      ],
+      [
+        77,
+        13,
+        661,
+        0,
+        0,
+        0
+      ],
+      [
+        378,
+        11,
+        0,
+        0,
+        32,
+        274
+      ],
+      [
+        70,
+        11,
+        344,
+        0,
+        0,
+        0
+      ],
+      [
+        426,
+        9,
+        0,
+        0,
+        122,
+        -5
+      ],
+      [
+        48,
+        9,
+        552,
+        0,
+        0,
+        0
+      ],
+      [
+        378,
+        7,
+        0,
+        0,
+        25,
+        274
+      ],
+      [
+        72,
+        7,
+        297,
+        0,
+        0,
+        0
+      ],
+      [
+        8,
+        6,
+        273,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        5,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        370,
+        2,
+        0,
+        0,
+        163,
+        318
+      ],
+      [
+        367,
+        2,
+        0,
+        0,
+        171,
+        98
+      ],
+      [
+        282,
+        2,
+        0,
+        0,
+        252,
+        -136
+      ],
+      [
+        80,
+        2,
+        741,
+        0,
+        0,
+        0
+      ],
+      [
+        426,
+        0,
+        0,
+        0,
+        15,
+        -275
+      ],
+      [
+        325,
+        0,
+        0,
+        0,
+        30,
+        0
+      ],
+      [
+        8,
+        0,
+        273,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 4911,
+    "ink": [
+      -35.00031298904538,
+      -457.9996870109544,
+      4929.0012519561815,
+      1108.002503912363
+    ],
+    "control": [
+      -35.00031298904538,
+      -457.9996870109544,
+      4929.0012519561815,
+      1108.002503912363
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    },
+    "control": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "at a non-default variation location the outline deltas are summed in f32 by the core (skrifa, drawing as HarfBuzz does, without FreeType's rounding to whole units) and in f64 by fontTools; the generator measured at most 3.4e-4 font units on this suite (5.4e-4 at wght 550 and wdth 80 while the tolerance was chosen, 0 at the axis extremes). 1e-3 font units is 1.6e-5 px at 16 px"
+    }
+  },
+  "annotations": {
+    "note": "kasra under hamza-below alef",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

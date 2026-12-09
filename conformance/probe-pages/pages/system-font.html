@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>System fonts and fallback</title>
+<!-- No @font-face: the browser draws with whatever the operating system provides, and falls back per character.
+     What the probe must report is the face that really drew each text (family and PostScript name from the browser),
+     and the file of that face if the platform's font index can be read; otherwise an explicit unknown with the
+     reason. These expectations depend on the machine's fonts, so the test checks the structure (never a silent
+     guess), not the names. -->
+<style>
+html,body{margin:0}
+p{margin:0;position:absolute;right:40px;white-space:pre;font-size:28px;line-height:40px}
+</style>
+<body>
+<p id="sys-ar" dir="rtl" style="top:20px;font-family:sans-serif">نص بخط النظام</p>
+<p id="sys-mixed" dir="rtl" style="top:70px;font-family:sans-serif">نص Latin مختلط</p>
+<p id="sys-named" dir="rtl" style="top:120px;font-family:'Font That Does Not Exist', serif">خط غير موجود</p>
+</body>

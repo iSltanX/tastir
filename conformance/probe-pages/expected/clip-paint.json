@@ -1,0 +1,948 @@
+{
+ "page": "pages/clip-paint.html",
+ "purpose": "Clipping by the containing-block chain (an absolutely positioned box outside the clipper is not clipped) and CSS 2.1 Appendix E paint order.",
+ "viewport": {
+  "width": 800,
+  "height": 600
+ },
+ "device_pixel_ratio": 1,
+ "engine": "Chromium 159.0.8154.6",
+ "platform": "darwin arm64",
+ "provenance": "clip rectangles follow from the CSS (the padding box of #clipper is 150×100 at 20,20); the paint order is the algorithm of CSS 2.1 Appendix E applied by hand: #neg < in-flow < float < inline < positioned z auto/0 (tree order) < z1 < z2",
+ "tolerance": {
+  "layout": {
+   "value": 0.001,
+   "unit": "css-px",
+   "reason": "Chromium lays out in LayoutUnit (1/64 px) and the pinned build gives the same value every run; 0.001 only absorbs the six-decimal rounding of the inverse frame maps"
+  },
+  "baseline": {
+   "value": 0.001,
+   "unit": "css-px",
+   "reason": "a baseline is the bottom edge of a zero-size marker, a LayoutUnit multiple (1/64 px); 0.001 absorbs the six-decimal rounding only"
+  }
+ },
+ "root_direction": "ltr",
+ "frames": [
+  {
+   "id": "page",
+   "parent": null,
+   "transform": [
+    1,
+    0,
+    0,
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "fonts": [
+  {
+   "postscript_name": "IBMPlexSans",
+   "custom": true,
+   "sha256": "c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203",
+   "format": "sfnt"
+  },
+  {
+   "postscript_name": "IBMPlexSansArabic",
+   "custom": true,
+   "sha256": "43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e",
+   "format": "sfnt"
+  }
+ ],
+ "elements": {
+  "#outer": {
+   "tag": "div",
+   "direction": "ltr",
+   "frame": "page",
+   "layout": {
+    "x0": 20,
+    "y0": 20,
+    "x1": 420,
+    "y1": 320
+   },
+   "paint_order": 4,
+   "clip": null
+  },
+  "#clipper": {
+   "tag": "div",
+   "direction": "ltr",
+   "frame": "page",
+   "layout": {
+    "x0": 20,
+    "y0": 20,
+    "x1": 170,
+    "y1": 120
+   },
+   "paint_order": 5,
+   "clip": null
+  },
+  "#in-clipper": {
+   "tag": "div",
+   "direction": "ltr",
+   "frame": "page",
+   "layout": {
+    "x0": 20,
+    "y0": 20,
+    "x1": 320,
+    "y1": 50
+   },
+   "paint_order": 6,
+   "paint_order_text": 8,
+   "clip": {
+    "x0": 20,
+    "y0": 20,
+    "x1": 170,
+    "y1": 120
+   },
+   "clip_by": [
+    "#clipper"
+   ],
+   "text": {
+    "content": "wide child",
+    "nodes": [
+     {
+      "faces": [
+       {
+        "postscript_name": "IBMPlexSans",
+        "glyph_count": 10
+       }
+      ],
+      "segments": [
+       {
+        "range": [
+         0,
+         10
+        ],
+        "font": "IBMPlexSans"
+       }
+      ],
+      "lines": [
+       {
+        "range": [
+         0,
+         10
+        ],
+        "box": {
+         "x0": 20,
+         "y0": 20,
+         "x1": 92.90625,
+         "y1": 40
+        },
+        "fragments": 1,
+        "baseline": 36
+       }
+      ],
+      "clusters": [
+       {
+        "range": [
+         0,
+         1
+        ],
+        "x0": 20,
+        "x1": 32.296875,
+        "line": 0
+       },
+       {
+        "range": [
+         1,
+         2
+        ],
+        "x0": 32.28125,
+        "x1": 36.296875,
+        "line": 0
+       },
+       {
+        "range": [
+         2,
+         3
+        ],
+        "x0": 36.28125,
+        "x1": 45.578125,
+        "line": 0
+       },
+       {
+        "range": [
+         3,
+         4
+        ],
+        "x0": 45.5625,
+        "x1": 54.359375,
+        "line": 0
+       },
+       {
+        "range": [
+         4,
+         5
+        ],
+        "x0": 54.34375,
+        "x1": 58.140625,
+        "line": 0
+       },
+       {
+        "range": [
+         5,
+         6
+        ],
+        "x0": 58.125,
+        "x1": 66.1875,
+        "line": 0
+       },
+       {
+        "range": [
+         6,
+         7
+        ],
+        "x0": 66.171875,
+        "x1": 75.265625,
+        "line": 0
+       },
+       {
+        "range": [
+         7,
+         8
+        ],
+        "x0": 75.25,
+        "x1": 79.265625,
+        "line": 0
+       },
+       {
+        "range": [
+         8,
+         9
+        ],
+        "x0": 79.25,
+        "x1": 83.625,
+        "line": 0
+       },
+       {
+        "range": [
+         9,
+         10
+        ],
+        "x0": 83.609375,
+        "x1": 92.90625,
+        "line": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "#ar-clipped": {
+   "tag": "div",
+   "direction": "rtl",
+   "frame": "page",
+   "layout": {
+    "x0": 20,
+    "y0": 50,
+    "x1": 320,
+    "y1": 80
+   },
+   "paint_order": 7,
+   "paint_order_text": 9,
+   "clip": {
+    "x0": 20,
+    "y0": 20,
+    "x1": 170,
+    "y1": 120
+   },
+   "clip_by": [
+    "#clipper"
+   ],
+   "text": {
+    "content": "طفل عريض يتجاوز المقصّ",
+    "nodes": [
+     {
+      "faces": [
+       {
+        "postscript_name": "IBMPlexSansArabic",
+        "glyph_count": 21
+       }
+      ],
+      "segments": [
+       {
+        "range": [
+         0,
+         22
+        ],
+        "font": "IBMPlexSansArabic"
+       }
+      ],
+      "lines": [
+       {
+        "range": [
+         0,
+         22
+        ],
+        "box": {
+         "x0": 170.921875,
+         "y0": 50,
+         "x1": 320,
+         "y1": 74
+        },
+        "fragments": 1,
+        "baseline": 67
+       }
+      ],
+      "clusters": [
+       {
+        "range": [
+         0,
+         1
+        ],
+        "x0": 309.078125,
+        "x1": 320,
+        "line": 0
+       },
+       {
+        "range": [
+         1,
+         2
+        ],
+        "x0": 302,
+        "x1": 309.09375,
+        "line": 0
+       },
+       {
+        "range": [
+         2,
+         3
+        ],
+        "x0": 290.765625,
+        "x1": 302.015625,
+        "line": 0
+       },
+       {
+        "range": [
+         3,
+         4
+        ],
+        "x0": 287,
+        "x1": 290.78125,
+        "line": 0
+       },
+       {
+        "range": [
+         4,
+         5
+        ],
+        "x0": 279.328125,
+        "x1": 287.015625,
+        "line": 0
+       },
+       {
+        "range": [
+         5,
+         6
+        ],
+        "x0": 272.78125,
+        "x1": 279.34375,
+        "line": 0
+       },
+       {
+        "range": [
+         6,
+         7
+        ],
+        "x0": 268.734375,
+        "x1": 272.796875,
+        "line": 0
+       },
+       {
+        "range": [
+         7,
+         8
+        ],
+        "x0": 248.65625,
+        "x1": 268.75,
+        "line": 0
+       },
+       {
+        "range": [
+         8,
+         9
+        ],
+        "x0": 244.875,
+        "x1": 248.671875,
+        "line": 0
+       },
+       {
+        "range": [
+         9,
+         10
+        ],
+        "x0": 240.828125,
+        "x1": 244.890625,
+        "line": 0
+       },
+       {
+        "range": [
+         10,
+         11
+        ],
+        "x0": 235.875,
+        "x1": 240.84375,
+        "line": 0
+       },
+       {
+        "range": [
+         11,
+         12
+        ],
+        "x0": 225.265625,
+        "x1": 235.890625,
+        "line": 0
+       },
+       {
+        "range": [
+         12,
+         13
+        ],
+        "x0": 220.953125,
+        "x1": 225.28125,
+        "line": 0
+       },
+       {
+        "range": [
+         13,
+         14
+        ],
+        "x0": 213.671875,
+        "x1": 220.96875,
+        "line": 0
+       },
+       {
+        "range": [
+         14,
+         15
+        ],
+        "x0": 209.421875,
+        "x1": 213.6875,
+        "line": 0
+       },
+       {
+        "range": [
+         15,
+         16
+        ],
+        "x0": 205.65625,
+        "x1": 209.4375,
+        "line": 0
+       },
+       {
+        "range": [
+         16,
+         17
+        ],
+        "x0": 202.0625,
+        "x1": 205.671875,
+        "line": 0
+       },
+       {
+        "range": [
+         17,
+         18
+        ],
+        "x0": 200.0625,
+        "x1": 202.078125,
+        "line": 0
+       },
+       {
+        "range": [
+         18,
+         19
+        ],
+        "x0": 198.0625,
+        "x1": 200.078125,
+        "line": 0
+       },
+       {
+        "range": [
+         19,
+         20
+        ],
+        "x0": 191,
+        "x1": 198.078125,
+        "line": 0
+       },
+       {
+        "range": [
+         20,
+         22
+        ],
+        "x0": 170.921875,
+        "x1": 191.015625,
+        "line": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "#clipper-pos": {
+   "tag": "div",
+   "direction": "ltr",
+   "frame": "page",
+   "layout": {
+    "x0": 220,
+    "y0": 120,
+    "x1": 370,
+    "y1": 220
+   },
+   "paint_order": 10,
+   "clip": null
+  },
+  "#abs-inside": {
+   "tag": "div",
+   "direction": "ltr",
+   "frame": "page",
+   "layout": {
+    "x0": 220,
+    "y0": 140,
+    "x1": 520,
+    "y1": 160
+   },
+   "paint_order": 11,
+   "paint_order_text": 12,
+   "clip": {
+    "x0": 220,
+    "y0": 120,
+    "x1": 370,
+    "y1": 220
+   },
+   "clip_by": [
+    "#clipper-pos"
+   ],
+   "text": {
+    "content": "inside",
+    "nodes": [
+     {
+      "faces": [
+       {
+        "postscript_name": "IBMPlexSans",
+        "glyph_count": 6
+       }
+      ],
+      "segments": [
+       {
+        "range": [
+         0,
+         6
+        ],
+        "font": "IBMPlexSans"
+       }
+      ],
+      "lines": [
+       {
+        "range": [
+         0,
+         6
+        ],
+        "box": {
+         "x0": 220,
+         "y0": 140,
+         "x1": 262.953125,
+         "y1": 160
+        },
+        "fragments": 1,
+        "baseline": 156
+       }
+      ],
+      "clusters": [
+       {
+        "range": [
+         0,
+         1
+        ],
+        "x0": 220,
+        "x1": 224,
+        "line": 0
+       },
+       {
+        "range": [
+         1,
+         2
+        ],
+        "x0": 224,
+        "x1": 233.09375,
+        "line": 0
+       },
+       {
+        "range": [
+         2,
+         3
+        ],
+        "x0": 233.078125,
+        "x1": 240.890625,
+        "line": 0
+       },
+       {
+        "range": [
+         3,
+         4
+        ],
+        "x0": 240.875,
+        "x1": 244.890625,
+        "line": 0
+       },
+       {
+        "range": [
+         4,
+         5
+        ],
+        "x0": 244.875,
+        "x1": 254.171875,
+        "line": 0
+       },
+       {
+        "range": [
+         5,
+         6
+        ],
+        "x0": 254.15625,
+        "x1": 262.953125,
+        "line": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "#abs-escapes": {
+   "tag": "div",
+   "direction": "ltr",
+   "frame": "page",
+   "layout": {
+    "x0": 30,
+    "y0": 140,
+    "x1": 330,
+    "y1": 160
+   },
+   "paint_order": 13,
+   "paint_order_text": 14,
+   "clip": null,
+   "text": {
+    "content": "escapes",
+    "nodes": [
+     {
+      "faces": [
+       {
+        "postscript_name": "IBMPlexSans",
+        "glyph_count": 7
+       }
+      ],
+      "segments": [
+       {
+        "range": [
+         0,
+         7
+        ],
+        "font": "IBMPlexSans"
+       }
+      ],
+      "lines": [
+       {
+        "range": [
+         0,
+         7
+        ],
+        "box": {
+         "x0": 30,
+         "y0": 140,
+         "x1": 89.03125,
+         "y1": 160
+        },
+        "fragments": 1,
+        "baseline": 156
+       }
+      ],
+      "clusters": [
+       {
+        "range": [
+         0,
+         1
+        ],
+        "x0": 30,
+        "x1": 38.796875,
+        "line": 0
+       },
+       {
+        "range": [
+         1,
+         2
+        ],
+        "x0": 38.78125,
+        "x1": 46.578125,
+        "line": 0
+       },
+       {
+        "range": [
+         2,
+         3
+        ],
+        "x0": 46.5625,
+        "x1": 54.625,
+        "line": 0
+       },
+       {
+        "range": [
+         3,
+         4
+        ],
+        "x0": 54.609375,
+        "x1": 63.171875,
+        "line": 0
+       },
+       {
+        "range": [
+         4,
+         5
+        ],
+        "x0": 63.15625,
+        "x1": 72.453125,
+        "line": 0
+       },
+       {
+        "range": [
+         5,
+         6
+        ],
+        "x0": 72.4375,
+        "x1": 81.234375,
+        "line": 0
+       },
+       {
+        "range": [
+         6,
+         7
+        ],
+        "x0": 81.21875,
+        "x1": 89.03125,
+        "line": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "#fixed": {
+   "tag": "div",
+   "direction": "ltr",
+   "frame": "page",
+   "layout": {
+    "x0": 30,
+    "y0": 200,
+    "x1": 90,
+    "y1": 220
+   },
+   "paint_order": 15,
+   "paint_order_text": 16,
+   "stacking_context": "position-fixed",
+   "clip": null,
+   "text": {
+    "content": "fixed",
+    "nodes": [
+     {
+      "faces": [
+       {
+        "postscript_name": "IBMPlexSans",
+        "glyph_count": 4
+       }
+      ],
+      "segments": [
+       {
+        "range": [
+         0,
+         5
+        ],
+        "font": "IBMPlexSans"
+       }
+      ],
+      "lines": [
+       {
+        "range": [
+         0,
+         5
+        ],
+        "box": {
+         "x0": 30,
+         "y0": 200,
+         "x1": 65.0625,
+         "y1": 220
+        },
+        "fragments": 1,
+        "baseline": 216
+       }
+      ],
+      "clusters": [
+       {
+        "range": [
+         0,
+         1
+        ],
+        "x0": 30,
+        "x1": 34.546875,
+        "line": 0
+       },
+       {
+        "range": [
+         1,
+         2
+        ],
+        "x0": 34.53125,
+        "x1": 39.078125,
+        "line": 0
+       },
+       {
+        "range": [
+         2,
+         3
+        ],
+        "x0": 39.0625,
+        "x1": 47,
+        "line": 0
+       },
+       {
+        "range": [
+         3,
+         4
+        ],
+        "x0": 46.984375,
+        "x1": 55.78125,
+        "line": 0
+       },
+       {
+        "range": [
+         4,
+         5
+        ],
+        "x0": 55.765625,
+        "x1": 65.0625,
+        "line": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "#neg": {
+   "tag": "div",
+   "direction": "ltr",
+   "frame": "page",
+   "layout": {
+    "x0": 300,
+    "y0": 150,
+    "x1": 360,
+    "y1": 210
+   },
+   "paint_order": 1,
+   "stacking_context": "z-index",
+   "clip": null
+  },
+  "#block": {
+   "tag": "div",
+   "direction": "ltr",
+   "frame": "page",
+   "layout": {
+    "x0": 300,
+    "y0": 200,
+    "x1": 400,
+    "y1": 240
+   },
+   "paint_order": 17,
+   "clip": null
+  },
+  "#z2": {
+   "tag": "div",
+   "direction": "ltr",
+   "frame": "page",
+   "layout": {
+    "x0": 320,
+    "y0": 170,
+    "x1": 380,
+    "y1": 230
+   },
+   "paint_order": 20,
+   "stacking_context": "z-index",
+   "clip": null
+  },
+  "#z1": {
+   "tag": "div",
+   "direction": "ltr",
+   "frame": "page",
+   "layout": {
+    "x0": 340,
+    "y0": 190,
+    "x1": 400,
+    "y1": 250
+   },
+   "paint_order": 19,
+   "stacking_context": "z-index",
+   "clip": null
+  },
+  "#faded": {
+   "tag": "div",
+   "direction": "ltr",
+   "frame": "page",
+   "layout": {
+    "x0": 360,
+    "y0": 210,
+    "x1": 420,
+    "y1": 270
+   },
+   "paint_order": 18,
+   "stacking_context": "opacity",
+   "clip": null
+  },
+  "#flt": {
+   "tag": "div",
+   "direction": "ltr",
+   "frame": "page",
+   "layout": {
+    "x0": 120,
+    "y0": 500,
+    "x1": 170,
+    "y1": 550
+   },
+   "paint_order": 3,
+   "clip": null
+  }
+ },
+ "invariants": [
+  "all"
+ ],
+ "independent": {
+  "baseline_from_font_metrics": {
+   "rule": "for a text node drawn with ONE face, baseline = top of its line box + round(ascent × font-size / unitsPerEm); Chromium rounds the ascent of the font it draws with to whole pixels and positions the content area of the text on the baseline accordingly",
+   "source": "hhea.ascent / head.unitsPerEm of conformance/fonts/*.otf|ttf (fontTools 4.69.1); confirmed against the D2 saved baselines (15 for Plex Arabic 14px, 22 for 20px)",
+   "ascent": {
+    "IBMPlexSansArabic": {
+     "units": 1085,
+     "units_per_em": 1000
+    },
+    "IBMPlexSans": {
+     "units": 1025,
+     "units_per_em": 1000
+    },
+    "NotoSansArabic-Regular": {
+     "units": 1374,
+     "units_per_em": 1000
+    },
+    "LuteaDataSubset": {
+     "units": 1025,
+     "units_per_em": 1000
+    }
+   }
+  }
+ },
+ "paint_order_sequence": [
+  "#neg",
+  "#flt",
+  "#outer",
+  "#block",
+  "#faded",
+  "#z1",
+  "#z2"
+ ]
+}

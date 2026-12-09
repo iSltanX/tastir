@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>A page that reacts to an inserted marker</title>
+<!-- The rule `#sensitive > span:first-child` depends on which element comes first. Inserting a marker before #s1 removes the margin
+     of that span and moves the text: the probe's check (layout with the marker equals layout without) must fail
+     for that line, and the baseline must then be an EXPLICIT unknown with its reason, never a number measured on a
+     perturbed layout. #stable has the same content under a rule that does not look at the position, so its baseline
+     must be known. -->
+<style>
+@font-face{font-family:plex_la;src:url("../../fonts/IBMPlexSans-Regular.otf")}
+@font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
+html,body{margin:0}
+p{margin:0;position:absolute;left:40px;white-space:pre;font-family:plex_la;font-size:24px;line-height:40px}
+#sensitive > span:first-child{margin-left:60px}
+#sensitive-ar > span:first-child{margin-right:60px}
+p[dir=rtl]{left:auto;right:40px;font-family:plex_ar}
+
+</style>
+<body>
+<p id="sensitive" style="top:20px">Before <span id="s1">first</span><span id="s2">second</span></p>
+<p id="stable" style="top:90px">Before <span class="k">first</span><span class="k">second</span></p>
+<p id="sensitive-ar" dir="rtl" style="top:160px">قبل <span id="a1">الأول</span><span id="a2">الثاني</span></p>
+<p id="stable-ar" dir="rtl" style="top:230px">قبل <span class="k">الأول</span><span class="k">الثاني</span></p>
+</body>

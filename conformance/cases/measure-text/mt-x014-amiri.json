@@ -1,0 +1,221 @@
+{
+  "id": "mt-x014-amiri",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x014",
+  "input": {
+    "font": "conformance/fonts/Amiri-Regular.ttf",
+    "text": "ٹوپی ڈالی اور گاڑی چلی"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        2873,
+        21,
+        961,
+        0,
+        0,
+        0
+      ],
+      [
+        2858,
+        20,
+        401,
+        0,
+        0,
+        0
+      ],
+      [
+        4332,
+        19,
+        1242,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        18,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        553,
+        17,
+        1566,
+        0,
+        0,
+        0
+      ],
+      [
+        494,
+        16,
+        819,
+        0,
+        0,
+        0
+      ],
+      [
+        4705,
+        15,
+        385,
+        0,
+        0,
+        0
+      ],
+      [
+        4626,
+        14,
+        1204,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        13,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        398,
+        12,
+        819,
+        0,
+        0,
+        0
+      ],
+      [
+        421,
+        11,
+        821,
+        0,
+        0,
+        0
+      ],
+      [
+        388,
+        10,
+        446,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        9,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        5071,
+        8,
+        975,
+        0,
+        0,
+        0
+      ],
+      [
+        5054,
+        7,
+        497,
+        0,
+        0,
+        0
+      ],
+      [
+        388,
+        6,
+        446,
+        0,
+        0,
+        0
+      ],
+      [
+        485,
+        5,
+        923,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        4,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        5071,
+        3,
+        975,
+        0,
+        0,
+        0
+      ],
+      [
+        4989,
+        2,
+        529,
+        0,
+        0,
+        0
+      ],
+      [
+        2383,
+        1,
+        878,
+        0,
+        170,
+        0
+      ],
+      [
+        2041,
+        0,
+        390,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 16677,
+    "ink": [
+      130.58363636363634,
+      -836.3333333333334,
+      16740.63959390863,
+      1876.5625
+    ],
+    "control": [
+      -2,
+      -839,
+      16758,
+      1880
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "Urdu tteh, ddal, rreh, gaf",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

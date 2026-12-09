@@ -1,0 +1,197 @@
+{
+  "id": "mt-x022-source_sans",
+  "kind": "measure-text",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/corpus/typeset.json#x022",
+  "input": {
+    "font": "conformance/fonts/SourceSansPro-Regular.ttf",
+    "text": "office affluent ffi ffl"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        42,
+        0,
+        542,
+        0,
+        0,
+        0
+      ],
+      [
+        580,
+        1,
+        578,
+        0,
+        0,
+        0
+      ],
+      [
+        36,
+        3,
+        247,
+        0,
+        0,
+        0
+      ],
+      [
+        30,
+        4,
+        435,
+        0,
+        0,
+        0
+      ],
+      [
+        32,
+        5,
+        496,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        6,
+        200,
+        0,
+        0,
+        0
+      ],
+      [
+        28,
+        7,
+        504,
+        0,
+        0,
+        0
+      ],
+      [
+        580,
+        8,
+        578,
+        0,
+        0,
+        0
+      ],
+      [
+        39,
+        10,
+        255,
+        0,
+        0,
+        0
+      ],
+      [
+        48,
+        11,
+        544,
+        0,
+        0,
+        0
+      ],
+      [
+        32,
+        12,
+        496,
+        0,
+        0,
+        0
+      ],
+      [
+        41,
+        13,
+        547,
+        0,
+        0,
+        0
+      ],
+      [
+        47,
+        14,
+        339,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        15,
+        200,
+        0,
+        0,
+        0
+      ],
+      [
+        580,
+        16,
+        578,
+        0,
+        0,
+        0
+      ],
+      [
+        36,
+        18,
+        247,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        19,
+        200,
+        0,
+        0,
+        0
+      ],
+      [
+        580,
+        20,
+        578,
+        0,
+        0,
+        0
+      ],
+      [
+        39,
+        22,
+        255,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 7819,
+    "ink": [
+      46,
+      -12,
+      7781,
+      724
+    ],
+    "control": [
+      46,
+      -12,
+      7781,
+      724
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "f-ligatures",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

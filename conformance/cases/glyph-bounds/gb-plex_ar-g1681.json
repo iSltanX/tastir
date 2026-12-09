@@ -1,0 +1,46 @@
+{
+  "id": "gb-plex_ar-g1681",
+  "kind": "glyph-bounds",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "research/decisive/d1-kernel-parity/results/native.json#glyph_bounds.IBMPlexSansArabic-Regular.otf[1681]",
+  "input": {
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf",
+    "glyph_id": 1681
+  },
+  "expected": {
+    "ink": [
+      7,
+      280,
+      234,
+      562.3207034020453
+    ],
+    "control": [
+      7,
+      280,
+      234,
+      565
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "glyph_name": "uni06DA",
+    "codepoints": [
+      "U+06DA"
+    ],
+    "control_exceeds_ink_by": 2.679297,
+    "cross_checked_against": "D1 native.json glyph_bounds and lutea conformance-impl (Rust)"
+  }
+}

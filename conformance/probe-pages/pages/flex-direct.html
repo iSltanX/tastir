@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ar">
+<meta charset="utf-8">
+<title>D2: text directly inside a flex container</title>
+<!-- The fault of D2. The label is a DIRECT child of an inline-flex container (no wrapper element). A marker placed
+     next to the text becomes a flex item of its own, is blockified and centred, so its bottom is not the baseline
+     (the first run of D2 was off by about 5px). The probe must wrap the text and the marker together. -->
+<style>
+@font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
+@font-face{font-family:plex_la;src:url("../../fonts/IBMPlexSans-Regular.otf")}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#fff;padding:16px}
+.row{display:flex;gap:16px;margin-bottom:20px}
+button{all:unset;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 18px;background:#fff;color:#000;line-height:normal}
+.grid{display:grid;grid-template-columns:200px;height:60px;align-items:end;font-family:plex_la;font-size:20px}
+</style>
+<body>
+<div class="row">
+<button id="b-ar" dir="rtl" style="font-family:plex_ar;font-size:20px">حفظ</button>
+<button id="b-ar2" dir="rtl" style="font-family:plex_ar;font-size:14px">تسجيل الدخول</button>
+<button id="b-la" dir="ltr" style="font-family:plex_la;font-size:16px">Save</button>
+</div>
+<div class="grid" id="g">Grid item text</div>
+</body>

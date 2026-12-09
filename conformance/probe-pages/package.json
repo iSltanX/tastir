@@ -1,0 +1,6 @@
+{
+  "name": "lutea-probe-pages",
+  "private": true,
+  "type": "module",
+  "description": "Hostile page suite of the browser probe. Run: node --test conformance/probe-pages/run.test.ts (needs `npm --prefix probe install`)."
+}

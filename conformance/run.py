@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Conformance runner: any implementation, one language-neutral protocol. Standard library only.
 
-    python3 conformance/run.py --impl "<command>" [--kind K] [--case GLOB]
+    python3 conformance/run.py --impl "<command>" [--kind K] [--case GLOB] [--record FILE]
 
 The command runs once for the whole run, with the repository root as its working directory (font paths
 in the cases are repo-relative). Leading `NAME=value` words of the command are environment variables.
@@ -12,6 +12,10 @@ Protocol, JSON Lines over the implementation's stdin/stdout:
                                              <- {"id": "...", "output": {...}}
                                               | {"id": "...", "unsupported": "<reason>"}
                                               | {"id": "...", "error": "<message>"}   (counts as a failure)
+
+With --record, every raw response line of the implementation (capabilities first, then one per case
+sent, in suite order) is written verbatim to FILE: two implementations that must agree byte for byte
+(native and wasm32) are compared with `cmp` on their records.
 
 Exit status: 1 on any failure, error, malformed case, broken mirror pairing or broken Arabic-count rule;
 0 otherwise. Unsupported and skipped cases are reported but are not failures.
@@ -31,12 +35,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = ROOT / "conformance/cases"
-KINDS = ("measure-text", "ink-prediction", "check")
+KINDS = ("measure-text", "ink-prediction", "glyph-bounds", "mark-split", "script-ink", "check", "outline-moments")
 STATUSES = ("violation", "pass", "abstain")
 EXPECTED_FIELDS = {
     "measure-text": {"glyphs", "advance", "ink", "control"},
     "ink-prediction": {"ink"},
+    "glyph-bounds": {"ink", "control"},
+    "mark-split": {"base_ink", "marks_ink"},
+    "script-ink": {"ink_ascent", "ink_descent", "arabic_body", "x_height", "cap_height"},
     "check": {"findings", "rule_types"},
+    "outline-moments": {"area", "centroid", "covariance"},
 }
 
 
@@ -188,6 +196,7 @@ class Impl:
         self.proc = subprocess.Popen(argv, cwd=ROOT, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      stderr=None, text=True, encoding="utf-8", bufsize=1)
         self.lines = queue.Queue()
+        self.raw = []  # every response line, verbatim, in order
         threading.Thread(target=self._pump, daemon=True).start()
 
     def _pump(self):
@@ -209,6 +218,7 @@ class Impl:
             if line is None:
                 raise RuntimeError(f"the implementation exited (status {self.proc.poll()})")
             if line.strip():
+                self.raw.append(line if line.endswith("\n") else line + "\n")
                 try:
                     return json.loads(line)
                 except ValueError:
@@ -266,6 +276,7 @@ def main():
     ap.add_argument("--kind", help="run one kind only")
     ap.add_argument("--case", help="run the cases whose id matches this glob")
     ap.add_argument("--timeout", type=float, default=120, help="seconds to wait for each response")
+    ap.add_argument("--record", help="write every raw response line of the implementation to this file")
     args = ap.parse_args()
 
     cases, errors = load_cases()
@@ -312,6 +323,8 @@ def main():
                 failures.append((case["id"], errs))
     finally:
         impl.close()
+        if args.record:
+            Path(args.record).write_text("".join(impl.raw), encoding="utf-8")
 
     # ---- report
     ran = [c for c in selected if c["id"] in outcome]

@@ -1,0 +1,189 @@
+{
+  "id": "mt-x028-noto_sans",
+  "kind": "measure-text",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/corpus/typeset.json#x028",
+  "input": {
+    "font": "conformance/fonts/NotoSans-Regular.ttf",
+    "text": "Lutea measures ink"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        47,
+        0,
+        524,
+        0,
+        0,
+        0
+      ],
+      [
+        88,
+        1,
+        618,
+        0,
+        0,
+        0
+      ],
+      [
+        87,
+        2,
+        361,
+        0,
+        0,
+        0
+      ],
+      [
+        72,
+        3,
+        564,
+        0,
+        0,
+        0
+      ],
+      [
+        68,
+        4,
+        561,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        5,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        80,
+        6,
+        935,
+        0,
+        0,
+        0
+      ],
+      [
+        72,
+        7,
+        564,
+        0,
+        0,
+        0
+      ],
+      [
+        68,
+        8,
+        561,
+        0,
+        0,
+        0
+      ],
+      [
+        86,
+        9,
+        479,
+        0,
+        0,
+        0
+      ],
+      [
+        88,
+        10,
+        618,
+        0,
+        0,
+        0
+      ],
+      [
+        85,
+        11,
+        393,
+        0,
+        0,
+        0
+      ],
+      [
+        72,
+        12,
+        564,
+        0,
+        0,
+        0
+      ],
+      [
+        86,
+        13,
+        479,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        14,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        76,
+        15,
+        258,
+        0,
+        0,
+        0
+      ],
+      [
+        81,
+        16,
+        618,
+        0,
+        0,
+        0
+      ],
+      [
+        78,
+        17,
+        534,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 9151,
+    "ink": [
+      97,
+      -10,
+      9142,
+      760
+    ],
+    "control": [
+      97,
+      -10,
+      9142,
+      760
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "the project's own sentence",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}

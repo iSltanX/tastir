@@ -1,0 +1,237 @@
+{
+  "id": "mt-x006-noto_ar",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/corpus/typeset.json#x006",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "إِنَّ الْعِلْمَ نُورٌ"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        375,
+        19,
+        0,
+        0,
+        -8,
+        -107
+      ],
+      [
+        30,
+        19,
+        367,
+        0,
+        0,
+        0
+      ],
+      [
+        100,
+        18,
+        472,
+        0,
+        0,
+        0
+      ],
+      [
+        371,
+        16,
+        0,
+        0,
+        -56,
+        148
+      ],
+      [
+        282,
+        16,
+        0,
+        0,
+        52,
+        -59
+      ],
+      [
+        19,
+        16,
+        269,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        15,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        370,
+        13,
+        0,
+        0,
+        153,
+        -96
+      ],
+      [
+        77,
+        13,
+        562,
+        0,
+        0,
+        0
+      ],
+      [
+        378,
+        11,
+        0,
+        0,
+        17,
+        256
+      ],
+      [
+        70,
+        11,
+        300,
+        0,
+        0,
+        0
+      ],
+      [
+        426,
+        9,
+        0,
+        0,
+        109,
+        -5
+      ],
+      [
+        48,
+        9,
+        521,
+        0,
+        0,
+        0
+      ],
+      [
+        378,
+        7,
+        0,
+        0,
+        3,
+        256
+      ],
+      [
+        72,
+        7,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        8,
+        6,
+        238,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        5,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        370,
+        2,
+        0,
+        0,
+        143,
+        239
+      ],
+      [
+        367,
+        2,
+        0,
+        0,
+        151,
+        39
+      ],
+      [
+        282,
+        2,
+        0,
+        0,
+        256,
+        -168
+      ],
+      [
+        80,
+        2,
+        685,
+        0,
+        0,
+        0
+      ],
+      [
+        426,
+        0,
+        0,
+        0,
+        11,
+        -269
+      ],
+      [
+        325,
+        0,
+        0,
+        0,
+        26,
+        0
+      ],
+      [
+        8,
+        0,
+        238,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 4432,
+    "ink": [
+      -25,
+      -440,
+      4469,
+      1066
+    ],
+    "control": [
+      -25,
+      -440,
+      4469,
+      1066
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "note": "kasra under hamza-below alef",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}
