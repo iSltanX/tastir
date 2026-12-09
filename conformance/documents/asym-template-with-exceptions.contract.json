@@ -1,0 +1,147 @@
+{
+  "format": "lutea.contract/0.2",
+  "id": "asym-template-with-exceptions",
+  "description": "An asymmetric six-column grid (margins 96 and 24 px). Cards are selected by CSS against the scene's anchors.",
+  "profile": {
+    "id": "ui",
+    "version": "0"
+  },
+  "system": {
+    "grids": [
+      {
+        "id": "wide",
+        "unit": "css-px",
+        "container_inline_size": 960,
+        "columns": 6,
+        "column_width": 120,
+        "gutter": 24,
+        "margin_inline_start": 96,
+        "margin_inline_end": 24
+      }
+    ]
+  },
+  "roles": [
+    {
+      "id": "heads",
+      "select": {
+        "elements": [
+          "title",
+          "lead",
+          "footer"
+        ]
+      }
+    },
+    {
+      "id": "cards",
+      "select": {
+        "css": [
+          "#cards > div"
+        ]
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "grid.cards",
+      "applies_to": [
+        "cards"
+      ],
+      "kind": {
+        "type": "align-edge",
+        "edge": "inline-start",
+        "geometry": "layout",
+        "target": {
+          "kind": "grid",
+          "grid": "wide",
+          "lines": "column-start"
+        }
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0"
+      }
+    },
+    {
+      "id": "grid.cards.end",
+      "applies_to": [
+        "cards"
+      ],
+      "kind": {
+        "type": "align-edge",
+        "edge": "inline-end",
+        "geometry": "layout",
+        "target": {
+          "kind": "grid",
+          "grid": "wide",
+          "lines": "column-end"
+        }
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0"
+      }
+    },
+    {
+      "id": "grid.heads",
+      "applies_to": [
+        "heads"
+      ],
+      "kind": {
+        "type": "align-edge",
+        "edge": "inline-start",
+        "geometry": "layout",
+        "target": {
+          "kind": "grid",
+          "grid": "wide",
+          "lines": "column-start"
+        }
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0"
+      }
+    },
+    {
+      "id": "shared.heads",
+      "applies_to": [
+        "heads"
+      ],
+      "kind": {
+        "type": "align-edge",
+        "edge": "inline-start",
+        "geometry": "layout",
+        "target": {
+          "kind": "shared"
+        }
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0"
+      }
+    }
+  ],
+  "exceptions": [
+    {
+      "rule": "grid.cards",
+      "select": {
+        "css": [
+          "#cards > div:nth-of-type(3)"
+        ]
+      },
+      "reason": "the third card is offset on purpose to break the row (declared by the designer)"
+    },
+    {
+      "rule": "shared.heads",
+      "select": {
+        "elements": [
+          "title"
+        ]
+      },
+      "reason": "the title hangs into the margin on purpose"
+    }
+  ]
+}

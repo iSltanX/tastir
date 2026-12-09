@@ -298,9 +298,12 @@ fn drift_findings_name_the_three_injected_defects() {
         Document::Findings(f) => f,
         _ => panic!(),
     };
+    // The sample is the output of `check` (P2.1): every member has a finding; the violations are
+    // the three injected defects.
     let named: Vec<(&str, &str)> = f
         .findings
         .iter()
+        .filter(|x| x.outcome.status() == "violation")
         .map(|x| (x.rule.as_str(), x.elements[0].as_str()))
         .collect();
     assert_eq!(

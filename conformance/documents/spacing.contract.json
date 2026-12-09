@@ -1,0 +1,106 @@
+{
+  "format": "lutea.contract/0.2",
+  "id": "spacing",
+  "description": "Declared gaps: a spacing scale of 8 px and a 40 px section token.",
+  "profile": {
+    "id": "ui",
+    "version": "0"
+  },
+  "tokens": {
+    "space.section": {
+      "$type": "dimension",
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      }
+    }
+  },
+  "system": {
+    "spacing": [
+      {
+        "id": "space",
+        "unit": "css-px",
+        "base": 8,
+        "multiples": [
+          1,
+          2,
+          3,
+          4,
+          6
+        ]
+      }
+    ]
+  },
+  "roles": [
+    {
+      "id": "stack",
+      "select": {
+        "elements": [
+          "p3",
+          "p0",
+          "p5",
+          "p1",
+          "p6",
+          "p2",
+          "p4",
+          "p-missing"
+        ]
+      }
+    },
+    {
+      "id": "chips",
+      "select": {
+        "css": [
+          "#chips > span"
+        ]
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "stack.gaps",
+      "applies_to": [
+        "stack"
+      ],
+      "kind": {
+        "type": "spacing",
+        "axis": "block",
+        "geometry": "layout",
+        "allowed": {
+          "tokens": [
+            "space.section"
+          ],
+          "scales": [
+            "space"
+          ]
+        }
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0"
+      }
+    },
+    {
+      "id": "chips.gaps",
+      "applies_to": [
+        "chips"
+      ],
+      "kind": {
+        "type": "spacing",
+        "axis": "inline",
+        "geometry": "layout",
+        "allowed": {
+          "scales": [
+            "space"
+          ]
+        }
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0"
+      }
+    }
+  ]
+}

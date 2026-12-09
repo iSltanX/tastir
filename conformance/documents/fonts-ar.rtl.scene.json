@@ -1,0 +1,323 @@
+{
+  "format": "lutea.scene/0.2",
+  "source": {
+    "media": "html",
+    "uri": "conformance/generate.py: constructed page `fonts-ar` (synthetic RTL mirror)"
+  },
+  "adapter": {
+    "name": "conformance/generate.py mirror of: conformance/generate.py (geometry constructed, not measured)",
+    "version": "P0.2"
+  },
+  "root_frame": "page",
+  "frames": [
+    {
+      "id": "page",
+      "unit": "css-px",
+      "y_axis": "down",
+      "direction": "rtl",
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "device_pixel_ratio": 1,
+      "extent": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 600,
+        "y1": 260
+      }
+    }
+  ],
+  "fonts": [
+    {
+      "id": "plex",
+      "requested": "IBM Plex Sans Arabic",
+      "family": "IBM Plex Sans Arabic",
+      "weight": 400,
+      "file": {
+        "kind": "web",
+        "uri": "conformance/fonts/IBMPlexSansArabic-Regular.otf"
+      },
+      "sha256": "43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e",
+      "units_per_em": 1000
+    },
+    {
+      "id": "other",
+      "requested": "Noto Sans Arabic",
+      "family": "Noto Sans Arabic",
+      "weight": 400,
+      "file": {
+        "kind": "web",
+        "uri": "conformance/fonts/NotoSansArabic.ttf"
+      },
+      "sha256": "930b71f4cb4ae3eebe1efccbd5eecda5dd0c7de642af3f62c838bbdeac7afc18",
+      "units_per_em": 1000
+    },
+    {
+      "id": "fallback",
+      "requested": "IBM Plex Sans Arabic, sans-serif",
+      "family": "Geeza Pro",
+      "file": {
+        "kind": "system",
+        "path": "/System/Library/Fonts/GeezaPro.ttc"
+      },
+      "sha256": {
+        "unknown": "font-file-unavailable"
+      },
+      "units_per_em": {
+        "unknown": "font-file-unavailable"
+      }
+    },
+    {
+      "id": "unknown",
+      "requested": "sans-serif",
+      "family": {
+        "unknown": "not-computed"
+      },
+      "file": {
+        "kind": "unresolved"
+      },
+      "sha256": {
+        "unknown": "font-file-unavailable"
+      },
+      "units_per_em": {
+        "unknown": "font-file-unavailable"
+      }
+    }
+  ],
+  "elements": [
+    {
+      "id": "t0",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#t0"
+      },
+      "frame": "page",
+      "paint_order": 0,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 200,
+            "y0": 20,
+            "x1": 552,
+            "y1": 52
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "الحواف",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "plex",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "t1",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#t1"
+      },
+      "frame": "page",
+      "paint_order": 1,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 200,
+            "y0": 70,
+            "x1": 552,
+            "y1": 102
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "الحواف المسافة",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 7,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "plex",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          },
+          {
+            "range": {
+              "start": 7,
+              "end": 14,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "fallback",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "t2",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#t2"
+      },
+      "frame": "page",
+      "paint_order": 2,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 200,
+            "y0": 120,
+            "x1": 552,
+            "y1": 152
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "المسافة",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 7,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "other",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "t3",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#t3"
+      },
+      "frame": "page",
+      "paint_order": 3,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 200,
+            "y0": 170,
+            "x1": 552,
+            "y1": 202
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "المسافة",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 7,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "unknown",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "t4",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#t4"
+      },
+      "frame": "page",
+      "paint_order": 4,
+      "tag": "div",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 200,
+            "y0": 220,
+            "x1": 552,
+            "y1": 222
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    }
+  ]
+}

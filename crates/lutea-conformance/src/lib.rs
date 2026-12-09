@@ -14,8 +14,7 @@ use lutea_core::typeset::{
 };
 use serde_json::{Map, Value, json};
 
-/// The kinds this implementation answers. `check` is declared so that its cases are sent and
-/// answered `unsupported` (contracts are evaluated from P2.1 on), rather than silently skipped.
+/// The kinds this implementation answers.
 pub const KINDS: &[&str] = &[
     "check",
     "glyph-bounds",
@@ -119,10 +118,8 @@ impl<S: FontSource> Implementation<S> {
             "outline-moments" => lutea_core::geom::segments::outline_moments_output(input)
                 .map(Reply::Output)
                 .map_err(|e| e.to_string()),
-            "check" => Ok(Reply::Unsupported(
-                "check: contracts are evaluated from phase P2.1; this is the typesetting engine (P1.1)"
-                    .into(),
-            )),
+            // A contract on a scene (P2.1): no font either.
+            "check" => check(input),
             other => Ok(Reply::Unsupported(format!("kind `{other}`"))),
         };
         match outcome {
@@ -292,6 +289,29 @@ impl<S: FontSource> Implementation<S> {
     }
 }
 
+/// `check`: the contract on the scene, as `{findings: [{rule, element, status}]}`. A finding is
+/// keyed by its subject, the first of its elements (for `spacing`, the later member of the pair).
+fn check(input: &Value) -> Outcome {
+    let scene: lutea_core::scene::Scene = serde_json::from_value(field(input, "scene")?.clone())
+        .map_err(|e| format!("scene: {e}"))?;
+    let contract: lutea_core::contract::Contract =
+        serde_json::from_value(field(input, "contract")?.clone())
+            .map_err(|e| format!("contract: {e}"))?;
+    let checked = lutea_core::check::check(&scene, &contract).map_err(|e| e.to_string())?;
+    let findings: Vec<Value> = checked
+        .findings
+        .iter()
+        .map(|f| {
+            json!({
+                "rule": f.rule.as_str(),
+                "element": f.elements.first().map_or("", |e| e.as_str()),
+                "status": f.outcome.status(),
+            })
+        })
+        .collect();
+    Ok(Reply::Output(json!({"findings": findings})))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -304,7 +324,7 @@ mod tests {
     }
 
     #[test]
-    fn capabilities_and_unsupported_check() {
+    fn capabilities_and_a_malformed_check_is_an_error() {
         let mut imp = Implementation::new(NoFonts);
         let caps: Value =
             serde_json::from_str(&imp.handle_line(r#"{"kind":"capabilities"}"#)).unwrap();
@@ -318,7 +338,7 @@ mod tests {
             serde_json::from_str(&imp.handle_line(r#"{"id":"ck-x","kind":"check","input":{}}"#))
                 .unwrap();
         assert_eq!(r["id"], "ck-x");
-        assert!(r["unsupported"].is_string());
+        assert_eq!(r["error"], "input has no `scene`");
     }
 
     #[test]

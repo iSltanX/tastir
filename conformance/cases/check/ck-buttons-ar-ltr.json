@@ -1,0 +1,130 @@
+{
+  "id": "ck-buttons-ar-ltr",
+  "kind": "check",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/generate.py#gen_check_buttons (constructed)",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/buttons-ar.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/button-labels.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "center",
+      "no-overflow"
+    ],
+    "findings": [
+      {
+        "rule": "label.baseline",
+        "element": "l0",
+        "status": "pass"
+      },
+      {
+        "rule": "label.baseline",
+        "element": "l1",
+        "status": "pass"
+      },
+      {
+        "rule": "label.baseline",
+        "element": "l2",
+        "status": "violation"
+      },
+      {
+        "rule": "label.baseline",
+        "element": "l3",
+        "status": "abstain"
+      },
+      {
+        "rule": "label.baseline",
+        "element": "l9",
+        "status": "abstain"
+      },
+      {
+        "rule": "label.box.inside",
+        "element": "l0",
+        "status": "pass"
+      },
+      {
+        "rule": "label.box.inside",
+        "element": "l1",
+        "status": "pass"
+      },
+      {
+        "rule": "label.box.inside",
+        "element": "l2",
+        "status": "violation"
+      },
+      {
+        "rule": "label.box.inside",
+        "element": "l3",
+        "status": "pass"
+      },
+      {
+        "rule": "label.box.inside",
+        "element": "l9",
+        "status": "abstain"
+      },
+      {
+        "rule": "label.ink.inside",
+        "element": "l0",
+        "status": "pass"
+      },
+      {
+        "rule": "label.ink.inside",
+        "element": "l1",
+        "status": "violation"
+      },
+      {
+        "rule": "label.ink.inside",
+        "element": "l2",
+        "status": "abstain"
+      },
+      {
+        "rule": "label.ink.inside",
+        "element": "l3",
+        "status": "pass"
+      },
+      {
+        "rule": "label.ink.inside",
+        "element": "l9",
+        "status": "abstain"
+      },
+      {
+        "rule": "label.inline",
+        "element": "l0",
+        "status": "pass"
+      },
+      {
+        "rule": "label.inline",
+        "element": "l1",
+        "status": "pass"
+      },
+      {
+        "rule": "label.inline",
+        "element": "l2",
+        "status": "violation"
+      },
+      {
+        "rule": "label.inline",
+        "element": "l3",
+        "status": "pass"
+      },
+      {
+        "rule": "label.inline",
+        "element": "l9",
+        "status": "abstain"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "rule_family": "no-overflow + center(baseline)",
+    "lang": "ar",
+    "direction": "ltr"
+  }
+}

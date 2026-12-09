@@ -1,0 +1,80 @@
+{
+  "id": "ck-spacing-ar-exception-ltr",
+  "kind": "check",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/generate.py#gen_check_spacing (constructed)",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/spacing-ar-exception.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/spacing-with-exceptions.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "spacing"
+    ],
+    "findings": [
+      {
+        "rule": "chips.gaps",
+        "element": "chip-1",
+        "status": "pass"
+      },
+      {
+        "rule": "chips.gaps",
+        "element": "chip-2",
+        "status": "abstain"
+      },
+      {
+        "rule": "chips.gaps",
+        "element": "chip-3",
+        "status": "abstain"
+      },
+      {
+        "rule": "stack.gaps",
+        "element": "p-missing",
+        "status": "abstain"
+      },
+      {
+        "rule": "stack.gaps",
+        "element": "p1",
+        "status": "pass"
+      },
+      {
+        "rule": "stack.gaps",
+        "element": "p2",
+        "status": "pass"
+      },
+      {
+        "rule": "stack.gaps",
+        "element": "p3",
+        "status": "abstain"
+      },
+      {
+        "rule": "stack.gaps",
+        "element": "p4",
+        "status": "abstain"
+      },
+      {
+        "rule": "stack.gaps",
+        "element": "p5",
+        "status": "pass"
+      },
+      {
+        "rule": "stack.gaps",
+        "element": "p6",
+        "status": "violation"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "rule_family": "spacing",
+    "lang": "ar",
+    "variant": "exception",
+    "direction": "ltr"
+  }
+}

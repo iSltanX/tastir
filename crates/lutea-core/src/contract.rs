@@ -458,7 +458,8 @@ pub struct AllowedValues {
     /// Token paths whose values are allowed.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tokens: Vec<String>,
-    /// Scales whose values are allowed.
+    /// Scales whose values are allowed: type scales (`system.scales`) or spacing scales
+    /// (`system.spacing`, whose values are `base · m`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub scales: Vec<SystemId>,
 }

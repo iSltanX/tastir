@@ -1,41 +1,41 @@
 {
   "format": "lutea.findings/0.1",
   "scene": {
-    "uri": "examples/research/drift.scene.json"
+    "uri": "examples/research/drift.scene.json",
+    "sha256": "39bf45d7f4ee26e53e3b6cb006cc33f93c734041c5a880aca6238345e836f03b"
   },
   "contract": {
-    "uri": "examples/research/template.contract.json"
+    "uri": "examples/research/template.contract.json",
+    "sha256": "9253634a9bb58ab845a7b636284e241cc8c0a77b22e74e580823c8b4fa1415f8"
   },
   "engine": {
-    "name": "hand-derived from fixtures/truth.json (illustrates the format; not produced by check)",
-    "version": "M0"
+    "name": "lutea",
+    "version": "lutea-core 0.0.0"
   },
   "findings": [
     {
       "rule": "grid.panels",
       "rule_type": "align-edge",
       "elements": [
-        "panel-1"
+        "panel-0"
       ],
       "geometry": "layout",
+      "axis": "inline",
+      "edge": "inline-start",
       "outcome": {
-        "status": "violation",
+        "status": "pass",
         "measured": {
-          "value": 212,
+          "value": 48.0,
           "unit": "css-px"
         },
         "expected": {
           "kind": "one-of",
           "values": [
-            48,
-            208,
-            368,
-            528
+            48.0,
+            208.0,
+            368.0,
+            528.0
           ],
-          "unit": "css-px"
-        },
-        "delta": {
-          "value": 4,
           "unit": "css-px"
         },
         "tolerance": {
@@ -45,12 +45,227 @@
       },
       "evidence": [
         {
+          "kind": "measurement",
+          "description": "inline-start edge of `panel-0` (layout) is 48 css-px from the inline-start of its grid container, the root frame's extent",
+          "data": {
+            "grid": "page",
+            "lines": [
+              48.0,
+              208.0,
+              368.0,
+              528.0
+            ]
+          }
+        },
+        {
           "kind": "peers",
-          "description": "panel-0, panel-2 and panel-3 sit on column lines 48, 368, 528"
+          "description": "other members: panel-1 at 212, panel-2 at 368, panel-3 at 528"
         }
+      ]
+    },
+    {
+      "rule": "grid.panels",
+      "rule_type": "align-edge",
+      "elements": [
+        "panel-1"
       ],
+      "geometry": "layout",
+      "axis": "inline",
       "edge": "inline-start",
-      "axis": "inline"
+      "outcome": {
+        "status": "violation",
+        "measured": {
+          "value": 212.0,
+          "unit": "css-px"
+        },
+        "expected": {
+          "kind": "one-of",
+          "values": [
+            48.0,
+            208.0,
+            368.0,
+            528.0
+          ],
+          "unit": "css-px"
+        },
+        "delta": {
+          "value": 4.0,
+          "unit": "css-px"
+        },
+        "tolerance": {
+          "value": 0.5,
+          "unit": "css-px"
+        }
+      },
+      "evidence": [
+        {
+          "kind": "measurement",
+          "description": "inline-start edge of `panel-1` (layout) is 212 css-px from the inline-start of its grid container, the root frame's extent",
+          "data": {
+            "grid": "page",
+            "lines": [
+              48.0,
+              208.0,
+              368.0,
+              528.0
+            ]
+          }
+        },
+        {
+          "kind": "peers",
+          "description": "other members: panel-0 at 48, panel-2 at 368, panel-3 at 528"
+        }
+      ]
+    },
+    {
+      "rule": "grid.panels",
+      "rule_type": "align-edge",
+      "elements": [
+        "panel-2"
+      ],
+      "geometry": "layout",
+      "axis": "inline",
+      "edge": "inline-start",
+      "outcome": {
+        "status": "pass",
+        "measured": {
+          "value": 368.0,
+          "unit": "css-px"
+        },
+        "expected": {
+          "kind": "one-of",
+          "values": [
+            48.0,
+            208.0,
+            368.0,
+            528.0
+          ],
+          "unit": "css-px"
+        },
+        "tolerance": {
+          "value": 0.5,
+          "unit": "css-px"
+        }
+      },
+      "evidence": [
+        {
+          "kind": "measurement",
+          "description": "inline-start edge of `panel-2` (layout) is 368 css-px from the inline-start of its grid container, the root frame's extent",
+          "data": {
+            "grid": "page",
+            "lines": [
+              48.0,
+              208.0,
+              368.0,
+              528.0
+            ]
+          }
+        },
+        {
+          "kind": "peers",
+          "description": "other members: panel-0 at 48, panel-1 at 212, panel-3 at 528"
+        }
+      ]
+    },
+    {
+      "rule": "grid.panels",
+      "rule_type": "align-edge",
+      "elements": [
+        "panel-3"
+      ],
+      "geometry": "layout",
+      "axis": "inline",
+      "edge": "inline-start",
+      "outcome": {
+        "status": "pass",
+        "measured": {
+          "value": 528.0,
+          "unit": "css-px"
+        },
+        "expected": {
+          "kind": "one-of",
+          "values": [
+            48.0,
+            208.0,
+            368.0,
+            528.0
+          ],
+          "unit": "css-px"
+        },
+        "tolerance": {
+          "value": 0.5,
+          "unit": "css-px"
+        }
+      },
+      "evidence": [
+        {
+          "kind": "measurement",
+          "description": "inline-start edge of `panel-3` (layout) is 528 css-px from the inline-start of its grid container, the root frame's extent",
+          "data": {
+            "grid": "page",
+            "lines": [
+              48.0,
+              208.0,
+              368.0,
+              528.0
+            ]
+          }
+        },
+        {
+          "kind": "peers",
+          "description": "other members: panel-0 at 48, panel-1 at 212, panel-2 at 368"
+        }
+      ]
+    },
+    {
+      "rule": "grid.masthead",
+      "rule_type": "align-edge",
+      "elements": [
+        "running"
+      ],
+      "geometry": "layout",
+      "axis": "inline",
+      "edge": "inline-start",
+      "outcome": {
+        "status": "pass",
+        "measured": {
+          "value": 48.0,
+          "unit": "css-px"
+        },
+        "expected": {
+          "kind": "one-of",
+          "values": [
+            48.0,
+            208.0,
+            368.0,
+            528.0
+          ],
+          "unit": "css-px"
+        },
+        "tolerance": {
+          "value": 0.5,
+          "unit": "css-px"
+        }
+      },
+      "evidence": [
+        {
+          "kind": "measurement",
+          "description": "inline-start edge of `running` (layout) is 48 css-px from the inline-start of its grid container, the root frame's extent",
+          "data": {
+            "grid": "page",
+            "lines": [
+              48.0,
+              208.0,
+              368.0,
+              528.0
+            ]
+          }
+        },
+        {
+          "kind": "peers",
+          "description": "other members: title at 56, subtitle at 48"
+        }
+      ]
     },
     {
       "rule": "grid.masthead",
@@ -59,24 +274,26 @@
         "title"
       ],
       "geometry": "layout",
+      "axis": "inline",
+      "edge": "inline-start",
       "outcome": {
         "status": "violation",
         "measured": {
-          "value": 56,
+          "value": 56.0,
           "unit": "css-px"
         },
         "expected": {
           "kind": "one-of",
           "values": [
-            48,
-            208,
-            368,
-            528
+            48.0,
+            208.0,
+            368.0,
+            528.0
           ],
           "unit": "css-px"
         },
         "delta": {
-          "value": 8,
+          "value": 8.0,
           "unit": "css-px"
         },
         "tolerance": {
@@ -86,12 +303,401 @@
       },
       "evidence": [
         {
+          "kind": "measurement",
+          "description": "inline-start edge of `title` (layout) is 56 css-px from the inline-start of its grid container, the root frame's extent",
+          "data": {
+            "grid": "page",
+            "lines": [
+              48.0,
+              208.0,
+              368.0,
+              528.0
+            ]
+          }
+        },
+        {
           "kind": "peers",
-          "description": "running head and subtitle start at 48"
+          "description": "other members: running at 48, subtitle at 48"
         }
+      ]
+    },
+    {
+      "rule": "grid.masthead",
+      "rule_type": "align-edge",
+      "elements": [
+        "subtitle"
       ],
+      "geometry": "layout",
+      "axis": "inline",
       "edge": "inline-start",
-      "axis": "inline"
+      "outcome": {
+        "status": "pass",
+        "measured": {
+          "value": 48.0,
+          "unit": "css-px"
+        },
+        "expected": {
+          "kind": "one-of",
+          "values": [
+            48.0,
+            208.0,
+            368.0,
+            528.0
+          ],
+          "unit": "css-px"
+        },
+        "tolerance": {
+          "value": 0.5,
+          "unit": "css-px"
+        }
+      },
+      "evidence": [
+        {
+          "kind": "measurement",
+          "description": "inline-start edge of `subtitle` (layout) is 48 css-px from the inline-start of its grid container, the root frame's extent",
+          "data": {
+            "grid": "page",
+            "lines": [
+              48.0,
+              208.0,
+              368.0,
+              528.0
+            ]
+          }
+        },
+        {
+          "kind": "peers",
+          "description": "other members: running at 48, title at 56"
+        }
+      ]
+    },
+    {
+      "rule": "type.sizes",
+      "rule_type": "size-in-tokens",
+      "elements": [
+        "running"
+      ],
+      "geometry": "layout",
+      "outcome": {
+        "status": "pass",
+        "measured": {
+          "value": 16.0,
+          "unit": "css-px"
+        },
+        "expected": {
+          "kind": "one-of",
+          "values": [
+            16.0,
+            20.0,
+            25.0,
+            31.25,
+            39.0625
+          ],
+          "unit": "css-px"
+        },
+        "tolerance": {
+          "value": 0.01,
+          "unit": "css-px"
+        }
+      },
+      "evidence": [
+        {
+          "kind": "measurement",
+          "description": "font-size of `running` from text runs (or the computed font-size): [16.0] css-px",
+          "data": {
+            "values": [
+              16.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rule": "type.sizes",
+      "rule_type": "size-in-tokens",
+      "elements": [
+        "title"
+      ],
+      "geometry": "layout",
+      "outcome": {
+        "status": "pass",
+        "measured": {
+          "value": 39.0625,
+          "unit": "css-px"
+        },
+        "expected": {
+          "kind": "one-of",
+          "values": [
+            16.0,
+            20.0,
+            25.0,
+            31.25,
+            39.0625
+          ],
+          "unit": "css-px"
+        },
+        "tolerance": {
+          "value": 0.01,
+          "unit": "css-px"
+        }
+      },
+      "evidence": [
+        {
+          "kind": "measurement",
+          "description": "font-size of `title` from text runs (or the computed font-size): [39.0625] css-px",
+          "data": {
+            "values": [
+              39.0625
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rule": "type.sizes",
+      "rule_type": "size-in-tokens",
+      "elements": [
+        "subtitle"
+      ],
+      "geometry": "layout",
+      "outcome": {
+        "status": "pass",
+        "measured": {
+          "value": 25.0,
+          "unit": "css-px"
+        },
+        "expected": {
+          "kind": "one-of",
+          "values": [
+            16.0,
+            20.0,
+            25.0,
+            31.25,
+            39.0625
+          ],
+          "unit": "css-px"
+        },
+        "tolerance": {
+          "value": 0.01,
+          "unit": "css-px"
+        }
+      },
+      "evidence": [
+        {
+          "kind": "measurement",
+          "description": "font-size of `subtitle` from text runs (or the computed font-size): [25.0] css-px",
+          "data": {
+            "values": [
+              25.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rule": "type.sizes",
+      "rule_type": "size-in-tokens",
+      "elements": [
+        "value-0"
+      ],
+      "geometry": "layout",
+      "outcome": {
+        "status": "pass",
+        "measured": {
+          "value": 31.25,
+          "unit": "css-px"
+        },
+        "expected": {
+          "kind": "one-of",
+          "values": [
+            16.0,
+            20.0,
+            25.0,
+            31.25,
+            39.0625
+          ],
+          "unit": "css-px"
+        },
+        "tolerance": {
+          "value": 0.01,
+          "unit": "css-px"
+        }
+      },
+      "evidence": [
+        {
+          "kind": "measurement",
+          "description": "font-size of `value-0` from text runs (or the computed font-size): [31.25] css-px",
+          "data": {
+            "values": [
+              31.25
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rule": "type.sizes",
+      "rule_type": "size-in-tokens",
+      "elements": [
+        "label-0"
+      ],
+      "geometry": "layout",
+      "outcome": {
+        "status": "pass",
+        "measured": {
+          "value": 16.0,
+          "unit": "css-px"
+        },
+        "expected": {
+          "kind": "one-of",
+          "values": [
+            16.0,
+            20.0,
+            25.0,
+            31.25,
+            39.0625
+          ],
+          "unit": "css-px"
+        },
+        "tolerance": {
+          "value": 0.01,
+          "unit": "css-px"
+        }
+      },
+      "evidence": [
+        {
+          "kind": "measurement",
+          "description": "font-size of `label-0` from text runs (or the computed font-size): [16.0] css-px",
+          "data": {
+            "values": [
+              16.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rule": "type.sizes",
+      "rule_type": "size-in-tokens",
+      "elements": [
+        "value-1"
+      ],
+      "geometry": "layout",
+      "outcome": {
+        "status": "pass",
+        "measured": {
+          "value": 31.25,
+          "unit": "css-px"
+        },
+        "expected": {
+          "kind": "one-of",
+          "values": [
+            16.0,
+            20.0,
+            25.0,
+            31.25,
+            39.0625
+          ],
+          "unit": "css-px"
+        },
+        "tolerance": {
+          "value": 0.01,
+          "unit": "css-px"
+        }
+      },
+      "evidence": [
+        {
+          "kind": "measurement",
+          "description": "font-size of `value-1` from text runs (or the computed font-size): [31.25] css-px",
+          "data": {
+            "values": [
+              31.25
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rule": "type.sizes",
+      "rule_type": "size-in-tokens",
+      "elements": [
+        "label-1"
+      ],
+      "geometry": "layout",
+      "outcome": {
+        "status": "pass",
+        "measured": {
+          "value": 16.0,
+          "unit": "css-px"
+        },
+        "expected": {
+          "kind": "one-of",
+          "values": [
+            16.0,
+            20.0,
+            25.0,
+            31.25,
+            39.0625
+          ],
+          "unit": "css-px"
+        },
+        "tolerance": {
+          "value": 0.01,
+          "unit": "css-px"
+        }
+      },
+      "evidence": [
+        {
+          "kind": "measurement",
+          "description": "font-size of `label-1` from text runs (or the computed font-size): [16.0] css-px",
+          "data": {
+            "values": [
+              16.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rule": "type.sizes",
+      "rule_type": "size-in-tokens",
+      "elements": [
+        "value-2"
+      ],
+      "geometry": "layout",
+      "outcome": {
+        "status": "pass",
+        "measured": {
+          "value": 31.25,
+          "unit": "css-px"
+        },
+        "expected": {
+          "kind": "one-of",
+          "values": [
+            16.0,
+            20.0,
+            25.0,
+            31.25,
+            39.0625
+          ],
+          "unit": "css-px"
+        },
+        "tolerance": {
+          "value": 0.01,
+          "unit": "css-px"
+        }
+      },
+      "evidence": [
+        {
+          "kind": "measurement",
+          "description": "font-size of `value-2` from text runs (or the computed font-size): [31.25] css-px",
+          "data": {
+            "values": [
+              31.25
+            ]
+          }
+        }
+      ]
     },
     {
       "rule": "type.sizes",
@@ -103,7 +709,7 @@
       "outcome": {
         "status": "violation",
         "measured": {
-          "value": 18,
+          "value": 18.0,
           "unit": "css-px"
         },
         "expected": {
@@ -118,7 +724,7 @@
           "unit": "css-px"
         },
         "delta": {
-          "value": 2,
+          "value": 2.0,
           "unit": "css-px"
         },
         "tolerance": {
@@ -128,15 +734,188 @@
       },
       "evidence": [
         {
-          "kind": "peers",
-          "description": "the other labels are 16px; 16 and 20 are equidistant, the delta is reported from the value the peers use"
+          "kind": "measurement",
+          "description": "font-size of `label-2` from text runs (or the computed font-size): [18.0] css-px",
+          "data": {
+            "values": [
+              18.0
+            ]
+          }
+        },
+        {
+          "kind": "tie",
+          "description": "18 is as far from 16 as from another allowed value; 16 is the one the rule's other members use most (then the smaller)"
+        }
+      ]
+    },
+    {
+      "rule": "type.sizes",
+      "rule_type": "size-in-tokens",
+      "elements": [
+        "value-3"
+      ],
+      "geometry": "layout",
+      "outcome": {
+        "status": "pass",
+        "measured": {
+          "value": 31.25,
+          "unit": "css-px"
+        },
+        "expected": {
+          "kind": "one-of",
+          "values": [
+            16.0,
+            20.0,
+            25.0,
+            31.25,
+            39.0625
+          ],
+          "unit": "css-px"
+        },
+        "tolerance": {
+          "value": 0.01,
+          "unit": "css-px"
+        }
+      },
+      "evidence": [
+        {
+          "kind": "measurement",
+          "description": "font-size of `value-3` from text runs (or the computed font-size): [31.25] css-px",
+          "data": {
+            "values": [
+              31.25
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rule": "type.sizes",
+      "rule_type": "size-in-tokens",
+      "elements": [
+        "label-3"
+      ],
+      "geometry": "layout",
+      "outcome": {
+        "status": "pass",
+        "measured": {
+          "value": 16.0,
+          "unit": "css-px"
+        },
+        "expected": {
+          "kind": "one-of",
+          "values": [
+            16.0,
+            20.0,
+            25.0,
+            31.25,
+            39.0625
+          ],
+          "unit": "css-px"
+        },
+        "tolerance": {
+          "value": 0.01,
+          "unit": "css-px"
+        }
+      },
+      "evidence": [
+        {
+          "kind": "measurement",
+          "description": "font-size of `label-3` from text runs (or the computed font-size): [16.0] css-px",
+          "data": {
+            "values": [
+              16.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rule": "type.sizes",
+      "rule_type": "size-in-tokens",
+      "elements": [
+        "footer"
+      ],
+      "geometry": "layout",
+      "outcome": {
+        "status": "pass",
+        "measured": {
+          "value": 20.0,
+          "unit": "css-px"
+        },
+        "expected": {
+          "kind": "one-of",
+          "values": [
+            16.0,
+            20.0,
+            25.0,
+            31.25,
+            39.0625
+          ],
+          "unit": "css-px"
+        },
+        "tolerance": {
+          "value": 0.01,
+          "unit": "css-px"
+        }
+      },
+      "evidence": [
+        {
+          "kind": "measurement",
+          "description": "font-size of `footer` from text runs (or the computed font-size): [20.0] css-px",
+          "data": {
+            "values": [
+              20.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rule": "type.sizes",
+      "rule_type": "size-in-tokens",
+      "elements": [
+        "folio"
+      ],
+      "geometry": "layout",
+      "outcome": {
+        "status": "pass",
+        "measured": {
+          "value": 16.0,
+          "unit": "css-px"
+        },
+        "expected": {
+          "kind": "one-of",
+          "values": [
+            16.0,
+            20.0,
+            25.0,
+            31.25,
+            39.0625
+          ],
+          "unit": "css-px"
+        },
+        "tolerance": {
+          "value": 0.01,
+          "unit": "css-px"
+        }
+      },
+      "evidence": [
+        {
+          "kind": "measurement",
+          "description": "font-size of `folio` from text runs (or the computed font-size): [16.0] css-px",
+          "data": {
+            "values": [
+              16.0
+            ]
+          }
         }
       ]
     }
   ],
   "summary": {
     "violation": 3,
-    "pass": 0,
+    "pass": 17,
     "abstain": 0
   }
 }
