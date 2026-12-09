@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>Reference of transform-scale.html: the same page without the transform</title>
+<style>
+@font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
+@font-face{font-family:plex_la;src:url("../../fonts/IBMPlexSans-Regular.otf")}
+html,body{margin:0}
+#scaled{position:absolute;left:100px;top:50px;width:240px;height:90px;background:#eef;font-family:plex_ar,plex_la;font-size:20px;line-height:30px}
+#inner{position:absolute;left:10px;top:40px}
+#plain{position:absolute;left:100px;top:260px;font-family:plex_la;font-size:20px;line-height:30px}
+</style>
+<body>
+<div id="scaled" dir="rtl">نص عربي<div id="inner" dir="ltr">Inner Latin</div></div>
+<p id="plain" style="margin:0">Not transformed</p>
+</body>

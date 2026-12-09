@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>Inline elements with their own baseline</title>
+<!-- Each element's baseline is the baseline of ITS text: a superscript sits above the line's baseline, a larger
+     inline element has a different ascent. The marker goes inside the element that owns the text, so the baseline
+     reported for the inner span is the raised one, and the paragraph's own text keeps the line baseline. -->
+<style>
+@font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
+@font-face{font-family:plex_la;src:url("../../fonts/IBMPlexSans-Regular.otf")}
+html,body{margin:0}
+p{margin:0;position:absolute;right:40px;top:20px;width:500px;font-family:plex_ar,plex_la;font-size:24px;line-height:48px}
+#sup{vertical-align:super;font-size:14px}
+#big{font-size:40px}
+</style>
+<body>
+<p id="p">الماء H<span id="sub" style="vertical-align:sub;font-size:14px">2</span>O والمعادلة x<span id="sup">2</span> و<span id="big">كبير</span> ثم نهاية</p>
+</body>

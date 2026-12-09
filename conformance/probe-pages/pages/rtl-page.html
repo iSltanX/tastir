@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>RTL page</title>
+<!-- A whole page in Arabic: the root direction is rtl, so inline-start is the RIGHT edge. Boxes are anchored at the
+     right of the viewport; an LTR block inside an RTL page and an RTL block inside an LTR block test that the
+     direction of each element is its own and that the root frame carries the page direction. -->
+<style>
+@font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
+@font-face{font-family:plex_la;src:url("../../fonts/IBMPlexSans-Regular.otf")}
+html,body{margin:0}
+body{width:800px;height:300px;font-family:plex_ar;font-size:20px;line-height:30px}
+#title{margin:0;padding:10px 40px 0 0;font-size:32px;line-height:48px}
+#note{width:300px;margin:20px 40px 0 0;background:#eee}
+#latin{width:300px;margin:20px 40px 0 0;direction:ltr;font-family:plex_la;background:#ddd}
+#inner{direction:rtl;font-family:plex_ar}
+</style>
+<body>
+<h1 id="title">دفتر القياس</h1>
+<p id="note">بسم الله الرحمن الرحيم</p>
+<div id="latin">Latin block <span id="inner">وعربي</span> inside</div>
+</body>

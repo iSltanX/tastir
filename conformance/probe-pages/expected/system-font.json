@@ -1,0 +1,44 @@
+{
+ "page": "pages/system-font.html",
+ "purpose": "System fonts and per-character fallback: the faces that really drew the text, files resolved through the platform index or an explicit unknown.",
+ "viewport": {
+  "width": 800,
+  "height": 600
+ },
+ "device_pixel_ratio": 1,
+ "engine": "Chromium 159.0.8154.6",
+ "platform": "darwin arm64",
+ "provenance": "machine dependent: the test checks the structure (every face resolved to a file with a hash, or unknown with a reason; segments partition the text), not the names",
+ "tolerance": {
+  "layout": {
+   "value": 0.001,
+   "unit": "css-px",
+   "reason": "Chromium lays out in LayoutUnit (1/64 px) and the pinned build gives the same value every run; 0.001 only absorbs the six-decimal rounding of the inverse frame maps"
+  },
+  "baseline": {
+   "value": 0.001,
+   "unit": "css-px",
+   "reason": "a baseline is the bottom edge of a zero-size marker, a LayoutUnit multiple (1/64 px); 0.001 absorbs the six-decimal rounding only"
+  }
+ },
+ "root_direction": "rtl",
+ "elements": {
+  "#sys-ar": {
+   "tag": "p",
+   "direction": "rtl"
+  },
+  "#sys-mixed": {
+   "tag": "p",
+   "direction": "rtl"
+  },
+  "#sys-named": {
+   "tag": "p",
+   "direction": "rtl"
+  }
+ },
+ "invariants": [
+  "partition",
+  "structure"
+ ],
+ "machine_dependent": true
+}

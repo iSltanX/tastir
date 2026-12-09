@@ -1,0 +1,745 @@
+{
+ "page": "pages/webfonts.html",
+ "purpose": "Web font bytes by format (WOFF2, WOFF, data: URL): SHA-256 over the received bytes, the face matched by PostScript name.",
+ "viewport": {
+  "width": 800,
+  "height": 600
+ },
+ "device_pixel_ratio": 1,
+ "engine": "Chromium 159.0.8154.6",
+ "platform": "darwin arm64",
+ "provenance": "the SHA-256 of each file is the one of the committed file (shasum -a 256 conformance/probe-pages/fonts/*), and of the data URL payload decoded",
+ "tolerance": {
+  "layout": {
+   "value": 0.001,
+   "unit": "css-px",
+   "reason": "Chromium lays out in LayoutUnit (1/64 px) and the pinned build gives the same value every run; 0.001 only absorbs the six-decimal rounding of the inverse frame maps"
+  },
+  "baseline": {
+   "value": 0.001,
+   "unit": "css-px",
+   "reason": "a baseline is the bottom edge of a zero-size marker, a LayoutUnit multiple (1/64 px); 0.001 absorbs the six-decimal rounding only"
+  }
+ },
+ "root_direction": "rtl",
+ "frames": [
+  {
+   "id": "page",
+   "parent": null,
+   "transform": [
+    1,
+    0,
+    0,
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "fonts": [
+  {
+   "postscript_name": "IBMPlexSansArabic",
+   "custom": true,
+   "sha256": "2ad7c4ddf500799e7b9bcca10ad187c7bc639522a899bcf631d0b13fed5da7f6",
+   "format": "woff2"
+  },
+  {
+   "postscript_name": "IBMPlexSans",
+   "custom": true,
+   "sha256": "74c737acf336d3356aacba3aac79145241f29c732d901fdba3ce0e3188bea6a1",
+   "format": "woff"
+  },
+  {
+   "postscript_name": "LuteaDataSubset",
+   "custom": true,
+   "sha256": "880155fc1a817ee3c6cab04bbf635f89ab153e79bd074d62f5eedc551c212faa",
+   "format": "sfnt"
+  }
+ ],
+ "elements": {
+  "#woff2": {
+   "tag": "p",
+   "direction": "rtl",
+   "frame": "page",
+   "layout": {
+    "x0": 40,
+    "y0": 20,
+    "x1": 246.765625,
+    "y1": 60
+   },
+   "paint_order": 2,
+   "paint_order_text": 3,
+   "clip": null,
+   "text": {
+    "content": "خط من ملف ووف٢",
+    "nodes": [
+     {
+      "faces": [
+       {
+        "postscript_name": "IBMPlexSansArabic",
+        "glyph_count": 14
+       }
+      ],
+      "segments": [
+       {
+        "range": [
+         0,
+         14
+        ],
+        "font": "IBMPlexSansArabic"
+       }
+      ],
+      "lines": [
+       {
+        "range": [
+         0,
+         14
+        ],
+        "box": {
+         "x0": 40,
+         "y0": 19,
+         "x1": 246.765625,
+         "y1": 61
+        },
+        "fragments": 2,
+        "baseline": 49
+       }
+      ],
+      "clusters": [
+       {
+        "range": [
+         0,
+         1
+        ],
+        "x0": 229,
+        "x1": 246.765625,
+        "line": 0
+       },
+       {
+        "range": [
+         1,
+         2
+        ],
+        "x0": 206.96875,
+        "x1": 229.015625,
+        "line": 0
+       },
+       {
+        "range": [
+         2,
+         3
+        ],
+        "x0": 200.359375,
+        "x1": 206.984375,
+        "line": 0
+       },
+       {
+        "range": [
+         3,
+         4
+        ],
+        "x0": 186.84375,
+        "x1": 200.375,
+        "line": 0
+       },
+       {
+        "range": [
+         4,
+         5
+        ],
+        "x0": 166.84375,
+        "x1": 186.859375,
+        "line": 0
+       },
+       {
+        "range": [
+         5,
+         6
+        ],
+        "x0": 160.234375,
+        "x1": 166.859375,
+        "line": 0
+       },
+       {
+        "range": [
+         6,
+         7
+        ],
+        "x0": 146.71875,
+        "x1": 160.25,
+        "line": 0
+       },
+       {
+        "range": [
+         7,
+         8
+        ],
+        "x0": 137.921875,
+        "x1": 146.734375,
+        "line": 0
+       },
+       {
+        "range": [
+         8,
+         9
+        ],
+        "x0": 110.90625,
+        "x1": 137.9375,
+        "line": 0
+       },
+       {
+        "range": [
+         9,
+         10
+        ],
+        "x0": 104.296875,
+        "x1": 110.921875,
+        "line": 0
+       },
+       {
+        "range": [
+         10,
+         11
+        ],
+        "x0": 91.546875,
+        "x1": 104.3125,
+        "line": 0
+       },
+       {
+        "range": [
+         11,
+         12
+        ],
+        "x0": 78.8125,
+        "x1": 91.5625,
+        "line": 0
+       },
+       {
+        "range": [
+         12,
+         13
+        ],
+        "x0": 53.59375,
+        "x1": 78.828125,
+        "line": 0
+       },
+       {
+        "range": [
+         13,
+         14
+        ],
+        "x0": 40,
+        "x1": 53.59375,
+        "line": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "#woff": {
+   "tag": "p",
+   "direction": "ltr",
+   "frame": "page",
+   "layout": {
+    "x0": 40,
+    "y0": 70,
+    "x1": 312.03125,
+    "y1": 110
+   },
+   "paint_order": 4,
+   "paint_order_text": 5,
+   "clip": null,
+   "text": {
+    "content": "Font from a WOFF file",
+    "nodes": [
+     {
+      "faces": [
+       {
+        "postscript_name": "IBMPlexSans",
+        "glyph_count": 20
+       }
+      ],
+      "segments": [
+       {
+        "range": [
+         0,
+         21
+        ],
+        "font": "IBMPlexSans"
+       }
+      ],
+      "lines": [
+       {
+        "range": [
+         0,
+         21
+        ],
+        "box": {
+         "x0": 40,
+         "y0": 71,
+         "x1": 312.03125,
+         "y1": 108
+        },
+        "fragments": 1,
+        "baseline": 100
+       }
+      ],
+      "clusters": [
+       {
+        "range": [
+         0,
+         1
+        ],
+        "x0": 40,
+        "x1": 54.953125,
+        "line": 0
+       },
+       {
+        "range": [
+         1,
+         2
+        ],
+        "x0": 54.9375,
+        "x1": 70.640625,
+        "line": 0
+       },
+       {
+        "range": [
+         2,
+         3
+        ],
+        "x0": 70.625,
+        "x1": 86.546875,
+        "line": 0
+       },
+       {
+        "range": [
+         3,
+         4
+        ],
+        "x0": 86.53125,
+        "x1": 96.375,
+        "line": 0
+       },
+       {
+        "range": [
+         4,
+         5
+        ],
+        "x0": 96.359375,
+        "x1": 102.984375,
+        "line": 0
+       },
+       {
+        "range": [
+         5,
+         6
+        ],
+        "x0": 102.96875,
+        "x1": 112.046875,
+        "line": 0
+       },
+       {
+        "range": [
+         6,
+         7
+        ],
+        "x0": 112.03125,
+        "x1": 122.1875,
+        "line": 0
+       },
+       {
+        "range": [
+         7,
+         8
+        ],
+        "x0": 122.171875,
+        "x1": 137.875,
+        "line": 0
+       },
+       {
+        "range": [
+         8,
+         9
+        ],
+        "x0": 137.859375,
+        "x1": 162.3125,
+        "line": 0
+       },
+       {
+        "range": [
+         9,
+         10
+        ],
+        "x0": 162.296875,
+        "x1": 168.921875,
+        "line": 0
+       },
+       {
+        "range": [
+         10,
+         11
+        ],
+        "x0": 168.90625,
+        "x1": 183.875,
+        "line": 0
+       },
+       {
+        "range": [
+         11,
+         12
+        ],
+        "x0": 183.859375,
+        "x1": 190.484375,
+        "line": 0
+       },
+       {
+        "range": [
+         12,
+         13
+        ],
+        "x0": 190.46875,
+        "x1": 215.421875,
+        "line": 0
+       },
+       {
+        "range": [
+         13,
+         14
+        ],
+        "x0": 215.40625,
+        "x1": 235.25,
+        "line": 0
+       },
+       {
+        "range": [
+         14,
+         15
+        ],
+        "x0": 235.234375,
+        "x1": 250.90625,
+        "line": 0
+       },
+       {
+        "range": [
+         15,
+         16
+        ],
+        "x0": 250.890625,
+        "x1": 266.5625,
+        "line": 0
+       },
+       {
+        "range": [
+         16,
+         17
+        ],
+        "x0": 266.546875,
+        "x1": 273.15625,
+        "line": 0
+       },
+       {
+        "range": [
+         17,
+         18
+        ],
+        "x0": 273.140625,
+        "x1": 281.109375,
+        "line": 0
+       },
+       {
+        "range": [
+         18,
+         19
+        ],
+        "x0": 281.09375,
+        "x1": 289.046875,
+        "line": 0
+       },
+       {
+        "range": [
+         19,
+         20
+        ],
+        "x0": 289.03125,
+        "x1": 296.65625,
+        "line": 0
+       },
+       {
+        "range": [
+         20,
+         21
+        ],
+        "x0": 296.640625,
+        "x1": 312.03125,
+        "line": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "#data": {
+   "tag": "p",
+   "direction": "ltr",
+   "frame": "page",
+   "layout": {
+    "x0": 40,
+    "y0": 120,
+    "x1": 303.984375,
+    "y1": 160
+   },
+   "paint_order": 6,
+   "paint_order_text": 7,
+   "clip": null,
+   "text": {
+    "content": "Font from a data URL",
+    "nodes": [
+     {
+      "faces": [
+       {
+        "postscript_name": "LuteaDataSubset",
+        "glyph_count": 20
+       }
+      ],
+      "segments": [
+       {
+        "range": [
+         0,
+         20
+        ],
+        "font": "LuteaDataSubset"
+       }
+      ],
+      "lines": [
+       {
+        "range": [
+         0,
+         20
+        ],
+        "box": {
+         "x0": 40,
+         "y0": 121,
+         "x1": 303.984375,
+         "y1": 158
+        },
+        "fragments": 1,
+        "baseline": 150
+       }
+      ],
+      "clusters": [
+       {
+        "range": [
+         0,
+         1
+        ],
+        "x0": 40,
+        "x1": 54.953125,
+        "line": 0
+       },
+       {
+        "range": [
+         1,
+         2
+        ],
+        "x0": 54.9375,
+        "x1": 70.640625,
+        "line": 0
+       },
+       {
+        "range": [
+         2,
+         3
+        ],
+        "x0": 70.625,
+        "x1": 86.546875,
+        "line": 0
+       },
+       {
+        "range": [
+         3,
+         4
+        ],
+        "x0": 86.53125,
+        "x1": 96.375,
+        "line": 0
+       },
+       {
+        "range": [
+         4,
+         5
+        ],
+        "x0": 96.359375,
+        "x1": 102.984375,
+        "line": 0
+       },
+       {
+        "range": [
+         5,
+         6
+        ],
+        "x0": 102.96875,
+        "x1": 112.046875,
+        "line": 0
+       },
+       {
+        "range": [
+         6,
+         7
+        ],
+        "x0": 112.03125,
+        "x1": 122.1875,
+        "line": 0
+       },
+       {
+        "range": [
+         7,
+         8
+        ],
+        "x0": 122.171875,
+        "x1": 137.875,
+        "line": 0
+       },
+       {
+        "range": [
+         8,
+         9
+        ],
+        "x0": 137.859375,
+        "x1": 162.3125,
+        "line": 0
+       },
+       {
+        "range": [
+         9,
+         10
+        ],
+        "x0": 162.296875,
+        "x1": 168.921875,
+        "line": 0
+       },
+       {
+        "range": [
+         10,
+         11
+        ],
+        "x0": 168.90625,
+        "x1": 183.875,
+        "line": 0
+       },
+       {
+        "range": [
+         11,
+         12
+        ],
+        "x0": 183.859375,
+        "x1": 190.484375,
+        "line": 0
+       },
+       {
+        "range": [
+         12,
+         13
+        ],
+        "x0": 190.46875,
+        "x1": 206.71875,
+        "line": 0
+       },
+       {
+        "range": [
+         13,
+         14
+        ],
+        "x0": 206.703125,
+        "x1": 221.671875,
+        "line": 0
+       },
+       {
+        "range": [
+         14,
+         15
+        ],
+        "x0": 221.65625,
+        "x1": 231.5,
+        "line": 0
+       },
+       {
+        "range": [
+         15,
+         16
+        ],
+        "x0": 231.484375,
+        "x1": 246.453125,
+        "line": 0
+       },
+       {
+        "range": [
+         16,
+         17
+        ],
+        "x0": 246.4375,
+        "x1": 253.0625,
+        "line": 0
+       },
+       {
+        "range": [
+         17,
+         18
+        ],
+        "x0": 253.046875,
+        "x1": 272.046875,
+        "line": 0
+       },
+       {
+        "range": [
+         18,
+         19
+        ],
+        "x0": 272.03125,
+        "x1": 289.96875,
+        "line": 0
+       },
+       {
+        "range": [
+         19,
+         20
+        ],
+        "x0": 289.953125,
+        "x1": 303.984375,
+        "line": 0
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "invariants": [
+  "all"
+ ],
+ "independent": {
+  "baseline_from_font_metrics": {
+   "rule": "for a text node drawn with ONE face, baseline = top of its line box + round(ascent × font-size / unitsPerEm); Chromium rounds the ascent of the font it draws with to whole pixels and positions the content area of the text on the baseline accordingly",
+   "source": "hhea.ascent / head.unitsPerEm of conformance/fonts/*.otf|ttf (fontTools 4.69.1); confirmed against the D2 saved baselines (15 for Plex Arabic 14px, 22 for 20px)",
+   "ascent": {
+    "IBMPlexSansArabic": {
+     "units": 1085,
+     "units_per_em": 1000
+    },
+    "IBMPlexSans": {
+     "units": 1025,
+     "units_per_em": 1000
+    },
+    "NotoSansArabic-Regular": {
+     "units": 1374,
+     "units_per_em": 1000
+    },
+    "LuteaDataSubset": {
+     "units": 1025,
+     "units_per_em": 1000
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>Transformed element: scale</title>
+<!-- A transformed subtree. The scene describes each coordinate in a frame: the transformed box gets its own frame
+     (scale 1.5, anchored at its top-left), and everything inside it, text lines, clusters and baselines included,
+     is reported in that frame's own units, so it is the same as on transform-scale.ref.html, where nothing is
+     transformed. The element outside the transform stays in the page frame. -->
+<style>
+@font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
+@font-face{font-family:plex_la;src:url("../../fonts/IBMPlexSans-Regular.otf")}
+html,body{margin:0}
+#scaled{position:absolute;left:100px;top:50px;width:240px;height:90px;transform:scale(1.5);transform-origin:0 0;background:#eef;font-family:plex_ar,plex_la;font-size:20px;line-height:30px}
+#inner{position:absolute;left:10px;top:40px}
+#plain{position:absolute;left:100px;top:260px;font-family:plex_la;font-size:20px;line-height:30px}
+</style>
+<body>
+<div id="scaled" dir="rtl">نص عربي<div id="inner" dir="ltr">Inner Latin</div></div>
+<p id="plain" style="margin:0">Not transformed</p>
+</body>
