@@ -93,6 +93,35 @@ fn variation_location_is_in_user_space_and_changes_the_ink() {
 }
 
 #[test]
+fn out_of_range_locations_are_clamped_and_weight_follows_the_location() {
+    let f = noto_ar();
+    let at = |v: f64| {
+        f.with_variations(&BTreeMap::from([("wght".to_owned(), v)]))
+            .unwrap()
+    };
+    let ink = |font: &Font| run_ink(font, &shape_text(font, "ميزان").unwrap().glyphs).ink;
+    assert_eq!(
+        ink(&at(2000.0)),
+        ink(&at(900.0)),
+        "wght 2000 is wght 900, the axis maximum"
+    );
+    assert_eq!(f.weight_and_style(), (400.0, "normal"));
+    assert_eq!(at(700.0).weight_and_style(), (700.0, "normal"));
+}
+
+#[test]
+fn a_glyph_without_outline_makes_the_ink_unknown_not_smaller() {
+    let f = noto_ar();
+    let mut glyphs = shape_text(&f, "ب").unwrap().glyphs;
+    let mut ghost = glyphs[0].clone();
+    ghost.glyph_id = 60_000; // beyond the font: no outline can be read
+    glyphs.push(ghost);
+    let s = run_ink(&f, &glyphs);
+    assert!(s.outlines_missing);
+    assert_eq!(f.glyph_ink(60_000), GlyphInk::Missing);
+}
+
+#[test]
 fn not_a_font_is_an_error() {
     assert!(Font::from_bytes(b"not a font".to_vec()).is_err());
 }

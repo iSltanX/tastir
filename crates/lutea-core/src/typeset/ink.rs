@@ -49,6 +49,10 @@ pub struct InkSummary {
     /// False when at least one inked glyph could not be classed (the font has no GDEF glyph
     /// classes): then the split is unknown, and `base_ink` and `marks_ink` are left empty.
     pub marks_classified: bool,
+    /// True when a glyph has no readable outline (a bitmap or SVG-only glyph, a broken outline):
+    /// then `ink` is the ink of the other glyphs only, a lower bound, and must not be reported as
+    /// the ink of the whole run.
+    pub outlines_missing: bool,
 }
 
 /// The ink of one cluster of a run.
@@ -74,6 +78,9 @@ impl Acc {
         }
     }
     fn add(&mut self, glyph: &GlyphInk, is_mark: Option<bool>, dx: f64, dy: f64) {
+        if *glyph == GlyphInk::Missing {
+            self.sum.outlines_missing = true;
+        }
         if let GlyphInk::Bounds { ink, control } = glyph {
             let ink = translate(*ink, dx, dy);
             self.sum.ink = union(self.sum.ink, Some(ink));

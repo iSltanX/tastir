@@ -55,10 +55,8 @@ mod abi {
     /// Reserve `len` bytes for the host to fill.
     #[unsafe(no_mangle)]
     pub extern "C" fn alloc(len: usize) -> *mut u8 {
-        let mut v = Vec::<u8>::with_capacity(len);
-        let p = v.as_mut_ptr();
-        std::mem::forget(v);
-        p
+        // A boxed slice has exactly `len` bytes, so `dealloc` can rebuild the same layout.
+        Box::into_raw(vec![0u8; len].into_boxed_slice()).cast::<u8>()
     }
 
     /// Give back bytes from `alloc`.
@@ -67,7 +65,7 @@ mod abi {
     /// `ptr` and `len` must come from one `alloc(len)` call, not freed yet.
     #[unsafe(no_mangle)]
     pub unsafe extern "C" fn dealloc(ptr: *mut u8, len: usize) {
-        drop(unsafe { Vec::from_raw_parts(ptr, 0, len) });
+        drop(unsafe { Box::from_raw(std::ptr::slice_from_raw_parts_mut(ptr, len)) });
     }
 
     unsafe fn bytes<'a>(ptr: *const u8, len: usize) -> &'a [u8] {
@@ -90,7 +88,11 @@ mod abi {
     ) {
         let path = String::from_utf8_lossy(unsafe { bytes(path_ptr, path_len) }).into_owned();
         let data = unsafe { bytes(data_ptr, data_len) }.to_vec();
-        IMP.with(|imp| imp.borrow_mut().source_mut().0.insert(path, data));
+        IMP.with(|imp| {
+            let mut imp = imp.borrow_mut();
+            imp.forget_font(&path);
+            imp.source_mut().0.insert(path, data);
+        });
     }
 
     /// Answer one protocol line; returns the length of the answer, read at `out_ptr()`.

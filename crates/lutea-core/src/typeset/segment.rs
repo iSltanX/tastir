@@ -10,7 +10,7 @@
 
 use std::ops::Range;
 
-use unicode_bidi::{BidiInfo, Level};
+use unicode_bidi::{BidiClass, BidiInfo, Level, bidi_class};
 use unicode_script::{Script, UnicodeScript};
 
 use crate::common::Direction;
@@ -85,6 +85,9 @@ fn byte_offsets(text: &str) -> Vec<usize> {
 pub enum SegmentError {
     /// The line range is not in code points, is reversed, or goes past the end of the text.
     BadRange(TextRange),
+    /// The line range holds text of more than one paragraph (a paragraph separator such as
+    /// `\n` inside it): a line belongs to one paragraph, and rule L2 orders runs within one.
+    CrossesParagraph(TextRange),
 }
 
 impl std::fmt::Display for SegmentError {
@@ -94,6 +97,11 @@ impl std::fmt::Display for SegmentError {
                 f,
                 "line range {}..{} ({:?}) is not a valid code point range of the text",
                 r.start, r.end, r.unit
+            ),
+            SegmentError::CrossesParagraph(r) => write!(
+                f,
+                "line range {}..{} holds text of more than one paragraph",
+                r.start, r.end
             ),
         }
     }
@@ -106,7 +114,9 @@ impl std::error::Error for SegmentError {}
 /// `line` is the line's code point range within `text`; bidi is resolved over the paragraphs of
 /// the whole text (so context across lines counts), and rule L1 is applied to this line. `base`
 /// is the paragraph direction; `None` takes it from the first strong character (P2–P3), LTR
-/// when there is none. Runs never cross a paragraph boundary.
+/// when there is none. A paragraph separator at the end of the line (`\n`, `\r\n`, U+2029)
+/// draws nothing and is left out of the runs; a line whose text spans two paragraphs is an
+/// error. Scripts are resolved within the paragraph ([`SCRIPT_RESOLUTION`]).
 pub fn segment_line(
     text: &str,
     line: TextRange,
@@ -123,23 +133,39 @@ pub fn segment_line(
     if line.start == line.end {
         return Ok(Vec::new());
     }
-    let scripts = resolved_scripts(text);
     let info = BidiInfo::new(text, para_level(base));
     let (cp0, cp1) = (line.start as usize, line.end as usize);
     let mut runs: Vec<Segment> = Vec::new();
+    let mut paragraphs_with_text = 0;
     for para in &info.paragraphs {
         let lo = offsets[cp0].max(para.range.start);
         let hi = offsets[cp1].min(para.range.end);
         if lo >= hi {
             continue;
         }
+        let para_cp = offsets.partition_point(|&b| b < para.range.start);
+        let start_cp = offsets.partition_point(|&b| b < lo);
+        let mut end_cp = offsets.partition_point(|&b| b < hi);
+        let chars: Vec<char> = text[lo..hi].chars().collect();
+        // Paragraph separators (bidi class B) end a paragraph and draw nothing.
+        let mut k = chars.len();
+        while k > 0 && bidi_class(chars[k - 1]) == BidiClass::B {
+            k -= 1;
+            end_cp -= 1;
+        }
+        if start_cp == end_cp {
+            continue;
+        }
+        paragraphs_with_text += 1;
+        if paragraphs_with_text > 1 {
+            return Err(SegmentError::CrossesParagraph(line));
+        }
+        let scripts = resolved_scripts(&text[para.range.clone()]);
         let levels = info.reordered_levels(para, lo..hi);
         let mut current: Option<(usize, Script, u8)> = None; // (start cp, script, level)
-        let start_cp = offsets.partition_point(|&b| b < lo);
-        let end_cp = offsets.partition_point(|&b| b < hi);
         for cp in start_cp..end_cp {
             let level = levels[offsets[cp]].number();
-            let script = scripts[cp];
+            let script = scripts[cp - para_cp];
             match current {
                 Some((_, s, l)) if s == script && l == level => {}
                 _ => {
@@ -157,10 +183,18 @@ pub fn segment_line(
     Ok(runs)
 }
 
-/// The runs of the whole text as one line (see [`segment_line`]).
+/// The runs of the whole text, each paragraph taken as one line (see [`segment_line`]).
 pub fn segment(text: &str, base: Option<Direction>) -> Vec<Segment> {
-    let n = text.chars().count() as u32;
-    segment_line(text, TextRange::codepoints(0, n), base).unwrap_or_default()
+    let offsets = byte_offsets(text);
+    let info = BidiInfo::new(text, para_level(base));
+    let mut runs = Vec::new();
+    for para in &info.paragraphs {
+        let a = offsets.partition_point(|&b| b < para.range.start) as u32;
+        let b = offsets.partition_point(|&b| b < para.range.end) as u32;
+        // One paragraph as a line cannot fail: its range is valid and within one paragraph.
+        runs.extend(segment_line(text, TextRange::codepoints(a, b), base).unwrap_or_default());
+    }
+    runs
 }
 
 fn make_segment(range: Range<usize>, script: Script, level: u8) -> Segment {
@@ -299,6 +333,34 @@ mod tests {
         let total: u32 = runs.iter().map(|r| r.range.end - r.range.start).sum();
         assert_eq!(total, 5);
         assert_eq!(runs.last().unwrap().range.end, 5);
+    }
+
+    #[test]
+    fn paragraphs_do_not_leak_into_each_other() {
+        // The separator is left out, and each paragraph resolves its own scripts: " 123 abc" is
+        // Latin, not Arabic carried over from the previous paragraph.
+        let text = "مرحبا\n 123 abc";
+        let runs = segment(text, None);
+        assert!(
+            runs.iter()
+                .all(|r| !(r.range.start..r.range.end).contains(&5))
+        );
+        assert!(
+            runs.iter()
+                .filter(|r| r.range.start >= 6)
+                .all(|r| r.script == "Latn")
+        );
+        // A line with a trailing separator is one paragraph; one spanning two is an error.
+        assert_eq!(
+            segment_line(text, TextRange::codepoints(0, 6), None)
+                .unwrap()
+                .len(),
+            1
+        );
+        assert_eq!(
+            segment_line("أ\nب", TextRange::codepoints(0, 3), None),
+            Err(SegmentError::CrossesParagraph(TextRange::codepoints(0, 3)))
+        );
     }
 
     #[test]

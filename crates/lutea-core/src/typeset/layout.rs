@@ -71,6 +71,9 @@ pub struct LineLayout {
     pub marks_ink: Option<Rect>,
     /// False when the font has no GDEF classes, so bases and marks cannot be told apart.
     pub marks_classified: bool,
+    /// True when a glyph of the line has no readable outline: the ink is then incomplete, and
+    /// its scene forms say `glyph-outline-missing` instead of a value.
+    pub outlines_missing: bool,
 }
 
 /// Why a line could not be set.
@@ -107,17 +110,19 @@ pub fn typeset_line(font: &Font, req: &LineRequest<'_>) -> Result<LineLayout, Ty
     let order = visual_order(&segments);
     let upem = font.units_per_em();
     let scale = req.font_size / f64::from(upem);
-    let mut shaped: Vec<Option<(ShapedRun, InkSummary)>> = vec![None; segments.len()];
-    for (i, seg) in segments.iter().enumerate() {
-        let props = RunProps {
-            direction: Some(seg.direction),
-            script: Some(seg.script.clone()),
-            language: req.language.map(str::to_owned),
-        };
-        let run = shape(font, req.text, seg.range, &props).map_err(TypesetError::Shape)?;
-        let ink = run_ink(font, &run.glyphs);
-        shaped[i] = Some((run, ink));
-    }
+    let shaped: Vec<(ShapedRun, InkSummary)> = segments
+        .iter()
+        .map(|seg| {
+            let props = RunProps {
+                direction: Some(seg.direction),
+                script: Some(seg.script.clone()),
+                language: req.language.map(str::to_owned),
+            };
+            let run = shape(font, req.text, seg.range, &props).map_err(TypesetError::Shape)?;
+            let ink = run_ink(font, &run.glyphs);
+            Ok((run, ink))
+        })
+        .collect::<Result<_, TypesetError>>()?;
     let mut pen = 0i64;
     let mut origins = vec![req.origin; segments.len()];
     for &i in &order {
@@ -125,9 +130,7 @@ pub fn typeset_line(font: &Font, req: &LineRequest<'_>) -> Result<LineLayout, Ty
             x: req.origin.x + pen as f64 * scale,
             y: req.origin.y,
         };
-        if let Some((run, _)) = &shaped[i] {
-            pen += run.advance;
-        }
+        pen += shaped[i].0.advance;
     }
     let px = |r: Option<Rect>, o: Point| r.map(|r| font_units_to_css_px(r, o, req.font_size, upem));
     let mut layout = LineLayout {
@@ -139,9 +142,9 @@ pub fn typeset_line(font: &Font, req: &LineRequest<'_>) -> Result<LineLayout, Ty
         base_ink: None,
         marks_ink: None,
         marks_classified: true,
+        outlines_missing: false,
     };
-    for ((seg, slot), origin) in segments.into_iter().zip(shaped).zip(origins) {
-        let Some((run, ink)) = slot else { continue };
+    for ((seg, (run, ink)), origin) in segments.into_iter().zip(shaped).zip(origins) {
         let placed = PlacedRun {
             segment: seg,
             origin,
@@ -157,6 +160,7 @@ pub fn typeset_line(font: &Font, req: &LineRequest<'_>) -> Result<LineLayout, Ty
         layout.base_ink = union(layout.base_ink, placed.base_ink);
         layout.marks_ink = union(layout.marks_ink, placed.marks_ink);
         layout.marks_classified &= ink.marks_classified;
+        layout.outlines_missing |= ink.outlines_missing;
         layout.runs.push(placed);
     }
     if !layout.marks_classified {
@@ -166,13 +170,15 @@ pub fn typeset_line(font: &Font, req: &LineRequest<'_>) -> Result<LineLayout, Ty
     Ok(layout)
 }
 
-/// A known rectangle, or an explicit unknown: `not-applicable` when there is nothing to measure
-/// (no ink, no marks), `not-computed` when the split was impossible (no GDEF classes).
-fn measured(r: Option<Rect>, computable: bool) -> Measured<Rect> {
+/// A known rectangle, or an explicit unknown: `glyph-outline-missing` when a glyph could not be
+/// measured (the ink would be incomplete), `not-computed` when the split was impossible (no GDEF
+/// classes), `not-applicable` when there is nothing to measure (no ink, no marks).
+fn measured(r: Option<Rect>, computable: bool, outlines_missing: bool) -> Measured<Rect> {
     match (r, computable) {
-        (Some(r), _) => Measured::Known(r),
+        _ if outlines_missing => Measured::unknown(UnknownReason::GlyphOutlineMissing),
+        (Some(r), true) => Measured::Known(r),
+        (_, false) => Measured::unknown(UnknownReason::NotComputed),
         (None, true) => Measured::unknown(UnknownReason::NotApplicable),
-        (None, false) => Measured::unknown(UnknownReason::NotComputed),
     }
 }
 
@@ -186,6 +192,7 @@ impl PlacedRun {
         language: Option<String>,
     ) -> TextRun {
         let classified = self.ink_font_units.marks_classified;
+        let missing = self.ink_font_units.outlines_missing;
         TextRun {
             range: self.segment.range,
             script: self.segment.script.clone(),
@@ -197,9 +204,9 @@ impl PlacedRun {
             line,
             origin: Measured::Known(self.origin),
             shaping: Some(self.shaped.to_scene()),
-            ink: Some(measured(self.ink, true)),
-            base_ink: Some(measured(self.base_ink, classified)),
-            marks_ink: Some(measured(self.marks_ink, classified)),
+            ink: Some(measured(self.ink, true, missing)),
+            base_ink: Some(measured(self.base_ink, classified, missing)),
+            marks_ink: Some(measured(self.marks_ink, classified, missing)),
         }
     }
 }
@@ -207,6 +214,9 @@ impl PlacedRun {
 impl LineLayout {
     /// The ink of the line as a scene geometry (`core-analytic`), or why it is unknown.
     pub fn ink_geometry(&self) -> Measured<scene::Geometry> {
+        if self.outlines_missing {
+            return Measured::unknown(UnknownReason::GlyphOutlineMissing);
+        }
         match self.ink {
             Some(rect) => Measured::Known(scene::Geometry {
                 rect,
@@ -239,6 +249,7 @@ pub fn font_face(
     corpus: Option<&[&str]>,
 ) -> scene::FontFace {
     let metrics: MeasuredMetrics = super::metrics::measured_metrics(font, corpus);
+    let (weight, style) = font.weight_and_style();
     scene::FontFace {
         id,
         requested,
@@ -246,8 +257,8 @@ pub fn font_face(
             Some(f) => Measured::Known(f),
             None => Measured::unknown(UnknownReason::NotComputed),
         },
-        weight: font.variations().get("wght").copied(),
-        style: None,
+        weight: Some(weight),
+        style: Some(style.to_owned()),
         variations: font
             .variations()
             .iter()

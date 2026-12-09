@@ -82,6 +82,13 @@ impl<S: FontSource> Implementation<S> {
         &mut self.source
     }
 
+    /// Drop the fonts parsed from `path` (every location), so that new bytes given for the same
+    /// path are read again.
+    pub fn forget_font(&mut self, path: &str) {
+        self.fonts.remove(path);
+        self.instances.retain(|(p, _), _| p != path);
+    }
+
     /// Answer one request line with one response line (no trailing newline). A line that is not
     /// JSON gets an `error` response without an id.
     pub fn handle_line(&mut self, line: &str) -> String {

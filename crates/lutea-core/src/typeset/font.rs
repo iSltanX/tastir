@@ -236,6 +236,24 @@ impl Font {
             .map(|s| s.to_string())
     }
 
+    /// Weight (1–1000) and style (`normal`, `italic`, `oblique`) at this instance's location:
+    /// `OS/2` (or `head`) for the default instance, the `wght` and `slnt`/`ital` axes for a varied
+    /// one (read-fonts `Attributes::from_variations`).
+    pub fn weight_and_style(&self) -> (f64, &'static str) {
+        let settings: Vec<(skrifa::Tag, f32)> = self
+            .variations
+            .iter()
+            .filter_map(|(t, v)| parse_tag(t).ok().map(|t| (t, *v as f32)))
+            .collect();
+        let a = harfrust::font::attribute::Attributes::from_variations(&self.inner, settings);
+        let style = match a.style {
+            harfrust::font::attribute::Style::Normal => "normal",
+            harfrust::font::attribute::Style::Italic => "italic",
+            harfrust::font::attribute::Style::Oblique(_) => "oblique",
+        };
+        (f64::from(a.weight.value()), style)
+    }
+
     /// The shaping font (harfrust) at this instance's location.
     pub(crate) fn shaper(&self) -> &harfrust::Font {
         &self.inner
