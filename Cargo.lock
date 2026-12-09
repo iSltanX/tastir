@@ -518,8 +518,8 @@ dependencies = [
 name = "lutea-cli"
 version = "0.0.0"
 dependencies = [
- "lutea-conformance",
  "lutea-core",
+ "lutea-surface",
  "serde_json",
 ]
 
@@ -546,6 +546,15 @@ dependencies = [
  "skrifa",
  "unicode-bidi",
  "unicode-script",
+]
+
+[[package]]
+name = "lutea-surface"
+version = "0.0.0"
+dependencies = [
+ "lutea-conformance",
+ "lutea-core",
+ "serde_json",
 ]
 
 [[package]]

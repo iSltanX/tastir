@@ -1,0 +1,16 @@
+[package]
+name = "lutea-surface"
+description = "What the gateway surfaces share: the output-size budget, and the pure tools (validate, check, verify, measure-text) behind the CLI, the MCP server and the Python binding, so that all of them answer alike."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+lutea-core.workspace = true
+lutea-conformance.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,1152 @@
+//! `lutea mcp`: the Model Context Protocol server, JSON-RPC over standard input and output.
+//!
+//! ```text
+//! lutea mcp [--conformance]
+//! ```
+//!
+//! **Why hand-written and not a library.** The server needs five methods (`initialize`, `ping`,
+//! `server/discover`, `tools/list`, `tools/call`) and one framing (one JSON message per line).
+//! The Rust SDK for MCP brings an async runtime and a large tree of dependencies, each with a
+//! licence to review (ADR-0009) and a supply chain to trust, for what `serde_json` (already a
+//! dependency) does in a few hundred lines. The wire contract is checked by the tests below
+//! against the specification's own examples; a library would not remove that need.
+//!
+//! **Protocol versions.** `2025-11-25` and `2025-06-18` (stateful: `initialize` negotiates,
+//! `notifications/initialized` follows) and `2026-07-28` (stateless: no handshake, the version
+//! rides in each request's `_meta`, results carry `resultType`). A request without the stateless
+//! `_meta` is answered in the stateful form, and a method may be called before `initialize`: the
+//! server holds no per-connection state beyond the optional conformance endpoint.
+//!
+//! **Tools.** `validate`, `check`, `verify`, `measure`, `repair`: the verbs of the loop (charter
+//! §5.3), with the same documents and the same answers as the command line. The pure ones
+//! (`validate`, `check`, `verify`) run in this process through `lutea-surface`, the layer all
+//! surfaces share; `measure` and `repair` drive a browser through the probe, so they run this very
+//! binary's `measure` and `repair` commands (`LUTEA_PROBE` and the working directory are those of
+//! the server). Every result is one text block holding the document, cut to the call's
+//! `max_bytes` (default 32768) by the explicit truncation of `lutea_surface::budget`.
+//! `repair` writes `<page>.repaired.html` beside the page unless told otherwise, and overwrites
+//! the page itself only with `in_place: true` (ADR-0007).
+//!
+//! `--conformance` adds a tool, `conformance`, that answers one line of the conformance protocol
+//! (`conformance/README.md`) the way `lutea conformance-impl` does: the conformance runner's MCP
+//! adapter (`tools/conformance-mcp.py`) uses it for the kinds that have no public tool, and the
+//! public `check` for the kind that has one.
+//!
+//! Standard output carries protocol messages only; diagnostics go to standard error.
+
+use std::io::{BufRead, Write};
+use std::path::PathBuf;
+use std::process::{Command, ExitCode, Stdio};
+use std::sync::atomic::{AtomicU32, Ordering};
+
+use lutea_core::common::ElementId;
+use lutea_core::verify::Objective;
+use lutea_surface::budget::{self, AGENT_MAX_BYTES};
+use lutea_surface::check::{Format, Source};
+use serde_json::{Map, Value, json};
+
+/// Versions spoken in the stateful form, newest first.
+const STATEFUL: &[&str] = &["2025-11-25", "2025-06-18"];
+/// The stateless version.
+const STATELESS: &str = "2026-07-28";
+/// The `_meta` key that marks a stateless request.
+const META_VERSION: &str = "io.modelcontextprotocol/protocolVersion";
+/// The `_meta` key of the server's identity in stateless results.
+const META_SERVER: &str = "io.modelcontextprotocol/serverInfo";
+
+const INSTRUCTIONS: &str = "Lutea measures what a page really draws and checks it against a contract, instead of trusting the box. \
+The loop: plan the contract, build the page, `measure` it (a scene), `check` the scene against the contract (findings: violation, pass, abstain), \
+`repair` the page for the violations the contract settles (it re-measures and refuses an edit that moves a sibling, changes a wrap or adds a clip), then `verify` two scenes. \
+Never trust a repair without its re-measurement. Results are cut to `max_bytes` (default 32768); a `lutea.truncated/0.1` result says exactly what it left out, and `max_bytes: 0` returns the whole document.";
+
+// ------------------------------------------------------------------------------ the tools' schemas
+
+fn string(description: &str) -> Value {
+    json!({"type": "string", "description": description})
+}
+
+fn string_enum(description: &str, values: &[&str]) -> Value {
+    json!({"type": "string", "enum": values, "description": description})
+}
+
+fn number(description: &str) -> Value {
+    json!({"type": "number", "description": description})
+}
+
+fn boolean(description: &str) -> Value {
+    json!({"type": "boolean", "description": description})
+}
+
+fn object(description: &str) -> Value {
+    json!({"type": "object", "description": description})
+}
+
+fn strings(description: &str) -> Value {
+    json!({"type": "array", "items": {"type": "string"}, "description": description})
+}
+
+fn max_bytes() -> Value {
+    json!({
+        "type": "integer", "minimum": 0, "default": AGENT_MAX_BYTES,
+        "description": "Size budget for the returned text, in bytes. Over it the result is a lutea.truncated/0.1 envelope: the summary and the most important items (violations first), and an explicit list of what was left out. 0 returns the whole document."
+    })
+}
+
+fn schema(properties: Vec<(&str, Value)>, required: &[&str]) -> Value {
+    let props: Map<String, Value> = properties
+        .into_iter()
+        .map(|(k, v)| (k.to_owned(), v))
+        .collect();
+    json!({"type": "object", "properties": props, "required": required, "additionalProperties": false})
+}
+
+fn tools(conformance: bool) -> Vec<Value> {
+    let probe = |extra: &mut Vec<(&str, Value)>| {
+        extra.push((
+            "viewport",
+            string("Viewport as WIDTHxHEIGHT in CSS px, for example 720x440."),
+        ));
+        extra.push(("dpr", number("Device pixel ratio.")));
+        extra.push((
+            "settle",
+            number("Milliseconds to wait for the page to settle before measuring."),
+        ));
+        extra.push(("chrome", string("Path of the Chromium executable to use.")));
+        extra.push(("system_fonts", boolean("Resolve system fonts to files (slower; needed for the ink of text in system fonts).")));
+    };
+    let mut measure = vec![
+        (
+            "page",
+            string("Path or URL of the page to measure. Give this or `fragment`."),
+        ),
+        (
+            "fragment",
+            string(
+                "Path of a probe fragment (lutea.probe-fragment/0.1) to convert instead of measuring a page.",
+            ),
+        ),
+        (
+            "fonts_dir",
+            string(
+                "With `fragment`: the directory holding the font files the probe saved (default: the fragment's name with .fonts).",
+            ),
+        ),
+        (
+            "out",
+            string(
+                "Also write the whole scene to this file (the result is cut to max_bytes; the file never is). The scene is what `check` and `verify` take.",
+            ),
+        ),
+        (
+            "screenshot",
+            string("Write a PNG of the viewport to this path."),
+        ),
+        ("max_bytes", max_bytes()),
+    ];
+    probe(&mut measure);
+    let mut repair = vec![
+        (
+            "page",
+            string(
+                "Path of the HTML page to repair. It is never written unless `in_place` is true.",
+            ),
+        ),
+        (
+            "edits",
+            json!({"type": "array", "description": "Explicit edits, each one CSS declaration on one element.",
+            "items": {"type": "object", "properties": {"element": {"type": "string", "description": "Element id, as in the scene."}, "property": {"type": "string"}, "value": {"type": "string"}},
+                      "required": ["element", "property", "value"], "additionalProperties": false}}),
+        ),
+        (
+            "centers",
+            json!({"type": "array", "description": "Elements to centre; needs `axis`, `target` and `tolerance`.",
+            "items": {"type": "object", "properties": {"element": {"type": "string", "description": "The element to centre (its id in the scene)."}, "container": {"type": "string", "description": "The element to centre it in (default: its parent)."}},
+                      "required": ["element"], "additionalProperties": false}}),
+        ),
+        (
+            "axis",
+            string_enum("Axis of the centring.", &["block", "inline"]),
+        ),
+        (
+            "target",
+            string_enum(
+                "What is centred: the ink of the text, its box, or its baseline.",
+                &["ink", "box", "baseline"],
+            ),
+        ),
+        ("tolerance", number("Tolerance of the centring, in CSS px.")),
+        ("offset", number("Offset from the centre, in CSS px.")),
+        ("reason", string("Why, recorded with the objective.")),
+        (
+            "request",
+            object(
+                "A lutea.repair-request/0.1 document (edits and objectives), instead of or besides `edits` and `centers`.",
+            ),
+        ),
+        (
+            "via",
+            string_enum(
+                "Where the edit is written: the element's own style attribute, or a rule for its selector.",
+                &["style", "rule"],
+            ),
+        ),
+        (
+            "out",
+            string(
+                "Where to write the repaired page (default: <page>.repaired.html beside it). Excludes `in_place`.",
+            ),
+        ),
+        (
+            "in_place",
+            boolean(
+                "Overwrite the page itself, only once the edit is accepted, leaving <page>.orig. Excludes `out`.",
+            ),
+        ),
+        (
+            "trials",
+            json!({"type": "integer", "minimum": 1, "description": "Renders at most (default 3)."}),
+        ),
+        (
+            "side_tolerance",
+            number("Tolerance for side effects, in CSS px (default 1/64)."),
+        ),
+        (
+            "before_scene",
+            string("Write the whole scene before the repair to this file."),
+        ),
+        (
+            "after_scene",
+            string("Write the whole scene after the repair to this file."),
+        ),
+        (
+            "screenshot_before",
+            string("Write a PNG of the page before the repair to this path."),
+        ),
+        (
+            "screenshot_after",
+            string("Write a PNG of the page after the repair to this path."),
+        ),
+        ("max_bytes", max_bytes()),
+    ];
+    probe(&mut repair);
+    let mut list = vec![
+        json!({
+            "name": "validate",
+            "title": "Validate a Lutea document",
+            "description": "Read a Lutea document (a scene, a contract or findings) and check it against its format. Returns {format, valid, issues}. Give exactly one of `document` and `path`.",
+            "inputSchema": schema(vec![
+                ("document", object("The document itself.")),
+                ("path", string("Path of a document file.")),
+            ], &[]),
+            "annotations": {"readOnlyHint": true, "idempotentHint": true, "openWorldHint": false}
+        }),
+        json!({
+            "name": "check",
+            "title": "Check a scene against a contract",
+            "description": "Evaluate a contract on a scene: every finding is a violation, a pass or an abstention, with the geometry used, the measured and expected values, and the evidence. Returns the lutea.findings/0.2 document (or SARIF 2.1.0), cut to max_bytes with violations first. Give exactly one of `scene` and `scene_path`, and one of `contract` and `contract_path`.",
+            "inputSchema": schema(vec![
+                ("scene", object("A lutea.scene/0.2 document.")),
+                ("scene_path", string("Path of a scene file (as `measure` wrote it).")),
+                ("contract", object("A lutea.contract/0.2 document.")),
+                ("contract_path", string("Path of a contract file.")),
+                ("tokens", json!({"type": "array", "items": {"type": "object"}, "description": "DTCG 2025.10 token documents to import into the contract's tokens before checking."})),
+                ("token_paths", strings("Paths of DTCG 2025.10 token files, imported the same way.")),
+                ("format", json!({"type": "string", "enum": ["json", "sarif"], "default": "json", "description": "json: the Findings document; sarif: SARIF 2.1.0."})),
+                ("max_bytes", max_bytes()),
+            ], &[]),
+            "annotations": {"readOnlyHint": true, "idempotentHint": true, "openWorldHint": false}
+        }),
+        json!({
+            "name": "verify",
+            "title": "Compare two scenes of one document",
+            "description": "What changed between a scene before an edit and the scene after it: the objectives before and after, the elements that moved, and the side effects (a sibling moved, a wrap changed, a clip appeared) that reject an edit. Returns the lutea.verify/0.1 document with its verdict, cut to max_bytes. Give exactly one of `before` and `before_path`, and one of `after` and `after_path`.",
+            "inputSchema": schema(vec![
+                ("before", object("The scene before.")),
+                ("before_path", string("Path of the scene before.")),
+                ("after", object("The scene after.")),
+                ("after_path", string("Path of the scene after.")),
+                ("targets", strings("Element ids the edit was meant to move; moving anything else is a side effect.")),
+                ("objectives", json!({"type": "array", "items": {"type": "object"}, "description": "Objectives (center or align-edge) to compare before and after."})),
+                ("tolerance", number("Below this, in CSS px, a geometry has not moved (default 1/64).")),
+                ("max_bytes", max_bytes()),
+            ], &[]),
+            "annotations": {"readOnlyHint": true, "idempotentHint": true, "openWorldHint": false}
+        }),
+        json!({
+            "name": "measure",
+            "title": "Measure a page into a scene",
+            "description": "Render a page in a browser (the probe) and build its scene: boxes, lines, clusters, baselines, the faces that drew the text, and the analytic ink of every glyph. What cannot be computed is an explicit unknown with its reason. Returns the lutea.scene/0.2 document, cut to max_bytes; pass `out` to keep the whole scene in a file for `check`. Needs node, the probe's dependencies and Chromium.",
+            "inputSchema": schema(measure, &[]),
+            "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+        }),
+        json!({
+            "name": "repair",
+            "title": "Repair a page and prove it by re-measuring",
+            "description": "Apply an edit to a copy of an HTML page, measure the copy, compare the two scenes, and accept the edit or reject it with its reasons: no repair without re-measurement. Edits are explicit (`edits`), or computed to centre elements (`centers`), or both in a `request`. A rejected edit (a sibling moved, a wrap changed, a clip appeared, an objective not met) writes nothing. Returns the lutea.repair-report/0.1 document, cut to max_bytes. The page itself is overwritten only with `in_place: true`.",
+            "inputSchema": schema(repair, &["page"]),
+            "annotations": {"readOnlyHint": false, "idempotentHint": false, "openWorldHint": true}
+        }),
+    ];
+    if conformance {
+        list.push(json!({
+            "name": "conformance",
+            "title": "Answer one line of the conformance protocol",
+            "description": "Internal. Answers a request line of the conformance suite (conformance/README.md) the way `lutea conformance-impl` does and returns the response line verbatim.",
+            "inputSchema": schema(vec![("line", string("One request line, a JSON object."))], &["line"]),
+            "annotations": {"readOnlyHint": true, "idempotentHint": true, "openWorldHint": false}
+        }));
+    }
+    list
+}
+
+// ------------------------------------------------------------------------- argument validation
+
+/// Check `value` against the part of JSON Schema the tools use: `type`, `enum`, `minimum`,
+/// `properties` with `required` and `additionalProperties: false`, and `items`.
+fn conforms(schema: &Value, value: &Value, at: &str) -> Result<(), String> {
+    if let Some(t) = schema.get("type").and_then(Value::as_str) {
+        let ok = match t {
+            "string" => value.is_string(),
+            "number" => value.is_number(),
+            "integer" => value.as_i64().is_some() || value.as_u64().is_some(),
+            "boolean" => value.is_boolean(),
+            "object" => value.is_object(),
+            "array" => value.is_array(),
+            _ => true,
+        };
+        if !ok {
+            return Err(format!("`{at}` must be of type {t}"));
+        }
+    }
+    if let Some(values) = schema.get("enum").and_then(Value::as_array)
+        && !values.contains(value)
+    {
+        let names: Vec<String> = values.iter().map(ToString::to_string).collect();
+        return Err(format!("`{at}` must be one of {}", names.join(", ")));
+    }
+    if let Some(min) = schema.get("minimum").and_then(Value::as_f64)
+        && value.as_f64().is_some_and(|v| v < min)
+    {
+        return Err(format!("`{at}` must be at least {min}"));
+    }
+    if let (Some(items), Some(list)) = (schema.get("items"), value.as_array()) {
+        for (i, v) in list.iter().enumerate() {
+            conforms(items, v, &format!("{at}[{i}]"))?;
+        }
+    }
+    if let (Some(props), Some(obj)) = (
+        schema.get("properties").and_then(Value::as_object),
+        value.as_object(),
+    ) {
+        if let Some(required) = schema.get("required").and_then(Value::as_array) {
+            for r in required.iter().filter_map(Value::as_str) {
+                if !obj.contains_key(r) {
+                    return Err(format!("`{at}` needs `{r}`"));
+                }
+            }
+        }
+        for (k, v) in obj {
+            match props.get(k) {
+                Some(s) => conforms(s, v, &format!("{at}.{k}"))?,
+                None if schema.get("additionalProperties") == Some(&json!(false)) => {
+                    return Err(format!("`{at}` has no `{k}`"));
+                }
+                None => {}
+            }
+        }
+    }
+    Ok(())
+}
+
+// ----------------------------------------------------------------------------------- the tools
+
+/// What a tool answered: the blocks of text, or the reason it failed.
+type Answer = Result<Vec<String>, String>;
+
+fn args_of<'a>(args: &'a Map<String, Value>) -> Args<'a> {
+    Args(args)
+}
+
+struct Args<'a>(&'a Map<String, Value>);
+
+impl Args<'_> {
+    fn str(&self, k: &str) -> Option<&str> {
+        self.0.get(k).and_then(Value::as_str)
+    }
+    fn f64(&self, k: &str) -> Option<f64> {
+        self.0.get(k).and_then(Value::as_f64)
+    }
+    fn flag(&self, k: &str) -> bool {
+        self.0.get(k).and_then(Value::as_bool).unwrap_or(false)
+    }
+    fn max_bytes(&self) -> usize {
+        self.0
+            .get("max_bytes")
+            .and_then(Value::as_u64)
+            .map_or(AGENT_MAX_BYTES, |n| {
+                usize::try_from(n).unwrap_or(usize::MAX)
+            })
+    }
+    fn list(&self, k: &str) -> &[Value] {
+        self.0
+            .get(k)
+            .and_then(Value::as_array)
+            .map_or(&[], Vec::as_slice)
+    }
+    /// A document given inline (`key`) or by path (`path_key`), exactly one: its label, origin
+    /// and text.
+    fn document(
+        &self,
+        key: &str,
+        path_key: &str,
+    ) -> Result<(String, Option<String>, String), String> {
+        match (self.0.get(key), self.str(path_key)) {
+            (Some(_), Some(_)) => Err(format!("give `{key}` or `{path_key}`, not both")),
+            (None, None) => Err(format!("give `{key}` or `{path_key}`")),
+            (Some(v), None) => Ok((key.to_owned(), None, v.to_string())),
+            (None, Some(p)) => {
+                let bytes = std::fs::read(p).map_err(|e| format!("{p}: {e}"))?;
+                let text = String::from_utf8(bytes).map_err(|_| format!("{p}: not UTF-8"))?;
+                Ok((p.to_owned(), Some(p.to_owned()), text))
+            }
+        }
+    }
+}
+
+fn with_newline(mut s: String) -> String {
+    if !s.ends_with('\n') {
+        s.push('\n');
+    }
+    s
+}
+
+fn validate_tool(a: &Args) -> Answer {
+    let (_, _, text) = a.document("document", "path")?;
+    Ok(vec![with_newline(
+        serde_json::to_string_pretty(&lutea_surface::validate::report(&text)).expect("serialises"),
+    )])
+}
+
+fn check_tool(a: &Args) -> Answer {
+    let (sl, su, st) = a.document("scene", "scene_path")?;
+    let (cl, cu, ct) = a.document("contract", "contract_path")?;
+    let format =
+        Format::parse(a.str("format").unwrap_or("json")).ok_or("`format` is json or sarif")?;
+    let mut tokens = Vec::new();
+    for (i, t) in a.list("tokens").iter().enumerate() {
+        tokens.push((format!("tokens[{i}]"), t.clone()));
+    }
+    for p in a.list("token_paths").iter().filter_map(Value::as_str) {
+        let v = std::fs::read_to_string(p)
+            .map_err(|e| e.to_string())
+            .and_then(|t| serde_json::from_str::<Value>(&t).map_err(|e| e.to_string()))
+            .map_err(|e| format!("{p}: {e}"))?;
+        tokens.push((p.to_owned(), v));
+    }
+    let run = lutea_surface::check::run(
+        Source {
+            label: &sl,
+            uri: su.as_deref(),
+            text: &st,
+        },
+        Source {
+            label: &cl,
+            uri: cu.as_deref(),
+            text: &ct,
+        },
+        &tokens,
+    )?;
+    let mut blocks = vec![budget::finish(
+        lutea_surface::check::render(&run, format),
+        a.max_bytes(),
+    )];
+    // The check's own notes are in the findings' `diagnostics`; the tokens' are only here.
+    let from_tokens = run.notes.len() - run.checked.notes.len();
+    if from_tokens > 0 {
+        blocks.push(
+            run.notes[..from_tokens]
+                .iter()
+                .map(|n| format!("note: {n}\n"))
+                .collect(),
+        );
+    }
+    Ok(blocks)
+}
+
+fn verify_tool(a: &Args) -> Answer {
+    let (bl, _, bt) = a.document("before", "before_path")?;
+    let (al, _, at) = a.document("after", "after_path")?;
+    let before = lutea_surface::check::read_scene(&bl, &bt)?;
+    let after = lutea_surface::check::read_scene(&al, &at)?;
+    let targets: Vec<ElementId> = a
+        .list("targets")
+        .iter()
+        .filter_map(Value::as_str)
+        .map(|s| ElementId(s.to_owned()))
+        .collect();
+    let objectives: Vec<Objective> =
+        serde_json::from_value(Value::Array(a.list("objectives").to_vec()))
+            .map_err(|e| format!("objectives: {e}"))?;
+    let v = lutea_surface::verify::diff(&before, &after, targets, objectives, a.f64("tolerance"))?;
+    Ok(vec![budget::finish(
+        with_newline(lutea_surface::verify::render(&v)),
+        a.max_bytes(),
+    )])
+}
+
+static SCRATCH: AtomicU32 = AtomicU32::new(0);
+
+/// A fresh path in the temporary directory, for a file a subprocess writes or reads.
+fn scratch(name: &str) -> PathBuf {
+    std::env::temp_dir().join(format!(
+        "lutea-mcp-{}-{}-{name}",
+        std::process::id(),
+        SCRATCH.fetch_add(1, Ordering::Relaxed)
+    ))
+}
+
+/// Remove files when done, on every path out.
+struct Cleanup(Vec<PathBuf>);
+impl Drop for Cleanup {
+    fn drop(&mut self) {
+        for p in &self.0 {
+            let _ = std::fs::remove_file(p);
+        }
+    }
+}
+
+/// This binary, run with `args`: standard input closed (it is the protocol's), output captured.
+fn run_self(args: &[String]) -> Result<(i32, String), String> {
+    let exe =
+        std::env::current_exe().map_err(|e| format!("cannot find the lutea executable: {e}"))?;
+    let out = Command::new(exe)
+        .args(args)
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|e| format!("cannot run lutea: {e}"))?;
+    Ok((
+        out.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    ))
+}
+
+fn probe_args(a: &Args, args: &mut Vec<String>) {
+    for (key, flag) in [
+        ("viewport", "--viewport"),
+        ("dpr", "--dpr"),
+        ("settle", "--settle"),
+        ("chrome", "--chrome"),
+    ] {
+        if let Some(v) = a.0.get(key) {
+            args.push(flag.into());
+            args.push(v.as_str().map_or_else(|| v.to_string(), str::to_owned));
+        }
+    }
+    if a.flag("system_fonts") {
+        args.push("--system-fonts".into());
+    }
+}
+
+fn stderr_notes(stderr: &str) -> Option<String> {
+    let t = stderr.trim();
+    (!t.is_empty()).then(|| format!("{t}\n"))
+}
+
+fn measure_tool(a: &Args) -> Answer {
+    let mut cleanup = Cleanup(Vec::new());
+    let out = match a.str("out") {
+        Some(p) => PathBuf::from(p),
+        None => {
+            let p = scratch("scene.json");
+            cleanup.0.push(p.clone());
+            p
+        }
+    };
+    let mut args = vec!["measure".to_owned()];
+    match (a.str("page"), a.str("fragment")) {
+        (Some(p), None) => args.push(p.to_owned()),
+        (None, Some(f)) => {
+            args.push("--fragment".into());
+            args.push(f.to_owned());
+            if let Some(d) = a.str("fonts_dir") {
+                args.push("--fonts-dir".into());
+                args.push(d.to_owned());
+            }
+        }
+        _ => return Err("give `page` or `fragment`".into()),
+    }
+    args.push("--out".into());
+    args.push(out.to_string_lossy().into_owned());
+    if let Some(s) = a.str("screenshot") {
+        args.push("--screenshot".into());
+        args.push(s.to_owned());
+    }
+    probe_args(a, &mut args);
+    let (code, stderr) = run_self(&args)?;
+    if code != 0 {
+        return Err(format!("measure failed (exit {code}):\n{}", stderr.trim()));
+    }
+    let text = std::fs::read_to_string(&out).map_err(|e| format!("{}: {e}", out.display()))?;
+    let mut blocks = vec![budget::finish(text, a.max_bytes())];
+    blocks.extend(stderr_notes(&stderr));
+    Ok(blocks)
+}
+
+fn repair_tool(a: &Args) -> Answer {
+    let page = a.str("page").ok_or("give `page`")?;
+    let mut cleanup = Cleanup(Vec::new());
+    let report = scratch("report.json");
+    cleanup.0.push(report.clone());
+    let mut args = vec!["repair".to_owned(), page.to_owned()];
+    for e in a.list("edits") {
+        for (flag, key) in [
+            ("--element", "element"),
+            ("--property", "property"),
+            ("--value", "value"),
+        ] {
+            args.push(flag.into());
+            args.push(e[key].as_str().unwrap_or_default().to_owned());
+        }
+    }
+    for c in a.list("centers") {
+        args.push("--center".into());
+        args.push(c["element"].as_str().unwrap_or_default().to_owned());
+        if let Some(container) = c["container"].as_str() {
+            args.push("--in".into());
+            args.push(container.to_owned());
+        }
+    }
+    for (flag, key) in [
+        ("--axis", "axis"),
+        ("--target", "target"),
+        ("--reason", "reason"),
+        ("--via", "via"),
+        ("--out", "out"),
+    ] {
+        if let Some(v) = a.str(key) {
+            args.push(flag.into());
+            args.push(v.to_owned());
+        }
+    }
+    for (flag, key) in [
+        ("--tolerance", "tolerance"),
+        ("--offset", "offset"),
+        ("--side-tolerance", "side_tolerance"),
+        ("--trials", "trials"),
+    ] {
+        if let Some(v) = a.0.get(key) {
+            args.push(flag.into());
+            args.push(v.to_string());
+        }
+    }
+    for (flag, key) in [
+        ("--before-scene", "before_scene"),
+        ("--after-scene", "after_scene"),
+        ("--screenshot-before", "screenshot_before"),
+        ("--screenshot-after", "screenshot_after"),
+    ] {
+        if let Some(v) = a.str(key) {
+            args.push(flag.into());
+            args.push(v.to_owned());
+        }
+    }
+    if a.flag("in_place") {
+        args.push("--in-place".into());
+    }
+    if let Some(request) = a.0.get("request") {
+        let p = scratch("request.json");
+        std::fs::write(&p, request.to_string()).map_err(|e| format!("{}: {e}", p.display()))?;
+        cleanup.0.push(p.clone());
+        args.push("--request".into());
+        args.push(p.to_string_lossy().into_owned());
+    }
+    args.push("--report".into());
+    args.push(report.to_string_lossy().into_owned());
+    probe_args(a, &mut args);
+    let (code, stderr) = run_self(&args)?;
+    // 0: accepted, 1: rejected (the report says why, and nothing was written); anything else: not run.
+    if code != 0 && code != 1 {
+        return Err(format!("repair failed (exit {code}):\n{}", stderr.trim()));
+    }
+    let text =
+        std::fs::read_to_string(&report).map_err(|e| format!("{}: {e}", report.display()))?;
+    let mut blocks = vec![budget::finish(text, a.max_bytes())];
+    blocks.extend(stderr_notes(&stderr));
+    Ok(blocks)
+}
+
+// ------------------------------------------------------------------------------------- the server
+
+/// The MCP server's state: whether it answers conformance lines, and its endpoint for them.
+struct Server {
+    conformance: Option<lutea_surface::fonts::Conformance>,
+}
+
+fn error(id: &Value, code: i64, message: &str, data: Option<Value>) -> Value {
+    let mut e = json!({"code": code, "message": message});
+    if let Some(d) = data {
+        e["data"] = d;
+    }
+    json!({"jsonrpc": "2.0", "id": id, "error": e})
+}
+
+fn ok(id: &Value, result: Value) -> Value {
+    json!({"jsonrpc": "2.0", "id": id, "result": result})
+}
+
+fn server_info() -> Value {
+    json!({"name": "lutea", "title": "Lutea", "version": lutea_surface::VERSION})
+}
+
+impl Server {
+    /// Answer one JSON-RPC message; `None` for notifications and responses.
+    fn handle(&mut self, msg: &Value) -> Option<Value> {
+        let Some(obj) = msg.as_object() else {
+            return Some(error(
+                &Value::Null,
+                -32600,
+                "a JSON-RPC message is an object",
+                None,
+            ));
+        };
+        let Some(method) = obj.get("method").and_then(Value::as_str) else {
+            return None; // a response to a request we never made
+        };
+        let id = obj.get("id")?; // no id: a notification, never answered
+        let params = obj.get("params").cloned().unwrap_or(Value::Null);
+        // The stateless form: the version rides in the request's `_meta`.
+        let stateless = match params
+            .pointer(&format!("/_meta/{}", META_VERSION.replace('/', "~1")))
+            .and_then(Value::as_str)
+        {
+            Some(STATELESS) => true,
+            Some(v) if STATEFUL.contains(&v) => false,
+            Some(v) => {
+                let supported: Vec<&str> = std::iter::once(STATELESS)
+                    .chain(STATEFUL.iter().copied())
+                    .collect();
+                return Some(error(
+                    id,
+                    -32022,
+                    "Unsupported protocol version",
+                    Some(json!({"supported": supported, "requested": v})),
+                ));
+            }
+            None => false,
+        };
+        let mut result = match method {
+            "initialize" => {
+                let asked = params.get("protocolVersion").and_then(Value::as_str);
+                let version = asked
+                    .filter(|v| STATEFUL.contains(v))
+                    .unwrap_or(STATEFUL[0]);
+                json!({
+                    "protocolVersion": version,
+                    "capabilities": {"tools": {"listChanged": false}},
+                    "serverInfo": server_info(),
+                    "instructions": INSTRUCTIONS,
+                })
+            }
+            "ping" => json!({}),
+            "server/discover" => json!({
+                "supportedVersions": std::iter::once(STATELESS).chain(STATEFUL.iter().copied()).collect::<Vec<_>>(),
+                "capabilities": {"tools": {}},
+                "instructions": INSTRUCTIONS,
+                "ttlMs": 3_600_000,
+                "cacheScope": "public",
+            }),
+            "tools/list" => {
+                let mut r = json!({"tools": tools(self.conformance.is_some())});
+                if stateless {
+                    r["ttlMs"] = json!(3_600_000);
+                    r["cacheScope"] = json!("public");
+                }
+                r
+            }
+            "tools/call" => match self.call(&params) {
+                Ok(r) => r,
+                Err(e) => return Some(error(id, -32602, &e, None)),
+            },
+            other => {
+                return Some(error(
+                    id,
+                    -32601,
+                    &format!("Method not found: {other}"),
+                    None,
+                ));
+            }
+        };
+        if stateless {
+            result["resultType"] = json!("complete");
+            result["_meta"] = json!({META_SERVER: server_info()});
+        }
+        Some(ok(id, result))
+    }
+
+    /// `tools/call`: the result, or a protocol error for a tool that does not exist. A tool that
+    /// fails is a result with `isError`, so that the agent sees it.
+    fn call(&mut self, params: &Value) -> Result<Value, String> {
+        let name = params
+            .get("name")
+            .and_then(Value::as_str)
+            .ok_or("tools/call needs a `name`")?;
+        let listed = tools(self.conformance.is_some());
+        let tool = listed
+            .iter()
+            .find(|t| t["name"] == name)
+            .ok_or_else(|| format!("Unknown tool: {name}"))?;
+        let empty = json!({});
+        let arguments = params.get("arguments").unwrap_or(&empty);
+        let answer = match conforms(&tool["inputSchema"], arguments, "arguments") {
+            Err(e) => Err(format!("Invalid arguments for tool {name}: {e}")),
+            Ok(()) => {
+                let args = arguments.as_object().expect("the schema says object");
+                let a = args_of(args);
+                match name {
+                    "validate" => validate_tool(&a),
+                    "check" => check_tool(&a),
+                    "verify" => verify_tool(&a),
+                    "measure" => measure_tool(&a),
+                    "repair" => repair_tool(&a),
+                    "conformance" => self.conformance_tool(&a),
+                    _ => unreachable!("listed tools are all handled"),
+                }
+            }
+        };
+        Ok(match answer {
+            Ok(blocks) => json!({
+                "content": blocks.iter().map(|t| json!({"type": "text", "text": t})).collect::<Vec<_>>(),
+                "isError": false,
+            }),
+            Err(message) => {
+                json!({"content": [{"type": "text", "text": message}], "isError": true})
+            }
+        })
+    }
+
+    fn conformance_tool(&mut self, a: &Args) -> Answer {
+        let line = a.str("line").ok_or("give `line`")?;
+        let imp = self
+            .conformance
+            .as_mut()
+            .ok_or("the conformance tool is off")?;
+        Ok(vec![imp.handle_line(line)])
+    }
+}
+
+/// `lutea mcp`.
+pub fn run(args: &[String]) -> ExitCode {
+    let conformance = match args {
+        [] => false,
+        [f] if f == "--conformance" => true,
+        _ => {
+            eprintln!("usage: lutea mcp [--conformance]");
+            return ExitCode::from(2);
+        }
+    };
+    let mut server = Server {
+        conformance: conformance.then(lutea_surface::fonts::conformance),
+    };
+    let stdin = std::io::stdin();
+    let mut stdout = std::io::stdout().lock();
+    for line in stdin.lock().lines() {
+        let line = match line {
+            Ok(l) => l,
+            Err(e) => {
+                eprintln!("stdin: {e}");
+                return ExitCode::from(2);
+            }
+        };
+        if line.trim().is_empty() {
+            continue;
+        }
+        let reply = match serde_json::from_str::<Value>(&line) {
+            Err(e) => Some(error(
+                &Value::Null,
+                -32700,
+                &format!("Parse error: {e}"),
+                None,
+            )),
+            Ok(Value::Array(batch)) => {
+                let replies: Vec<Value> = batch.iter().filter_map(|m| server.handle(m)).collect();
+                (!replies.is_empty()).then_some(Value::Array(replies))
+            }
+            Ok(msg) => server.handle(&msg),
+        };
+        if let Some(r) = reply
+            && writeln!(stdout, "{r}")
+                .and_then(|()| stdout.flush())
+                .is_err()
+        {
+            return ExitCode::from(2);
+        }
+    }
+    ExitCode::SUCCESS
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn server() -> Server {
+        Server { conformance: None }
+    }
+
+    fn call(s: &mut Server, msg: Value) -> Value {
+        s.handle(&msg).expect("a request is answered")
+    }
+
+    fn tool(s: &mut Server, name: &str, arguments: Value) -> Value {
+        call(
+            s,
+            json!({"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": name, "arguments": arguments}}),
+        )
+    }
+
+    fn text(r: &Value) -> &str {
+        r["result"]["content"][0]["text"]
+            .as_str()
+            .expect("a text block")
+    }
+
+    const SCENE: &str = "../../examples/research/drift.scene.json";
+    const CONTRACT: &str = "../../examples/research/template.contract.json";
+
+    #[test]
+    fn the_stateful_handshake_negotiates_a_version() {
+        let mut s = server();
+        let r = call(
+            &mut s,
+            json!({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+            "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}}}),
+        );
+        assert_eq!(r["result"]["protocolVersion"], "2025-06-18");
+        assert!(r["result"]["capabilities"]["tools"].is_object());
+        assert_eq!(r["result"]["serverInfo"]["name"], "lutea");
+        let r = call(
+            &mut s,
+            json!({"jsonrpc": "2.0", "id": 2, "method": "initialize",
+            "params": {"protocolVersion": "1999-01-01", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}}}),
+        );
+        assert_eq!(r["result"]["protocolVersion"], "2025-11-25");
+        // A notification is never answered; a response is ignored.
+        assert!(
+            s.handle(&json!({"jsonrpc": "2.0", "method": "notifications/initialized"}))
+                .is_none()
+        );
+        assert!(
+            s.handle(&json!({"jsonrpc": "2.0", "id": 9, "result": {}}))
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn the_stateless_form_carries_its_version_in_meta() {
+        let mut s = server();
+        let meta = json!({"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}});
+        let r = call(
+            &mut s,
+            json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {"_meta": meta}}),
+        );
+        assert_eq!(r["result"]["resultType"], "complete");
+        assert_eq!(r["result"]["cacheScope"], "public");
+        assert_eq!(r["result"]["_meta"][META_SERVER]["name"], "lutea");
+        let r = call(
+            &mut s,
+            json!({"jsonrpc": "2.0", "id": 2, "method": "server/discover", "params": {"_meta": meta}}),
+        );
+        assert_eq!(r["result"]["supportedVersions"][0], "2026-07-28");
+        let r = call(
+            &mut s,
+            json!({"jsonrpc": "2.0", "id": 3, "method": "tools/list",
+            "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": "1900-01-01"}}}),
+        );
+        assert_eq!(r["error"]["code"], -32022);
+        assert_eq!(r["error"]["data"]["requested"], "1900-01-01");
+    }
+
+    #[test]
+    fn the_tools_are_listed_with_closed_input_schemas() {
+        let mut s = server();
+        let r = call(
+            &mut s,
+            json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}),
+        );
+        let names: Vec<&str> = r["result"]["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|t| t["name"].as_str().unwrap())
+            .collect();
+        assert_eq!(names, ["validate", "check", "verify", "measure", "repair"]);
+        for t in r["result"]["tools"].as_array().unwrap() {
+            assert_eq!(t["inputSchema"]["type"], "object");
+            assert_eq!(
+                t["inputSchema"]["additionalProperties"], false,
+                "{}",
+                t["name"]
+            );
+            assert!(t["description"].as_str().unwrap().len() > 40);
+        }
+        assert_eq!(
+            r["result"]["tools"][4]["inputSchema"]["required"],
+            json!(["page"])
+        );
+        // The conformance tool exists only when asked for.
+        let mut c = Server {
+            conformance: Some(lutea_surface::fonts::conformance()),
+        };
+        let r = call(
+            &mut c,
+            json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}),
+        );
+        assert_eq!(r["result"]["tools"].as_array().unwrap().len(), 6);
+    }
+
+    #[test]
+    fn unknown_methods_and_tools_are_protocol_errors_and_bad_arguments_are_tool_errors() {
+        let mut s = server();
+        let r = call(&mut s, json!({"jsonrpc": "2.0", "id": 1, "method": "nope"}));
+        assert_eq!(r["error"]["code"], -32601);
+        let r = tool(&mut s, "nope", json!({}));
+        assert_eq!(r["error"]["code"], -32602);
+        let r = tool(&mut s, "check", json!({"scene_path": SCENE, "extra": 1}));
+        assert_eq!(r["result"]["isError"], true);
+        assert!(text(&r).contains("has no `extra`"), "{}", text(&r));
+        let r = tool(
+            &mut s,
+            "check",
+            json!({"scene_path": SCENE, "contract_path": CONTRACT, "max_bytes": -1}),
+        );
+        assert!(text(&r).contains("max_bytes"), "{}", text(&r));
+        let r = tool(&mut s, "check", json!({"scene_path": SCENE}));
+        assert!(
+            text(&r).contains("`contract` or `contract_path`"),
+            "{}",
+            text(&r)
+        );
+        let r = tool(
+            &mut s,
+            "check",
+            json!({"scene_path": SCENE, "scene": {}, "contract_path": CONTRACT}),
+        );
+        assert!(text(&r).contains("not both"), "{}", text(&r));
+    }
+
+    #[test]
+    fn check_answers_as_the_command_line_does_and_cuts_to_the_budget() {
+        let mut s = server();
+        let whole = tool(
+            &mut s,
+            "check",
+            json!({"scene_path": SCENE, "contract_path": CONTRACT, "max_bytes": 0}),
+        );
+        assert_eq!(whole["result"]["isError"], false);
+        let full = text(&whole);
+        let doc: Value = serde_json::from_str(full).unwrap();
+        assert_eq!(doc["format"], "lutea.findings/0.2");
+        assert_eq!(doc["summary"]["violation"], 3);
+        assert_eq!(doc["scene"]["uri"], SCENE);
+        // The same bytes as the library gives, which is what the command line prints.
+        let (sl, st) = (SCENE, std::fs::read_to_string(SCENE).unwrap());
+        let (cl, ct) = (CONTRACT, std::fs::read_to_string(CONTRACT).unwrap());
+        let run = lutea_surface::check::run(
+            Source {
+                label: sl,
+                uri: Some(sl),
+                text: &st,
+            },
+            Source {
+                label: cl,
+                uri: Some(cl),
+                text: &ct,
+            },
+            &[],
+        )
+        .unwrap();
+        assert_eq!(full, lutea_surface::check::render(&run, Format::Json));
+        // A budget cuts it, explicitly, violations first.
+        let cut = tool(
+            &mut s,
+            "check",
+            json!({"scene_path": SCENE, "contract_path": CONTRACT, "max_bytes": 9000}),
+        );
+        let cut: Value = serde_json::from_str(text(&cut)).unwrap();
+        assert_eq!(cut["format"], budget::TRUNCATED_FORMAT);
+        assert_eq!(cut["document"]["summary"]["violation"], 3);
+        let kept = cut["document"]["findings"].as_array().unwrap();
+        assert!(kept.len() < 20);
+        assert_eq!(
+            kept.iter()
+                .filter(|f| f["outcome"]["status"] == "violation")
+                .count(),
+            3
+        );
+        assert_eq!(
+            cut["budget"]["omitted"][0]["omitted"].as_u64().unwrap() as usize,
+            20 - kept.len()
+        );
+    }
+
+    #[test]
+    fn inline_documents_and_the_other_tools_work() {
+        let mut s = server();
+        let scene: Value = serde_json::from_str(&std::fs::read_to_string(SCENE).unwrap()).unwrap();
+        let contract: Value =
+            serde_json::from_str(&std::fs::read_to_string(CONTRACT).unwrap()).unwrap();
+        let r = tool(
+            &mut s,
+            "check",
+            json!({"scene": scene, "contract": contract, "max_bytes": 0}),
+        );
+        let doc: Value = serde_json::from_str(text(&r)).unwrap();
+        assert_eq!(doc["summary"]["violation"], 3);
+        assert!(doc["scene"].get("uri").is_none());
+        let r = tool(&mut s, "validate", json!({"path": SCENE}));
+        let v: Value = serde_json::from_str(text(&r)).unwrap();
+        assert_eq!(
+            v,
+            json!({"format": "lutea.scene/0.2", "valid": true, "issues": []})
+        );
+        let r = tool(
+            &mut s,
+            "validate",
+            json!({"document": {"format": "lutea.scene/9"}}),
+        );
+        assert_eq!(
+            serde_json::from_str::<Value>(text(&r)).unwrap()["valid"],
+            false
+        );
+        let r = tool(
+            &mut s,
+            "verify",
+            json!({"before_path": SCENE, "after_path": "../../examples/research/clean.scene.json", "max_bytes": 0}),
+        );
+        let v: Value = serde_json::from_str(text(&r)).unwrap();
+        assert_eq!(v["format"], "lutea.verify/0.1");
+        assert_eq!(v["verdict"]["accepted"], false);
+    }
+
+    #[test]
+    fn a_missing_file_is_a_tool_error_naming_it() {
+        let mut s = server();
+        let r = tool(&mut s, "validate", json!({"path": "no/such/file.json"}));
+        assert_eq!(r["result"]["isError"], true);
+        assert!(text(&r).starts_with("no/such/file.json:"), "{}", text(&r));
+    }
+
+    #[test]
+    fn the_conformance_tool_answers_lines_verbatim() {
+        let mut s = Server {
+            conformance: Some(lutea_surface::fonts::conformance()),
+        };
+        let r = tool(
+            &mut s,
+            "conformance",
+            json!({"line": "{\"kind\":\"capabilities\"}"}),
+        );
+        let reply = text(&r);
+        assert!(reply.starts_with("{\"kinds\":["), "{reply}");
+        assert!(!reply.contains('\n'));
+    }
+}

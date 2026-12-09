@@ -8,7 +8,7 @@
 //!              --target ink|box|baseline --tolerance <css-px> [--offset <css-px>] [--reason <text>]
 //! lutea repair <page.html> --request <repair-request.json>
 //!   [--out new.html | --in-place] [--via style|rule] [--report report.json] [--trials n]
-//!   [--side-tolerance <css-px>] [--before-scene f] [--after-scene f]
+//!   [--side-tolerance <css-px>] [--before-scene f] [--after-scene f] [--max-bytes n|agent]
 //!   [--screenshot-before f.png] [--screenshot-after f.png]
 //!   [--viewport WxH] [--dpr n] [--settle ms] [--chrome path] [--system-fonts]
 //! ```
@@ -40,7 +40,8 @@
 //! layer (above in-flow siblings it would overlap), and it becomes the containing block of
 //! absolutely positioned descendants. The re-measurement checks the rest.
 //!
-//! The report (`lutea.repair-report/0.1`) goes to `--report` or standard output. Exit 0 when the
+//! The report (`lutea.repair-report/0.1`) goes to `--report` (whole) or standard output, where
+//! `--max-bytes` cuts it to a size budget, explicitly (`lutea_surface::budget`). Exit 0 when the
 //! edit is accepted, 1 when it is rejected, 2 on a usage or input error.
 
 use std::collections::BTreeMap;
@@ -91,6 +92,7 @@ struct Options {
     screenshot_before: Option<PathBuf>,
     screenshot_after: Option<PathBuf>,
     probe: ProbeOptions,
+    max_bytes: usize,
 }
 
 fn parse(args: &[String]) -> Result<Options, String> {
@@ -118,6 +120,7 @@ fn parse(args: &[String]) -> Result<Options, String> {
         screenshot_before: None,
         screenshot_after: None,
         probe: ProbeOptions::default(),
+        max_bytes: 0,
     };
     let mut page = None;
     let mut via = None;
@@ -205,6 +208,7 @@ fn parse(args: &[String]) -> Result<Options, String> {
                 })
             }
             "--out" => o.out = Some(PathBuf::from(value()?)),
+            "--max-bytes" => o.max_bytes = lutea_surface::budget::parse_max_bytes(value()?)?,
             "--in-place" => o.in_place = true,
             "--report" => o.report = Some(PathBuf::from(value()?)),
             "--trials" => {
@@ -842,7 +846,10 @@ pub fn command(args: &[String], usage: &str) -> ExitCode {
                 return ExitCode::from(2);
             }
         }
-        None => println!("{text}"),
+        None => print!(
+            "{}",
+            lutea_surface::budget::finish(text + "\n", o.max_bytes)
+        ),
     }
     let reasons = report["verdict"]["reasons"]
         .as_array()

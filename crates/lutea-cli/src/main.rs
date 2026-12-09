@@ -11,7 +11,12 @@
 //! lutea check <scene.json> <contract.json> [--format json|sarif] [--annotate out.svg] [--background page.png] [--tokens t.json]...
 //! lutea verify <before.scene.json> <after.scene.json> [options]   (see verify.rs)
 //! lutea repair <page.html> <edit or objective>... [options]       (see repair.rs)
+//! lutea mcp [--conformance]    the MCP server on stdio (see mcp.rs)
 //! ```
+//!
+//! `measure`, `check`, `verify` and `repair` take `--max-bytes n|agent`: a size budget for what they
+//! print, with an explicit, deterministic truncation (`lutea_surface::budget`); 0 or none means the
+//! whole document.
 //!
 //! Exit codes: 0 success, 1 a check or validation failed, 2 usage or I/O error.
 
@@ -23,6 +28,7 @@ use lutea_core::Document;
 
 mod check;
 mod html_edit;
+mod mcp;
 mod measure;
 mod repair;
 mod verify;
@@ -33,19 +39,23 @@ const USAGE: &str = "usage:
   lutea validate <file>...
   lutea conformance-impl
   lutea measure <page.html|url> [--out scene.json] [--viewport WxH] [--dpr n] [--system-fonts]
-                [--screenshot f.png]
-  lutea measure --fragment <fragment.json> [--fonts-dir <dir>] [--out scene.json]
+                [--screenshot f.png] [--max-bytes n|agent]
+  lutea measure --fragment <fragment.json> [--fonts-dir <dir>] [--out scene.json] [--max-bytes n|agent]
   lutea check <scene.json> <contract.json> [--format json|sarif] [--annotate out.svg]
-              [--background page.png] [--tokens tokens.json]...
+              [--background page.png] [--tokens tokens.json]... [--max-bytes n|agent]
   lutea verify <before.scene.json> <after.scene.json> [--target <id>]... [--objectives <file>]
-               [--tolerance <css-px>] [--out report.json]
+               [--tolerance <css-px>] [--out report.json] [--max-bytes n|agent]
   lutea repair <page.html> --element <id> --property <p> --value <v> [--out new.html]
   lutea repair <page.html> --center <id> [--in <container-id>] --axis block|inline
                --target ink|box|baseline --tolerance <css-px> [--offset <css-px>] [--out new.html]
   lutea repair <page.html> --request <repair-request.json> [--out new.html]
        repair options: [--in-place] [--via style|rule] [--report r.json] [--trials n]
                        [--side-tolerance <css-px>] [--before-scene f] [--after-scene f]
-                       [--screenshot-before f.png] [--screenshot-after f.png] and the probe's options";
+                       [--screenshot-before f.png] [--screenshot-after f.png] [--max-bytes n|agent]
+                       and the probe's options
+  lutea mcp [--conformance]   the MCP server (JSON-RPC on stdio)
+       --max-bytes: a size budget for what is printed, in bytes (0: none), or `agent` (32768).
+       Over it the output is a lutea.truncated/0.1 envelope that says what it left out.";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -57,6 +67,7 @@ fn main() -> ExitCode {
         Some("verify") if args.len() > 1 => verify::command(&args[1..], USAGE),
         Some("repair") if args.len() > 1 => repair::command(&args[1..], USAGE),
         Some("check") => check::run(&args[1..]),
+        Some("mcp") => mcp::run(&args[1..]),
         Some("--version") => {
             println!("lutea {}", env!("CARGO_PKG_VERSION"));
             ExitCode::SUCCESS
@@ -154,21 +165,10 @@ fn validate_one(path: &Path) -> Result<Option<usize>, std::io::Error> {
     }
 }
 
-/// Fonts read from files, by the path a case gives (relative to the working directory, which the
-/// conformance runner sets to the repository root). This is the only place the engine's input
-/// touches the file system: the core and the protocol take bytes.
-struct FileFonts;
-
-impl lutea_conformance::FontSource for FileFonts {
-    fn font_bytes(&mut self, path: &str) -> Result<Vec<u8>, String> {
-        std::fs::read(path).map_err(|e| format!("{path}: {e}"))
-    }
-}
-
 /// The conformance-suite implementation: one JSON request per stdin line, one response per stdout
 /// line (conformance/README.md).
 fn conformance_impl() -> ExitCode {
-    let mut imp = lutea_conformance::Implementation::new(FileFonts);
+    let mut imp = lutea_surface::fonts::conformance();
     let stdin = std::io::stdin();
     let mut stdout = std::io::stdout().lock();
     for line in stdin.lock().lines() {
