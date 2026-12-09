@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# The CI gate, runnable locally: the same steps as .github/workflows/ci.yml.
+# Run from anywhere: bash scripts/ci.sh
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+step() { printf '\n== %s\n' "$*"; }
+
+step "format"
+cargo fmt --all -- --check
+
+step "lint (clippy, warnings are errors)"
+cargo clippy --workspace --all-targets --locked -- -D warnings
+
+step "tests"
+cargo test --workspace --locked
+
+step "core builds for wasm32 (proves it does no I/O)"
+cargo build -p lutea-core --target wasm32-unknown-unknown --release --locked
+
+step "schemas are generated from the types"
+cargo run -q -p lutea-cli --locked -- schema --check schemas
+
+step "every example is a valid document"
+cargo run -q -p lutea-cli --locked -- validate examples/*/*.json
+
+printf '\nCI: all steps passed\n'

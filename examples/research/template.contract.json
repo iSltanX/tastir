@@ -1,0 +1,182 @@
+{
+  "format": "lutea.contract/0.1",
+  "id": "research-template",
+  "description": "The research template (visual-geometry fixtures): a four-column grid and a 1.25 type scale on 16px, as declared in fixtures/truth.json.",
+  "profile": {
+    "id": "editorial",
+    "version": "0"
+  },
+  "tokens": {
+    "font.size.body": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.0,
+        "unit": "px"
+      }
+    },
+    "font.size.lead": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20.0,
+        "unit": "px"
+      }
+    },
+    "font.size.subtitle": {
+      "$type": "dimension",
+      "$value": {
+        "value": 25.0,
+        "unit": "px"
+      }
+    },
+    "font.size.value": {
+      "$type": "dimension",
+      "$value": {
+        "value": 31.25,
+        "unit": "px"
+      }
+    },
+    "font.size.title": {
+      "$type": "dimension",
+      "$value": {
+        "value": 39.0625,
+        "unit": "px"
+      }
+    }
+  },
+  "system": {
+    "scales": [
+      {
+        "id": "type",
+        "unit": "css-px",
+        "definition": {
+          "method": "modular",
+          "base": 16,
+          "ratio": 1.25,
+          "min_step": 0,
+          "max_step": 4
+        }
+      }
+    ],
+    "grids": [
+      {
+        "id": "page",
+        "unit": "css-px",
+        "container_inline_size": 720,
+        "columns": 4,
+        "column_width": 144,
+        "gutter": 16,
+        "margin_inline_start": 48,
+        "margin_inline_end": 48
+      }
+    ]
+  },
+  "roles": [
+    {
+      "id": "panel",
+      "select": {
+        "elements": [
+          "panel-0",
+          "panel-1",
+          "panel-2",
+          "panel-3"
+        ]
+      }
+    },
+    {
+      "id": "masthead",
+      "select": {
+        "elements": [
+          "running",
+          "title",
+          "subtitle"
+        ]
+      },
+      "description": "Running head, title and subtitle start on the first column line."
+    },
+    {
+      "id": "text",
+      "select": {
+        "elements": [
+          "running",
+          "title",
+          "subtitle",
+          "value-0",
+          "label-0",
+          "value-1",
+          "label-1",
+          "value-2",
+          "label-2",
+          "value-3",
+          "label-3",
+          "footer",
+          "folio"
+        ]
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "grid.panels",
+      "applies_to": [
+        "panel"
+      ],
+      "kind": {
+        "type": "align-edge",
+        "edge": "inline-start",
+        "geometry": "layout",
+        "target": {
+          "kind": "grid",
+          "grid": "page",
+          "lines": "column-start"
+        }
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0"
+      }
+    },
+    {
+      "id": "grid.masthead",
+      "applies_to": [
+        "masthead"
+      ],
+      "kind": {
+        "type": "align-edge",
+        "edge": "inline-start",
+        "geometry": "layout",
+        "target": {
+          "kind": "grid",
+          "grid": "page",
+          "lines": "column-start"
+        }
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0"
+      },
+      "description": "The page is left-to-right, so inline-start is the left edge even for the Arabic line: the containing block decides, not the text."
+    },
+    {
+      "id": "type.sizes",
+      "applies_to": [
+        "text"
+      ],
+      "kind": {
+        "type": "size-in-tokens",
+        "property": "font-size",
+        "allowed": {
+          "scales": [
+            "type"
+          ]
+        }
+      },
+      "tolerance": {
+        "value": 0.01,
+        "unit": "css-px",
+        "reason": "computed font sizes are reported to 1/64 px; this only absorbs float noise"
+      }
+    }
+  ]
+}

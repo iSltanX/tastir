@@ -1,0 +1,142 @@
+{
+  "format": "lutea.findings/0.1",
+  "scene": {
+    "uri": "examples/research/drift.scene.json"
+  },
+  "contract": {
+    "uri": "examples/research/template.contract.json"
+  },
+  "engine": {
+    "name": "hand-derived from fixtures/truth.json (illustrates the format; not produced by check)",
+    "version": "M0"
+  },
+  "findings": [
+    {
+      "rule": "grid.panels",
+      "rule_type": "align-edge",
+      "elements": [
+        "panel-1"
+      ],
+      "geometry": "layout",
+      "outcome": {
+        "status": "violation",
+        "measured": {
+          "value": 212,
+          "unit": "css-px"
+        },
+        "expected": {
+          "kind": "one-of",
+          "values": [
+            48,
+            208,
+            368,
+            528
+          ],
+          "unit": "css-px"
+        },
+        "delta": {
+          "value": 4,
+          "unit": "css-px"
+        },
+        "tolerance": {
+          "value": 0.5,
+          "unit": "css-px"
+        }
+      },
+      "evidence": [
+        {
+          "kind": "peers",
+          "description": "panel-0, panel-2 and panel-3 sit on column lines 48, 368, 528"
+        }
+      ],
+      "edge": "inline-start",
+      "axis": "inline"
+    },
+    {
+      "rule": "grid.masthead",
+      "rule_type": "align-edge",
+      "elements": [
+        "title"
+      ],
+      "geometry": "layout",
+      "outcome": {
+        "status": "violation",
+        "measured": {
+          "value": 56,
+          "unit": "css-px"
+        },
+        "expected": {
+          "kind": "one-of",
+          "values": [
+            48,
+            208,
+            368,
+            528
+          ],
+          "unit": "css-px"
+        },
+        "delta": {
+          "value": 8,
+          "unit": "css-px"
+        },
+        "tolerance": {
+          "value": 0.5,
+          "unit": "css-px"
+        }
+      },
+      "evidence": [
+        {
+          "kind": "peers",
+          "description": "running head and subtitle start at 48"
+        }
+      ],
+      "edge": "inline-start",
+      "axis": "inline"
+    },
+    {
+      "rule": "type.sizes",
+      "rule_type": "size-in-tokens",
+      "elements": [
+        "label-2"
+      ],
+      "geometry": "layout",
+      "outcome": {
+        "status": "violation",
+        "measured": {
+          "value": 18,
+          "unit": "css-px"
+        },
+        "expected": {
+          "kind": "one-of",
+          "values": [
+            16.0,
+            20.0,
+            25.0,
+            31.25,
+            39.0625
+          ],
+          "unit": "css-px"
+        },
+        "delta": {
+          "value": 2,
+          "unit": "css-px"
+        },
+        "tolerance": {
+          "value": 0.01,
+          "unit": "css-px"
+        }
+      },
+      "evidence": [
+        {
+          "kind": "peers",
+          "description": "the other labels are 16px; 16 and 20 are equidistant, the delta is reported from the value the peers use"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "violation": 3,
+    "pass": 0,
+    "abstain": 0
+  }
+}

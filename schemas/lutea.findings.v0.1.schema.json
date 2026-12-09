@@ -1,0 +1,542 @@
+{
+  "$defs": {
+    "AbstainReason": {
+      "description": "Why a rule abstained.",
+      "oneOf": [
+        {
+          "const": "geometry-unknown",
+          "description": "The geometry the rule needs is unknown for an element.",
+          "type": "string"
+        },
+        {
+          "const": "font-file-unavailable",
+          "description": "The font file is unavailable, so ink cannot be computed.",
+          "type": "string"
+        },
+        {
+          "const": "insufficient-members",
+          "description": "Too few members to judge (for example, a shared edge with one member).",
+          "type": "string"
+        },
+        {
+          "const": "excepted-by-contract",
+          "description": "The contract excepts these elements from the rule.",
+          "type": "string"
+        },
+        {
+          "const": "not-adopted",
+          "description": "The rule's value is proposed, not adopted, so it is not checked.",
+          "type": "string"
+        },
+        {
+          "const": "no-match",
+          "description": "The selector matched nothing.",
+          "type": "string"
+        }
+      ]
+    },
+    "Axis": {
+      "description": "Logical axis. Version 0 supports horizontal writing (`horizontal-tb`) only.",
+      "oneOf": [
+        {
+          "const": "inline",
+          "description": "The direction text advances in.",
+          "type": "string"
+        },
+        {
+          "const": "block",
+          "description": "The direction lines stack in.",
+          "type": "string"
+        }
+      ]
+    },
+    "DocumentRef": {
+      "additionalProperties": false,
+      "description": "Reference to a document.",
+      "properties": {
+        "sha256": {
+          "description": "SHA-256 of its bytes.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "uri": {
+          "description": "Where it was read from.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "ElementId": {
+      "description": "Stable identifier of a scene element, unique within its scene.",
+      "type": "string"
+    },
+    "EngineInfo": {
+      "additionalProperties": false,
+      "description": "The program that produced the findings.",
+      "properties": {
+        "name": {
+          "description": "Name.",
+          "type": "string"
+        },
+        "version": {
+          "description": "Version.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "description": "A piece of evidence.",
+      "properties": {
+        "data": {
+          "description": "Structured data."
+        },
+        "description": {
+          "description": "Human description.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Kind (for example `peers`, `measurement`, `exception`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "description"
+      ],
+      "type": "object"
+    },
+    "Expected": {
+      "description": "What a finding expected.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "One value.",
+          "properties": {
+            "kind": {
+              "const": "value",
+              "type": "string"
+            },
+            "unit": {
+              "$ref": "#/$defs/Unit",
+              "description": "Its unit."
+            },
+            "value": {
+              "description": "The value.",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "value",
+            "unit"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Any of these values.",
+          "properties": {
+            "kind": {
+              "const": "one-of",
+              "type": "string"
+            },
+            "unit": {
+              "$ref": "#/$defs/Unit",
+              "description": "Their unit."
+            },
+            "values": {
+              "description": "The values.",
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "values",
+            "unit"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "description": "One finding.",
+      "properties": {
+        "axis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Axis"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The axis, for axis-bound rules."
+        },
+        "edge": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LogicalEdge"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The edge, for edge-bound rules."
+        },
+        "elements": {
+          "description": "The elements concerned.",
+          "items": {
+            "$ref": "#/$defs/ElementId"
+          },
+          "type": "array"
+        },
+        "evidence": {
+          "description": "Evidence supporting the verdict.",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "type": "array"
+        },
+        "geometry": {
+          "$ref": "#/$defs/GeometryKind",
+          "description": "The geometry the measurement used."
+        },
+        "outcome": {
+          "$ref": "#/$defs/Outcome",
+          "description": "The verdict."
+        },
+        "rule": {
+          "$ref": "#/$defs/RuleId",
+          "description": "The rule."
+        },
+        "rule_type": {
+          "description": "The rule's type (as in the contract), for readers without the contract.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule",
+        "rule_type",
+        "elements",
+        "geometry",
+        "outcome"
+      ],
+      "type": "object"
+    },
+    "FindingsFormat": {
+      "description": "Format tag of a findings document.",
+      "oneOf": [
+        {
+          "const": "lutea.findings/0.1",
+          "description": "Findings format, major version 0, minor version 1.",
+          "type": "string"
+        }
+      ]
+    },
+    "GeometryKind": {
+      "description": "The named geometries of an element (ADR-0005). A comparison never mixes two of them implicitly.",
+      "oneOf": [
+        {
+          "const": "layout",
+          "description": "The box computed by the layout engine.",
+          "type": "string"
+        },
+        {
+          "const": "ink",
+          "description": "Analytic outline bounds after shaping.",
+          "type": "string"
+        },
+        {
+          "const": "control",
+          "description": "Bounds of all outline control points (what font extents report); diagnostic only.",
+          "type": "string"
+        },
+        {
+          "const": "visible",
+          "description": "Presence after compositing (Porter–Duff weight); on demand.",
+          "type": "string"
+        }
+      ]
+    },
+    "LogicalEdge": {
+      "description": "Logical edge of a box (ADR-0006). Contracts and findings use logical edges only.",
+      "oneOf": [
+        {
+          "const": "inline-start",
+          "description": "Where a line starts: left in LTR, right in RTL.",
+          "type": "string"
+        },
+        {
+          "const": "inline-end",
+          "description": "Where a line ends: right in LTR, left in RTL.",
+          "type": "string"
+        },
+        {
+          "const": "block-start",
+          "description": "Where the first line is: top in horizontal writing.",
+          "type": "string"
+        },
+        {
+          "const": "block-end",
+          "description": "Where the last line is: bottom in horizontal writing.",
+          "type": "string"
+        }
+      ]
+    },
+    "Outcome": {
+      "description": "The verdict of a finding: violation, pass or abstain.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "The measurement deviates from the expectation beyond the tolerance.",
+          "properties": {
+            "delta": {
+              "$ref": "#/$defs/Quantity",
+              "description": "Signed deviation from the nearest expected value."
+            },
+            "expected": {
+              "$ref": "#/$defs/Expected",
+              "description": "What was expected."
+            },
+            "measured": {
+              "$ref": "#/$defs/Quantity",
+              "description": "What was measured."
+            },
+            "status": {
+              "const": "violation",
+              "type": "string"
+            },
+            "tolerance": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Quantity"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The tolerance applied."
+            }
+          },
+          "required": [
+            "status",
+            "measured",
+            "expected",
+            "delta"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The measurement meets the expectation within the tolerance.",
+          "properties": {
+            "expected": {
+              "$ref": "#/$defs/Expected",
+              "description": "What was expected."
+            },
+            "measured": {
+              "$ref": "#/$defs/Quantity",
+              "description": "What was measured."
+            },
+            "status": {
+              "const": "pass",
+              "type": "string"
+            },
+            "tolerance": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Quantity"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The tolerance applied."
+            }
+          },
+          "required": [
+            "status",
+            "measured",
+            "expected"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "No verdict: the evidence is insufficient or the rule does not apply.",
+          "properties": {
+            "detail": {
+              "description": "Detail.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason": {
+              "$ref": "#/$defs/AbstainReason",
+              "description": "Why."
+            },
+            "status": {
+              "const": "abstain",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Quantity": {
+      "additionalProperties": false,
+      "description": "A number with its unit.",
+      "properties": {
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "Its unit."
+        },
+        "value": {
+          "description": "The value.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "RuleId": {
+      "description": "Stable identifier of a contract rule. Findings refer to rules by this id.",
+      "type": "string"
+    },
+    "Summary": {
+      "additionalProperties": false,
+      "description": "Counts by status.",
+      "properties": {
+        "abstain": {
+          "description": "Abstentions.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "pass": {
+          "description": "Passes.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "violation": {
+          "description": "Violations.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "violation",
+        "pass",
+        "abstain"
+      ],
+      "type": "object"
+    },
+    "Unit": {
+      "description": "Unit of a length or coordinate. Every number in a Lutea document is in a declared unit.",
+      "oneOf": [
+        {
+          "const": "css-px",
+          "description": "CSS reference pixel (1/96 in).",
+          "type": "string"
+        },
+        {
+          "const": "device-px",
+          "description": "Device pixel: CSS px multiplied by the frame's device pixel ratio.",
+          "type": "string"
+        },
+        {
+          "const": "pt",
+          "description": "PostScript point (1/72 in), as in PDF.",
+          "type": "string"
+        },
+        {
+          "const": "mm",
+          "description": "Millimetre.",
+          "type": "string"
+        },
+        {
+          "const": "font-unit",
+          "description": "Font design unit of the font in context (see `units_per_em`).",
+          "type": "string"
+        },
+        {
+          "const": "ratio",
+          "description": "Dimensionless ratio.",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$id": "urn:lutea:schema:findings:0.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The findings of checking one scene against one contract.",
+  "properties": {
+    "contract": {
+      "$ref": "#/$defs/DocumentRef",
+      "description": "The contract it was checked against."
+    },
+    "engine": {
+      "$ref": "#/$defs/EngineInfo",
+      "description": "The program that produced the findings."
+    },
+    "findings": {
+      "description": "The findings.",
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "type": "array"
+    },
+    "format": {
+      "$ref": "#/$defs/FindingsFormat",
+      "description": "Format tag."
+    },
+    "scene": {
+      "$ref": "#/$defs/DocumentRef",
+      "description": "The scene checked."
+    },
+    "summary": {
+      "$ref": "#/$defs/Summary",
+      "description": "Counts by status. Must agree with `findings` (checked by validation)."
+    }
+  },
+  "required": [
+    "format",
+    "scene",
+    "contract",
+    "engine",
+    "findings",
+    "summary"
+  ],
+  "title": "Findings",
+  "type": "object"
+}
