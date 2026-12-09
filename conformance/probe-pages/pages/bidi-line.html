@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>Bidirectional line</title>
+<!-- Arabic, Latin and digits in ONE line, in an RTL paragraph and in an LTR paragraph. The browser reorders the
+     runs visually; the probe reports the logical text, the code point ranges and, per cluster, the box the browser
+     gave it, without computing any bidi itself. A line may therefore come back as several visual fragments. -->
+<style>
+@font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
+@font-face{font-family:plex_la;src:url("../../fonts/IBMPlexSans-Regular.otf")}
+html,body{margin:0}
+p{margin:0;position:absolute;left:40px;width:600px;white-space:pre;font-size:24px;line-height:40px;font-family:plex_ar,plex_la}
+</style>
+<body>
+<p id="rtl" dir="rtl" style="top:20px">اشتريت 3 كتب من Amazon بسعر 45.50 ريال</p>
+<p id="ltr" dir="ltr" style="top:100px">Total: 3 كتب (books) من Amazon = 45.50</p>
+</body>

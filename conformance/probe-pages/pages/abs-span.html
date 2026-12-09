@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>E4: span{position:absolute}</title>
+<!-- The fault of E4. A page rule makes EVERY span out of flow; a probe whose marker is a span measures the static
+     position of an out-of-flow box, not the baseline. The three texts are those of the E4 probe (same fonts, sizes
+     and texts), so their line boxes can be compared with research/archive/study-a/.../e4-browser.json. -->
+<style>
+@font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
+@font-face{font-family:plex_la;src:url("../../fonts/IBMPlexSans-Regular.otf")}
+html,body{margin:0;background:#fff}
+span{position:absolute;white-space:pre;line-height:1.5;color:#000;font-kerning:normal}
+</style>
+<body>
+<span id="ar" dir="rtl" style="font-family:plex_ar;font-size:32px;left:40px;top:20px">دفتر القياس</span>
+<span id="la" dir="ltr" style="font-family:plex_la;font-size:48px;left:40px;top:120px">HOxo</span>
+<span id="ar-marks" dir="rtl" style="font-family:plex_ar;font-size:16px;left:40px;top:260px">مِيزَانٌ</span>
+<span id="ar-one" dir="rtl" style="font-family:plex_ar;font-size:120px;left:40px;top:320px">خ</span>
+</body>

@@ -1,0 +1,490 @@
+{
+ "page": "pages/abs-span.html",
+ "purpose": "E4: a page rule makes every span position:absolute. A marker that is a span measures the static position of an out-of-flow box instead of the baseline.",
+ "viewport": {
+  "width": 800,
+  "height": 600
+ },
+ "device_pixel_ratio": 1,
+ "engine": "Chromium 159.0.8154.6",
+ "platform": "darwin arm64",
+ "provenance": "the texts, fonts and sizes of the E4 probe; line boxes and baselines equal e4-browser.json cases c6 (32px), c40 (48px), c1 (16px), c15 (120px) after subtracting this page offsets (verified exactly); baselines match the independent ascent rule",
+ "tolerance": {
+  "layout": {
+   "value": 0.001,
+   "unit": "css-px",
+   "reason": "Chromium lays out in LayoutUnit (1/64 px) and the pinned build gives the same value every run; 0.001 only absorbs the six-decimal rounding of the inverse frame maps"
+  },
+  "baseline": {
+   "value": 0.001,
+   "unit": "css-px",
+   "reason": "a baseline is the bottom edge of a zero-size marker, a LayoutUnit multiple (1/64 px); 0.001 absorbs the six-decimal rounding only"
+  }
+ },
+ "root_direction": "rtl",
+ "frames": [
+  {
+   "id": "page",
+   "parent": null,
+   "transform": [
+    1,
+    0,
+    0,
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "fonts": [
+  {
+   "postscript_name": "IBMPlexSansArabic",
+   "custom": true,
+   "sha256": "43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e",
+   "format": "sfnt"
+  },
+  {
+   "postscript_name": "IBMPlexSans",
+   "custom": true,
+   "sha256": "c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203",
+   "format": "sfnt"
+  }
+ ],
+ "elements": {
+  "#ar": {
+   "tag": "span",
+   "direction": "rtl",
+   "frame": "page",
+   "layout": {
+    "x0": 40,
+    "y0": 20,
+    "x1": 180.109375,
+    "y1": 68
+   },
+   "paint_order": 2,
+   "paint_order_text": 3,
+   "clip": null,
+   "text": {
+    "content": "دفتر القياس",
+    "nodes": [
+     {
+      "faces": [
+       {
+        "postscript_name": "IBMPlexSansArabic",
+        "glyph_count": 10
+       }
+      ],
+      "segments": [
+       {
+        "range": [
+         0,
+         11
+        ],
+        "font": "IBMPlexSansArabic"
+       }
+      ],
+      "lines": [
+       {
+        "range": [
+         0,
+         11
+        ],
+        "box": {
+         "x0": 40,
+         "y0": 20,
+         "x1": 180.109375,
+         "y1": 68
+        },
+        "fragments": 1,
+        "baseline": 55
+       }
+      ],
+      "clusters": [
+       {
+        "range": [
+         0,
+         1
+        ],
+        "x0": 165.109375,
+        "x1": 180.109375,
+        "line": 0
+       },
+       {
+        "range": [
+         1,
+         2
+        ],
+        "x0": 150.6875,
+        "x1": 165.125,
+        "line": 0
+       },
+       {
+        "range": [
+         2,
+         3
+        ],
+        "x0": 141.484375,
+        "x1": 150.703125,
+        "line": 0
+       },
+       {
+        "range": [
+         3,
+         4
+        ],
+        "x0": 132.28125,
+        "x1": 141.5,
+        "line": 0
+       },
+       {
+        "range": [
+         4,
+         5
+        ],
+        "x0": 124.734375,
+        "x1": 132.296875,
+        "line": 0
+       },
+       {
+        "range": [
+         5,
+         6
+        ],
+        "x0": 117.5625,
+        "x1": 124.75,
+        "line": 0
+       },
+       {
+        "range": [
+         6,
+         7
+        ],
+        "x0": 108.953125,
+        "x1": 117.578125,
+        "line": 0
+       },
+       {
+        "range": [
+         7,
+         8
+        ],
+        "x0": 94.8125,
+        "x1": 108.96875,
+        "line": 0
+       },
+       {
+        "range": [
+         8,
+         9
+        ],
+        "x0": 84.890625,
+        "x1": 94.828125,
+        "line": 0
+       },
+       {
+        "range": [
+         9,
+         10
+        ],
+        "x0": 76.25,
+        "x1": 84.90625,
+        "line": 0
+       },
+       {
+        "range": [
+         10,
+         11
+        ],
+        "x0": 40,
+        "x1": 76.265625,
+        "line": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "#la": {
+   "tag": "span",
+   "direction": "ltr",
+   "frame": "page",
+   "layout": {
+    "x0": 40,
+    "y0": 120,
+    "x1": 158.5625,
+    "y1": 192
+   },
+   "paint_order": 4,
+   "paint_order_text": 5,
+   "clip": null,
+   "text": {
+    "content": "HOxo",
+    "nodes": [
+     {
+      "faces": [
+       {
+        "postscript_name": "IBMPlexSans",
+        "glyph_count": 4
+       }
+      ],
+      "segments": [
+       {
+        "range": [
+         0,
+         4
+        ],
+        "font": "IBMPlexSans"
+       }
+      ],
+      "lines": [
+       {
+        "range": [
+         0,
+         4
+        ],
+        "box": {
+         "x0": 40,
+         "y0": 125,
+         "x1": 158.5625,
+         "y1": 187
+        },
+        "fragments": 1,
+        "baseline": 174
+       }
+      ],
+      "clusters": [
+       {
+        "range": [
+         0,
+         1
+        ],
+        "x0": 40,
+        "x1": 73.9375,
+        "line": 0
+       },
+       {
+        "range": [
+         1,
+         2
+        ],
+        "x0": 73.921875,
+        "x1": 107.921875,
+        "line": 0
+       },
+       {
+        "range": [
+         2,
+         3
+        ],
+        "x0": 107.90625,
+        "x1": 131.6875,
+        "line": 0
+       },
+       {
+        "range": [
+         3,
+         4
+        ],
+        "x0": 131.671875,
+        "x1": 158.5625,
+        "line": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "#ar-marks": {
+   "tag": "span",
+   "direction": "rtl",
+   "frame": "page",
+   "layout": {
+    "x0": 40,
+    "y0": 260,
+    "x1": 71.03125,
+    "y1": 284
+   },
+   "paint_order": 6,
+   "paint_order_text": 7,
+   "clip": null,
+   "text": {
+    "content": "مِيزَانٌ",
+    "nodes": [
+     {
+      "faces": [
+       {
+        "postscript_name": "IBMPlexSansArabic",
+        "glyph_count": 7
+       }
+      ],
+      "segments": [
+       {
+        "range": [
+         0,
+         8
+        ],
+        "font": "IBMPlexSansArabic"
+       }
+      ],
+      "lines": [
+       {
+        "range": [
+         0,
+         8
+        ],
+        "box": {
+         "x0": 40,
+         "y0": 260,
+         "x1": 71.03125,
+         "y1": 284
+        },
+        "fragments": 1,
+        "baseline": 277
+       }
+      ],
+      "clusters": [
+       {
+        "range": [
+         0,
+         2
+        ],
+        "x0": 63.28125,
+        "x1": 71.03125,
+        "line": 0
+       },
+       {
+        "range": [
+         2,
+         3
+        ],
+        "x0": 58.6875,
+        "x1": 63.296875,
+        "line": 0
+       },
+       {
+        "range": [
+         3,
+         5
+        ],
+        "x0": 54.09375,
+        "x1": 58.703125,
+        "line": 0
+       },
+       {
+        "range": [
+         5,
+         6
+        ],
+        "x0": 50.5,
+        "x1": 54.109375,
+        "line": 0
+       },
+       {
+        "range": [
+         6,
+         8
+        ],
+        "x0": 40,
+        "x1": 50.515625,
+        "line": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "#ar-one": {
+   "tag": "span",
+   "direction": "rtl",
+   "frame": "page",
+   "layout": {
+    "x0": 40,
+    "y0": 320,
+    "x1": 110.921875,
+    "y1": 500
+   },
+   "paint_order": 8,
+   "paint_order_text": 9,
+   "clip": null,
+   "text": {
+    "content": "خ",
+    "nodes": [
+     {
+      "faces": [
+       {
+        "postscript_name": "IBMPlexSansArabic",
+        "glyph_count": 1
+       }
+      ],
+      "segments": [
+       {
+        "range": [
+         0,
+         1
+        ],
+        "font": "IBMPlexSansArabic"
+       }
+      ],
+      "lines": [
+       {
+        "range": [
+         0,
+         1
+        ],
+        "box": {
+         "x0": 40,
+         "y0": 320,
+         "x1": 110.921875,
+         "y1": 500
+        },
+        "fragments": 1,
+        "baseline": 450
+       }
+      ],
+      "clusters": [
+       {
+        "range": [
+         0,
+         1
+        ],
+        "x0": 40,
+        "x1": 110.921875,
+        "line": 0
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "invariants": [
+  "all"
+ ],
+ "independent": {
+  "baseline_from_font_metrics": {
+   "rule": "for a text node drawn with ONE face, baseline = top of its line box + round(ascent × font-size / unitsPerEm); Chromium rounds the ascent of the font it draws with to whole pixels and positions the content area of the text on the baseline accordingly",
+   "source": "hhea.ascent / head.unitsPerEm of conformance/fonts/*.otf|ttf (fontTools 4.69.1); confirmed against the D2 saved baselines (15 for Plex Arabic 14px, 22 for 20px)",
+   "ascent": {
+    "IBMPlexSansArabic": {
+     "units": 1085,
+     "units_per_em": 1000
+    },
+    "IBMPlexSans": {
+     "units": 1025,
+     "units_per_em": 1000
+    },
+    "NotoSansArabic-Regular": {
+     "units": 1374,
+     "units_per_em": 1000
+    },
+    "LuteaDataSubset": {
+     "units": 1025,
+     "units_per_em": 1000
+    }
+   }
+  }
+ },
+ "negative_control": {
+  "naive_marker": "the span marker of E4 must give a wrong baseline or none on this page"
+ }
+}

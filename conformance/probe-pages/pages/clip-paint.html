@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Clipping, containing blocks and paint order</title>
+<!-- #clipper clips its descendants (overflow:hidden), but an absolutely positioned child whose containing block is
+     OUTSIDE the clipper is not clipped by it, while one whose containing block is the clipper is. The painting order
+     is that of CSS 2.1 Appendix E: negative z-index, in-flow blocks, floats, inline content, z-index 0 and positioned,
+     then positive z-index; opacity < 1 makes a stacking context. -->
+<style>
+@font-face{font-family:plex_la;src:url("../../fonts/IBMPlexSans-Regular.otf")}
+@font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
+html,body{margin:0;font-family:plex_la;font-size:16px}
+#outer{position:relative;left:20px;top:20px;width:400px;height:300px}
+#clipper{overflow:hidden;width:150px;height:100px;background:#eee}
+#clipper-pos{position:relative;overflow:hidden;left:200px;top:0;width:150px;height:100px;background:#ddd}
+#in-clipper{width:300px;height:30px;background:#acf}
+#ar-clipped{width:300px;height:30px;background:#cfa;font-family:plex_ar}
+#abs-escapes{position:absolute;left:10px;top:120px;width:300px;height:20px;background:#fca}
+#abs-inside{position:absolute;left:0;top:20px;width:300px;height:20px;background:#afc}
+#fixed{position:fixed;left:30px;top:200px;width:60px;height:20px;background:#cfa}
+.layer{position:absolute;width:60px;height:60px;color:#000}
+#neg{z-index:-1;left:300px;top:150px;background:#f88}
+#block{width:100px;height:40px;position:absolute;left:300px;top:200px;background:#8f8}
+#z2{z-index:2;left:320px;top:170px;background:#88f}
+#z1{z-index:1;left:340px;top:190px;background:#ff8}
+#faded{opacity:.5;left:360px;top:210px;background:#8ff}
+#flt{float:left;width:50px;height:50px;background:#c8c;margin:200px 0 0 120px}
+</style>
+<body>
+<div id="outer">
+  <div id="clipper"><div id="in-clipper">wide child</div><div id="ar-clipped" dir="rtl" lang="ar">طفل عريض يتجاوز المقصّ</div></div>
+  <div id="clipper-pos"><div id="abs-inside">inside</div></div>
+  <div id="abs-escapes">escapes</div>
+</div>
+<div id="fixed">fixed</div>
+<div class="layer" id="neg"></div>
+<div id="block"></div>
+<div class="layer" id="z2"></div>
+<div class="layer" id="z1"></div>
+<div class="layer" id="faded"></div>
+<div id="flt"></div>
+</body>

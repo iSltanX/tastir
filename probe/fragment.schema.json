@@ -1,0 +1,277 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lutea.invalid/schemas/lutea.probe-fragment.v0.1.schema.json",
+  "title": "Lutea probe fragment, version 0.1",
+  "description": "What the browser probe hands to `lutea measure`. Internal format between the probe and the core: no ink, no bidi, no shaping. Every number is in CSS px of the frame named by the element; text offsets are Unicode code points. A value that could not be obtained is {\"unknown\": <reason>, \"detail\": <text>}, never a zero and never a missing field.",
+  "type": "object",
+  "required": ["format", "source", "adapter", "page", "frames", "fonts", "elements", "diagnostics"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "lutea.probe-fragment/0.1" },
+    "source": {
+      "type": "object",
+      "required": ["media", "uri", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "media": { "const": "html" },
+        "uri": { "type": "string" },
+        "sha256": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "$ref": "#/$defs/Unknown" }], "description": "SHA-256 of the document bytes as the browser received them." }
+      }
+    },
+    "adapter": {
+      "type": "object",
+      "required": ["name", "version", "engine", "platform", "playwright_core", "node"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "engine": { "type": "string", "description": "For example `Chromium 159.0.8154.6`." },
+        "platform": { "type": "string", "description": "Operating system and architecture of the machine that ran the browser." },
+        "playwright_core": { "type": "string" },
+        "node": { "type": "string" }
+      }
+    },
+    "page": {
+      "type": "object",
+      "required": ["viewport", "document_size", "scroll", "device_pixel_ratio", "direction", "language", "title"],
+      "additionalProperties": false,
+      "properties": {
+        "viewport": {
+          "type": "object",
+          "required": ["extent", "unit"],
+          "additionalProperties": false,
+          "properties": { "extent": { "$ref": "#/$defs/Rect" }, "unit": { "const": "css-px" } }
+        },
+        "document_size": { "type": "object", "required": ["width", "height"], "additionalProperties": false, "properties": { "width": { "type": "number" }, "height": { "type": "number" } } },
+        "scroll": { "type": "object", "required": ["x", "y"], "additionalProperties": false, "properties": { "x": { "type": "number" }, "y": { "type": "number" } }, "description": "Scroll offset at probe time. The probe scrolls to the origin first, so page and viewport coordinates coincide." },
+        "device_pixel_ratio": { "type": "number", "exclusiveMinimum": 0 },
+        "direction": { "$ref": "#/$defs/Direction", "description": "Computed direction of the root element: the inline base direction of the page (frame `page`)." },
+        "language": { "type": ["string", "null"] },
+        "title": { "type": "string" }
+      }
+    },
+    "frames": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The first frame is `page`. A further frame exists for every element whose cumulative transform has a linear part different from its parent frame's (scale, rotate, skew, flip): its origin is the top-left of that element's border box and `transform` maps it to its parent frame.",
+      "items": { "$ref": "#/$defs/Frame" }
+    },
+    "fonts": { "type": "array", "items": { "$ref": "#/$defs/FontFace" } },
+    "elements": { "type": "array", "description": "In document order. Elements without a box (display:none, display:contents) are absent; children of an opaque element (svg, canvas, iframe, video, img…) are not descended into.", "items": { "$ref": "#/$defs/Element" } },
+    "diagnostics": {
+      "type": "object",
+      "required": ["warnings", "marker", "skipped_text_nodes", "system_font_index", "elapsed_ms"],
+      "additionalProperties": false,
+      "properties": {
+        "warnings": { "type": "array", "items": { "type": "string" } },
+        "marker": {
+          "type": "object",
+          "required": ["restored", "detail", "inserted", "strategy"],
+          "additionalProperties": false,
+          "properties": {
+            "restored": { "type": "boolean", "description": "False if, after the baseline markers were removed, the page markup or the layout of any element differed from before." },
+            "detail": { "type": "string" },
+            "inserted": { "type": "integer", "minimum": 0 },
+            "strategy": { "type": "string" }
+          }
+        },
+        "skipped_text_nodes": { "type": "integer", "minimum": 0, "description": "Text nodes without any rendered box (collapsed whitespace)." },
+        "system_font_index": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "object", "required": ["ok", "source"], "additionalProperties": false, "properties": { "ok": { "const": true }, "source": { "type": "string" } } },
+            { "type": "object", "required": ["ok", "reason"], "additionalProperties": false, "properties": { "ok": { "const": false }, "reason": { "type": "string" } } }
+          ]
+        },
+        "elapsed_ms": { "type": "number" }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "Direction": { "enum": ["ltr", "rtl"] },
+    "Rect": {
+      "type": "object",
+      "required": ["x0", "y0", "x1", "y1"],
+      "additionalProperties": false,
+      "properties": { "x0": { "type": "number" }, "y0": { "type": "number" }, "x1": { "type": "number" }, "y1": { "type": "number" } }
+    },
+    "UnknownReason": { "enum": ["not-computed", "font-file-unavailable", "glyph-outline-missing", "unsupported-by-adapter", "not-applicable"] },
+    "Unknown": {
+      "type": "object",
+      "required": ["unknown"],
+      "additionalProperties": false,
+      "properties": { "unknown": { "$ref": "#/$defs/UnknownReason" }, "detail": { "type": "string" } }
+    },
+    "MeasuredRect": { "oneOf": [{ "$ref": "#/$defs/Rect" }, { "$ref": "#/$defs/Unknown" }] },
+    "MeasuredNumber": { "oneOf": [{ "type": "number" }, { "$ref": "#/$defs/Unknown" }] },
+    "MeasuredBool": { "oneOf": [{ "type": "boolean" }, { "$ref": "#/$defs/Unknown" }] },
+    "CodepointRange": {
+      "type": "object",
+      "required": ["start", "end", "unit"],
+      "additionalProperties": false,
+      "properties": { "start": { "type": "integer", "minimum": 0 }, "end": { "type": "integer", "minimum": 0 }, "unit": { "const": "codepoint" } }
+    },
+    "Matrix": { "type": "array", "minItems": 6, "maxItems": 6, "items": { "type": "number" }, "description": "[a, b, c, d, e, f]: x' = a·x + c·y + e, y' = b·x + d·y + f." },
+    "Frame": {
+      "type": "object",
+      "required": ["id", "parent", "unit", "y_axis", "transform"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "parent": { "type": ["string", "null"] },
+        "unit": { "const": "css-px" },
+        "y_axis": { "const": "down" },
+        "direction": { "$ref": "#/$defs/Direction" },
+        "transform": { "$ref": "#/$defs/Matrix" }
+      }
+    },
+    "FontFile": {
+      "oneOf": [
+        { "type": "object", "required": ["kind", "uri", "origin"], "additionalProperties": false, "properties": { "kind": { "const": "web" }, "uri": { "type": "string" }, "origin": { "enum": ["network", "data-url"] } } },
+        { "type": "object", "required": ["kind", "path", "collection"], "additionalProperties": false, "properties": { "kind": { "const": "system" }, "path": { "type": "string" }, "collection": { "type": "boolean" }, "face_index": { "type": "integer", "minimum": 0 } } },
+        { "type": "object", "required": ["kind"], "additionalProperties": false, "properties": { "kind": { "const": "unresolved" } } }
+      ]
+    },
+    "FontFace": {
+      "type": "object",
+      "description": "A face as the browser used it: one entry per (PostScript name, requested weight, style, variation settings). The file is identified by its SHA-256; web font bytes are saved as <sha256>.<ext> in the fonts directory (bytes_path) when one was given.",
+      "required": ["id", "requested", "family", "postscript_name", "custom", "style", "variations", "file", "sha256", "units_per_em"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "requested": { "type": "string", "description": "Computed `font-family` of the first element that used the face, verbatim." },
+        "family": { "type": "string", "description": "Family name of the face the browser drew with (from the font's name table)." },
+        "postscript_name": { "type": "string" },
+        "custom": { "type": "boolean", "description": "True for a web font." },
+        "weight": { "type": "number" },
+        "style": { "type": "string" },
+        "variations": { "type": "object", "additionalProperties": { "type": "number" }, "description": "Axis values of the computed `font-variation-settings`; the weight/width/slant axes set by font-weight, font-stretch, font-style are not in it." },
+        "file": { "$ref": "#/$defs/FontFile" },
+        "sha256": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "$ref": "#/$defs/Unknown" }] },
+        "byte_length": { "type": "integer", "minimum": 0 },
+        "format": { "enum": ["sfnt", "collection", "woff", "woff2", "unknown"] },
+        "units_per_em": { "oneOf": [{ "type": "integer", "minimum": 1 }, { "$ref": "#/$defs/Unknown" }] },
+        "bytes_path": { "type": "string", "description": "File name of the saved bytes, relative to the fonts directory." },
+        "alternate_paths": { "type": "array", "items": { "type": "string" } },
+        "font_face": {
+          "oneOf": [
+            { "type": "object", "required": ["family", "weight", "style", "stretch", "unicode_range"], "additionalProperties": false, "properties": { "family": { "type": "string" }, "weight": { "type": "string" }, "style": { "type": "string" }, "stretch": { "type": "string" }, "unicode_range": { "type": "string" } } },
+            { "$ref": "#/$defs/Unknown" }
+          ],
+          "description": "The @font-face descriptors of the rule whose `src` holds this file."
+        },
+        "file_weight_class": { "$ref": "#/$defs/MeasuredNumber" },
+        "variable": { "type": "boolean" },
+        "synthesis": {
+          "oneOf": [
+            { "type": "object", "required": ["bold", "italic"], "additionalProperties": false, "properties": { "bold": { "$ref": "#/$defs/MeasuredBool" }, "italic": { "$ref": "#/$defs/MeasuredBool" } }, "description": "True when the browser must fake bold (or italic) because the file is not that weight (slant)." },
+            { "$ref": "#/$defs/Unknown" }
+          ]
+        }
+      }
+    },
+    "TextLine": {
+      "type": "object",
+      "required": ["range", "box", "fragments", "baseline"],
+      "additionalProperties": false,
+      "properties": {
+        "range": { "$ref": "#/$defs/CodepointRange" },
+        "box": { "$ref": "#/$defs/Rect", "description": "Union of the client rects of the text on this line: the content-area boxes of the fonts used (ascent + descent), not the CSS line box." },
+        "fragments": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Rect" }, "description": "The rects the browser returned for the line, left to right (a bidirectional line has several)." },
+        "baseline": { "$ref": "#/$defs/MeasuredNumber" }
+      }
+    },
+    "TextCluster": {
+      "type": "object",
+      "required": ["range", "rect", "line"],
+      "additionalProperties": false,
+      "properties": {
+        "range": { "$ref": "#/$defs/CodepointRange" },
+        "rect": { "$ref": "#/$defs/MeasuredRect", "description": "Client rect of the extended grapheme cluster (Intl.Segmenter). Inside a ligature the browser divides the glyph's advance among the code points." },
+        "line": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "TextNode": {
+      "type": "object",
+      "required": ["child_index", "range", "content", "font", "faces", "segments", "lines", "clusters"],
+      "additionalProperties": false,
+      "properties": {
+        "child_index": { "type": "integer", "minimum": 0, "description": "Index among the element's childNodes." },
+        "range": { "$ref": "#/$defs/CodepointRange", "description": "The span of this node in the element's `text.content`." },
+        "content": { "type": "string", "description": "The node's data as it is in the DOM (white space is not collapsed)." },
+        "font": { "oneOf": [{ "type": "string" }, { "$ref": "#/$defs/Unknown" }], "description": "Id of the face when ONE face drew the whole node; otherwise unknown (see segments)." },
+        "faces": {
+          "oneOf": [
+            { "type": "array", "items": { "type": "object", "required": ["font", "glyph_count"], "additionalProperties": false, "properties": { "font": { "type": "string" }, "glyph_count": { "type": "integer", "minimum": 0 } } } },
+            { "$ref": "#/$defs/Unknown" }
+          ],
+          "description": "Every face that drew a glyph of this node and how many glyphs (browser report)."
+        },
+        "segments": {
+          "oneOf": [
+            { "type": "array", "items": { "type": "object", "required": ["range", "font"], "additionalProperties": false, "properties": { "range": { "$ref": "#/$defs/CodepointRange" }, "font": { "oneOf": [{ "type": "string" }, { "$ref": "#/$defs/Unknown" }] } } } },
+            { "$ref": "#/$defs/Unknown" }
+          ],
+          "description": "The face per range: one segment for a node drawn with one face, per-cluster attribution (merged) for a node drawn with several."
+        },
+        "lines": { "oneOf": [{ "type": "array", "items": { "$ref": "#/$defs/TextLine" } }, { "$ref": "#/$defs/Unknown" }], "description": "Lines in block order, in the element's frame. Unknown inside a rotated or skewed frame, or in vertical writing." },
+        "clusters": { "oneOf": [{ "type": "array", "items": { "$ref": "#/$defs/TextCluster" } }, { "$ref": "#/$defs/Unknown" }], "description": "Clusters in logical order: the core derives the pen origin of a run from the inline-start edge of its first cluster." }
+      }
+    },
+    "Element": {
+      "type": "object",
+      "required": ["id", "anchor", "tag", "kind", "parent", "frame", "paint_order", "stacking_context", "direction", "geometry", "clip", "clip_by", "paint", "computed"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "description": "Stable: the unique CSS selector of the element (an #id when the document has it once, otherwise the path with :nth-of-type / :nth-child)." },
+        "anchor": { "type": "object", "required": ["kind", "selector", "unique"], "additionalProperties": false, "properties": { "kind": { "const": "css-selector" }, "selector": { "type": "string" }, "unique": { "type": "boolean" } } },
+        "tag": { "type": "string" },
+        "kind": { "enum": ["box", "text", "image"] },
+        "parent": { "type": ["string", "null"], "description": "Nearest ancestor that has a box." },
+        "frame": { "type": "string" },
+        "paint_order": { "type": "integer", "minimum": 0, "description": "Rank of the element's own box in the painting order of CSS 2.1 Appendix E (larger paints later). See probe/README.md for the simplifications." },
+        "paint_order_text": { "type": "integer", "minimum": 0, "description": "Rank of the element's own text, painted with the inline-level content of its stacking context." },
+        "stacking_context": { "type": ["string", "null"], "description": "Why the element starts a stacking context (`root`, `z-index`, `opacity`, `transform`, …), or null." },
+        "direction": { "$ref": "#/$defs/Direction" },
+        "geometry": {
+          "type": "object",
+          "required": ["layout", "bounds_page"],
+          "additionalProperties": false,
+          "properties": {
+            "layout": { "oneOf": [{ "type": "object", "required": ["rect", "source"], "additionalProperties": false, "properties": { "rect": { "$ref": "#/$defs/Rect" }, "source": { "const": "adapter" } } }, { "$ref": "#/$defs/Unknown" }], "description": "Border box in the element's frame. For an element that starts a frame it is [0, 0, w, h]." },
+            "bounds_page": { "$ref": "#/$defs/MeasuredRect", "description": "Axis-aligned bounds of the transformed border box in page coordinates (what getBoundingClientRect returns)." },
+            "fragments": { "oneOf": [{ "type": "array", "items": { "$ref": "#/$defs/Rect" } }, { "$ref": "#/$defs/Unknown" }], "description": "Present for an inline element that spans several line boxes: its client rects." }
+          }
+        },
+        "clip": { "oneOf": [{ "$ref": "#/$defs/Rect" }, { "type": "null" }, { "$ref": "#/$defs/Unknown" }], "description": "Intersection, in the element's frame, of the padding boxes of the ancestors that clip it (overflow other than visible, contain: paint), following the containing-block chain. Null: nothing clips it. clip-path, `clip` and overflow-clip-margin are not applied." },
+        "clip_by": { "type": "array", "items": { "type": "string" } },
+        "paint": {
+          "type": "object",
+          "required": ["color", "background", "opacity", "effective_opacity"],
+          "additionalProperties": false,
+          "properties": {
+            "color": { "type": "string" },
+            "background": { "type": ["string", "null"], "description": "Computed background-color, null when transparent." },
+            "opacity": { "type": "number" },
+            "effective_opacity": { "type": "number", "description": "Product of the opacities along the ancestor chain." }
+          }
+        },
+        "computed": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Computed values of the properties the core needs, verbatim." },
+        "language": { "type": "string", "description": "Nearest `lang` attribute." },
+        "opaque": { "type": "string", "description": "The element is painted by the engine itself (svg, canvas, iframe, img…): its children are not in the fragment." },
+        "generated_content": { "type": "array", "items": { "type": "string" }, "description": "Pseudo-elements with generated content: their text is NOT in the fragment." },
+        "text": {
+          "type": "object",
+          "required": ["content", "offset_unit", "nodes"],
+          "additionalProperties": false,
+          "properties": {
+            "content": { "type": "string", "description": "The element's own text nodes, concatenated (not its descendants' text)." },
+            "offset_unit": { "const": "codepoint" },
+            "nodes": { "type": "array", "items": { "$ref": "#/$defs/TextNode" } }
+          }
+        }
+      }
+    }
+  }
+}
