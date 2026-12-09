@@ -1,0 +1,449 @@
+{
+  "format": "lutea.scene/0.2",
+  "source": {
+    "media": "html",
+    "uri": "conformance/generate.py: constructed page `buttons-ar`"
+  },
+  "adapter": {
+    "name": "conformance/generate.py (geometry constructed, not measured)",
+    "version": "P2.1"
+  },
+  "root_frame": "page",
+  "frames": [
+    {
+      "id": "page",
+      "unit": "css-px",
+      "y_axis": "down",
+      "direction": "ltr",
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "device_pixel_ratio": 1,
+      "extent": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 576,
+        "y1": 200
+      }
+    }
+  ],
+  "fonts": [
+    {
+      "id": "f",
+      "requested": "system-ui",
+      "family": {
+        "unknown": "not-computed"
+      },
+      "file": {
+        "kind": "unresolved"
+      },
+      "sha256": {
+        "unknown": "font-file-unavailable"
+      },
+      "units_per_em": {
+        "unknown": "font-file-unavailable"
+      }
+    }
+  ],
+  "elements": [
+    {
+      "id": "b0",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#b0"
+      },
+      "frame": "page",
+      "paint_order": 0,
+      "tag": "button",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 24,
+            "y0": 80,
+            "x1": 144,
+            "y1": 124
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "l0",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#b0 > span"
+      },
+      "frame": "page",
+      "parent": "b0",
+      "paint_order": 1,
+      "tag": "span",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 64,
+            "y0": 92,
+            "x1": 104,
+            "y1": 112
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 66,
+            "y0": 95,
+            "x1": 102,
+            "y1": 111
+          },
+          "source": "core-analytic"
+        }
+      },
+      "text": {
+        "content": "الحواف",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 64,
+              "y0": 92,
+              "x1": 104,
+              "y1": 112
+            },
+            "baseline": 107
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b1",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#b1"
+      },
+      "frame": "page",
+      "paint_order": 2,
+      "tag": "button",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 160,
+            "y0": 80,
+            "x1": 280,
+            "y1": 124
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "l1",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#b1 > span"
+      },
+      "frame": "page",
+      "parent": "b1",
+      "paint_order": 3,
+      "tag": "span",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 200,
+            "y0": 92,
+            "x1": 240,
+            "y1": 112
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 202,
+            "y0": 77.5,
+            "x1": 238,
+            "y1": 111
+          },
+          "source": "core-analytic"
+        }
+      },
+      "text": {
+        "content": "المسافة",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 200,
+              "y0": 92,
+              "x1": 240,
+              "y1": 112
+            },
+            "baseline": 107.25
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 7,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b2",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#b2"
+      },
+      "frame": "page",
+      "paint_order": 4,
+      "tag": "button",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 296,
+            "y0": 80,
+            "x1": 416,
+            "y1": 124
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "l2",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#b2 > span"
+      },
+      "frame": "page",
+      "parent": "b2",
+      "paint_order": 5,
+      "tag": "span",
+      "direction": "rtl",
+      "clip": {
+        "x0": 296,
+        "y0": 80,
+        "x1": 416,
+        "y1": 124
+      },
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 296,
+            "y0": 92,
+            "x1": 419,
+            "y1": 112
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "font-file-unavailable"
+        }
+      },
+      "text": {
+        "content": "الإيقاع",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 296,
+              "y0": 92,
+              "x1": 419,
+              "y1": 112
+            },
+            "baseline": 109.5
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 7,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b3",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#b3"
+      },
+      "frame": "page",
+      "paint_order": 6,
+      "tag": "button",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 432,
+            "y0": 80,
+            "x1": 552,
+            "y1": 124
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "l3",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#b3 > span"
+      },
+      "frame": "page",
+      "parent": "b3",
+      "paint_order": 7,
+      "tag": "span",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 462,
+            "y0": 84,
+            "x1": 522,
+            "y1": 120
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 464,
+            "y0": 86,
+            "x1": 520,
+            "y1": 118
+          },
+          "source": "core-analytic"
+        }
+      },
+      "text": {
+        "content": "القياس",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 2,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 462,
+              "y0": 84,
+              "x1": 522,
+              "y1": 102
+            },
+            "baseline": 98
+          },
+          {
+            "range": {
+              "start": 2,
+              "end": 4,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 462,
+              "y0": 102,
+              "x1": 522,
+              "y1": 120
+            },
+            "baseline": 116
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

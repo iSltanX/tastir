@@ -1,0 +1,323 @@
+{
+  "format": "lutea.scene/0.2",
+  "source": {
+    "media": "html",
+    "uri": "conformance/generate.py: constructed page `fonts-la`"
+  },
+  "adapter": {
+    "name": "conformance/generate.py (geometry constructed, not measured)",
+    "version": "P2.1"
+  },
+  "root_frame": "page",
+  "frames": [
+    {
+      "id": "page",
+      "unit": "css-px",
+      "y_axis": "down",
+      "direction": "ltr",
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "device_pixel_ratio": 1,
+      "extent": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 600,
+        "y1": 260
+      }
+    }
+  ],
+  "fonts": [
+    {
+      "id": "plex",
+      "requested": "IBM Plex Sans",
+      "family": "IBM Plex Sans",
+      "weight": 400,
+      "file": {
+        "kind": "web",
+        "uri": "conformance/fonts/IBMPlexSans-Regular.otf"
+      },
+      "sha256": "c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203",
+      "units_per_em": 1000
+    },
+    {
+      "id": "other",
+      "requested": "Noto Sans",
+      "family": "Noto Sans",
+      "weight": 400,
+      "file": {
+        "kind": "web",
+        "uri": "conformance/fonts/NotoSans-Regular.ttf"
+      },
+      "sha256": "6b04c8dd65af6b73eb4279472ed1580b29102d6496a377340e80a40cdb3b22c9",
+      "units_per_em": 1000
+    },
+    {
+      "id": "fallback",
+      "requested": "IBM Plex Sans, sans-serif",
+      "family": "Helvetica",
+      "file": {
+        "kind": "system",
+        "path": "/System/Library/Fonts/Helvetica.ttc"
+      },
+      "sha256": {
+        "unknown": "font-file-unavailable"
+      },
+      "units_per_em": {
+        "unknown": "font-file-unavailable"
+      }
+    },
+    {
+      "id": "unknown",
+      "requested": "sans-serif",
+      "family": {
+        "unknown": "not-computed"
+      },
+      "file": {
+        "kind": "unresolved"
+      },
+      "sha256": {
+        "unknown": "font-file-unavailable"
+      },
+      "units_per_em": {
+        "unknown": "font-file-unavailable"
+      }
+    }
+  ],
+  "elements": [
+    {
+      "id": "t0",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#t0"
+      },
+      "frame": "page",
+      "paint_order": 0,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 20,
+            "x1": 400,
+            "y1": 52
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "Edges",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "plex",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "t1",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#t1"
+      },
+      "frame": "page",
+      "paint_order": 1,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 70,
+            "x1": 400,
+            "y1": 102
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "Edges Pitch",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "plex",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          },
+          {
+            "range": {
+              "start": 6,
+              "end": 11,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "fallback",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "t2",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#t2"
+      },
+      "frame": "page",
+      "paint_order": 2,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 120,
+            "x1": 400,
+            "y1": 152
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "Pitch",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "other",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "t3",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#t3"
+      },
+      "frame": "page",
+      "paint_order": 3,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 170,
+            "x1": 400,
+            "y1": 202
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "Pitch",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "unknown",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "t4",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#t4"
+      },
+      "frame": "page",
+      "paint_order": 4,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 220,
+            "x1": 400,
+            "y1": 222
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    }
+  ]
+}

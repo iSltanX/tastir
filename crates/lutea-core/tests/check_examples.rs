@@ -1,0 +1,105 @@
+//! The findings sample in `examples/` is the real output of `check` (P2.1), not a hand-written
+//! illustration: this test recomputes it and fails if the file and the check disagree.
+//!
+//! Regenerate with
+//! `lutea check examples/research/drift.scene.json examples/research/template.contract.json > examples/research/drift.findings.json`.
+
+use lutea_core::check::check;
+use lutea_core::contract::Contract;
+use lutea_core::findings::DocumentRef;
+use lutea_core::scene::Scene;
+use lutea_core::typeset::sha256_hex;
+
+const SCENE: &str = include_str!("../../../examples/research/drift.scene.json");
+const CONTRACT: &str = include_str!("../../../examples/research/template.contract.json");
+const FINDINGS: &str = include_str!("../../../examples/research/drift.findings.json");
+
+fn reference(uri: &str, text: &str) -> DocumentRef {
+    DocumentRef {
+        uri: Some(uri.into()),
+        sha256: Some(sha256_hex(text.as_bytes())),
+    }
+}
+
+#[test]
+fn drift_findings_sample_is_the_output_of_check() {
+    let scene: Scene = serde_json::from_str(SCENE).unwrap();
+    let contract: Contract = serde_json::from_str(CONTRACT).unwrap();
+    let checked = check(&scene, &contract).unwrap();
+    let doc = checked.to_document(
+        reference("examples/research/drift.scene.json", SCENE),
+        reference("examples/research/template.contract.json", CONTRACT),
+    );
+    assert_eq!(
+        lutea_core::report::json(&doc),
+        FINDINGS,
+        "examples/research/drift.findings.json is stale: regenerate it with `lutea check` (see this file)"
+    );
+}
+
+#[test]
+fn the_sarif_log_of_drift_has_three_failures_located_at_their_anchors() {
+    let scene: Scene = serde_json::from_str(SCENE).unwrap();
+    let contract: Contract = serde_json::from_str(CONTRACT).unwrap();
+    let checked = check(&scene, &contract).unwrap();
+    let doc = checked.to_document(
+        DocumentRef {
+            uri: None,
+            sha256: None,
+        },
+        DocumentRef {
+            uri: None,
+            sha256: None,
+        },
+    );
+    let log = lutea_core::report::sarif(&doc, &scene, &contract, &checked.notes);
+    assert_eq!(log["version"], "2.1.0");
+    let results = log["runs"][0]["results"].as_array().unwrap();
+    assert_eq!(results.len(), doc.findings.len());
+    let fails: Vec<_> = results.iter().filter(|r| r["kind"] == "fail").collect();
+    assert_eq!(fails.len(), 3);
+    for r in &fails {
+        assert_eq!(r["level"], "error");
+        let loc = &r["locations"][0];
+        assert_eq!(
+            loc["physicalLocation"]["artifactLocation"]["uri"],
+            "research/archive/visual-geometry/fixtures/drift.html"
+        );
+        let selector = loc["logicalLocations"][0]["fullyQualifiedName"]
+            .as_str()
+            .unwrap();
+        assert!(selector.starts_with('#'), "{selector}");
+        assert_eq!(
+            r["ruleId"],
+            contract.rules[r["ruleIndex"].as_u64().unwrap() as usize]
+                .id
+                .as_str()
+        );
+    }
+    assert!(
+        results
+            .iter()
+            .filter(|r| r["kind"] != "fail")
+            .all(|r| r["level"] == "none")
+    );
+}
+
+#[test]
+fn the_annotated_svg_draws_the_violations_and_embeds_a_background() {
+    let scene: Scene = serde_json::from_str(SCENE).unwrap();
+    let contract: Contract = serde_json::from_str(CONTRACT).unwrap();
+    let checked = check(&scene, &contract).unwrap();
+    let svg = lutea_core::report::annotate_svg(&scene, &checked, None).unwrap();
+    assert!(svg.starts_with("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 440\""));
+    assert_eq!(svg.matches("<g class=\"finding violation\"").count(), 3);
+    assert!(svg.contains("grid.panels Δ 4 css-px"));
+    assert!(svg.contains("class=\"expected\""));
+    // A one-pixel PNG as background; bytes that are not a PNG are refused.
+    let png: &[u8] = &[
+        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, b'I', b'H', b'D', b'R', 0, 0,
+        0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 0x1F, 0x15, 0xC4, 0x89,
+    ];
+    let with_bg = lutea_core::report::annotate_svg(&scene, &checked, Some(png)).unwrap();
+    assert!(with_bg.contains("href=\"data:image/png;base64,iVBORw0KGgo"));
+    assert!(lutea_core::report::annotate_svg(&scene, &checked, Some(b"not a png")).is_err());
+}

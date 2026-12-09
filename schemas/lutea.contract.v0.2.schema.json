@@ -48,7 +48,7 @@
       "description": "A set of allowed values: tokens, or the values of a scale.",
       "properties": {
         "scales": {
-          "description": "Scales whose values are allowed.",
+          "description": "Scales whose values are allowed: type scales (`system.scales`) or spacing scales\n(`system.spacing`, whose values are `base · m`).",
           "items": {
             "$ref": "#/$defs/SystemId"
           },

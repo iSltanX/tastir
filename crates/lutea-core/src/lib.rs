@@ -17,14 +17,21 @@
 //! and scripts), shaping (harfrust), analytic ink (skrifa outlines, kurbo extrema) with marks
 //! apart from bases, and measured metrics.
 //!
+//! Milestone M2 (phase P2.1) adds the check loop's pure half: [`check`] evaluates a contract on a
+//! scene into findings in three states, [`report`] writes them as JSON, SARIF 2.1.0 and an
+//! annotated SVG, and [`dtcg`] imports DTCG 2025.10 token files into a contract.
+//!
 //! The crate does no I/O: it builds for `wasm32-unknown-unknown` in CI to prove it.
 
+pub mod check;
 pub mod common;
 pub mod contract;
+pub mod dtcg;
 pub mod findings;
 pub mod geom;
 pub mod logical;
 pub mod measure;
+pub mod report;
 pub mod scene;
 pub mod schema;
 pub mod text;

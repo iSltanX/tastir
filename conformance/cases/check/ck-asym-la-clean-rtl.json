@@ -1,0 +1,102 @@
+{
+  "id": "ck-asym-la-clean-rtl",
+  "kind": "check",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/generate.py#gen_check_align (constructed asymmetric grid)",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/asym-la-clean.rtl.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/asym-template.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "align-edge"
+    ],
+    "findings": [
+      {
+        "rule": "grid.cards",
+        "element": "card-0",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.cards",
+        "element": "card-1",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.cards",
+        "element": "card-2",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.cards",
+        "element": "card-3",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.cards.end",
+        "element": "card-0",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.cards.end",
+        "element": "card-1",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.cards.end",
+        "element": "card-2",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.cards.end",
+        "element": "card-3",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.heads",
+        "element": "footer",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.heads",
+        "element": "lead",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.heads",
+        "element": "title",
+        "status": "pass"
+      },
+      {
+        "rule": "shared.heads",
+        "element": "footer",
+        "status": "pass"
+      },
+      {
+        "rule": "shared.heads",
+        "element": "lead",
+        "status": "pass"
+      },
+      {
+        "rule": "shared.heads",
+        "element": "title",
+        "status": "pass"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "rule_family": "align-edge",
+    "lang": "la",
+    "variant": "clean",
+    "shifts_px": {},
+    "direction": "rtl",
+    "mirror_of": "ck-asym-la-clean-ltr"
+  }
+}

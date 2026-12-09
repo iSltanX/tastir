@@ -17,6 +17,7 @@ use std::process::ExitCode;
 
 use lutea_core::Document;
 
+mod check;
 mod measure;
 
 const USAGE: &str = "usage:
@@ -34,6 +35,7 @@ fn main() -> ExitCode {
         Some("validate") if args.len() > 1 => validate(&args[1..]),
         Some("conformance-impl") if args.len() == 1 => conformance_impl(),
         Some("measure") if args.len() > 1 => measure_cmd(&args[1..]),
+        Some("check") => check::run(&args[1..]),
         Some("--version") => {
             println!("lutea {}", env!("CARGO_PKG_VERSION"));
             ExitCode::SUCCESS

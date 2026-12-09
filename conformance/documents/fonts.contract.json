@@ -1,0 +1,51 @@
+{
+  "format": "lutea.contract/0.2",
+  "id": "fonts",
+  "description": "Text set in IBM Plex, by family and by file.",
+  "profile": {
+    "id": "ui",
+    "version": "0"
+  },
+  "roles": [
+    {
+      "id": "text",
+      "select": {
+        "elements": [
+          "t0",
+          "t1",
+          "t2",
+          "t3",
+          "t4"
+        ]
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "font.family",
+      "applies_to": [
+        "text"
+      ],
+      "kind": {
+        "type": "font-identity",
+        "families": [
+          "IBM Plex Sans Arabic",
+          "'IBM Plex Sans'"
+        ]
+      }
+    },
+    {
+      "id": "font.file",
+      "applies_to": [
+        "text"
+      ],
+      "kind": {
+        "type": "font-identity",
+        "sha256": [
+          "43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e",
+          "c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203"
+        ]
+      }
+    }
+  ]
+}

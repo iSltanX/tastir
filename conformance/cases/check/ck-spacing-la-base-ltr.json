@@ -1,0 +1,80 @@
+{
+  "id": "ck-spacing-la-base-ltr",
+  "kind": "check",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/generate.py#gen_check_spacing (constructed)",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/spacing-la-base.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/spacing.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "spacing"
+    ],
+    "findings": [
+      {
+        "rule": "chips.gaps",
+        "element": "chip-1",
+        "status": "pass"
+      },
+      {
+        "rule": "chips.gaps",
+        "element": "chip-2",
+        "status": "pass"
+      },
+      {
+        "rule": "chips.gaps",
+        "element": "chip-3",
+        "status": "violation"
+      },
+      {
+        "rule": "stack.gaps",
+        "element": "p-missing",
+        "status": "abstain"
+      },
+      {
+        "rule": "stack.gaps",
+        "element": "p1",
+        "status": "pass"
+      },
+      {
+        "rule": "stack.gaps",
+        "element": "p2",
+        "status": "pass"
+      },
+      {
+        "rule": "stack.gaps",
+        "element": "p3",
+        "status": "violation"
+      },
+      {
+        "rule": "stack.gaps",
+        "element": "p4",
+        "status": "pass"
+      },
+      {
+        "rule": "stack.gaps",
+        "element": "p5",
+        "status": "pass"
+      },
+      {
+        "rule": "stack.gaps",
+        "element": "p6",
+        "status": "violation"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "rule_family": "spacing",
+    "lang": "la",
+    "variant": "base",
+    "direction": "ltr"
+  }
+}

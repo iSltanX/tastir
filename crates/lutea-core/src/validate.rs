@@ -283,7 +283,13 @@ pub fn contract(c: &Contract) -> Vec<Issue> {
     let roles = o.unique("/roles", c.roles.iter().map(|r| r.id.as_str()));
     let rules = o.unique("/rules", c.rules.iter().map(|r| r.id.as_str()));
     let sys = &c.system;
-    let scale_ids: BTreeSet<&str> = sys.scales.iter().map(|s| s.id.as_str()).collect();
+    // `allowed.scales` names type scales and spacing scales alike (both are scales of lengths).
+    let scale_ids: BTreeSet<&str> = sys
+        .scales
+        .iter()
+        .map(|s| s.id.as_str())
+        .chain(sys.spacing.iter().map(|s| s.id.as_str()))
+        .collect();
     let grid_ids: BTreeSet<&str> = sys.grids.iter().map(|g| g.id.as_str()).collect();
     let all_system = sys
         .scales

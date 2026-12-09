@@ -1,0 +1,330 @@
+{
+  "format": "lutea.scene/0.2",
+  "source": {
+    "media": "html",
+    "uri": "conformance/generate.py: constructed page `asym-ar-subpixel` (synthetic RTL mirror)"
+  },
+  "adapter": {
+    "name": "conformance/generate.py mirror of: conformance/generate.py (geometry constructed, not measured)",
+    "version": "P0.2"
+  },
+  "root_frame": "page",
+  "frames": [
+    {
+      "id": "page",
+      "unit": "css-px",
+      "y_axis": "down",
+      "direction": "rtl",
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "device_pixel_ratio": 1,
+      "extent": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 960,
+        "y1": 500
+      }
+    }
+  ],
+  "fonts": [
+    {
+      "id": "f",
+      "requested": "system-ui",
+      "family": {
+        "unknown": "not-computed"
+      },
+      "file": {
+        "kind": "unresolved"
+      },
+      "sha256": {
+        "unknown": "font-file-unavailable"
+      },
+      "units_per_em": {
+        "unknown": "font-file-unavailable"
+      }
+    }
+  ],
+  "elements": [
+    {
+      "id": "title",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#title"
+      },
+      "frame": "page",
+      "paint_order": 0,
+      "tag": "h1",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 564,
+            "y0": 40,
+            "x1": 864,
+            "y1": 88
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "هندسة الصفحة",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 12,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "f",
+            "font_size": 39,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lead",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#lead"
+      },
+      "frame": "page",
+      "paint_order": 1,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 443.6,
+            "y0": 100,
+            "x1": 863.6,
+            "y1": 124
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "قياس الحواف والمسافات على الصفحة",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 32,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "f",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cards",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#cards"
+      },
+      "frame": "page",
+      "paint_order": 2,
+      "tag": "div",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 0,
+            "y0": 160,
+            "x1": 960,
+            "y1": 420
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "card-0",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#cards > div:nth-of-type(1)"
+      },
+      "frame": "page",
+      "parent": "cards",
+      "paint_order": 3,
+      "tag": "div",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 600,
+            "y0": 184,
+            "x1": 864,
+            "y1": 396
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "card-1",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#cards > div:nth-of-type(2)"
+      },
+      "frame": "page",
+      "parent": "cards",
+      "paint_order": 4,
+      "tag": "div",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 455.75,
+            "y0": 184,
+            "x1": 575.75,
+            "y1": 396
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "card-2",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#cards > div:nth-of-type(3)"
+      },
+      "frame": "page",
+      "parent": "cards",
+      "paint_order": 5,
+      "tag": "div",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 168,
+            "y0": 184,
+            "x1": 432,
+            "y1": 396
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "card-3",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#cards > div:nth-of-type(4)"
+      },
+      "frame": "page",
+      "parent": "cards",
+      "paint_order": 6,
+      "tag": "div",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 24,
+            "y0": 184,
+            "x1": 144,
+            "y1": 396
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "footer",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#footer"
+      },
+      "frame": "page",
+      "paint_order": 7,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 744,
+            "y0": 440,
+            "x1": 864,
+            "y1": 460
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "صفحة ٧",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
