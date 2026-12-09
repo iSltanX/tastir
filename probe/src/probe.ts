@@ -39,6 +39,12 @@ export type ProbeOptions = {
   naiveMarker?: boolean;
   /** Extra time to wait after load, for pages that settle late. */
   settleMs?: number;
+  /**
+   * Write a PNG of the viewport here, at the page's device pixel ratio, taken after load (fonts
+   * ready, settle time spent) and before the probe touches the document (no marker, no wrapper):
+   * the raster of the page as measured. The fragment does not change.
+   */
+  screenshotPath?: string;
 };
 
 type Unknown = { unknown: string; detail?: string };
@@ -106,6 +112,12 @@ export async function probe(opts: ProbeOptions): Promise<{ fragment: Record<stri
     await page.evaluate(() => document.fonts.ready);
     if (opts.settleMs) await page.waitForTimeout(opts.settleMs);
     await Promise.all(pendingBodies);
+    if (opts.screenshotPath) {
+      await mkdir(dirname(resolve(opts.screenshotPath)), { recursive: true });
+      // The viewport only, one pixel per device pixel (Playwright's defaults otherwise, as the
+      // research renders that the repair is checked against).
+      await page.screenshot({ path: opts.screenshotPath, type: 'png', scale: 'device' });
+    }
 
     let docSha: string | Unknown;
     try {
@@ -445,7 +457,9 @@ export async function probe(opts: ProbeOptions): Promise<{ fragment: Record<stri
         ...(weight !== null ? { weight } : {}), style, variations,
       } as FaceRec;
       if (pf.isCustomFont) {
-        const matches = webFonts.filter((w) => w.info.postscriptName === pf.postScriptName);
+        // A variable face drawn at a named instance is reported by the instance's PostScript name.
+        const matches = webFonts.filter((w) => w.info.postscriptName === pf.postScriptName
+          || w.info.instancePostscriptNames.includes(pf.postScriptName));
         const distinct = [...new Set(matches.map((m) => m.sha256))];
         if (distinct.length === 1) {
           const w = matches[0];

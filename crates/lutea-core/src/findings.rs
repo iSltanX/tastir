@@ -9,9 +9,9 @@ use crate::common::{Axis, ElementId, GeometryKind, LogicalEdge, Quantity, RuleId
 /// Format tag of a findings document.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub enum FindingsFormat {
-    /// Findings format, major version 0, minor version 1.
-    #[serde(rename = "lutea.findings/0.1")]
-    V0_1,
+    /// Findings format, major version 0, minor version 2 (ADR-0013).
+    #[serde(rename = "lutea.findings/0.2")]
+    V0_2,
 }
 
 /// The findings of checking one scene against one contract.
@@ -30,6 +30,22 @@ pub struct Findings {
     pub findings: Vec<Finding>,
     /// Counts by status. Must agree with `findings` (checked by validation).
     pub summary: Summary,
+    /// What the check could not do and says rather than hides: a selector it cannot resolve, a
+    /// rule without members, a value it cannot use. Not findings: they name no element.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub diagnostics: Vec<Diagnostic>,
+}
+
+/// Something the check reports about the contract rather than about an element.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Diagnostic {
+    /// Stable code (for example `selector-unresolvable`).
+    pub code: String,
+    /// Where in the contract, as a JSON pointer (for example `/roles/2/select/css/0`).
+    pub path: String,
+    /// Human message.
+    pub message: String,
 }
 
 /// Reference to a document.
@@ -127,6 +143,12 @@ pub enum AbstainReason {
     NotAdopted,
     /// The selector matched nothing.
     NoMatch,
+    /// The rule does not apply to this element (a block edge for a column grid, no containing
+    /// block of the size the grid is drawn for, a baseline for a block of several lines).
+    NotApplicable,
+    /// A value the rule needs cannot be expressed in the scene's unit (a tolerance in `rem`, a
+    /// ratio without the size it is a ratio of).
+    UnitNotConvertible,
 }
 
 /// The verdict of a finding: violation, pass or abstain.

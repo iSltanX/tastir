@@ -1,0 +1,80 @@
+{
+  "id": "ck-fonts-la-rtl",
+  "kind": "check",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/generate.py#gen_check_fonts (constructed; fingerprints of conformance/fonts)",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/fonts-la.rtl.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/fonts.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "font-identity"
+    ],
+    "findings": [
+      {
+        "rule": "font.family",
+        "element": "t0",
+        "status": "pass"
+      },
+      {
+        "rule": "font.family",
+        "element": "t1",
+        "status": "violation"
+      },
+      {
+        "rule": "font.family",
+        "element": "t2",
+        "status": "violation"
+      },
+      {
+        "rule": "font.family",
+        "element": "t3",
+        "status": "abstain"
+      },
+      {
+        "rule": "font.family",
+        "element": "t4",
+        "status": "abstain"
+      },
+      {
+        "rule": "font.file",
+        "element": "t0",
+        "status": "pass"
+      },
+      {
+        "rule": "font.file",
+        "element": "t1",
+        "status": "abstain"
+      },
+      {
+        "rule": "font.file",
+        "element": "t2",
+        "status": "violation"
+      },
+      {
+        "rule": "font.file",
+        "element": "t3",
+        "status": "abstain"
+      },
+      {
+        "rule": "font.file",
+        "element": "t4",
+        "status": "abstain"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "rule_family": "font-identity",
+    "lang": "la",
+    "direction": "rtl",
+    "mirror_of": "ck-fonts-la-ltr"
+  }
+}

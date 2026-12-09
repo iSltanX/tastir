@@ -1,0 +1,272 @@
+{
+  "id": "ck-center-d2-plex_ar-14-rtl",
+  "kind": "check",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "research/decisive/d2-arabic-ink-in-browser/results/probe.json#plex_ar-14 + page@4x.png",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/center-d2-plex_ar-14.rtl.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/d2-buttons.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "center",
+      "font-identity"
+    ],
+    "findings": [
+      {
+        "rule": "label.block.ink",
+        "element": "l-plex_ar-14-0",
+        "status": "pass"
+      },
+      {
+        "rule": "label.block.ink",
+        "element": "l-plex_ar-14-1",
+        "status": "violation"
+      },
+      {
+        "rule": "label.block.ink",
+        "element": "l-plex_ar-14-10",
+        "status": "violation"
+      },
+      {
+        "rule": "label.block.ink",
+        "element": "l-plex_ar-14-11",
+        "status": "violation"
+      },
+      {
+        "rule": "label.block.ink",
+        "element": "l-plex_ar-14-12",
+        "status": "violation"
+      },
+      {
+        "rule": "label.block.ink",
+        "element": "l-plex_ar-14-13",
+        "status": "violation"
+      },
+      {
+        "rule": "label.block.ink",
+        "element": "l-plex_ar-14-14",
+        "status": "violation"
+      },
+      {
+        "rule": "label.block.ink",
+        "element": "l-plex_ar-14-15",
+        "status": "violation"
+      },
+      {
+        "rule": "label.block.ink",
+        "element": "l-plex_ar-14-2",
+        "status": "violation"
+      },
+      {
+        "rule": "label.block.ink",
+        "element": "l-plex_ar-14-3",
+        "status": "violation"
+      },
+      {
+        "rule": "label.block.ink",
+        "element": "l-plex_ar-14-4",
+        "status": "violation"
+      },
+      {
+        "rule": "label.block.ink",
+        "element": "l-plex_ar-14-5",
+        "status": "violation"
+      },
+      {
+        "rule": "label.block.ink",
+        "element": "l-plex_ar-14-6",
+        "status": "violation"
+      },
+      {
+        "rule": "label.block.ink",
+        "element": "l-plex_ar-14-7",
+        "status": "violation"
+      },
+      {
+        "rule": "label.block.ink",
+        "element": "l-plex_ar-14-8",
+        "status": "pass"
+      },
+      {
+        "rule": "label.block.ink",
+        "element": "l-plex_ar-14-9",
+        "status": "violation"
+      },
+      {
+        "rule": "label.font",
+        "element": "l-plex_ar-14-0",
+        "status": "pass"
+      },
+      {
+        "rule": "label.font",
+        "element": "l-plex_ar-14-1",
+        "status": "pass"
+      },
+      {
+        "rule": "label.font",
+        "element": "l-plex_ar-14-10",
+        "status": "pass"
+      },
+      {
+        "rule": "label.font",
+        "element": "l-plex_ar-14-11",
+        "status": "pass"
+      },
+      {
+        "rule": "label.font",
+        "element": "l-plex_ar-14-12",
+        "status": "pass"
+      },
+      {
+        "rule": "label.font",
+        "element": "l-plex_ar-14-13",
+        "status": "pass"
+      },
+      {
+        "rule": "label.font",
+        "element": "l-plex_ar-14-14",
+        "status": "pass"
+      },
+      {
+        "rule": "label.font",
+        "element": "l-plex_ar-14-15",
+        "status": "pass"
+      },
+      {
+        "rule": "label.font",
+        "element": "l-plex_ar-14-2",
+        "status": "pass"
+      },
+      {
+        "rule": "label.font",
+        "element": "l-plex_ar-14-3",
+        "status": "pass"
+      },
+      {
+        "rule": "label.font",
+        "element": "l-plex_ar-14-4",
+        "status": "pass"
+      },
+      {
+        "rule": "label.font",
+        "element": "l-plex_ar-14-5",
+        "status": "pass"
+      },
+      {
+        "rule": "label.font",
+        "element": "l-plex_ar-14-6",
+        "status": "pass"
+      },
+      {
+        "rule": "label.font",
+        "element": "l-plex_ar-14-7",
+        "status": "pass"
+      },
+      {
+        "rule": "label.font",
+        "element": "l-plex_ar-14-8",
+        "status": "pass"
+      },
+      {
+        "rule": "label.font",
+        "element": "l-plex_ar-14-9",
+        "status": "pass"
+      },
+      {
+        "rule": "label.inline.box",
+        "element": "l-plex_ar-14-0",
+        "status": "pass"
+      },
+      {
+        "rule": "label.inline.box",
+        "element": "l-plex_ar-14-1",
+        "status": "pass"
+      },
+      {
+        "rule": "label.inline.box",
+        "element": "l-plex_ar-14-10",
+        "status": "pass"
+      },
+      {
+        "rule": "label.inline.box",
+        "element": "l-plex_ar-14-11",
+        "status": "pass"
+      },
+      {
+        "rule": "label.inline.box",
+        "element": "l-plex_ar-14-12",
+        "status": "pass"
+      },
+      {
+        "rule": "label.inline.box",
+        "element": "l-plex_ar-14-13",
+        "status": "pass"
+      },
+      {
+        "rule": "label.inline.box",
+        "element": "l-plex_ar-14-14",
+        "status": "pass"
+      },
+      {
+        "rule": "label.inline.box",
+        "element": "l-plex_ar-14-15",
+        "status": "pass"
+      },
+      {
+        "rule": "label.inline.box",
+        "element": "l-plex_ar-14-2",
+        "status": "pass"
+      },
+      {
+        "rule": "label.inline.box",
+        "element": "l-plex_ar-14-3",
+        "status": "pass"
+      },
+      {
+        "rule": "label.inline.box",
+        "element": "l-plex_ar-14-4",
+        "status": "pass"
+      },
+      {
+        "rule": "label.inline.box",
+        "element": "l-plex_ar-14-5",
+        "status": "pass"
+      },
+      {
+        "rule": "label.inline.box",
+        "element": "l-plex_ar-14-6",
+        "status": "pass"
+      },
+      {
+        "rule": "label.inline.box",
+        "element": "l-plex_ar-14-7",
+        "status": "pass"
+      },
+      {
+        "rule": "label.inline.box",
+        "element": "l-plex_ar-14-8",
+        "status": "pass"
+      },
+      {
+        "rule": "label.inline.box",
+        "element": "l-plex_ar-14-9",
+        "status": "pass"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "rule_family": "center",
+    "lang": "ar",
+    "violations": 14,
+    "direction": "rtl",
+    "mirror_of": "ck-center-d2-plex_ar-14-ltr"
+  }
+}

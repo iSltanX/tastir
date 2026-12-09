@@ -1,0 +1,1572 @@
+{
+  "format": "lutea.scene/0.2",
+  "source": {
+    "media": "html",
+    "uri": "research/decisive/d2-arabic-ink-in-browser/results/page.html"
+  },
+  "adapter": {
+    "name": "D2 probe (research/decisive/d2-arabic-ink-in-browser/probe.cjs); label ink read on page@4x.png; anchors constructed by conformance/generate.py",
+    "version": "research archive 2026-12-09",
+    "engine": "Chromium 159.0.8154.6"
+  },
+  "root_frame": "page",
+  "frames": [
+    {
+      "id": "page",
+      "unit": "css-px",
+      "y_axis": "down",
+      "direction": "ltr",
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "device_pixel_ratio": 4,
+      "extent": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 2440,
+        "y1": 900
+      }
+    }
+  ],
+  "fonts": [
+    {
+      "id": "plex_la",
+      "requested": "IBM Plex Sans",
+      "family": "IBM Plex Sans",
+      "weight": 400,
+      "file": {
+        "kind": "web",
+        "uri": "conformance/fonts/IBMPlexSans-Regular.otf"
+      },
+      "sha256": "c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203",
+      "units_per_em": 1000
+    }
+  ],
+  "elements": [
+    {
+      "id": "b-plex_la-14-0",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(1)"
+      },
+      "frame": "page",
+      "paint_order": 0,
+      "tag": "button",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 16,
+            "y0": 400,
+            "x1": 81.96875,
+            "y1": 444
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "l-plex_la-14-0",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(1) > span"
+      },
+      "frame": "page",
+      "parent": "b-plex_la-14-0",
+      "paint_order": 1,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 34,
+            "y0": 413,
+            "x1": 63.96875,
+            "y1": 431
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 34.75,
+            "y0": 417.0,
+            "x1": 63.25,
+            "y1": 427.25
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "Save",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 4,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 34,
+              "y0": 413,
+              "x1": 63.96875,
+              "y1": 431
+            },
+            "baseline": 427
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 4,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "plex_la",
+            "font_size": 14,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_la-14-1",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(2)"
+      },
+      "frame": "page",
+      "paint_order": 2,
+      "tag": "button",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 97.96875,
+            "y0": 400,
+            "x1": 176.546875,
+            "y1": 444
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "l-plex_la-14-1",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(2) > span"
+      },
+      "frame": "page",
+      "parent": "b-plex_la-14-1",
+      "paint_order": 3,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 115.96875,
+            "y0": 413,
+            "x1": 158.546875,
+            "y1": 431
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 116.75,
+            "y0": 416.75,
+            "x1": 158.0,
+            "y1": 427.25
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "Cancel",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 115.96875,
+              "y0": 413,
+              "x1": 158.546875,
+              "y1": 431
+            },
+            "baseline": 427
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "plex_la",
+            "font_size": 14,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_la-14-2",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(3)"
+      },
+      "frame": "page",
+      "paint_order": 4,
+      "tag": "button",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 192.546875,
+            "y0": 400,
+            "x1": 273.390625,
+            "y1": 444
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "l-plex_la-14-2",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(3) > span"
+      },
+      "frame": "page",
+      "parent": "b-plex_la-14-2",
+      "paint_order": 5,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 210.546875,
+            "y0": 413,
+            "x1": 255.390625,
+            "y1": 431
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 211.25,
+            "y0": 416.75,
+            "x1": 254.75,
+            "y1": 427.25
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "Submit",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 210.546875,
+              "y0": 413,
+              "x1": 255.390625,
+              "y1": 431
+            },
+            "baseline": 427
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "plex_la",
+            "font_size": 14,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_la-14-3",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(4)"
+      },
+      "frame": "page",
+      "paint_order": 6,
+      "tag": "button",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 289.390625,
+            "y0": 400,
+            "x1": 367.125,
+            "y1": 444
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "l-plex_la-14-3",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(4) > span"
+      },
+      "frame": "page",
+      "parent": "b-plex_la-14-3",
+      "paint_order": 7,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 307.390625,
+            "y0": 413,
+            "x1": 349.125,
+            "y1": 431
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 308.0,
+            "y0": 416.75,
+            "x1": 348.0,
+            "y1": 430.0
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "Sign in",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 7,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 307.390625,
+              "y0": 413,
+              "x1": 349.125,
+              "y1": 431
+            },
+            "baseline": 427
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 7,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "plex_la",
+            "font_size": 14,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_la-14-4",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(5)"
+      },
+      "frame": "page",
+      "paint_order": 8,
+      "tag": "button",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 383.125,
+            "y0": 400,
+            "x1": 462.484375,
+            "y1": 444
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "l-plex_la-14-4",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(5) > span"
+      },
+      "frame": "page",
+      "parent": "b-plex_la-14-4",
+      "paint_order": 9,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 401.125,
+            "y0": 413,
+            "x1": 444.484375,
+            "y1": 431
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 401.75,
+            "y0": 416.75,
+            "x1": 443.25,
+            "y1": 427.25
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "Search",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 401.125,
+              "y0": 413,
+              "x1": 444.484375,
+              "y1": 431
+            },
+            "baseline": 427
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "plex_la",
+            "font_size": 14,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_la-14-5",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(6)"
+      },
+      "frame": "page",
+      "paint_order": 10,
+      "tag": "button",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 478.484375,
+            "y0": 400,
+            "x1": 543.921875,
+            "y1": 444
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "l-plex_la-14-5",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(6) > span"
+      },
+      "frame": "page",
+      "parent": "b-plex_la-14-5",
+      "paint_order": 11,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 496.484375,
+            "y0": 413,
+            "x1": 525.921875,
+            "y1": 431
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 497.75,
+            "y0": 417.25,
+            "x1": 525.25,
+            "y1": 427.25
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "Next",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 4,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 496.484375,
+              "y0": 413,
+              "x1": 525.921875,
+              "y1": 431
+            },
+            "baseline": 427
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 4,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "plex_la",
+            "font_size": 14,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_la-14-6",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(7)"
+      },
+      "frame": "page",
+      "paint_order": 12,
+      "tag": "button",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 559.921875,
+            "y0": 400,
+            "x1": 626.96875,
+            "y1": 444
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "l-plex_la-14-6",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(7) > span"
+      },
+      "frame": "page",
+      "parent": "b-plex_la-14-6",
+      "paint_order": 13,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 577.921875,
+            "y0": 413,
+            "x1": 608.96875,
+            "y1": 431
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 579.25,
+            "y0": 416.75,
+            "x1": 608.5,
+            "y1": 427.25
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "Back",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 4,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 577.921875,
+              "y0": 413,
+              "x1": 608.96875,
+              "y1": 431
+            },
+            "baseline": 427
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 4,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "plex_la",
+            "font_size": 14,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_la-14-7",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(8)"
+      },
+      "frame": "page",
+      "paint_order": 14,
+      "tag": "button",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 642.96875,
+            "y0": 400,
+            "x1": 697.765625,
+            "y1": 444
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "l-plex_la-14-7",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(8) > span"
+      },
+      "frame": "page",
+      "parent": "b-plex_la-14-7",
+      "paint_order": 15,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 660.96875,
+            "y0": 413,
+            "x1": 679.765625,
+            "y1": 431
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 661.75,
+            "y0": 417.0,
+            "x1": 679.25,
+            "y1": 427.25
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "OK",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 2,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 660.96875,
+              "y0": 413,
+              "x1": 679.765625,
+              "y1": 431
+            },
+            "baseline": 427
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 2,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "plex_la",
+            "font_size": 14,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_la-14-8",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(9)"
+      },
+      "frame": "page",
+      "paint_order": 16,
+      "tag": "button",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 713.765625,
+            "y0": 400,
+            "x1": 790.890625,
+            "y1": 444
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "l-plex_la-14-8",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(9) > span"
+      },
+      "frame": "page",
+      "parent": "b-plex_la-14-8",
+      "paint_order": 17,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 731.765625,
+            "y0": 413,
+            "x1": 772.890625,
+            "y1": 431
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 733.0,
+            "y0": 416.75,
+            "x1": 772.25,
+            "y1": 427.25
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "Delete",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 731.765625,
+              "y0": 413,
+              "x1": 772.890625,
+              "y1": 431
+            },
+            "baseline": 427
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "plex_la",
+            "font_size": 14,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_la-14-9",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(10)"
+      },
+      "frame": "page",
+      "paint_order": 18,
+      "tag": "button",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 806.890625,
+            "y0": 400,
+            "x1": 867.453125,
+            "y1": 444
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "l-plex_la-14-9",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(10) > span"
+      },
+      "frame": "page",
+      "parent": "b-plex_la-14-9",
+      "paint_order": 19,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 824.890625,
+            "y0": 413,
+            "x1": 849.453125,
+            "y1": 431
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 826.25,
+            "y0": 416.75,
+            "x1": 848.75,
+            "y1": 427.25
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "Edit",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 4,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 824.890625,
+              "y0": 413,
+              "x1": 849.453125,
+              "y1": 431
+            },
+            "baseline": 427
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 4,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "plex_la",
+            "font_size": 14,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_la-14-10",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(11)"
+      },
+      "frame": "page",
+      "paint_order": 20,
+      "tag": "button",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 883.453125,
+            "y0": 400,
+            "x1": 970.640625,
+            "y1": 444
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "l-plex_la-14-10",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(11) > span"
+      },
+      "frame": "page",
+      "parent": "b-plex_la-14-10",
+      "paint_order": 21,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 901.453125,
+            "y0": 413,
+            "x1": 952.640625,
+            "y1": 431
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 902.25,
+            "y0": 416.75,
+            "x1": 951.75,
+            "y1": 430.0
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "Settings",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 8,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 901.453125,
+              "y0": 413,
+              "x1": 952.640625,
+              "y1": 431
+            },
+            "baseline": 427
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 8,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "plex_la",
+            "font_size": 14,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_la-14-11",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(12)"
+      },
+      "frame": "page",
+      "paint_order": 22,
+      "tag": "button",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 986.640625,
+            "y0": 400,
+            "x1": 1058.96875,
+            "y1": 444
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "l-plex_la-14-11",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(12) > span"
+      },
+      "frame": "page",
+      "parent": "b-plex_la-14-11",
+      "paint_order": 23,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1004.640625,
+            "y0": 413,
+            "x1": 1040.96875,
+            "y1": 431
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 1005.25,
+            "y0": 416.75,
+            "x1": 1040.25,
+            "y1": 427.25
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "Share",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 1004.640625,
+              "y0": 413,
+              "x1": 1040.96875,
+              "y1": 431
+            },
+            "baseline": 427
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "plex_la",
+            "font_size": 14,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_la-14-12",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(13)"
+      },
+      "frame": "page",
+      "paint_order": 24,
+      "tag": "button",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1074.96875,
+            "y0": 400,
+            "x1": 1143.84375,
+            "y1": 444
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "l-plex_la-14-12",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(13) > span"
+      },
+      "frame": "page",
+      "parent": "b-plex_la-14-12",
+      "paint_order": 25,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1092.96875,
+            "y0": 413,
+            "x1": 1125.84375,
+            "y1": 431
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 1094.25,
+            "y0": 417.25,
+            "x1": 1125.25,
+            "y1": 427.25
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "Done",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 4,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 1092.96875,
+              "y0": 413,
+              "x1": 1125.84375,
+              "y1": 431
+            },
+            "baseline": 427
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 4,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "plex_la",
+            "font_size": 14,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_la-14-13",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(14)"
+      },
+      "frame": "page",
+      "paint_order": 26,
+      "tag": "button",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1159.84375,
+            "y0": 400,
+            "x1": 1244.578125,
+            "y1": 444
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "l-plex_la-14-13",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(14) > span"
+      },
+      "frame": "page",
+      "parent": "b-plex_la-14-13",
+      "paint_order": 27,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1177.84375,
+            "y0": 413,
+            "x1": 1226.578125,
+            "y1": 431
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 1178.25,
+            "y0": 416.75,
+            "x1": 1226.0,
+            "y1": 427.25
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "View all",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 8,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 1177.84375,
+              "y0": 413,
+              "x1": 1226.578125,
+              "y1": 431
+            },
+            "baseline": 427
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 8,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "plex_la",
+            "font_size": 14,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_la-14-14",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(15)"
+      },
+      "frame": "page",
+      "paint_order": 28,
+      "tag": "button",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1260.578125,
+            "y0": 400,
+            "x1": 1321.796875,
+            "y1": 444
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "l-plex_la-14-14",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(15) > span"
+      },
+      "frame": "page",
+      "parent": "b-plex_la-14-14",
+      "paint_order": 29,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1278.578125,
+            "y0": 413,
+            "x1": 1303.796875,
+            "y1": 431
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 1279.0,
+            "y0": 416.75,
+            "x1": 1302.5,
+            "y1": 427.25
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "Add",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 1278.578125,
+              "y0": 413,
+              "x1": 1303.796875,
+              "y1": 431
+            },
+            "baseline": 427
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "plex_la",
+            "font_size": 14,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_la-14-15",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(16)"
+      },
+      "frame": "page",
+      "paint_order": 30,
+      "tag": "button",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1337.796875,
+            "y0": 400,
+            "x1": 1409.671875,
+            "y1": 444
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "l-plex_la-14-15",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(16) > span"
+      },
+      "frame": "page",
+      "parent": "b-plex_la-14-15",
+      "paint_order": 31,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1355.796875,
+            "y0": 413,
+            "x1": 1391.671875,
+            "y1": 431
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 1356.25,
+            "y0": 416.75,
+            "x1": 1391.5,
+            "y1": 429.75
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "Apply",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 1355.796875,
+              "y0": 413,
+              "x1": 1391.671875,
+              "y1": 431
+            },
+            "baseline": 427
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "plex_la",
+            "font_size": 14,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<meta charset="utf-8">
+<title>P2.2: two Latin buttons in a row</title>
+<!-- The Latin mirror of buttons-ar.html. -->
+<style>
+@font-face{font-family:plex_la;src:url("../../fonts/IBMPlexSans-Regular.otf")}
+html,body{margin:0;background:#fff}
+.row{display:flex;gap:16px;padding:24px;font-family:plex_la}
+button{all:unset;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 18px;background:#eee;color:#000;font-size:16px;line-height:normal}
+</style>
+<div class="row"><button id="save"><span class="lab">Save</span></button><button id="cancel"><span class="lab">Cancel</span></button></div>
+</html>

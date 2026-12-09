@@ -96,6 +96,13 @@ export const PAGES: Record<string, PageConfig> = {
     tolerance: TOL,
     extra: { invariants: ['all'], code_points: { '#astral': 7, '#astral-ar': 12, '#family': 7 }, independent: INDEPENDENT },
   },
+  'split-text': {
+    selectors: ['#split', '#named'],
+    purpose: 'Two text nodes of one element each drawn by several faces (the probe wraps the clusters of both: wrapping the first must not shift the index of the second), and a variable web font drawn at a named instance (reported as NotoSansArabic-Bold): it must resolve to the downloaded file.',
+    provenance: 'found by the M2 gate deck (demos/m2-slides): the probe crashed on the first, and left the second unresolved; the face of #named is the committed NotoSansArabic.ttf (its SHA-256 in conformance/fonts/README.md)',
+    tolerance: TOL,
+    extra: { invariants: ['all'], independent: INDEPENDENT },
+  },
   webfonts: {
     selectors: ['#woff2', '#woff', '#data'],
     purpose: 'Web font bytes by format (WOFF2, WOFF, data: URL): SHA-256 over the received bytes, the face matched by PostScript name.',

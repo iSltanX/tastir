@@ -272,7 +272,7 @@ function pageInvariants(f: Json, exp: Json, tag: string): Violation[] {
       if (!e.text) continue;
       const b = e.text.nodes[0].lines[0].baseline;
       const should = exp.expects_unknown_baseline.includes(id);
-      if (should && !(typeof b === 'object' && b.unknown === 'unsupported-by-adapter' && b.detail)) v.push(`${id}: baseline should be an explicit unknown with a reason, got ${JSON.stringify(b)}`);
+      if (should && !(typeof b === 'object' && b.unknown === 'adapter-perturbed' && b.detail)) v.push(`${id}: baseline should be an explicit unknown with a reason, got ${JSON.stringify(b)}`);
       if (!should && typeof b !== 'number') v.push(`${id}: baseline should be known, got ${JSON.stringify(b)}`);
     }
   }

@@ -97,7 +97,7 @@
         },
         "fragments": 1,
         "baseline": {
-         "unknown": "unsupported-by-adapter"
+         "unknown": "adapter-perturbed"
         }
        }
       ],
@@ -540,7 +540,7 @@
         },
         "fragments": 1,
         "baseline": {
-         "unknown": "unsupported-by-adapter"
+         "unknown": "adapter-perturbed"
         }
        }
       ],

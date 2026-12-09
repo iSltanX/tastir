@@ -1,0 +1,105 @@
+{
+  "id": "ck-asym-ar-exception-rtl",
+  "kind": "check",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/generate.py#gen_check_align (constructed asymmetric grid)",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/asym-ar-exception.rtl.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/asym-template-with-exceptions.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "align-edge"
+    ],
+    "findings": [
+      {
+        "rule": "grid.cards",
+        "element": "card-0",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.cards",
+        "element": "card-1",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.cards",
+        "element": "card-2",
+        "status": "abstain"
+      },
+      {
+        "rule": "grid.cards",
+        "element": "card-3",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.cards.end",
+        "element": "card-0",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.cards.end",
+        "element": "card-1",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.cards.end",
+        "element": "card-2",
+        "status": "violation"
+      },
+      {
+        "rule": "grid.cards.end",
+        "element": "card-3",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.heads",
+        "element": "footer",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.heads",
+        "element": "lead",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.heads",
+        "element": "title",
+        "status": "violation"
+      },
+      {
+        "rule": "shared.heads",
+        "element": "footer",
+        "status": "pass"
+      },
+      {
+        "rule": "shared.heads",
+        "element": "lead",
+        "status": "pass"
+      },
+      {
+        "rule": "shared.heads",
+        "element": "title",
+        "status": "abstain"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "rule_family": "align-edge",
+    "lang": "ar",
+    "variant": "exception",
+    "shifts_px": {
+      "card-2": 3,
+      "title": -6
+    },
+    "direction": "rtl",
+    "mirror_of": "ck-asym-ar-exception-ltr"
+  }
+}

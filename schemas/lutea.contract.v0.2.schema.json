@@ -48,7 +48,7 @@
       "description": "A set of allowed values: tokens, or the values of a scale.",
       "properties": {
         "scales": {
-          "description": "Scales whose values are allowed.",
+          "description": "Scales whose values are allowed: type scales (`system.scales`) or spacing scales\n(`system.spacing`, whose values are `base · m`).",
           "items": {
             "$ref": "#/$defs/SystemId"
           },
@@ -94,7 +94,7 @@
         },
         {
           "const": "baseline",
-          "description": "The baseline (for the block axis: the baseline sits on the container's centre line\nshifted by the declared offset).",
+          "description": "The baseline of a single-line text element, on the block axis: the baseline sits on the\ncontainer's centre line, shifted by the rule's declared `offset`.",
           "type": "string"
         }
       ]
@@ -103,8 +103,8 @@
       "description": "Format tag of a contract document.",
       "oneOf": [
         {
-          "const": "lutea.contract/0.1",
-          "description": "Contract format, major version 0, minor version 1.",
+          "const": "lutea.contract/0.2",
+          "description": "Contract format, major version 0, minor version 2 (ADR-0012).",
           "type": "string"
         }
       ]
@@ -493,6 +493,26 @@
       ],
       "type": "object"
     },
+    "Quantity": {
+      "additionalProperties": false,
+      "description": "A number with its unit.",
+      "properties": {
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "Its unit."
+        },
+        "value": {
+          "description": "The value.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "type": "object"
+    },
     "Rhythm": {
       "additionalProperties": false,
       "description": "A vertical rhythm: block positions snap to multiples of `step` from `origin`.",
@@ -748,6 +768,17 @@
             "axis": {
               "$ref": "#/$defs/Axis",
               "description": "Axis."
+            },
+            "offset": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Quantity"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Declared offset of the target from the container's centre line, along the axis and\ntoward its end (`inline-end` or `block-end`). Absent means 0: the target sits on the\ncentre line. For `baseline` this is where the design puts the baseline relative to\nthe centre line (a baseline below the centre of a button is a positive block offset).\nThe measured value compared with the tolerance is `measured − offset`."
             },
             "target": {
               "$ref": "#/$defs/CenterTarget",
@@ -1256,7 +1287,7 @@
       ]
     }
   },
-  "$id": "urn:lutea:schema:contract:0.1",
+  "$id": "urn:lutea:schema:contract:0.2",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "description": "A design contract.",

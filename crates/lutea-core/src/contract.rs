@@ -14,9 +14,9 @@ use crate::common::{
 /// Format tag of a contract document.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub enum ContractFormat {
-    /// Contract format, major version 0, minor version 1.
-    #[serde(rename = "lutea.contract/0.1")]
-    V0_1,
+    /// Contract format, major version 0, minor version 2 (ADR-0012).
+    #[serde(rename = "lutea.contract/0.2")]
+    V0_2,
 }
 
 /// A design contract.
@@ -436,8 +436,8 @@ pub enum CenterTarget {
     Box,
     /// The analytic ink.
     Ink,
-    /// The baseline (for the block axis: the baseline sits on the container's centre line
-    /// shifted by the declared offset).
+    /// The baseline of a single-line text element, on the block axis: the baseline sits on the
+    /// container's centre line, shifted by the rule's declared `offset`.
     Baseline,
 }
 
@@ -458,7 +458,8 @@ pub struct AllowedValues {
     /// Token paths whose values are allowed.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tokens: Vec<String>,
-    /// Scales whose values are allowed.
+    /// Scales whose values are allowed: type scales (`system.scales`) or spacing scales
+    /// (`system.spacing`, whose values are `base · m`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub scales: Vec<SystemId>,
 }
@@ -498,6 +499,13 @@ pub enum RuleKind {
         axis: Axis,
         /// What is centred.
         target: CenterTarget,
+        /// Declared offset of the target from the container's centre line, along the axis and
+        /// toward its end (`inline-end` or `block-end`). Absent means 0: the target sits on the
+        /// centre line. For `baseline` this is where the design puts the baseline relative to
+        /// the centre line (a baseline below the centre of a button is a positive block offset).
+        /// The measured value compared with the tolerance is `measured − offset`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        offset: Option<crate::common::Quantity>,
     },
     /// Members' geometry stays inside their parent's layout box and is not clipped.
     NoOverflow {

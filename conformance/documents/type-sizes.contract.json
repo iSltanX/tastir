@@ -1,0 +1,165 @@
+{
+  "format": "lutea.contract/0.2",
+  "id": "type-sizes",
+  "description": "Font sizes on a rounded modular scale, a proposed caption size, and line heights.",
+  "profile": {
+    "id": "ui",
+    "version": "0"
+  },
+  "tokens": {
+    "font.size.body": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "font.size.caption": {
+      "$type": "dimension",
+      "$value": {
+        "value": 13,
+        "unit": "px"
+      },
+      "$extensions": {
+        "org.lutea": {
+          "provenance": {
+            "origin": "proposed"
+          }
+        }
+      }
+    },
+    "line.height.body": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "line.ratio": {
+      "$type": "number",
+      "$value": 1.5
+    }
+  },
+  "system": {
+    "scales": [
+      {
+        "id": "type",
+        "unit": "css-px",
+        "definition": {
+          "method": "modular",
+          "base": 16,
+          "ratio": 1.25,
+          "min_step": -1,
+          "max_step": 3
+        },
+        "rounding": {
+          "step": 1,
+          "mode": "nearest"
+        }
+      }
+    ]
+  },
+  "roles": [
+    {
+      "id": "text",
+      "select": {
+        "elements": [
+          "h1",
+          "h2",
+          "body",
+          "p2",
+          "caption",
+          "mixed",
+          "rule-box",
+          "p3",
+          "p4"
+        ]
+      }
+    },
+    {
+      "id": "small",
+      "select": {
+        "elements": [
+          "body",
+          "caption",
+          "p2"
+        ]
+      }
+    },
+    {
+      "id": "leading",
+      "select": {
+        "elements": [
+          "body",
+          "p2",
+          "p3",
+          "p4"
+        ]
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "type.sizes",
+      "applies_to": [
+        "text"
+      ],
+      "kind": {
+        "type": "size-in-tokens",
+        "property": "font-size",
+        "allowed": {
+          "scales": [
+            "type"
+          ]
+        }
+      },
+      "tolerance": {
+        "value": 0.01,
+        "unit": "css-px",
+        "reason": "computed font sizes are reported to 1/64 px; this only absorbs float noise"
+      }
+    },
+    {
+      "id": "type.small",
+      "applies_to": [
+        "small"
+      ],
+      "kind": {
+        "type": "size-in-tokens",
+        "property": "font-size",
+        "allowed": {
+          "tokens": [
+            "font.size.body",
+            "font.size.caption"
+          ]
+        }
+      },
+      "tolerance": {
+        "value": 0.01,
+        "unit": "css-px",
+        "reason": "computed font sizes are reported to 1/64 px; this only absorbs float noise"
+      }
+    },
+    {
+      "id": "type.leading",
+      "applies_to": [
+        "leading"
+      ],
+      "kind": {
+        "type": "size-in-tokens",
+        "property": "line-height",
+        "allowed": {
+          "tokens": [
+            "line.height.body",
+            "line.ratio"
+          ]
+        }
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0"
+      }
+    }
+  ]
+}

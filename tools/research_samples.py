@@ -10,12 +10,13 @@ Outputs (tracked):
   examples/research/{clean,drift,alternate}.scene.json   layout only: the research probe measured boxes,
                                                          not ink or font files, and says so explicitly
   examples/research/template.contract.json               the template contract, from truth.json
-  examples/research/drift.findings.json                  the three injected defects, hand-derived from
-                                                         truth.json to illustrate the format (not `check`)
   examples/mirror/save-{ltr,rtl}.scene.json              an Arabic button label with real shaping and ink
                                                          from D1, and its RTL mirror
   examples/planned/bilingual.contract.json               planned values with derivations from real glyph
                                                          bounds, hand-computed (`plan` arrives in PP.2)
+
+examples/research/drift.findings.json is not written here: it is the output of `lutea check` on the drift
+scene and the template contract (P2.1), and a test keeps it equal to that output.
 
 Run: python3 -I tools/research_samples.py   (from the repository root)
 """
@@ -101,7 +102,7 @@ def research_scene(name):
             }
         elements.append(el)
     return {
-        "format": "lutea.scene/0.1",
+        "format": "lutea.scene/0.2",
         "source": {
             "media": "html",
             "uri": f"research/archive/visual-geometry/fixtures/{name}.html",
@@ -159,7 +160,7 @@ half_px = {
     "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0",
 }
 contract = {
-    "format": "lutea.contract/0.1",
+    "format": "lutea.contract/0.2",
     "id": "research-template",
     "description": "The research template (visual-geometry fixtures): a four-column grid and a 1.25 type "
     "scale on 16px, as declared in fixtures/truth.json.",
@@ -223,51 +224,6 @@ contract = {
 }
 write("research/template.contract.json", contract)
 
-# ---------------------------------------------------------------- illustrative findings for drift
-
-drift = {e["id"]: e for e in browser["scenes"]["drift"]}
-column_starts = [g["left"] + k * g["pitch"] for k in range(g["columns"])]
-
-
-def violation(rule, rule_type, el, geometry, measured, expected, delta, tol, edge=None, evidence=None):
-    f = {
-        "rule": rule, "rule_type": rule_type, "elements": [el], "geometry": geometry,
-        "outcome": {"status": "violation", "measured": measured, "expected": expected,
-                    "delta": delta, "tolerance": tol},
-        "evidence": evidence or [],
-    }
-    if edge:
-        f["edge"] = edge
-        f["axis"] = "inline"
-    return f
-
-
-px = lambda v: {"value": v, "unit": "css-px"}  # noqa: E731
-findings = {
-    "format": "lutea.findings/0.1",
-    "scene": {"uri": "examples/research/drift.scene.json"},
-    "contract": {"uri": "examples/research/template.contract.json"},
-    "engine": {"name": "hand-derived from fixtures/truth.json (illustrates the format; not produced by check)",
-               "version": "M0"},
-    "findings": [
-        violation("grid.panels", "align-edge", "panel-1", "layout", px(drift["panel-1"]["x"]),
-                  {"kind": "one-of", "values": column_starts, "unit": "css-px"},
-                  px(drift["panel-1"]["x"] - 208), px(0.5), edge="inline-start",
-                  evidence=[{"kind": "peers", "description": "panel-0, panel-2 and panel-3 sit on column lines 48, 368, 528"}]),
-        violation("grid.masthead", "align-edge", "title", "layout", px(drift["title"]["x"]),
-                  {"kind": "one-of", "values": column_starts, "unit": "css-px"},
-                  px(drift["title"]["x"] - 48), px(0.5), edge="inline-start",
-                  evidence=[{"kind": "peers", "description": "running head and subtitle start at 48"}]),
-        violation("type.sizes", "size-in-tokens", "label-2", "layout", px(drift["label-2"]["font"]),
-                  {"kind": "one-of", "values": sizes, "unit": "css-px"},
-                  px(drift["label-2"]["font"] - 16), px(0.01),
-                  evidence=[{"kind": "peers", "description": "the other labels are 16px; 16 and 20 are equidistant, "
-                             "the delta is reported from the value the peers use"}]),
-    ],
-    "summary": {"violation": 3, "pass": 0, "abstain": 0},
-}
-write("research/drift.findings.json", findings)
-
 # ---------------------------------------------------------------- Arabic label with real shaping, and its mirror
 
 corpus = json.loads((D1 / "corpus.json").read_text(encoding="utf-8"))
@@ -307,7 +263,7 @@ def label_scene(direction):
             "ink": {"x0": b[0], "y0": b[1], "x1": b[2], "y1": b[3]} if b else {"unknown": "glyph-outline-missing"},
         })
     return {
-        "format": "lutea.scene/0.1",
+        "format": "lutea.scene/0.2",
         "source": {"media": "html", "uri": f"examples/mirror/save-{direction} (synthetic page, real shaping)"},
         "adapter": {"name": "tools/research_samples.py", "version": "M0",
                     "engine": "harfrust 0.16.2 + skrifa 0.50.0 + kurbo 0.13.1 (D1 native run)"},
@@ -372,7 +328,7 @@ need = span / 1000 * body + clearance
 line_height = math.ceil(need / step) * step
 planned = {"origin": "planned"}
 contract_planned = {
-    "format": "lutea.contract/0.1",
+    "format": "lutea.contract/0.2",
     "id": "bilingual-ui-sample",
     "description": "A bilingual (Arabic/Latin) UI system with planned values. Hand-computed for the M0 format "
     "sample from D1 per-glyph ink bounds; the `plan` verb and its corpus-based methods arrive in PP.2.",

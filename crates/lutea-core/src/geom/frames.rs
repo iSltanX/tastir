@@ -182,7 +182,7 @@ mod tests {
 
     fn scene(frames: Vec<Frame>) -> Scene {
         Scene {
-            format: SceneFormat::V0_1,
+            format: SceneFormat::V0_2,
             source: SourceDocument {
                 media: Media::Html,
                 uri: None,

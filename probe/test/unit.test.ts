@@ -224,3 +224,15 @@ describe('the fragment schema validator', () => {
     assert.ok(validate(schema, { format: 'lutea.probe-fragment/0.2' }).some((e) => e.includes('expected "lutea.probe-fragment/0.1"')));
   });
 });
+
+describe('variable fonts: named instances (found by the M2 gate deck)', () => {
+  it('reads the PostScript names of fvar named instances, so a face drawn at wght 700 resolves to its file', () => {
+    const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+    const noto = parseFontBytes(readFileSync(join(root, 'conformance/fonts/NotoSansArabic.ttf')));
+    assert.equal(noto.variable, true);
+    assert.equal(noto.postscriptName, 'NotoSansArabic-Regular');
+    assert.ok(noto.instancePostscriptNames.includes('NotoSansArabic-Bold'), noto.instancePostscriptNames.join(' '));
+    const plex = parseFontBytes(readFileSync(join(root, 'conformance/fonts/IBMPlexSansArabic-Regular.otf')));
+    assert.deepEqual(plex.instancePostscriptNames, []);
+  });
+});

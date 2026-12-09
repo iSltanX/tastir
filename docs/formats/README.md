@@ -1,14 +1,14 @@
 # صيغ Lutea v0
 
-> الحالة: **v0.1 معتمدة** · 2026-12-09 (اعتمدها سلطان عند نقطة توقف M0). ولا تتغير بعد اليوم إلا بقرار معماري موثّق ([ADR-0004](../adr/0004-scene-format-and-conformance-suite.md)).
+> الحالة: **v0.1 معتمدة** · 2026-12-09 (اعتمدها سلطان عند نقطة توقف M0). **والمشهد والعقد 0.2** · 2026-12-10 بقرار [ADR-0012](../adr/0012-format-0.2-before-the-check-loop.md)، **والنتائج 0.2** بقرار [ADR-0013](../adr/0013-findings-0.2-diagnostics-and-abstain-reasons.md). ولا تتغير إلا بقرار معماري موثّق ([ADR-0004](../adr/0004-scene-format-and-conformance-suite.md)).
 
 ثلاث صيغ JSON، ومخططاتها مولَّدة من أنواع Rust في `crates/lutea-core`، فلا مصدرين للحقيقة:
 
 | الصيغة | الوسم | المخطط | النوع في Rust |
 |---|---|---|---|
-| المشهد | `lutea.scene/0.1` | [`schemas/lutea.scene.v0.1.schema.json`](../../schemas/lutea.scene.v0.1.schema.json) | `scene::Scene` |
-| العقد | `lutea.contract/0.1` | [`schemas/lutea.contract.v0.1.schema.json`](../../schemas/lutea.contract.v0.1.schema.json) | `contract::Contract` |
-| النتائج | `lutea.findings/0.1` | [`schemas/lutea.findings.v0.1.schema.json`](../../schemas/lutea.findings.v0.1.schema.json) | `findings::Findings` |
+| المشهد | `lutea.scene/0.2` | [`schemas/lutea.scene.v0.2.schema.json`](../../schemas/lutea.scene.v0.2.schema.json) | `scene::Scene` |
+| العقد | `lutea.contract/0.2` | [`schemas/lutea.contract.v0.2.schema.json`](../../schemas/lutea.contract.v0.2.schema.json) | `contract::Contract` |
+| النتائج | `lutea.findings/0.2` | [`schemas/lutea.findings.v0.2.schema.json`](../../schemas/lutea.findings.v0.2.schema.json) | `findings::Findings` |
 
 ```bash
 cargo run -p lutea-cli -- validate examples/research/drift.scene.json
@@ -23,14 +23,14 @@ cargo run -p lutea-cli -- schema --out schemas
 ## القواعد التي تحكم الصيغ الثلاث
 
 1. **كل رقم في إطار ووحدة.** المشهد يعلن إطاراته (`frames`)، ولكل إطار وحدته (`css-px` أو `pt` أو `mm` أو `device-px` أو `font-unit`) واتجاه محوره الرأسي ومصفوفة تحويله. وكل عنصر يسمّي إطاره. وكميات الحروف المشكَّلة بوحدات تصميم الخط، معلنةً في `shaping.unit`.
-2. **المجهول قيمة صريحة:** `{"unknown": "<السبب>"}` بأسباب محددة (`not-computed`، `font-file-unavailable`، `glyph-outline-missing`، `unsupported-by-adapter`، `not-applicable`). و`null` في موضع القيمة يرفضه المخطط، والحقل الإلزامي لا يغيب: من لم يحسب قيمة يكتب سبب جهله بها، لا صفرًا.
+2. **المجهول قيمة صريحة:** `{"unknown": "<السبب>"}` بأسباب محددة (`not-computed`، `font-file-unavailable`، `glyph-outline-missing`، `unsupported-by-adapter`، `not-applicable`، و`adapter-perturbed` منذ 0.2: قياس المحوّل أفسد المستند فلم تُقرأ القيمة). و`null` في موضع القيمة يرفضه المخطط، والحقل الإلزامي لا يغيب: من لم يحسب قيمة يكتب سبب جهله بها، لا صفرًا.
 3. **الهندسات مسمّاة ولكل منها مصدرها:** `layout` و`ink` و`control` و`visible`، ومصدر كل منها `adapter` أو `core-analytic` أو `raster` أو `estimated` ([ADR-0005](../adr/0005-analytic-ink-and-named-geometries.md)).
 4. **الإزاحات النصية بوحدة معلنة إلزامًا** في كل مدى (`unit`)، وهي في المشهد نقاط الشيفرة (`codepoint`)، والعناقيد كذلك. والمحوّلات تحوّل من UTF-16 أو UTF-8 عند الحدود بـ`text::convert_offset`، والإزاحة الواقعة داخل حرف خطأ لا تقريب ([ADR-0006](../adr/0006-logical-coordinates-and-text-offsets.md)).
 5. **الإحداثيات فيزيائية في المشهد، ومنطقية في العقد والنتائج** (`inline-start` و`inline-end` و`block-start` و`block-end`). والذي يحدد `inline-start` هو اتجاه **الكتلة الحاوية** لا اتجاه النص داخل العنصر: سطر عربي في صفحة LTR يبدأ من يسار الصفحة. والدوال في `logical`، ومعها اختبارات خاصّية للمرآة والإزاحة والتكبير.
 6. **لكل قيمة في العقد مصدرها:** `declared` (الافتراضي إن لم يُذكر)، أو `planned` (ومعه اسم اشتقاقه في `derivations`)، أو `proposed` (لا يُفحص حتى يُعتمد) ([ADR-0002](../adr/0002-declared-contract-is-the-source-of-truth.md) و[ADR-0010](../adr/0010-planning-before-design.md)). والرموز بصيغة DTCG 2025.10، ومصدرها في `$extensions["org.lutea"]`.
 7. **أوليات النظام في العقد** منذ v0: السلالم (`explicit` أو `modular` مع التقريب)، والشبكات (بهوامش منطقية)، والإيقاع الرأسي، وسلالم المسافة، والمواءمة بين الكتابات بهدف مسمّى ولا افتراضي له قبل R3.
-8. **ست قواعد في v0** (تُنفَّذ في P2.1): `align-edge` و`size-in-tokens` و`spacing` و`center` و`no-overflow` و`font-identity`. وكل قاعدة مقيسة تعلن تسامحها بوحدته وسببه، والاستثناء يعلن سببه.
-9. **ثلاث حالات للنتيجة:** `violation` أو `pass` أو `abstain`، والامتناع بسبب محدد (منها `excepted-by-contract` و`not-adopted`).
+8. **ست قواعد في v0** (تُنفَّذ في P2.1): `align-edge` و`size-in-tokens` و`spacing` و`center` و`no-overflow` و`font-identity`. وكل قاعدة مقيسة تعلن تسامحها بوحدته وسببه، والاستثناء يعلن سببه. ولقاعدة `center` منذ 0.2 إزاحة معلنة اختيارية `offset` عن خط منتصف الحاوية نحو نهاية المحور، والمقارن بالتسامح `المقيس − الإزاحة`.
+9. **ثلاث حالات للنتيجة:** `violation` أو `pass` أو `abstain`، والامتناع بسبب محدد (منها `excepted-by-contract` و`not-adopted`، و`not-applicable` و`unit-not-convertible` منذ 0.2). وما يقوله الفحص عن العقد نفسه (محدد لا يُحلّ، قاعدة بلا أعضاء) في `diagnostics` منذ 0.2، لا في النتائج.
 
 ## التحقق الدلالي
 
@@ -45,11 +45,45 @@ cargo run -p lutea-cli -- schema --out schemas
 | `planned-without-derivation` | قيمة مخطَّطة بلا اشتقاق |
 | `tolerance-missing`، `tolerance-ill-formed` | قاعدة مقيسة بلا تسامح، أو تسامح بلا سبب |
 | `grid-does-not-add-up` | الهوامش والأعمدة والفواصل لا تساوي عرض الحاوية |
+| `offset-ill-formed` | إزاحة توسيط غير منتهية أو بوحدة ليست طولًا (0.2) |
 | `summary-mismatch` | خلاصة النتائج لا تعدّها |
+
+## الفحص (`lutea check`، P2.1)
+
+```bash
+lutea check examples/research/drift.scene.json examples/research/template.contract.json \
+  [--format json|sarif] [--annotate out.svg] [--background page.png] [--tokens tokens.json]...
+```
+
+يقيّم العقد على المشهد إلى نتائج بالحالات الثلاث (`lutea-core::check`، دوال خالصة تُبنى إلى wasm32)، ويكتب صيغة النتائج (الافتراضي) أو SARIF 2.1.0 في المخرج القياسي، وصورة مشروحة SVG من هندسة المشهد إن طُلبت، فوق لقطة PNG يمرّرها المستدعي. و`--tokens` يستورد ملف رموز DTCG 2025.10 إلى رموز العقد قبل الفحص (`lutea-core::dtcg`). والملاحظات (محدد لا يُحلّ، وقيمة لا تُستعمل) وخلاصة في سطر إلى مخرج الأخطاء. الخروج: 0 بلا مخالفة، و1 بمخالفة، و2 لخطأ في الاستعمال أو القراءة أو مستند غير صالح (يُرفض المستند غير الصالح ولا يُفحص).
+
+**دلالات مشتركة:**
+
+- **لا نتيجة بلا قاعدة:** نتيجة لكل عنصر تغطيه القاعدة (ولكل زوج متتالٍ في `spacing`). وعناصر النتيجة: **الموضوع أولًا** ثم ما قيس به (الأب في `center` و`no-overflow`، والسابق في `spacing`).
+- **الأعضاء:** اتحاد أعضاء أدوار القاعدة بترتيبها بلا تكرار: `select.elements` ثم ما يطابقه `select.css` بترتيب المستند. والمحدد CSS يُحلّ **على مرساة العنصر في المشهد** (`anchor.selector`) بمجموعة فرعية معلنة (خطوات `#id` و`tag` و`*` و`tag:nth-of-type(n)` و`tag:nth-child(n)` بالمركّب `>`، وطول السلسلة مساوٍ لطول المرساة)، وما خرج عنها يُعلن ولا يُخمَّن. والمعرّف الغائب عن المشهد ← `abstain` (`no-match`).
+- **الاستثناء** ← `abstain` (`excepted-by-contract`) وسببه في `detail`، والمستثنى ليس قرينًا لغيره. **والقيمة المقترحة لا تُفحص:** قاعدة أو شبكة `proposed` ← `abstain` (`not-adopted`)، والمقيس الذي لا يطابق إلا قيمة مقترحة ← `abstain`؛ أما الذي لا يطابق قيمة معتمدة ولا مقترحة فمخالفة، لأن اعتماد المقترح لا يغيّرها.
+- **المجهول يبقى مجهولًا:** هندسة مجهولة ← `abstain` (`font-file-unavailable` إن كان ذلك سببها، و`geometry-unknown` وإلا)، لا صفر.
+- **الحكم:** `violation` إن كان `|المقيس − المتوقع| > التسامح`، و`pass` وإلا، بوحدة الإطار الجذر (تُحوَّل وحدات العقد؛ و`rem` والنسبة بلا أساس لا تُحوَّلان، فتُعلنان).
+- **المتوقع أقرب القيم المسموحة. وكسر التعادل** (قيمة في منتصف قيمتين، كـ18 بين 16 و20): القيمة التي يستعملها أكثر أعضاء القاعدة الآخرين، ثم الأصغر، ويُذكر التعادل في الدليل. والحكم لا يتغير بكسر التعادل، فالذي يتغير مرجع `delta` وحده.
+- `allowed.scales` يسمّي سلالم الأحجام (`system.scales`) وسلالم المسافة (`system.spacing`، قيمها `base · m`) معًا.
+
+**القواعد الست:** المحاذاة (`align-edge`) من بداية حاوية الشبكة، وهي أقرب سلف عرضه عرض الشبكة ثم امتداد الإطار الجذر، أو إلى الإحداثي الذي يشترك فيه أكثر الأعضاء (`shared`)؛ وعضوية الحجم (`size-in-tokens`) لكل حجم مختلف في مجاري العنصر؛ والتباعد (`spacing`) بين المتتاليين على المحور؛ والتوسيط (`center`) في صندوق الأب بالهدف المسمّى والإزاحة المعلنة؛ والتجاوز والقص (`no-overflow`) خارج صندوق الأب وخارج قصّ العنصر؛ وهوية الخط (`font-identity`) نسبةً من نص العنصر بنقاط الشيفرة في وجه مسموح، والمتوقع 1. والتفصيل في توثيق `crates/lutea-core/src/check/mod.rs`.
+
+**التقارير** (`lutea-core::report`): SARIF يجعل المخالفة `kind: fail` بمستوى شدة القاعدة، والمطابقة `pass`، والامتناع `notApplicable` إن كان العقد هو الذي نحّى القاعدة (استثناء أو اقتراح) و`open` وإلا، وموقع النتيجة مرساة العنصر (`logicalLocations`) في مستند المصدر (`artifactLocation`)، والنتيجة كاملة في `properties.lutea`. والصورة المشروحة تحمل صناديق العناصر، والخط المتوقع (متقطع) والمقيس، والجزء البارز، وتسمية بالقاعدة والفرق.
 
 ## الإصدارات
 
 `MAJOR.MINOR` في الوسم. والقراءة صارمة: الحقل المجهول يُرفض، لأن خطأ إملائيًّا في عقد (`tolerence`) يجب ألا يمرّ صامتًا. فكل تغيير يرفع `MINOR` على الأقل، ويتحدّث معه القارئ والمرجع في المستودع نفسه. وتغيير يكسر المستندات القائمة يرفع `MAJOR` بقرار معماري.
+
+### سجل الإصدارات
+
+| الإصدار | التاريخ | ما تغيّر |
+|---|---|---|
+| 0.1 (الثلاث) | 2026-12-09 | الإصدار الأول، اعتُمد عند نقطة توقف M0 |
+| المشهد 0.2 والعقد 0.2 | 2026-12-10 | إزاحة `center` المعلنة، وسبب `adapter-perturbed`، وتوثيق `clip` و`TextLine.layout` و`TextRun.origin` و`ShapedGlyph.ink` ([ADR-0012](../adr/0012-format-0.2-before-the-check-loop.md)). إضافة خالصة: كل مستند 0.1 صالح بعد تغيير وسمه، ونُقلت مستندات المستودع كلها |
+| النتائج 0.2 | 2026-12-10 | `diagnostics`، وسببا الامتناع `not-applicable` و`unit-not-convertible` ([ADR-0013](../adr/0013-findings-0.2-diagnostics-and-abstain-reasons.md)) |
+
+**دلالات تُقرأ مع الأنواع** (موثّقة فيها وفي المخطط المولَّد): `Element.clip` في إطار العنصر؛ و`TextLine.layout` مستطيل السطر كما يبلّغه المحوّل (في HTML صندوق محتوى الخط، لا صندوق السطر في CSS)؛ و`TextRun.origin` الطرف الأيسر البصري للمجرى أيًّا كان اتجاهه؛ و`ShapedGlyph.ink` بوحدات الخط نسبةً إلى أصل الحرف قبل الإزاحات. ولا وحدة مربعة: المساحات تشخيص في واجهة Rust لا في النتائج.
 
 ## العيّنات
 
@@ -57,8 +91,42 @@ cargo run -p lutea-cli -- schema --out schemas
 |---|---|---|
 | `examples/research/{clean,drift,alternate}.scene.json` | صناديق التخطيط لعيّنات البحث الثلاث كما قاسها Chromium 159. والحبر والخط الفعلي «مجهولان» صراحة لأن مسبار البحث لم يحسبهما | `results/browser.json` في الحزمة الأساسية |
 | `examples/research/template.contract.json` | عقد القالب: شبكة أربعة أعمدة، وسلّم 1.25 على 16px، وثلاث قواعد | `fixtures/truth.json` |
-| `examples/research/drift.findings.json` | العيوب الثلاثة المحقونة. **توضيح للصيغة كُتب يدويًّا من الحقيقة الأرضية**، لا ناتج `check` | `fixtures/truth.json` |
+| `examples/research/drift.findings.json` | **ناتج `lutea check` الحقيقي** على مشهد الانحراف وعقد القالب: عشرون نتيجة، منها المخالفات الثلاث المحقونة (`grid.panels/panel-1` بفرق 4px، و`grid.masthead/title` بفرق 8px، و`type.sizes/label-2` بفرق 2px) بالعقد لا بالاستنتاج. واختبار `crates/lutea-core/tests/check_examples.rs` يعيد حسابه ويفشل إن اختلف | `lutea check examples/research/drift.scene.json examples/research/template.contract.json` |
 | `examples/mirror/save-{ltr,rtl}.scene.json` | زر عربي «حفظ» بتشكيل وحبر حقيقيين من D1، ومرآته RTL. واختبار يثبت تساوي المواضع المنطقية | `results/native.json` في D1 |
+| `examples/buttons/labels.contract.json` | عقد تسميات الأزرار: توسيط بالصندوق على المحور المضمّن، وبالحبر على محور الكتلة، وبخط الأساس بإزاحة معلنة (0.2). **مكتوب يدويًّا** عيّنةً للصيغة | صفحة أزرار D2 |
 | `examples/planned/bilingual.contract.json` | عقد بقيم مخطَّطة واشتقاقاتها من حدود الحروف الحقيقية. **محسوب يدويًّا**، والفعل `plan` يأتي في PP.2 | `glyph_bounds` في D1 |
 
-وتُعاد كلها بالأمر `python3 -I tools/research_samples.py`، وهو يحتاج الأرشيف البحثي المحلي.
+وتُعاد كلها بالأمر `python3 -I tools/research_samples.py`، وهو يحتاج الأرشيف البحثي المحلي، إلا `drift.findings.json` فيُعاد بالأمر `lutea check` المذكور في جدوله.
+
+## ميزانية الحجم والمغلّف المقطوع (P2.3)
+
+الأوامر `measure` و`check` و`verify` و`repair` تقبل `--max-bytes n|agent` (وأدوات MCP والدوال في Python تقبل `max_bytes`): حدًّا لحجم ما يُطبع أو يُرجَع، بالبايت. والصفر أو غياب الخيار يعني المستند كاملًا، وهو الافتراضي في سطر الأوامر وPython؛ و`agent` هو الافتراضي المعلن للوكلاء (32768 بايتًا، نحو ثمانية آلاف رمز) وهو الافتراضي في MCP. والملفات التي يكتبها المستدعي بنفسه (`--out` و`--report` و`--before-scene`…) كاملة دائمًا. والتنفيذ في `lutea-surface::budget`، ومنه تأخذ الأسطح الثلاثة الجواب نفسه.
+
+**القاعدة:** ما وسعه الحد يُعاد **بايتًا ببايت** كما كان. وما لم يسعه يُعاد مغلّفًا `lutea.truncated/0.1`، **ولا يُحذف شيء صامتًا**:
+
+| الحقل | المحتوى |
+|---|---|
+| `format` | `lutea.truncated/0.1` (أول المفاتيح) |
+| `budget.max_bytes`، `budget.full_bytes` | الحد المطلوب، وحجم المستند الكامل |
+| `budget.complete` | `false` دائمًا في المغلّف |
+| `budget.order` | ترتيب ما يبقى أولًا |
+| `budget.omitted[]` | لكل قائمة فقدت عناصر: `path` (مؤشر JSON) و`total` و`kept` و`omitted`، و`omitted_by_class` (عدد المحذوف من كل صنف إن كان للعناصر صنف) |
+| `budget.hint` | كيف يُطلب المستند كاملًا (`--max-bytes 0`، و`max_bytes: 0`) |
+| `budget.below_minimum` | `true` فقط إن لم يسع الحدَّ هيكلُ المستند نفسه: فلا يُبقى من القوائم شيء، ويُعلن أن الحد لم يتحقق |
+| `document` | المستند الأصلي وقد قُصّرت قوائمه المسمّاة أدناه، وما سواها كما هو: الوسم والخلاصة (`summary`) والحكم (`verdict`) والمراجع والمحرّك |
+
+**القوائم التي تُقصّر وترتيبها** (العنصر كامل أو محذوف، لا يُقتطع من داخله شيء، والباقي يحفظ ترتيب قائمته): النتائج `/findings` (المخالفات ثم الامتناعات ثم المطابقات) و`/diagnostics`؛ والتحقق `/objectives` و`/side_effects` ثم `/changes`؛ وتقرير الإصلاح الأمر نفسه تحت `/verification` ثم `/trials` و`/notes`؛ والمشهد `/elements` بترتيبه؛ وSARIF `/runs/0/results` (الإخفاقات ثم المفتوح ثم غير المنطبق ثم المطابقات). وصيغة بلا قوائم مسمّاة (العقد) لا تُقصّر. والناتج أطول بادئة من العناصر المرتّبة تسعها الميزانية، وهو حتمي: المدخل والحد نفسهما يعطيان البايتات نفسها. ومفاتيح `budget` و`document` مرتّبة أبجديًّا.
+
+## صيغتا الإصلاح الداخليتان (P2.2)
+
+ليستا من الصيغ الثلاث المعتمدة ولا مخطط مولَّد لهما بعد: صيغتان داخليتان لحلقة الإصلاح (ADR-0007)، والقراءة صارمة كالصيغ (الحقل المجهول يُرفض). النوعان في `lutea_core::repair` و`lutea_core::verify`.
+
+**طلب التعديل** (`lutea.repair-request/0.1`، النوع `RepairRequest`):
+
+| الحقل | المحتوى |
+|---|---|
+| `via` | `style` (الافتراضي: تصريح في سمة `style` للعنصر نفسه، يحلّ محلّ تصريح الخاصية نفسها ويبقى غيره حرفيًّا) أو `rule` (قاعدة بمحدد العنصر في `<style data-lutea-repair>` آخر الرأس، بـ`!important`) |
+| `edits[]` | `element` (معرّف العنصر في المشهد، ومرساته `css-selector` من المشهد قبل التعديل) و`property` (خاصية CSS) و`value` (القيمة حرفيًّا) |
+| `objectives[]` | `center` (`subject` و`container` و`axis` و`target` و`offset` اختياري و`tolerance`) أو `align-edge` (`subject` و`reference` و`edge` و`geometry` و`tolerance`). يُقاس كل هدف قبل التعديل وبعده بمحمولات `measure`. والهدف الذي لا يمسّ موضوعَه تعديلٌ صريح يُحسب له التعديل: إسقاط مباشر لانحرافه على إزاحة الموضوع (`position: relative` مع `top` لمحور الكتلة أو `left` للمضمّن)، ثم الحساسية بالرسم التجريبي إن لم يكفِ |
+
+**تقرير التحقق** (`lutea.verify/0.1`، النوع `Verification`): تسامح الحركة بوحدته وسببه، والأهداف قبل وبعد (`improved` أو `worsened` أو `unchanged` أو `unknown`)، وكل عنصر تغيّر بكل هندسة مسمّاة تحرّكت (`part`: `element` بهندسته، أو `line-layout` أو `line-baseline` بسطره) وإزاحة حوافه المنطقية ووحدتها، والآثار الجانبية (`sibling-moved` و`wrap-changed` و`new-clip` و`unverifiable` و`style-changed` و`appeared` و`disappeared`)، والحكم بأسبابه. وتقرير الإصلاح (`lutea.repair-report/0.1`) يضمّه مع التعديلات والمحاولات وما نفذ منها.

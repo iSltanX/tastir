@@ -1,0 +1,111 @@
+---
+name: lutea
+description: Measure what a page really draws and check it against a design contract, then repair what is off and prove the repair by measuring again. Use when building, auditing or fixing the visual geometry of HTML (alignment to a grid, centring a label in its button, spacing, sizes from a scale, overflow and clipping, font identity), above all for Arabic and other right-to-left text, where the CSS box lies about where the ink is. Tools are the `lutea` MCP server (measure, check, verify, repair, validate) or the `lutea` command line.
+---
+
+# Lutea: measure, check, repair, verify
+
+Lutea does not trust the box. It renders the page in a browser, reads what the browser drew (boxes,
+lines, baselines, the font file that drew each run), adds what only the font file knows (the ink of
+every glyph, analytically), and checks all of it against a **contract** the designer declared. It
+says **violation**, **pass** or **abstain**, with the numbers, and it never guesses.
+
+Use it when a page must match a system (a grid, a type scale, centred labels, an alignment between
+Arabic and Latin). Do not use it to judge taste: it checks the rules a contract states, nothing else.
+
+## The loop
+
+| Step | What | MCP tool | Command line |
+|---|---|---|---|
+| 1. Plan | Decide the contract: roles, rules, tolerances with their reasons. Write it as a `lutea.contract/0.2` document. | `validate` | `lutea validate contract.json` |
+| 2. Build | Write or edit the HTML. | | |
+| 3. Measure | Render and read the page into a **scene** (`lutea.scene/0.2`). Keep the whole scene in a file (`out`). | `measure` | `lutea measure page.html --out scene.json` |
+| 4. Check | Evaluate the contract on the scene. | `check` | `lutea check scene.json contract.json` |
+| 5. Repair | For the violations the contract settles, apply an edit to a copy of the page, measure the copy, compare. | `repair` | `lutea repair page.html ...` |
+| 6. Verify | Compare two scenes: what moved, what got better, what else changed. | `verify` | `lutea verify before.scene.json after.scene.json` |
+
+`repair` already measures, compares and decides (step 6 inside it). Call `verify` by hand to compare
+two scenes you measured yourself, for example before and after an edit you made without `repair`.
+
+**No repair without re-measurement.** An edit is not a repair until a new measurement says so. Never
+tell the user a page is fixed because you changed the CSS; tell them the verdict of the
+re-measurement, with the numbers.
+
+## Set up
+
+The MCP server runs on standard input and output:
+
+```json
+{"mcpServers": {"lutea": {"command": "lutea", "args": ["mcp"], "env": {"LUTEA_PROBE": "/path/to/lutea/probe/src/cli.ts"}}}}
+```
+
+`measure` and `repair` drive a browser: they need `node`, the probe's dependencies
+(`npm --prefix probe ci`) and Chromium. `validate`, `check` and `verify` need nothing but the binary.
+Relative paths are relative to the server's working directory; prefer absolute paths.
+
+## Reading a check
+
+`check` returns `lutea.findings/0.2`. Read, in this order:
+
+1. **`summary`**: `{violation, pass, abstain}`. This is the answer; the rest is the detail.
+2. **Each finding with `outcome.status`**:
+   - `violation`: `measured` against `expected` (the nearest allowed value), the signed `delta`, the
+     `tolerance`. `geometry` says which shape was compared (`layout` box, `ink`, `control`,
+     `visible`): never compare two different ones in your head. `elements[0]` is the subject.
+   - `pass`: it meets the contract within the tolerance. Do not touch it.
+   - `abstain`: **no verdict**, and that is a legitimate answer, not a failure. Read `reason`:
+     `geometry-unknown` or `font-file-unavailable` (Lutea could not compute what the rule needs:
+     measure again with `system_fonts`, or give the font file), `no-match` (the selector or id is
+     not in the scene), `insufficient-members` (one member cannot be aligned with itself),
+     `excepted-by-contract` and `not-adopted` (the contract set it aside on purpose),
+     `not-applicable` (the rule does not apply to this element), `unit-not-convertible` (a value in
+     `rem` or a ratio without its base). An abstention is never a pass: report it as unchecked.
+3. **`diagnostics`**: what the check says about the contract itself (a selector it could not
+   resolve, a rule with no members). Fix the contract, not the page.
+4. **`evidence`** in a finding: why the number is what it is (the grid lines, the peers, the font).
+
+Coordinates in a contract and in findings are **logical**: `inline-start` is the start of the
+reading direction of the containing block (the left edge in an LTR page, the right edge in RTL),
+`block-start` is the top. Do not translate them to left and right.
+
+For Arabic text, centre the **ink** (`target: ink`), not the box: the box of an Arabic label is
+centred while its ink sits several pixels off, and that is exactly what the contract should catch.
+
+## Repairing
+
+`repair` takes the page and either explicit edits (`edits`: element id, CSS property, value), or
+elements to centre (`centers`, with `axis`, `target`, `tolerance`), or a `request` document with
+objectives. It writes `<page>.repaired.html` next to the page and leaves the page alone.
+
+- Read `verdict.accepted` and `verdict.reasons`. A rejection names why: `sibling-moved` (the edit
+  moved something it should not), `wrap-changed` (text now breaks differently), `new-clip` (something
+  is now clipped), `objective-not-met` (the number is still outside the tolerance),
+  `objective-unknown` (it could not be measured after the edit), `no-effect` (nothing measurable
+  changed), `edit-not-applied` (the browser did not apply the declaration), and the rarer
+  `unverifiable`, `style-changed`, `appeared`, `disappeared`. **A rejected edit writes nothing**;
+  change the edit and try again, or tell the user what blocks it.
+- `side_effects` lists everything else that moved. Report them even when the edit is accepted.
+- Overwrite the user's page (`in_place: true`) only when they asked for that. It is done only after
+  an accepted edit, and it leaves `<page>.orig`.
+- After an accepted repair, `check` the repaired page's scene once more (`after_scene` keeps it): a
+  repair that fixed one rule must not have broken another.
+
+## Output budget
+
+Every result is cut to `max_bytes` (default 32768 over MCP). When it is cut, the result is a
+`lutea.truncated/0.1` envelope: `document` holds the same document with its long lists reduced
+(violations first, then abstentions, then passes; side effects before other changes), and
+`budget.omitted` says, for each list, how many items there were, how many are kept and how many of
+each class are left out. **Nothing is dropped silently**: if `budget.omitted` is not empty, you have
+not seen everything, and `summary` still counts everything. To see the rest, call again with a
+larger `max_bytes`, or `0` for the whole document. A file you ask for (`out`, `before_scene`,
+`report`) is always whole.
+
+## Rules of conduct
+
+- Check against the user's contract. If there is none, say so and propose one (declared values
+  with tolerances and reasons); do not invent tolerances to make a page pass.
+- Report the three states honestly: violations, passes and abstentions are three counts, and an
+  abstention is "not checked", not "fine".
+- Quote numbers with their unit and geometry (`ink`, 3.2 css-px), as the findings give them.
+- Never edit the document to silence a finding; fix the page or ask the user to change the contract.

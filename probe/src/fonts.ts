@@ -28,6 +28,10 @@ export type FontInfo = {
   weightClass: number | null;
   /** OS/2 fsSelection italic bit. */
   italic: boolean | null;
+  /** PostScript names of the named instances of a variable font (`fvar` postScriptNameID): the browser
+   *  reports a variable face drawn at a named instance by that name (`NotoSansArabic-Bold`), not by the
+   *  file's default name. Empty for a static font or one whose instances carry no PostScript name. */
+  instancePostscriptNames: string[];
   /** The font has an `fvar` table. */
   variable: boolean;
 };
@@ -145,8 +149,27 @@ function nameString(table: Buffer, id: number): string | null {
   return best ? best.value : null;
 }
 
+/** The PostScript names of the named instances in an `fvar` table (OpenType fvar: header 16 bytes,
+ *  axes from axesArrayOffset, then instanceCount records of instanceSize bytes: subfamilyNameID, flags,
+ *  axisCount 16.16 coordinates, and postScriptNameID when instanceSize is axisCount*4 + 6). */
+function instanceNames(fvar: Buffer, name: Buffer | null): string[] {
+  if (!name || fvar.length < 16) return [];
+  const axesOffset = fvar.readUInt16BE(4), axisCount = fvar.readUInt16BE(8), axisSize = fvar.readUInt16BE(10);
+  const instanceCount = fvar.readUInt16BE(12), instanceSize = fvar.readUInt16BE(14);
+  if (instanceSize < axisCount * 4 + 6) return [];
+  const out: string[] = [];
+  let o = axesOffset + axisCount * axisSize;
+  for (let i = 0; i < instanceCount && o + instanceSize <= fvar.length; i++, o += instanceSize) {
+    const id = fvar.readUInt16BE(o + 4 + axisCount * 4);
+    if (id === 0xffff) continue;
+    const ps = nameString(name, id);
+    if (ps) out.push(ps);
+  }
+  return out;
+}
+
 export function parseFontBytes(buf: Buffer, wantPostScript?: string): FontInfo {
-  const unknown: FontInfo = { format: 'unknown', postscriptName: null, family: null, fullName: null, unitsPerEm: null, collection: false, faceIndex: null, weightClass: null, italic: null, variable: false };
+  const unknown: FontInfo = { format: 'unknown', postscriptName: null, family: null, fullName: null, unitsPerEm: null, collection: false, faceIndex: null, weightClass: null, italic: null, variable: false, instancePostscriptNames: [] };
   let reader: (TableReader & { faceIndex: number | null }) | null;
   try { reader = readerFor(buf, wantPostScript); } catch { return unknown; }
   if (!reader) return unknown;
@@ -158,6 +181,7 @@ export function parseFontBytes(buf: Buffer, wantPostScript?: string): FontInfo {
     weightClass: os2 && os2.length >= 6 ? os2.readUInt16BE(4) : null,
     italic: os2 && os2.length >= 64 ? (os2.readUInt16BE(62) & 1) === 1 : null,
     variable: reader.get('fvar') !== null,
+    instancePostscriptNames: (() => { const f = reader.get('fvar'); try { return f ? instanceNames(f, name) : []; } catch { return []; } })(),
     format: reader.format,
     collection: reader.collection,
     postscriptName: name ? nameString(name, 6) : null,

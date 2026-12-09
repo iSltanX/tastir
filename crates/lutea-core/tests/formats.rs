@@ -33,9 +33,9 @@ fn examples() -> Vec<PathBuf> {
 
 fn schema_for(format: &str) -> Value {
     let name = match format {
-        "lutea.scene/0.1" => "lutea.scene.v0.1.schema.json",
-        "lutea.contract/0.1" => "lutea.contract.v0.1.schema.json",
-        "lutea.findings/0.1" => "lutea.findings.v0.1.schema.json",
+        "lutea.scene/0.2" => "lutea.scene.v0.2.schema.json",
+        "lutea.contract/0.2" => "lutea.contract.v0.2.schema.json",
+        "lutea.findings/0.2" => "lutea.findings.v0.2.schema.json",
         other => panic!("unknown format {other}"),
     };
     serde_json::from_str(&std::fs::read_to_string(repo().join("schemas").join(name)).unwrap())
@@ -224,6 +224,16 @@ fn schema_rejects_unknown_fields_and_wrong_enums() {
     });
     assert!(!schema_errors(&unknown_reason).is_empty());
 
+    // `adapter-perturbed` is a reason of the format; an invented one is not.
+    let perturbed = mutate("examples/research/clean.scene.json", |v| {
+        v["elements"][0]["geometry"]["ink"] = json!({"unknown": "adapter-perturbed"});
+    });
+    assert!(
+        schema_errors(&perturbed).is_empty(),
+        "{:?}",
+        schema_errors(&perturbed)
+    );
+
     let zero_is_not_unknown = mutate("examples/research/clean.scene.json", |v| {
         v["fonts"][0]["units_per_em"] = json!(null);
     });
@@ -267,6 +277,11 @@ fn semantic_validation_catches_what_a_schema_cannot() {
     });
     assert!(semantic_codes(&bad_summary).contains(&"summary-mismatch"));
 
+    let ratio_offset = mutate("examples/buttons/labels.contract.json", |v| {
+        v["rules"][2]["kind"]["offset"] = json!({"value": 0.5, "unit": "ratio"});
+    });
+    assert!(semantic_codes(&ratio_offset).contains(&"offset-ill-formed"));
+
     let bad_grid = mutate("examples/planned/bilingual.contract.json", |v| {
         v["system"]["grids"][0]["column_width"] = json!(72);
     });
@@ -283,9 +298,12 @@ fn drift_findings_name_the_three_injected_defects() {
         Document::Findings(f) => f,
         _ => panic!(),
     };
+    // The sample is the output of `check` (P2.1): every member has a finding; the violations are
+    // the three injected defects.
     let named: Vec<(&str, &str)> = f
         .findings
         .iter()
+        .filter(|x| x.outcome.status() == "violation")
         .map(|x| (x.rule.as_str(), x.elements[0].as_str()))
         .collect();
     assert_eq!(

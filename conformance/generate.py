@@ -915,10 +915,11 @@ def findings(contract, overrides):
     return sorted(rows, key=lambda f: (f["rule"], f["element"]))
 
 
-def check_pair(w, name, scripts, source, scene_ref, contract_ref, scene, contract, expected, annotations):
+def check_pair(w, name, scripts, source, scene_ref, contract_ref, scene, contract, expected, annotations,
+               mirror=mirror_scene):
     """Write the LTR case and its RTL mirror (same contract, mirrored scene, identical expected)."""
     mirror_ref = scene_ref.replace(".scene.json", ".rtl.scene.json")
-    w.json(mirror_ref.removeprefix("conformance/"), mirror_scene(scene))
+    w.json(mirror_ref.removeprefix("conformance/"), mirror(scene))
     ltr_id, rtl_id = f"ck-{name}-ltr", f"ck-{name}-rtl"
     for case_id, direction, ref in ((ltr_id, "ltr", scene_ref), (rtl_id, "rtl", mirror_ref)):
         ann = dict(annotations)
@@ -969,7 +970,7 @@ def gen_check(w):
     width, height = browser["viewport"]
     grid = contract["system"]["grids"][0]
     challenge_contract = {
-        "format": "lutea.contract/0.1",
+        "format": "lutea.contract/0.2",
         "id": "challenge-template",
         "description": "The research template reduced to what the challenge scenes measure: the four panels and "
         "the grid rule. The challenge scenes carry layout boxes only, no text.",
@@ -1009,7 +1010,7 @@ def gen_check(w):
         by_id = {b["id"]: b for b in boxes}
         assert by_id["panel-1"]["x"] == 208 + ch["delta"] and [by_id[f"panel-{k}"]["x"] for k in (0, 2, 3)] == [48, 368, 528]
         scene = {
-            "format": "lutea.scene/0.1",
+            "format": "lutea.scene/0.2",
             "source": {"media": "html",
                        "uri": f"research/archive/visual-geometry/fixtures/{c['source']}.html "
                               f"(panel-1 left += {ch['delta']}px in the browser, case {c['case']})"},
@@ -1046,6 +1047,549 @@ def gen_check(w):
     print(f"check: {n} cases ({n // 2} LTR + {n // 2} RTL mirrors)")
 
 
+# ---------------------------------------------------------------- check: the six rules (P2.1)
+#
+# Constructed pages, one family per rule, each in an Arabic and a Latin version, each with its RTL
+# mirror. The expected status of every finding follows from the construction and the contract's
+# semantics (written next to each family), never from an implementation. The `center` family is
+# measured, not constructed: the D2 buttons, whose label ink is read on the Chromium raster.
+
+TOL_RULE = GRID_TOLERANCE  # 0.5 css-px, the same declared tolerance as the template
+
+
+def R(x0, y0, x1, y1):
+    return {"x0": x0, "y0": y0, "x1": x1, "y1": y1}
+
+
+def crange(a, b):
+    return {"start": a, "end": b, "unit": "codepoint"}
+
+
+UNKNOWN_FACE = {
+    "id": "f", "requested": "system-ui", "family": {"unknown": "not-computed"}, "file": {"kind": "unresolved"},
+    "sha256": {"unknown": "font-file-unavailable"}, "units_per_em": {"unknown": "font-file-unavailable"},
+}
+
+
+def text_block(content, runs, lines=()):
+    """`runs`: (start, end, script, direction, font, size); `lines`: (start, end, rect, baseline)."""
+    return {
+        "content": content,
+        "lines": [{"range": crange(a, b), "layout": r, "baseline": bl} for a, b, r, bl in lines],
+        "runs": [{"range": crange(a, b), "script": sc, "direction": d, "bidi_level": 1 if d == "rtl" else 0,
+                  "font": f, "font_size": size, "origin": {"unknown": "not-computed"}}
+                 for a, b, sc, d, f, size in runs],
+    }
+
+
+def element(eid, kind, rect, order, *, anchor=None, parent=None, tag="div", direction="ltr", ink=None,
+            text=None, computed=None, clip=None):
+    e = {"id": eid, "kind": kind, "anchor": {"kind": "css-selector", "selector": anchor or f"#{eid}"},
+         "frame": "page"}
+    if parent:
+        e["parent"] = parent
+    e.update({"paint_order": order, "tag": tag, "direction": direction})
+    if clip:
+        e["clip"] = clip
+    if isinstance(ink, dict) and "x0" in ink:
+        ink = {"rect": ink, "source": "core-analytic"}
+    e["geometry"] = {"layout": {"rect": rect, "source": "adapter"}, "ink": ink or {"unknown": "not-computed"}}
+    if computed:
+        e["computed"] = computed
+    if text:
+        e["text"] = text
+    return e
+
+
+def page(name, width, height, elements, fonts=(UNKNOWN_FACE,), adapter=None):
+    return {
+        "format": "lutea.scene/0.2",
+        "source": {"media": "html", "uri": f"conformance/generate.py: constructed page `{name}`"},
+        "adapter": adapter or {"name": "conformance/generate.py (geometry constructed, not measured)", "version": "P2.1"},
+        "root_frame": "page",
+        "frames": [{"id": "page", "unit": "css-px", "y_axis": "down", "direction": "ltr", "transform": [1, 0, 0, 1, 0, 0],
+                    "device_pixel_ratio": 1, "extent": R(0, 0, width, height)}],
+        "fonts": list(fonts),
+        "elements": elements,
+    }
+
+
+def mirror_page(scene):
+    """The RTL mirror of a constructed page: rectangles reflected, and the direction of every box
+    (a container that inherits the page's direction) flipped with the page. Text elements keep their
+    own direction: an Arabic line is RTL in either page, a Latin one LTR."""
+    doc = mirror_scene(scene)
+    for el in doc["elements"]:
+        if el["kind"] in ("box", "group"):
+            el["direction"] = "rtl" if el["direction"] == "ltr" else "ltr"
+    return doc
+
+
+def contract_doc(cid, description, roles, rules, **extra):
+    doc = {"format": "lutea.contract/0.2", "id": cid, "description": description, "profile": {"id": "ui", "version": "0"}}
+    doc.update({k: v for k, v in extra.items() if k in ("tokens", "system")})
+    doc["roles"] = roles
+    doc["rules"] = rules
+    if "exceptions" in extra:
+        doc["exceptions"] = extra["exceptions"]
+    return doc
+
+
+def rows(expected):
+    return [{"rule": r, "element": e, "status": s} for (r, e), s in sorted(expected.items())]
+
+
+def emit(w, name, scripts, source, scene, contract, expected, annotations, mirror=mirror_page, contract_name=None):
+    cname = contract_name or name
+    contract_ref = f"conformance/documents/{cname}.contract.json"
+    w.json(f"documents/{cname}.contract.json", contract)
+    scene_ref = f"conformance/documents/{name}.scene.json"
+    w.json(f"documents/{name}.scene.json", scene)
+    check_pair(w, name, scripts, source, scene_ref, contract_ref, scene, contract, rows(expected), annotations,
+               mirror=mirror)
+
+
+def status(delta, tol=TOL_RULE["value"]):
+    return "violation" if abs(delta) > tol else "pass"
+
+
+WORDS = {
+    "ar": {"title": "هندسة الصفحة", "lead": "قياس الحواف والمسافات على الصفحة", "footer": "صفحة ٧",
+           "cards": ["الحواف", "المسافة", "الإيقاع", "القياس"], "dir": "rtl", "script": "Arab"},
+    "la": {"title": "Geometry of a page", "lead": "Measuring edges and intervals", "footer": "Page 7",
+           "cards": ["Edges", "Pitch", "Rhythm", "Measure"], "dir": "ltr", "script": "Latn"},
+}
+
+
+def line_el(eid, kind_tag, x0, y0, width, height, lang, content, order, size=16, **kw):
+    wd = WORDS[lang]
+    n = len(content)
+    return element(eid, "text", R(x0, y0, x0 + width, y0 + height), order, tag=kind_tag, direction=wd["dir"],
+                   text=text_block(content, [(0, n, wd["script"], wd["dir"], "f", size)]), **kw)
+
+
+# ---- align-edge on an asymmetric grid --------------------------------------------------------------
+#
+# A 960 px page with six 120 px columns, 24 px gutters and margins of 96 px at inline-start and 24 px at
+# inline-end: column-start lines at 96, 240, 384, 528, 672, 816; column-end lines at 216, 360, 504, 648,
+# 792, 936. The grid is NOT symmetric, so in the RTL mirror a card's left edge is not on any line: an
+# implementation that measures from the left whatever the direction fails every mirror (M0 hand-off §6.3).
+# The cards are children of `#cards` (a full-width box, the grid container) and are selected by the CSS
+# selector `#cards > div` against their anchors; the heads are top-level (the root extent is their grid
+# container). Expected: each shifted element violates exactly when |shift| > 0.5 px; for the shared edge
+# of the heads, the reference is the coordinate the unshifted majority shares, so the same rule holds.
+
+ASYM_GRID = {"id": "wide", "unit": "css-px", "container_inline_size": 960, "columns": 6, "column_width": 120,
+             "gutter": 24, "margin_inline_start": 96, "margin_inline_end": 24}
+CARD_X = [(96, 264), (384, 120), (528, 264), (816, 120)]  # (x0, width): on lines 0, 2, 3, 5
+ASYM_VARIANTS = {  # name: shifts in px (positive toward the right in the LTR page)
+    "clean": {},
+    "shift": {"card-2": 3, "title": -6},
+    "subpixel": {"card-1": 0.25, "lead": 0.4},
+    "exception": {"card-2": 3, "title": -6},
+}
+
+
+def gen_check_align(w):
+    rule = lambda rid, role, edge, target: {  # noqa: E731
+        "id": rid, "applies_to": [role],
+        "kind": {"type": "align-edge", "edge": edge, "geometry": "layout", "target": target},
+        "tolerance": TOL_RULE,
+    }
+    grid = lambda lines: {"kind": "grid", "grid": "wide", "lines": lines}  # noqa: E731
+    base = contract_doc(
+        "asym-template",
+        "An asymmetric six-column grid (margins 96 and 24 px). Cards are selected by CSS against the scene's anchors.",
+        [{"id": "heads", "select": {"elements": ["title", "lead", "footer"]}},
+         {"id": "cards", "select": {"css": ["#cards > div"]}}],
+        [rule("grid.cards", "cards", "inline-start", grid("column-start")),
+         rule("grid.cards.end", "cards", "inline-end", grid("column-end")),
+         rule("grid.heads", "heads", "inline-start", grid("column-start")),
+         rule("shared.heads", "heads", "inline-start", {"kind": "shared"})],
+        system={"grids": [ASYM_GRID]},
+    )
+    excepted = json.loads(json.dumps(base))
+    excepted["id"] = "asym-template-with-exceptions"
+    excepted["exceptions"] = [
+        {"rule": "grid.cards", "select": {"css": ["#cards > div:nth-of-type(3)"]},
+         "reason": "the third card is offset on purpose to break the row (declared by the designer)"},
+        {"rule": "shared.heads", "select": {"elements": ["title"]}, "reason": "the title hangs into the margin on purpose"},
+    ]
+    n = 0
+    for lang in ("ar", "la"):
+        wd = WORDS[lang]
+        for variant, dx in ASYM_VARIANTS.items():
+            d = lambda k: dx.get(k, 0)  # noqa: E731
+            els = [
+                line_el("title", "h1", 96 + d("title"), 40, 300 if lang == "ar" else 360, 48, lang, wd["title"], 0, size=39),
+                line_el("lead", "p", 96 + d("lead"), 100, 420, 24, lang, wd["lead"], 1, size=20),
+                element("cards", "box", R(0, 160, 960, 420), 2),
+            ]
+            for k, (x0, width) in enumerate(CARD_X):
+                cid = f"card-{k}"
+                els.append(element(cid, "box", R(x0 + d(cid), 184, x0 + d(cid) + width, 396), 3 + k, parent="cards",
+                                   anchor=f"#cards > div:nth-of-type({k + 1})"))
+            els.append(line_el("footer", "p", 96, 440, 120, 20, lang, wd["footer"], 7))
+            scene = page(f"asym-{lang}-{variant}", 960, 500, els)
+            contract = excepted if variant == "exception" else base
+            exp = {}
+            for k in range(4):
+                cid = f"card-{k}"
+                exp[("grid.cards", cid)] = status(d(cid))
+                exp[("grid.cards.end", cid)] = status(d(cid))
+            for h in ("title", "lead", "footer"):
+                exp[("grid.heads", h)] = status(d(h))
+                exp[("shared.heads", h)] = status(d(h))
+            if variant == "exception":
+                exp[("grid.cards", "card-2")] = "abstain"
+                exp[("shared.heads", "title")] = "abstain"
+            emit(w, f"asym-{lang}-{variant}", [wd["script"]],
+                 "conformance/generate.py#gen_check_align (constructed asymmetric grid)", scene, contract, exp,
+                 {"rule_family": "align-edge", "lang": lang, "variant": variant, "shifts_px": dx},
+                 contract_name="asym-template-with-exceptions" if variant == "exception" else "asym-template")
+            n += 2
+    return n
+
+
+# ---- size-in-tokens ---------------------------------------------------------------------------------
+#
+# Allowed font sizes: the scale 16·1.25^k (k = -1..3) rounded to whole px = 13, 16, 20, 25, 31; and, for
+# `type.small`, the tokens 16 px (declared) and 13 px (PROPOSED, so never a verdict on its own).
+# Allowed line heights: the token 24 px, and the number token 1.5 (a ratio of the element's font size).
+# Construction and expectation:
+#   h1 31 px, h2 25, body 16, caption 13, p3 20 (computed, no run): on the scale -> pass
+#   p2 18 px: halfway between 16 and 20, on neither -> violation; mixed: runs of 16 and 17 px -> 17 violates
+#   rule-box: a box without text and without a computed font size -> abstain (nothing to measure)
+#   type.small: body pass; caption meets only the proposed 13 -> abstain; p2 meets nothing -> violation
+#   leading: body 24 px pass; p2 30 px (allowed 24 and 1.5·18 = 27) violation; p3 "normal" with two
+#   baselines 30 px apart and 20 px text (1.5·20 = 30) pass; p4 "normal" on one line -> abstain
+
+def gen_check_size(w):
+    tokens = {
+        "font.size.body": {"$type": "dimension", "$value": {"value": 16, "unit": "px"}},
+        "font.size.caption": {"$type": "dimension", "$value": {"value": 13, "unit": "px"},
+                              "$extensions": {"org.lutea": {"provenance": {"origin": "proposed"}}}},
+        "line.height.body": {"$type": "dimension", "$value": {"value": 24, "unit": "px"}},
+        "line.ratio": {"$type": "number", "$value": 1.5},
+    }
+    scale = {"id": "type", "unit": "css-px",
+             "definition": {"method": "modular", "base": 16, "ratio": 1.25, "min_step": -1, "max_step": 3},
+             "rounding": {"step": 1, "mode": "nearest"}}
+    tol_size = {"value": 0.01, "unit": "css-px", "reason": "computed font sizes are reported to 1/64 px; this only absorbs float noise"}
+    contract = contract_doc(
+        "type-sizes", "Font sizes on a rounded modular scale, a proposed caption size, and line heights.",
+        [{"id": "text", "select": {"elements": ["h1", "h2", "body", "p2", "caption", "mixed", "rule-box", "p3", "p4"]}},
+         {"id": "small", "select": {"elements": ["body", "caption", "p2"]}},
+         {"id": "leading", "select": {"elements": ["body", "p2", "p3", "p4"]}}],
+        [{"id": "type.sizes", "applies_to": ["text"],
+          "kind": {"type": "size-in-tokens", "property": "font-size", "allowed": {"scales": ["type"]}}, "tolerance": tol_size},
+         {"id": "type.small", "applies_to": ["small"],
+          "kind": {"type": "size-in-tokens", "property": "font-size",
+                   "allowed": {"tokens": ["font.size.body", "font.size.caption"]}}, "tolerance": tol_size},
+         {"id": "type.leading", "applies_to": ["leading"],
+          "kind": {"type": "size-in-tokens", "property": "line-height",
+                   "allowed": {"tokens": ["line.height.body", "line.ratio"]}}, "tolerance": TOL_RULE}],
+        tokens=tokens, system={"scales": [scale]},
+    )
+    n = 0
+    for lang in ("ar", "la"):
+        wd = WORDS[lang]
+        sc, dr = wd["script"], wd["dir"]
+        word = wd["cards"][0]
+        def t(eid, tag, y, size, order, lh="24px", runs=None, content=None, lines=(), computed_size=True):
+            content = content or wd["lead"]
+            runs = [(0, len(content), sc, dr, "f", size)] if runs is None else runs
+            comp = {"line-height": lh}
+            if computed_size:
+                comp["font-size"] = f"{size}px"
+            return element(eid, "text", R(48, y, 480, y + 40), order, tag=tag, direction=dr,
+                           text=text_block(content, runs, lines), computed=comp)
+        mixed_text = f"{word} 2026"
+        els = [
+            t("h1", "h1", 20, 31, 0, lh="38px"),
+            t("h2", "h2", 70, 25, 1, lh="32px"),
+            t("body", "p", 120, 16, 2),
+            t("p2", "p", 170, 18, 3, lh="30px"),
+            t("caption", "p", 220, 13, 4, lh="20px"),
+            t("mixed", "p", 270, 16, 5, content=mixed_text,
+              runs=[(0, len(word) + 1, sc, dr, "f", 16), (len(word) + 1, len(mixed_text), "Latn", "ltr", "f", 17)]),
+            element("rule-box", "box", R(48, 320, 480, 322), 6),
+            t("p3", "p", 340, 20, 7, lh="normal", runs=[], lines=[(0, 4, R(48, 340, 480, 370), 360), (4, 8, R(48, 370, 480, 400), 390)]),
+            t("p4", "p", 420, 16, 8, lh="normal", lines=[(0, 4, R(48, 420, 480, 444), 438)]),
+        ]
+        scene = page(f"size-{lang}", 720, 480, els)
+        exp = {("type.sizes", e): "pass" for e in ("h1", "h2", "body", "caption", "p3", "p4")}
+        exp.update({("type.sizes", "p2"): "violation", ("type.sizes", "mixed"): "violation", ("type.sizes", "rule-box"): "abstain",
+                    ("type.small", "body"): "pass", ("type.small", "caption"): "abstain", ("type.small", "p2"): "violation",
+                    ("type.leading", "body"): "pass", ("type.leading", "p2"): "violation",
+                    ("type.leading", "p3"): "pass", ("type.leading", "p4"): "abstain"})
+        emit(w, f"size-{lang}", [sc] if lang == "ar" else ["Latn"], "conformance/generate.py#gen_check_size (constructed)",
+             scene, contract, exp, {"rule_family": "size-in-tokens", "lang": lang}, contract_name="type-sizes")
+        n += 2
+    return n
+
+
+# ---- spacing ----------------------------------------------------------------------------------------
+#
+# Allowed gaps: the spacing scale 8 px × {1, 2, 3, 4, 6} and the token 40 px. A stack of paragraphs
+# (block axis), listed in the role OUT of order (the rule orders them along the axis), with gaps 16, 24,
+# 13, 32.3, 40, 20: the 13 and the 20 (halfway between 16 and 24) violate, 32.3 is within 0.5 of 32.
+# A row of chips (inline axis) inside `#chips`, selected by CSS, with gaps 8, 8, 11: the 11 violates.
+# One finding per consecutive pair, keyed by the later member; the first member has none; an id the scene
+# lacks abstains. The `exception` variant excepts p3 and the third chip: both pairs touching each abstain.
+
+STACK = [("p0", 40, 80), ("p1", 96, 140), ("p2", 164, 200), ("p3", 213, 250), ("p4", 282.3, 320), ("p5", 360, 400),
+         ("p6", 420, 450)]
+CHIPS = [(48, 120), (128, 200), (208, 300), (311, 380)]
+
+
+def gen_check_spacing(w):
+    space = {"id": "space", "unit": "css-px", "base": 8, "multiples": [1, 2, 3, 4, 6]}
+    roles = [{"id": "stack", "select": {"elements": ["p3", "p0", "p5", "p1", "p6", "p2", "p4", "p-missing"]}},
+             {"id": "chips", "select": {"css": ["#chips > span"]}}]
+    rules = [{"id": "stack.gaps", "applies_to": ["stack"],
+              "kind": {"type": "spacing", "axis": "block", "geometry": "layout",
+                       "allowed": {"tokens": ["space.section"], "scales": ["space"]}}, "tolerance": TOL_RULE},
+             {"id": "chips.gaps", "applies_to": ["chips"],
+              "kind": {"type": "spacing", "axis": "inline", "geometry": "layout", "allowed": {"scales": ["space"]}},
+              "tolerance": TOL_RULE}]
+    tokens = {"space.section": {"$type": "dimension", "$value": {"value": 40, "unit": "px"}}}
+    base = contract_doc("spacing", "Declared gaps: a spacing scale of 8 px and a 40 px section token.", roles, rules,
+                        tokens=tokens, system={"spacing": [space]})
+    excepted = json.loads(json.dumps(base))
+    excepted["id"] = "spacing-with-exceptions"
+    excepted["exceptions"] = [
+        {"rule": "stack.gaps", "select": {"elements": ["p3"]}, "reason": "a pull quote, set apart on purpose"},
+        {"rule": "chips.gaps", "select": {"css": ["#chips > span:nth-of-type(3)"]}, "reason": "the active chip is spaced out on purpose"},
+    ]
+    n = 0
+    for lang in ("ar", "la"):
+        wd = WORDS[lang]
+        for variant in ("base", "exception"):
+            els = [line_el(pid, "p", 48, y0, 400, y1 - y0, lang, wd["lead"], i) for i, (pid, y0, y1) in enumerate(STACK)]
+            els.append(element("chips", "box", R(48, 500, 672, 540), 10))
+            for k, (x0, x1) in enumerate(CHIPS):
+                word = wd["cards"][k]
+                els.append(element(f"chip-{k}", "text", R(x0, 508, x1, 532), 11 + k, parent="chips", tag="span",
+                                   anchor=f"#chips > span:nth-of-type({k + 1})", direction=wd["dir"],
+                                   text=text_block(word, [(0, len(word), wd["script"], wd["dir"], "f", 14)])))
+            scene = page(f"spacing-{lang}-{variant}", 720, 560, els)
+            exp = {("stack.gaps", "p1"): "pass", ("stack.gaps", "p2"): "pass", ("stack.gaps", "p3"): "violation",
+                   ("stack.gaps", "p4"): "pass", ("stack.gaps", "p5"): "pass", ("stack.gaps", "p6"): "violation",
+                   ("stack.gaps", "p-missing"): "abstain",
+                   ("chips.gaps", "chip-1"): "pass", ("chips.gaps", "chip-2"): "pass", ("chips.gaps", "chip-3"): "violation"}
+            if variant == "exception":
+                exp.update({("stack.gaps", "p3"): "abstain", ("stack.gaps", "p4"): "abstain",
+                            ("chips.gaps", "chip-2"): "abstain", ("chips.gaps", "chip-3"): "abstain"})
+            emit(w, f"spacing-{lang}-{variant}", [wd["script"]], "conformance/generate.py#gen_check_spacing (constructed)",
+                 scene, excepted if variant == "exception" else base, exp,
+                 {"rule_family": "spacing", "lang": lang, "variant": variant},
+                 contract_name="spacing-with-exceptions" if variant == "exception" else "spacing")
+            n += 2
+    return n
+
+
+# ---- center: the D2 buttons (measured) ---------------------------------------------------------------
+#
+# Each case is one D2 group (font × size, 16 buttons) from the Chromium probe: button boxes and label runs
+# as the browser laid them out, and the label INK READ ON THE RASTER (page@4x.png, threshold 128). The
+# contract centres the label by its ink on the block axis (tolerance 1 px) and by its box on the inline
+# axis (0.5 px), and names the three fonts. Expected: from those measurements, |ink centre − button
+# centre| > 1 violates, |box centre − button centre| > 0.5 violates; every face is the loaded web font.
+
+TOL_INK_CENTRE = {"value": 1.0, "unit": "css-px",
+                  "reason": "one CSS pixel: twice D2's p95 edge error (0.55 px) between analytic and rastered ink"}
+D2_FAMILIES = {"plex_ar": "IBM Plex Sans Arabic", "noto_ar": "Noto Sans Arabic", "plex_la": "IBM Plex Sans"}
+
+
+def gen_check_center(w):
+    probe = json.loads((D2 / "results/probe.json").read_text(encoding="utf-8"))
+    dpr = probe["dpr"]
+    img = np.asarray(Image.open(D2 / "results/page@4x.png").convert("L"))
+    width, height = probe["page_css_px"]
+    contract = contract_doc(
+        "d2-buttons", "Button labels of the D2 page: centred by their ink on the block axis, by their box on the "
+        "inline axis, in one of the page's fonts. Tolerances are declared; no default target for Arabic (ADR-0005).",
+        [{"id": "label", "select": {"css": ["html > body > button > span"]}}],
+        [{"id": "label.block.ink", "applies_to": ["label"], "kind": {"type": "center", "axis": "block", "target": "ink"},
+          "tolerance": TOL_INK_CENTRE},
+         {"id": "label.inline.box", "applies_to": ["label"], "kind": {"type": "center", "axis": "inline", "target": "box"},
+          "tolerance": TOL_RULE},
+         {"id": "label.font", "applies_to": ["label"],
+          "kind": {"type": "font-identity", "families": sorted(D2_FAMILIES.values())}}],
+    )
+    groups = {}
+    for btn in probe["buttons"]:
+        groups.setdefault(btn["id"].rsplit("-", 1)[0], []).append(btn)
+    n = 0
+    for group, btns in sorted(groups.items()):
+        key, size = group.split("-")
+        face = {"id": key, "requested": D2_FAMILIES[key], "family": D2_FAMILIES[key], "weight": 400,
+                "file": {"kind": "web", "uri": font_ref(key)},
+                "sha256": hashlib.sha256(font_source(key).read_bytes()).hexdigest(),
+                "units_per_em": load_font(str(font_source(key))).units_per_em}
+        els, exp = [], {}
+        for k, btn in enumerate(btns):
+            bid, lid = f"b-{btn['id']}", f"l-{btn['id']}"
+            box, run = R(*btn["box"]), R(*btn["run"])
+            ink = R(*measured_ink(img, btn["box"], dpr))
+            text = btn["text"]
+            script = scripts_of(text)[0]
+            d = "rtl" if script == "Arab" else "ltr"
+            els.append(element(bid, "box", box, 2 * k, tag="button", anchor=f"html > body > button:nth-of-type({k + 1})"))
+            els.append(element(lid, "text", run, 2 * k + 1, parent=bid, tag="span", direction=d,
+                               anchor=f"html > body > button:nth-of-type({k + 1}) > span",
+                               ink={"rect": ink, "source": "raster"},
+                               text=text_block(text, [(0, len(text), script, d, key, int(size))],
+                                               [(0, len(text), run, btn["baseline"])])))
+            ink_off = (ink["y0"] + ink["y1"]) / 2 - (box["y0"] + box["y1"]) / 2
+            box_off = (run["x0"] + run["x1"]) / 2 - (box["x0"] + box["x1"]) / 2
+            exp[("label.block.ink", lid)] = "violation" if abs(ink_off) > TOL_INK_CENTRE["value"] else "pass"
+            exp[("label.inline.box", lid)] = status(box_off)
+            exp[("label.font", lid)] = "pass"
+        adapter = {"name": "D2 probe (research/decisive/d2-arabic-ink-in-browser/probe.cjs); label ink read on page@4x.png; "
+                   "anchors constructed by conformance/generate.py",
+                   "version": "research archive 2026-12-09", "engine": f"Chromium {probe['chromium']}"}
+        scene = page(f"d2-{group}", width, height, els, fonts=(face,), adapter=adapter)
+        scene["source"]["uri"] = "research/decisive/d2-arabic-ink-in-browser/results/page.html"
+        scene["frames"][0]["device_pixel_ratio"] = dpr
+        lang = "ar" if key.endswith("_ar") else "la"
+        emit(w, f"center-d2-{group}", ["Arab"] if lang == "ar" else ["Latn"],
+             f"research/decisive/d2-arabic-ink-in-browser/results/probe.json#{group} + page@4x.png",
+             scene, contract, exp,
+             {"rule_family": "center", "lang": lang, "violations": sum(v == "violation" for v in exp.values())},
+             contract_name="d2-buttons")
+        n += 2
+    return n
+
+
+# ---- no-overflow and centring by baseline ------------------------------------------------------------
+#
+# Four 120×44 buttons (centre line y = 102) with a label each, and a label id the scene lacks:
+#   l0: inside, ink inside, baseline at the centre + 5 (the declared offset), centred inline -> all pass
+#   l1: ink 2.5 px above the button (marks or an accent) -> ink overflow violates; baseline + 5.25 passes
+#   l2: box 3 px past the inline-end of the button, clipped by it; off-centre by 1.5 px; baseline + 7.5;
+#       its ink is unknown (font file unavailable) -> layout overflow, baseline and inline violate, ink abstains
+#   l3: two lines -> no single baseline, abstains; everything else passes
+
+def gen_check_buttons(w):
+    labels = ["l0", "l1", "l2", "l3", "l9"]
+    contract = contract_doc(
+        "button-labels", "Labels stay inside their buttons, unclipped; their baseline sits 5 px below the centre line.",
+        [{"id": "label", "select": {"elements": labels}}],
+        [{"id": "label.ink.inside", "applies_to": ["label"], "kind": {"type": "no-overflow", "geometry": "ink"}, "tolerance": TOL_RULE},
+         {"id": "label.box.inside", "applies_to": ["label"], "kind": {"type": "no-overflow", "geometry": "layout"}, "tolerance": TOL_RULE},
+         {"id": "label.baseline", "applies_to": ["label"],
+          "kind": {"type": "center", "axis": "block", "target": "baseline", "offset": {"value": 5, "unit": "css-px"}},
+          "tolerance": TOL_RULE},
+         {"id": "label.inline", "applies_to": ["label"], "kind": {"type": "center", "axis": "inline", "target": "box"},
+          "tolerance": TOL_RULE}],
+    )
+    n = 0
+    for lang in ("ar", "la"):
+        wd = WORDS[lang]
+        sc, dr = wd["script"], wd["dir"]
+        def label(k, rect, ink, lines, clip=None):
+            word = wd["cards"][k]
+            return element(f"l{k}", "text", rect, 2 * k + 1, parent=f"b{k}", tag="span", direction=dr,
+                           anchor=f"#b{k} > span", ink=ink, clip=clip,
+                           text=text_block(word, [(0, len(word), sc, dr, "f", 16)], lines))
+        bx = [24 + k * 136 for k in range(4)]
+        els = []
+        for k in range(4):
+            els.append(element(f"b{k}", "box", R(bx[k], 80, bx[k] + 120, 124), 2 * k, tag="button"))
+            if k == 0:
+                els.append(label(0, R(64, 92, 104, 112), R(66, 95, 102, 111), [(0, 3, R(64, 92, 104, 112), 107)]))
+            elif k == 1:
+                els.append(label(1, R(200, 92, 240, 112), R(202, 77.5, 238, 111), [(0, 3, R(200, 92, 240, 112), 107.25)]))
+            elif k == 2:
+                els.append(label(2, R(296, 92, 419, 112), {"unknown": "font-file-unavailable"},
+                                 [(0, 3, R(296, 92, 419, 112), 109.5)], clip=R(296, 80, 416, 124)))
+            else:
+                els.append(label(3, R(462, 84, 522, 120), R(464, 86, 520, 118),
+                                 [(0, 2, R(462, 84, 522, 102), 98), (2, 4, R(462, 102, 522, 120), 116)]))
+        scene = page(f"buttons-{lang}", 576, 200, els)
+        exp = {}
+        for rule, per in (("label.ink.inside", ["pass", "violation", "abstain", "pass"]),
+                          ("label.box.inside", ["pass", "pass", "violation", "pass"]),
+                          ("label.baseline", ["pass", "pass", "violation", "abstain"]),
+                          ("label.inline", ["pass", "pass", "violation", "pass"])):
+            for k, s_ in enumerate(per):
+                exp[(rule, f"l{k}")] = s_
+            exp[(rule, "l9")] = "abstain"
+        emit(w, f"buttons-{lang}", [sc], "conformance/generate.py#gen_check_buttons (constructed)", scene, contract, exp,
+             {"rule_family": "no-overflow + center(baseline)", "lang": lang}, contract_name="button-labels")
+        n += 2
+    return n
+
+
+# ---- font-identity ----------------------------------------------------------------------------------
+#
+# Faces with the real fingerprints of the suite's font files, a system fallback whose file is unknown, and
+# a face the adapter could not identify. `font.family` allows "IBM Plex Sans Arabic" and "'IBM Plex Sans'"
+# (quotes and case do not matter); `font.file` allows the two Plex fingerprints only.
+#   t0 Plex only -> pass, pass;  t1 Plex + a fallback family -> family violation, file abstain (unknown
+#   fingerprint); t2 a Noto face -> violation, violation; t3 an unidentified face -> abstain, abstain;
+#   t4 a box without text -> abstain, abstain
+
+def gen_check_fonts(w):
+    sha = {k: hashlib.sha256(font_source(k).read_bytes()).hexdigest() for k in ("plex_ar", "plex_la", "noto_ar", "noto_sans")}
+    contract = contract_doc(
+        "fonts", "Text set in IBM Plex, by family and by file.",
+        [{"id": "text", "select": {"elements": ["t0", "t1", "t2", "t3", "t4"]}}],
+        [{"id": "font.family", "applies_to": ["text"],
+          "kind": {"type": "font-identity", "families": ["IBM Plex Sans Arabic", "'IBM Plex Sans'"]}},
+         {"id": "font.file", "applies_to": ["text"],
+          "kind": {"type": "font-identity", "sha256": [sha["plex_ar"], sha["plex_la"]]}}],
+    )
+    n = 0
+    for lang in ("ar", "la"):
+        wd = WORDS[lang]
+        sc, dr = wd["script"], wd["dir"]
+        plex, other = ("plex_ar", "noto_ar") if lang == "ar" else ("plex_la", "noto_sans")
+        fallback = "Geeza Pro" if lang == "ar" else "Helvetica"
+        faces = [
+            {"id": "plex", "requested": D2_FAMILIES[plex], "family": D2_FAMILIES[plex], "weight": 400,
+             "file": {"kind": "web", "uri": font_ref(plex)}, "sha256": sha[plex],
+             "units_per_em": load_font(str(font_source(plex))).units_per_em},
+            {"id": "other", "requested": "Noto Sans Arabic" if lang == "ar" else "Noto Sans",
+             "family": "Noto Sans Arabic" if lang == "ar" else "Noto Sans", "weight": 400,
+             "file": {"kind": "web", "uri": font_ref(other)}, "sha256": sha[other],
+             "units_per_em": load_font(str(font_source(other))).units_per_em},
+            {"id": "fallback", "requested": f"{D2_FAMILIES[plex]}, sans-serif", "family": fallback,
+             "file": {"kind": "system", "path": f"/System/Library/Fonts/{fallback.replace(' ', '')}.ttc"},
+             "sha256": {"unknown": "font-file-unavailable"}, "units_per_em": {"unknown": "font-file-unavailable"}},
+            {"id": "unknown", "requested": "sans-serif", "family": {"unknown": "not-computed"}, "file": {"kind": "unresolved"},
+             "sha256": {"unknown": "font-file-unavailable"}, "units_per_em": {"unknown": "font-file-unavailable"}},
+        ]
+        a, b = wd["cards"][0], wd["cards"][1]
+        both = f"{a} {b}"
+        def t(eid, y, content, runs, order):
+            return element(eid, "text", R(48, y, 400, y + 32), order, tag="p", direction=dr, text=text_block(content, runs))
+        els = [
+            t("t0", 20, a, [(0, len(a), sc, dr, "plex", 20)], 0),
+            t("t1", 70, both, [(0, len(a) + 1, sc, dr, "plex", 20), (len(a) + 1, len(both), sc, dr, "fallback", 20)], 1),
+            t("t2", 120, b, [(0, len(b), sc, dr, "other", 20)], 2),
+            t("t3", 170, b, [(0, len(b), sc, dr, "unknown", 20)], 3),
+            element("t4", "box", R(48, 220, 400, 222), 4),
+        ]
+        scene = page(f"fonts-{lang}", 600, 260, els, fonts=faces)
+        exp = {("font.family", "t0"): "pass", ("font.family", "t1"): "violation", ("font.family", "t2"): "violation",
+               ("font.family", "t3"): "abstain", ("font.family", "t4"): "abstain",
+               ("font.file", "t0"): "pass", ("font.file", "t1"): "abstain", ("font.file", "t2"): "violation",
+               ("font.file", "t3"): "abstain", ("font.file", "t4"): "abstain"}
+        emit(w, f"fonts-{lang}", [sc], "conformance/generate.py#gen_check_fonts (constructed; fingerprints of conformance/fonts)",
+             scene, contract, exp, {"rule_family": "font-identity", "lang": lang}, contract_name="fonts")
+        n += 2
+    return n
+
+
+def gen_check_rules(w):
+    n = gen_check_align(w) + gen_check_size(w) + gen_check_spacing(w) + gen_check_center(w) + gen_check_buttons(w) \
+        + gen_check_fonts(w)
+    print(f"check (six rules): {n} cases ({n // 2} LTR + {n // 2} RTL mirrors)")
+
+
 # ---------------------------------------------------------------- main
 
 def generate(out):
@@ -1063,6 +1607,7 @@ def generate(out):
     gen_ink_prediction(w)
     gen_outline_moments(w)
     gen_check(w)
+    gen_check_rules(w)
 
 
 def tree(path):

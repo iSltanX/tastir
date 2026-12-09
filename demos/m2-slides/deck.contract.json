@@ -1,0 +1,365 @@
+{
+  "format": "lutea.contract/0.2",
+  "id": "qiraa-deck",
+  "description": "The design system the deck's author declared for itself (type scale, 12-column grid with 64px margins and 24px gutters, 8px spacing), written as a contract by the reviewer after reading the author's notes. Declared values, not inferred ones.",
+  "profile": {
+    "id": "slides",
+    "version": "0"
+  },
+  "system": {
+    "scales": [
+      {
+        "id": "type",
+        "unit": "css-px",
+        "definition": {
+          "method": "explicit",
+          "values": [
+            16,
+            18,
+            20,
+            22,
+            28,
+            32,
+            40,
+            64,
+            96,
+            112
+          ]
+        }
+      }
+    ],
+    "grids": [
+      {
+        "id": "slide",
+        "unit": "css-px",
+        "container_inline_size": 1280,
+        "columns": 12,
+        "column_width": 74,
+        "gutter": 24,
+        "margin_inline_start": 64,
+        "margin_inline_end": 64
+      }
+    ],
+    "spacing": [
+      {
+        "id": "space",
+        "unit": "css-px",
+        "base": 8,
+        "multiples": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          8
+        ]
+      },
+      {
+        "id": "gutter",
+        "unit": "css-px",
+        "base": 24,
+        "multiples": [
+          1
+        ]
+      }
+    ]
+  },
+  "roles": [
+    {
+      "id": "text",
+      "select": {
+        "elements": [
+          "html > body > section:nth-of-type(1) > div > div:nth-of-type(1) > span:nth-of-type(2)",
+          "html > body > section:nth-of-type(1) > div > div:nth-of-type(1) > span:nth-of-type(3)",
+          "html > body > section:nth-of-type(1) > div > div:nth-of-type(2)",
+          "html > body > section:nth-of-type(1) > div > div:nth-of-type(3) > h1",
+          "html > body > section:nth-of-type(1) > div > div:nth-of-type(3) > div",
+          "html > body > section:nth-of-type(1) > div > div:nth-of-type(3) > p",
+          "html > body > section:nth-of-type(1) > div > div:nth-of-type(4) > a:nth-of-type(1)",
+          "html > body > section:nth-of-type(1) > div > div:nth-of-type(4) > a:nth-of-type(2)",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(1) > span:nth-of-type(2)",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(1) > span:nth-of-type(3)",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(2)",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(3) > h2",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(3) > p",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(1) > span",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(1) > h3",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(1) > div",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(1) > p > span:nth-of-type(1)",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(1) > p > span:nth-of-type(2)",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(2) > span",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(2) > h3",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(2) > div",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(2) > p > span:nth-of-type(1)",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(2) > p > span:nth-of-type(2)",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(3) > span",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(3) > h3",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(3) > div",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(3) > p > span:nth-of-type(1)",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(3) > p > span:nth-of-type(2)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(1) > span:nth-of-type(2)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(1) > span:nth-of-type(3)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(2)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(3) > h2",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(1) > div:nth-of-type(1)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(1) > div:nth-of-type(2)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(1) > div:nth-of-type(3)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(1) > div:nth-of-type(3) > small",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(1) > ul > li:nth-of-type(1)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(1) > ul > li:nth-of-type(1) > span",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(1) > ul > li:nth-of-type(2)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(2) > span",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(2) > div:nth-of-type(1)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(2) > div:nth-of-type(2)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(2) > div:nth-of-type(3)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(2) > div:nth-of-type(3) > small",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(2) > ul > li:nth-of-type(1)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(2) > ul > li:nth-of-type(2)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(3) > div:nth-of-type(1)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(3) > div:nth-of-type(2)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(3) > div:nth-of-type(3)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(3) > div:nth-of-type(3) > small",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(3) > ul > li:nth-of-type(1)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(3) > ul > li:nth-of-type(1) > span",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(3) > ul > li:nth-of-type(2)",
+          "html > body > section:nth-of-type(4) > div > div:nth-of-type(1) > span:nth-of-type(2)",
+          "html > body > section:nth-of-type(4) > div > div:nth-of-type(1) > span:nth-of-type(3)",
+          "html > body > section:nth-of-type(4) > div > div:nth-of-type(2)",
+          "html > body > section:nth-of-type(4) > div > div:nth-of-type(3) > p:nth-of-type(1)",
+          "html > body > section:nth-of-type(4) > div > div:nth-of-type(3) > p:nth-of-type(2)",
+          "html > body > section:nth-of-type(4) > div > div:nth-of-type(4) > span:nth-of-type(1)",
+          "html > body > section:nth-of-type(4) > div > div:nth-of-type(4) > span:nth-of-type(2)",
+          "html > body > section:nth-of-type(4) > div > div:nth-of-type(4) > span:nth-of-type(3)",
+          "html > body > section:nth-of-type(4) > div > p"
+        ]
+      },
+      "description": "Every element that has text of its own."
+    },
+    {
+      "id": "slide-title",
+      "select": {
+        "elements": [
+          "html > body > section:nth-of-type(1) > div > div:nth-of-type(3) > h1",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(3) > h2",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(3) > h2"
+        ]
+      },
+      "description": "The Arabic title of each slide."
+    },
+    {
+      "id": "card",
+      "select": {
+        "elements": [
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(1)",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(2)",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(3)"
+        ]
+      },
+      "description": "The three feature cards."
+    },
+    {
+      "id": "plan",
+      "select": {
+        "elements": [
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(1)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(2)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(3)"
+        ]
+      },
+      "description": "The three pricing plans."
+    },
+    {
+      "id": "card-text",
+      "select": {
+        "elements": [
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(1) > span",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(1) > h3",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(1) > div",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(1) > p > span:nth-of-type(1)",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(1) > p > span:nth-of-type(2)",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(2) > span",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(2) > h3",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(2) > div",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(2) > p > span:nth-of-type(1)",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(2) > p > span:nth-of-type(2)",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(3) > span",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(3) > h3",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(3) > div",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(3) > p > span:nth-of-type(1)",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(4) > article:nth-of-type(3) > p > span:nth-of-type(2)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(1) > div:nth-of-type(1)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(1) > div:nth-of-type(2)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(1) > div:nth-of-type(3)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(1) > div:nth-of-type(3) > small",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(1) > ul > li:nth-of-type(1)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(1) > ul > li:nth-of-type(1) > span",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(1) > ul > li:nth-of-type(2)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(2) > span",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(2) > div:nth-of-type(1)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(2) > div:nth-of-type(2)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(2) > div:nth-of-type(3)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(2) > div:nth-of-type(3) > small",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(2) > ul > li:nth-of-type(1)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(2) > ul > li:nth-of-type(2)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(3) > div:nth-of-type(1)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(3) > div:nth-of-type(2)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(3) > div:nth-of-type(3)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(3) > div:nth-of-type(3) > small",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(3) > ul > li:nth-of-type(1)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(3) > ul > li:nth-of-type(1) > span",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(3) > ul > li:nth-of-type(2)"
+        ]
+      },
+      "description": "Text inside cards and plans."
+    },
+    {
+      "id": "latin",
+      "select": {
+        "elements": [
+          "html > body > section:nth-of-type(1) > div > div:nth-of-type(1) > span:nth-of-type(3)",
+          "html > body > section:nth-of-type(2) > div > div:nth-of-type(1) > span:nth-of-type(3)",
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(1) > span:nth-of-type(3)",
+          "html > body > section:nth-of-type(4) > div > div:nth-of-type(1) > span:nth-of-type(3)",
+          "html > body > section:nth-of-type(1) > div > div:nth-of-type(3) > div"
+        ]
+      },
+      "description": "The Latin wordmark «Qira'a» in each slide's header, and the English subtitle."
+    }
+  ],
+  "rules": [
+    {
+      "id": "type.sizes",
+      "applies_to": [
+        "text"
+      ],
+      "kind": {
+        "type": "size-in-tokens",
+        "property": "font-size",
+        "allowed": {
+          "scales": [
+            "type"
+          ]
+        }
+      },
+      "tolerance": {
+        "value": 0.01,
+        "unit": "css-px",
+        "reason": "computed font sizes are reported to 1/64 px; this only absorbs float noise"
+      }
+    },
+    {
+      "id": "grid.titles",
+      "applies_to": [
+        "slide-title"
+      ],
+      "kind": {
+        "type": "align-edge",
+        "edge": "inline-start",
+        "geometry": "layout",
+        "target": {
+          "kind": "grid",
+          "grid": "slide",
+          "lines": "column-start"
+        }
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0"
+      }
+    },
+    {
+      "id": "grid.cards",
+      "applies_to": [
+        "card",
+        "plan"
+      ],
+      "kind": {
+        "type": "align-edge",
+        "edge": "inline-start",
+        "geometry": "layout",
+        "target": {
+          "kind": "grid",
+          "grid": "slide",
+          "lines": "column-start"
+        }
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0"
+      }
+    },
+    {
+      "id": "spacing.cards",
+      "applies_to": [
+        "card"
+      ],
+      "kind": {
+        "type": "spacing",
+        "axis": "inline",
+        "geometry": "layout",
+        "allowed": {
+          "scales": [
+            "gutter"
+          ]
+        }
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0"
+      }
+    },
+    {
+      "id": "no-overflow.cards",
+      "applies_to": [
+        "card-text"
+      ],
+      "kind": {
+        "type": "no-overflow",
+        "geometry": "ink"
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0"
+      }
+    },
+    {
+      "id": "fonts.titles",
+      "applies_to": [
+        "slide-title"
+      ],
+      "kind": {
+        "type": "font-identity",
+        "families": [
+          "Noto Sans Arabic"
+        ]
+      }
+    },
+    {
+      "id": "fonts.latin",
+      "applies_to": [
+        "latin"
+      ],
+      "kind": {
+        "type": "font-identity",
+        "families": [
+          "IBM Plex Sans"
+        ]
+      }
+    }
+  ],
+  "exceptions": [
+    {
+      "rule": "no-overflow.cards",
+      "select": {
+        "elements": [
+          "html > body > section:nth-of-type(3) > div > div:nth-of-type(4) > article:nth-of-type(2) > span"
+        ]
+      },
+      "reason": "the «الأكثر طلبًا» badge is pinned across the plan's top edge on purpose"
+    }
+  ]
+}

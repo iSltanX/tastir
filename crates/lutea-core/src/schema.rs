@@ -16,24 +16,24 @@ pub fn all() -> Vec<(&'static str, serde_json::Value)> {
     };
     vec![
         (
-            "lutea.scene.v0.1.schema.json",
+            "lutea.scene.v0.2.schema.json",
             tag(
                 serde_json::to_value(schema_for!(crate::scene::Scene)).expect("schema"),
-                "scene:0.1",
+                "scene:0.2",
             ),
         ),
         (
-            "lutea.contract.v0.1.schema.json",
+            "lutea.contract.v0.2.schema.json",
             tag(
                 serde_json::to_value(schema_for!(crate::contract::Contract)).expect("schema"),
-                "contract:0.1",
+                "contract:0.2",
             ),
         ),
         (
-            "lutea.findings.v0.1.schema.json",
+            "lutea.findings.v0.2.schema.json",
             tag(
                 serde_json::to_value(schema_for!(crate::findings::Findings)).expect("schema"),
-                "findings:0.1",
+                "findings:0.2",
             ),
         ),
     ]

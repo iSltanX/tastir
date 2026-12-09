@@ -1,0 +1,110 @@
+{
+  "id": "ck-size-la-rtl",
+  "kind": "check",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/generate.py#gen_check_size (constructed)",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/size-la.rtl.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/type-sizes.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "size-in-tokens"
+    ],
+    "findings": [
+      {
+        "rule": "type.leading",
+        "element": "body",
+        "status": "pass"
+      },
+      {
+        "rule": "type.leading",
+        "element": "p2",
+        "status": "violation"
+      },
+      {
+        "rule": "type.leading",
+        "element": "p3",
+        "status": "pass"
+      },
+      {
+        "rule": "type.leading",
+        "element": "p4",
+        "status": "abstain"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "body",
+        "status": "pass"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "caption",
+        "status": "pass"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "h1",
+        "status": "pass"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "h2",
+        "status": "pass"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "mixed",
+        "status": "violation"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "p2",
+        "status": "violation"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "p3",
+        "status": "pass"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "p4",
+        "status": "pass"
+      },
+      {
+        "rule": "type.sizes",
+        "element": "rule-box",
+        "status": "abstain"
+      },
+      {
+        "rule": "type.small",
+        "element": "body",
+        "status": "pass"
+      },
+      {
+        "rule": "type.small",
+        "element": "caption",
+        "status": "abstain"
+      },
+      {
+        "rule": "type.small",
+        "element": "p2",
+        "status": "violation"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "rule_family": "size-in-tokens",
+    "lang": "la",
+    "direction": "rtl",
+    "mirror_of": "ck-size-la-ltr"
+  }
+}

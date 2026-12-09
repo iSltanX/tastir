@@ -86,7 +86,7 @@
               "type": "null"
             }
           ],
-          "description": "Clip rectangle applied to the element, if any."
+          "description": "Clip rectangle applied to the element, if any, in the element's own frame (`frame`):\nthe intersection of the clipping ancestors' clip boxes, mapped into that frame."
         },
         "computed": {
           "additionalProperties": {
@@ -849,8 +849,8 @@
       "description": "Format tag of a scene document.",
       "oneOf": [
         {
-          "const": "lutea.scene/0.1",
-          "description": "Scene format, major version 0, minor version 1.",
+          "const": "lutea.scene/0.2",
+          "description": "Scene format, major version 0, minor version 2 (ADR-0012).",
           "type": "string"
         }
       ]
@@ -880,7 +880,7 @@
               "type": "null"
             }
           ],
-          "description": "Analytic ink of the glyph in font units, relative to its own origin."
+          "description": "Analytic ink of the glyph in font units (y up), relative to the glyph's own origin: the\npen position before its advance, before `x_offset` and `y_offset` are applied."
         },
         "is_mark": {
           "description": "True for a mark glyph (from the font's GDEF class), when known.",
@@ -1096,7 +1096,7 @@
         },
         "layout": {
           "$ref": "#/$defs/Rect",
-          "description": "The line box."
+          "description": "The line's rectangle as the adapter reports it. For HTML (the browser probe) it is the\nunion of the line's text rectangles: the content area of the font used (ascent plus\ndescent), not the CSS line box, whose height comes from `line-height`."
         },
         "range": {
           "$ref": "#/$defs/TextRange",
@@ -1213,7 +1213,7 @@
         },
         "origin": {
           "$ref": "#/$defs/Measured7",
-          "description": "Pen origin on the baseline where the run starts, in the element's frame."
+          "description": "Pen origin of the run on the baseline, in the element's frame: the point from which its\nglyphs are placed left to right in visual order, so its visual left edge whatever the\nrun's direction (an RTL run starts logically at its right)."
         },
         "range": {
           "$ref": "#/$defs/TextRange",
@@ -1322,6 +1322,11 @@
           "const": "not-applicable",
           "description": "The value does not apply to this element (for example, ink of an empty box).",
           "type": "string"
+        },
+        {
+          "const": "adapter-perturbed",
+          "description": "The adapter's own measuring disturbed the document (a baseline marker changed the\nlayout), so the value was not taken: a number read from a disturbed layout is not a\nmeasurement of the document.",
+          "type": "string"
         }
       ]
     },
@@ -1366,7 +1371,7 @@
       ]
     }
   },
-  "$id": "urn:lutea:schema:scene:0.1",
+  "$id": "urn:lutea:schema:scene:0.2",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "description": "A scene: the elements of one rendered document (or page) with their geometries.",

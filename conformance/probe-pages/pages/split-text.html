@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>Several text nodes in one element, each drawn by several faces; a variable face at a named instance</title>
+<!-- Found by the M2 gate deck (demos/m2-slides).
+     #split: an element whose two text nodes (before and after a <span>) are each drawn by more than one face
+     (Plex Arabic, and the system emoji font for 😀). The probe asks the browser for the face of each cluster by
+     wrapping the clusters of both nodes: wrapping the first node must not shift the index of the second
+     (it did: the probe crashed reading a <span> as text).
+     #named: NotoSansArabic.ttf is a variable font (wght 100–900). At font-weight 700 Chromium reports the face
+     by the named instance's PostScript name, NotoSansArabic-Bold, not the file's default NotoSansArabic-Regular:
+     the face must still resolve to the downloaded file. -->
+<style>
+@font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
+@font-face{font-family:noto_var;src:url("../../fonts/NotoSansArabic.ttf");font-weight:100 900}
+html,body{margin:0}
+ul{margin:0;padding:0;list-style:none}
+#split{position:absolute;right:40px;top:20px;white-space:pre;font-size:28px;line-height:44px;font-family:plex_ar}
+#named{margin:0;position:absolute;right:40px;top:90px;font-size:40px;line-height:64px;font-family:noto_var;font-weight:700}
+</style>
+<body>
+<ul><li id="split">حتى 😀 <span>6</span> حسابات 😀</li></ul>
+<p id="named">قراءة سريعة</p>
+</body>

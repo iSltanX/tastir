@@ -179,3 +179,15 @@ client_secret*.json
 # ── مخرجات داخلية خاصة بهذا المشروع: تقاريره وسجلات حالته وأدلته وتسليمه (معتمدة) [git-policy:agent-internal-project] ──
 research/archive/*
 research/decisive/*
+
+# ── أدوات محلية على جهاز المطوّر: إعداداتها وذاكرتها المؤقتة، لا تُتتبَّع (قرار سلطان 2026-12-10). القواعد التي يحتاجها المشروع منها موثّقة في الأدلة المعتمدة ──
+/.impeccable/
+
+# ── مخرجات العروض المولَّدة (تُعاد بـscripts/m2-gate.sh): مشاهد ولقطات ونسخ مُصلحة، لا تُتتبَّع ──
+/demos/*/out/
+/demos/*/*.titles.html
+/demos/*/*.badges.html
+/demos/*/*.repaired.html
+
+# ── بيئة Python الافتراضية لبناء ربط PyO3 بـmaturin، تخص الجهاز؛ تُنشأ بالأمر المكتوب في رأس scripts/conformance.sh (P2.3) ──
+.venv-py/

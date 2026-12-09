@@ -147,6 +147,10 @@ pub enum UnknownReason {
     UnsupportedByAdapter,
     /// The value does not apply to this element (for example, ink of an empty box).
     NotApplicable,
+    /// The adapter's own measuring disturbed the document (a baseline marker changed the
+    /// layout), so the value was not taken: a number read from a disturbed layout is not a
+    /// measurement of the document.
+    AdapterPerturbed,
 }
 
 /// The explicit marker of an unknown value: `{"unknown": "<reason>"}`.

@@ -319,7 +319,7 @@ mod tests {
             })
             .collect();
         Scene {
-            format: SceneFormat::V0_1,
+            format: SceneFormat::V0_2,
             source: SourceDocument {
                 media: Media::Html,
                 uri: None,
