@@ -73,3 +73,17 @@ cargo run -p lutea-cli -- schema --out schemas
 | `examples/planned/bilingual.contract.json` | عقد بقيم مخطَّطة واشتقاقاتها من حدود الحروف الحقيقية. **محسوب يدويًّا**، والفعل `plan` يأتي في PP.2 | `glyph_bounds` في D1 |
 
 وتُعاد كلها بالأمر `python3 -I tools/research_samples.py`، وهو يحتاج الأرشيف البحثي المحلي.
+
+## صيغتا الإصلاح الداخليتان (P2.2)
+
+ليستا من الصيغ الثلاث المعتمدة ولا مخطط مولَّد لهما بعد: صيغتان داخليتان لحلقة الإصلاح (ADR-0007)، والقراءة صارمة كالصيغ (الحقل المجهول يُرفض). النوعان في `lutea_core::repair` و`lutea_core::verify`.
+
+**طلب التعديل** (`lutea.repair-request/0.1`، النوع `RepairRequest`):
+
+| الحقل | المحتوى |
+|---|---|
+| `via` | `style` (الافتراضي: تصريح في سمة `style` للعنصر نفسه، يحلّ محلّ تصريح الخاصية نفسها ويبقى غيره حرفيًّا) أو `rule` (قاعدة بمحدد العنصر في `<style data-lutea-repair>` آخر الرأس، بـ`!important`) |
+| `edits[]` | `element` (معرّف العنصر في المشهد، ومرساته `css-selector` من المشهد قبل التعديل) و`property` (خاصية CSS) و`value` (القيمة حرفيًّا) |
+| `objectives[]` | `center` (`subject` و`container` و`axis` و`target` و`offset` اختياري و`tolerance`) أو `align-edge` (`subject` و`reference` و`edge` و`geometry` و`tolerance`). يُقاس كل هدف قبل التعديل وبعده بمحمولات `measure`. والهدف الذي لا يمسّ موضوعَه تعديلٌ صريح يُحسب له التعديل: إسقاط مباشر لانحرافه على إزاحة الموضوع (`position: relative` مع `top` لمحور الكتلة أو `left` للمضمّن)، ثم الحساسية بالرسم التجريبي إن لم يكفِ |
+
+**تقرير التحقق** (`lutea.verify/0.1`، النوع `Verification`): تسامح الحركة بوحدته وسببه، والأهداف قبل وبعد (`improved` أو `worsened` أو `unchanged` أو `unknown`)، وكل عنصر تغيّر بكل هندسة مسمّاة تحرّكت (`part`: `element` بهندسته، أو `line-layout` أو `line-baseline` بسطره) وإزاحة حوافه المنطقية ووحدتها، والآثار الجانبية (`sibling-moved` و`wrap-changed` و`new-clip` و`unverifiable` و`style-changed` و`appeared` و`disappeared`)، والحكم بأسبابه. وتقرير الإصلاح (`lutea.repair-report/0.1`) يضمّه مع التعديلات والمحاولات وما نفذ منها.
