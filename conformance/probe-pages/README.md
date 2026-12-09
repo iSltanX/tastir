@@ -52,6 +52,16 @@ node probe/tools/draft-expected.ts <page> --force    # بعد مراجعة ال�
 
 ومرجع كل رقم: (أ) الثوابت أعلاه، (ب) صناديق البحث المحفوظة (`abs-span` وأزرار `flex-direct` من E4 وD2)، (ج) CSS الصفحة نفسه (إطارات التحويل، مقصّات القص)، (د) صفحة المرجع (`transform-scale.ref.html`). وما عدا ذلك قياس Chromium 159 المسجَّل.
 
+## إنذارات أداة التصميم
+
+هذه الصفحات أدوات قياس لا واجهات: هندستها (حشوة صفرية، وصناديق متلاصقة، ونص على حافة حاويته) هي ما تختبره. فإنذارات فاحص التصميم (impeccable) عليها إنذارات كاذبة لا تُصلح. وإعداد الفاحص المحلي `.impeccable/` خارج التتبع (`.gitignore`)، فهذه القواعد التي يحتاجها المشروع فيه، وتُعاد على أي جهاز بالأمر نفسه:
+
+| القاعدة | النطاق | السبب | الأمر |
+|---|---|---|---|
+| `cramped-padding` | `conformance/probe-pages/pages/clip-paint.html` وحدها | صناديق القص وترتيب الرسم بحشوة صفرية عمدًا | `impeccable hooks ignore-value cramped-padding "*" --file conformance/probe-pages/pages/clip-paint.html --reason "probe-measurement fixture: zero padding is the tested geometry"` |
+
+ولا يُستثنى إلا الملف المحدد والقاعدة المحددة، ولا تُستثنى قاعدة على المشروع كله.
+
 ## الملفات
 
 `pages/*.html` الصفحات · `expected/*.json` المتوقع · `pages.config.ts` وصف الصفحات · `normalize.ts` ما يُسجَّل عن الوجوه · `run.test.ts` المشغّل · `fonts/` خطا WOFF وWOFF2 (نسختان من خطّي IBM Plex تحت SIL OFL 1.1: `IBMPlexSans-Regular.woff` محوَّل من ملف الحزمة بـfontTools، و`IBMPlexSansArabic-Regular.woff2` من `research/archive/.../plex-4.0.2` كما هو) وباقي الخطوط من [`../fonts/`](../fonts/).
