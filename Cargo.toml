@@ -20,6 +20,8 @@ serde_json = "1.0.150"
 schemars = "1.2.3"
 jsonschema = { version = "0.65", default-features = false }
 proptest = "1.12"
+# D1 pinned this exact version; the geometry (Green moments) is built on its BezPath.
+kurbo = "=0.13.1"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
