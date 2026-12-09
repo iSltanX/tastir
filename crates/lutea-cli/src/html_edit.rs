@@ -292,6 +292,32 @@ fn declarations(style: &str) -> Vec<&str> {
     out.into_iter().filter(|d| !d.trim().is_empty()).collect()
 }
 
+/// A style text without its comments (outside quotes), for reading where it ends.
+fn strip_comments(style: &str) -> String {
+    let mut out = String::with_capacity(style.len());
+    let mut quote = None;
+    let mut chars = style.char_indices().peekable();
+    while let Some((i, c)) = chars.next() {
+        match quote {
+            Some(q) if c == q => quote = None,
+            Some(_) => {}
+            None if c == '"' || c == '\'' => quote = Some(c),
+            None if c == '/' && style[i + 1..].starts_with('*') => {
+                let end = style[i + 2..]
+                    .find("*/")
+                    .map_or(style.len(), |k| i + 2 + k + 2);
+                while chars.peek().is_some_and(|(j, _)| *j < end) {
+                    chars.next();
+                }
+                continue;
+            }
+            None => {}
+        }
+        out.push(c);
+    }
+    out
+}
+
 /// The property name of a declaration, in lower case.
 fn property_of(decl: &str) -> String {
     decl.split(':')
@@ -326,13 +352,16 @@ pub fn set_style(src: &str, tag: &StartTag, decls: &[(String, String)]) -> Strin
         .filter(|d| !names.contains(&property_of(d)))
         .collect();
     let quote = attr.quote;
-    let mut text = if kept.len() == all.len() && quote.is_some() {
-        raw.trim_end().to_owned()
+    // What precedes the new declarations, raw, and as CSS reads it (decoded): whether a `;`
+    // already ends it is a question about the decoded text (a raw `&quot;` ends in `;` too).
+    let (mut text, css) = if kept.len() == all.len() && quote.is_some() {
+        (raw.trim_end().to_owned(), decoded.clone())
     } else {
         let joined = kept.iter().map(|d| d.trim()).collect::<Vec<_>>().join("; ");
-        escape_attr(&joined, quote)
+        (escape_attr(&joined, quote), joined)
     };
-    if !text.trim().is_empty() && !text.trim_end().ends_with(';') {
+    let css = strip_comments(&css);
+    if !css.trim().is_empty() && !css.trim_end().ends_with(';') {
         text.push(';');
     }
     if !text.is_empty() && !text.ends_with(' ') {
@@ -465,5 +494,40 @@ mod tests {
             decode_attr("a&amp;b &quot;c&quot; &#x41;&#66; &bogus; &"),
             "a&b \"c\" AB &bogus; &"
         );
+    }
+
+    #[test]
+    fn arabic_text_and_entities_in_a_replaced_style_survive() {
+        let src = "<p title='زر «حفظ»' style=\"font-family:&quot;IBM Plex Sans Arabic&quot;;top:3px\">حفظ</p><p>ب</p>";
+        let tags = tokenize(src);
+        assert_eq!(start_tags(&tags, "p").len(), 2);
+        let out = set_style(
+            src,
+            start_tags(&tags, "p")[0],
+            &[("top".into(), "-1px".into())],
+        );
+        assert_eq!(
+            out,
+            "<p title='زر «حفظ»' style=\"font-family:&quot;IBM Plex Sans Arabic&quot;; top: -1px\">حفظ</p><p>ب</p>"
+        );
+        // Nothing replaced: the raw text is kept, and a separator is still added after `&quot;`
+        // or after a trailing comment.
+        for (style, expected) in [
+            (
+                "font-family:&quot;A&quot;",
+                "font-family:&quot;A&quot;; top: 1px",
+            ),
+            ("color:red /* c */", "color:red /* c */; top: 1px"),
+            ("color:red; /* c */", "color:red; /* c */ top: 1px"),
+        ] {
+            let src = format!("<b style=\"{style}\">x</b>");
+            let tags = tokenize(&src);
+            let out = set_style(
+                &src,
+                start_tags(&tags, "b")[0],
+                &[("top".into(), "1px".into())],
+            );
+            assert_eq!(out, format!("<b style=\"{expected}\">x</b>"));
+        }
     }
 }
