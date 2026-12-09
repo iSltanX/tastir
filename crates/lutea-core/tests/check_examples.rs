@@ -103,3 +103,34 @@ fn the_annotated_svg_draws_the_violations_and_embeds_a_background() {
     assert!(with_bg.contains("href=\"data:image/png;base64,iVBORw0KGgo"));
     assert!(lutea_core::report::annotate_svg(&scene, &checked, Some(b"not a png")).is_err());
 }
+
+#[test]
+fn an_unresolvable_selector_is_a_diagnostic_of_the_findings_document() {
+    let scene: Scene = serde_json::from_str(SCENE).unwrap();
+    let mut contract: serde_json::Value = serde_json::from_str(CONTRACT).unwrap();
+    // `.class` is outside the selector subset the check resolves against the scene's anchors.
+    contract["roles"][0]["select"] = serde_json::json!({"css": [".panel"]});
+    let contract: Contract = serde_json::from_value(contract).unwrap();
+    let doc = check(&scene, &contract).unwrap().to_document(
+        DocumentRef {
+            uri: None,
+            sha256: None,
+        },
+        DocumentRef {
+            uri: None,
+            sha256: None,
+        },
+    );
+    assert!(
+        doc.diagnostics
+            .iter()
+            .any(|d| d.path.starts_with("/roles/0")),
+        "{:?}",
+        doc.diagnostics
+    );
+    let text = lutea_core::report::json(&doc);
+    assert!(text.contains("\"diagnostics\""));
+    // The document stays valid in its format.
+    let read = lutea_core::Document::from_json(&text).unwrap();
+    assert!(read.validate().is_empty(), "{:?}", read.validate());
+}

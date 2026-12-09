@@ -35,7 +35,7 @@ fn schema_for(format: &str) -> Value {
     let name = match format {
         "lutea.scene/0.2" => "lutea.scene.v0.2.schema.json",
         "lutea.contract/0.2" => "lutea.contract.v0.2.schema.json",
-        "lutea.findings/0.1" => "lutea.findings.v0.1.schema.json",
+        "lutea.findings/0.2" => "lutea.findings.v0.2.schema.json",
         other => panic!("unknown format {other}"),
     };
     serde_json::from_str(&std::fs::read_to_string(repo().join("schemas").join(name)).unwrap())

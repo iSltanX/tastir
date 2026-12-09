@@ -1,5 +1,5 @@
 {
-  "format": "lutea.findings/0.1",
+  "format": "lutea.findings/0.2",
   "scene": {
     "uri": "examples/research/drift.scene.json",
     "sha256": "39bf45d7f4ee26e53e3b6cb006cc33f93c734041c5a880aca6238345e836f03b"

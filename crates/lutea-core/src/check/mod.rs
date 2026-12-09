@@ -42,8 +42,8 @@ use crate::contract::{
     AlignTarget, CenterTarget, Contract, GridLines, Rule, RuleKind, TypeProperty,
 };
 use crate::findings::{
-    AbstainReason, DocumentRef, EngineInfo, Evidence, Expected, Finding, Findings, FindingsFormat,
-    Outcome,
+    AbstainReason, Diagnostic, DocumentRef, EngineInfo, Evidence, Expected, Finding, Findings,
+    FindingsFormat, Outcome,
 };
 use crate::geom::edges::{LogicalRect, Orientation};
 use crate::measure::{self, ClipBounds, MeasureError, SceneView, rect as mrect};
@@ -133,12 +133,21 @@ impl Checked {
     /// The findings as a document.
     pub fn to_document(&self, scene: DocumentRef, contract: DocumentRef) -> Findings {
         let mut doc = Findings {
-            format: FindingsFormat::V0_1,
+            format: FindingsFormat::V0_2,
             scene,
             contract,
             engine: engine(),
             findings: self.findings.clone(),
             summary: Default::default(),
+            diagnostics: self
+                .notes
+                .iter()
+                .map(|n| Diagnostic {
+                    code: n.code.to_owned(),
+                    path: n.path.clone(),
+                    message: n.message.clone(),
+                })
+                .collect(),
         };
         doc.summary = doc.computed_summary();
         doc
@@ -306,6 +315,7 @@ fn evidence(
 fn unknown(what: &str, id: &ElementId, u: UnknownReason) -> Outcome {
     let reason = match u {
         UnknownReason::FontFileUnavailable => AbstainReason::FontFileUnavailable,
+        UnknownReason::NotApplicable => AbstainReason::NotApplicable,
         _ => AbstainReason::GeometryUnknown,
     };
     let why = serde_json::to_value(u)
@@ -649,7 +659,7 @@ impl<'a> Ctx<'a> {
                         format!("/rules/{index}/tolerance"),
                         msg.clone(),
                     );
-                    all(self, abstain(AbstainReason::GeometryUnknown, msg));
+                    all(self, abstain(AbstainReason::UnitNotConvertible, msg));
                     return Ok(());
                 }
             },
@@ -821,7 +831,7 @@ impl<'a> Ctx<'a> {
             ))
         } else if axis_of(edge) == Axis::Block {
             Some(abstain(
-                AbstainReason::NoMatch,
+                AbstainReason::NotApplicable,
                 format!(
                     "a grid has column lines on the inline axis; `{}` is a block edge",
                     edge_name(edge)
@@ -906,7 +916,7 @@ impl<'a> Ctx<'a> {
             };
             match self.grid_container(id, size, tol)? {
                 None => got.push(Some(Err(abstain(
-                    AbstainReason::NoMatch,
+                    AbstainReason::NotApplicable,
                     format!(
                         "no containing block of `{id}` has the inline size {size} {} that grid `{grid_id}` is drawn for",
                         unit_name(self.unit)

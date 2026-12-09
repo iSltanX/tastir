@@ -9,7 +9,7 @@ use crate::findings::Findings;
 pub use sarif::sarif;
 pub use svg::{AnnotateError, annotate_svg};
 
-/// The Findings document as pretty JSON (the `lutea.findings/0.1` format), with a final newline.
+/// The Findings document as pretty JSON (the `lutea.findings/0.2` format), with a final newline.
 pub fn json(findings: &Findings) -> String {
     let mut s = serde_json::to_string_pretty(findings).expect("findings serialise");
     s.push('\n');

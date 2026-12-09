@@ -32,6 +32,16 @@
           "const": "no-match",
           "description": "The selector matched nothing.",
           "type": "string"
+        },
+        {
+          "const": "not-applicable",
+          "description": "The rule does not apply to this element (a block edge for a column grid, no containing\nblock of the size the grid is drawn for, a baseline for a block of several lines).",
+          "type": "string"
+        },
+        {
+          "const": "unit-not-convertible",
+          "description": "A value the rule needs cannot be expressed in the scene's unit (a tolerance in `rem`, a\nratio without the size it is a ratio of).",
+          "type": "string"
         }
       ]
     },
@@ -49,6 +59,30 @@
           "type": "string"
         }
       ]
+    },
+    "Diagnostic": {
+      "additionalProperties": false,
+      "description": "Something the check reports about the contract rather than about an element.",
+      "properties": {
+        "code": {
+          "description": "Stable code (for example `selector-unresolvable`).",
+          "type": "string"
+        },
+        "message": {
+          "description": "Human message.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Where in the contract, as a JSON pointer (for example `/roles/2/select/css/0`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "path",
+        "message"
+      ],
+      "type": "object"
     },
     "DocumentRef": {
       "additionalProperties": false,
@@ -244,8 +278,8 @@
       "description": "Format tag of a findings document.",
       "oneOf": [
         {
-          "const": "lutea.findings/0.1",
-          "description": "Findings format, major version 0, minor version 1.",
+          "const": "lutea.findings/0.2",
+          "description": "Findings format, major version 0, minor version 2 (ADR-0013).",
           "type": "string"
         }
       ]
@@ -496,7 +530,7 @@
       ]
     }
   },
-  "$id": "urn:lutea:schema:findings:0.1",
+  "$id": "urn:lutea:schema:findings:0.2",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "description": "The findings of checking one scene against one contract.",
@@ -504,6 +538,13 @@
     "contract": {
       "$ref": "#/$defs/DocumentRef",
       "description": "The contract it was checked against."
+    },
+    "diagnostics": {
+      "description": "What the check could not do and says rather than hides: a selector it cannot resolve, a\nrule without members, a value it cannot use. Not findings: they name no element.",
+      "items": {
+        "$ref": "#/$defs/Diagnostic"
+      },
+      "type": "array"
     },
     "engine": {
       "$ref": "#/$defs/EngineInfo",
