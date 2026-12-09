@@ -457,7 +457,9 @@ export async function probe(opts: ProbeOptions): Promise<{ fragment: Record<stri
         ...(weight !== null ? { weight } : {}), style, variations,
       } as FaceRec;
       if (pf.isCustomFont) {
-        const matches = webFonts.filter((w) => w.info.postscriptName === pf.postScriptName);
+        // A variable face drawn at a named instance is reported by the instance's PostScript name.
+        const matches = webFonts.filter((w) => w.info.postscriptName === pf.postScriptName
+          || w.info.instancePostscriptNames.includes(pf.postScriptName));
         const distinct = [...new Set(matches.map((m) => m.sha256))];
         if (distinct.length === 1) {
           const w = matches[0];

@@ -505,9 +505,17 @@ export function wrapClusters(reqs: WrapRequest[]): { count: number } {
   const reg: { el: Element; original: Text; spans: HTMLElement[] }[] = [];
   (window as any).__luteaSegs = { before: document.documentElement.outerHTML, reg };
   let count = 0;
-  for (const r of reqs) {
+  // Resolve every target text node before changing anything: wrapping one text node replaces it with
+  // several nodes, which shifts the child indices of the element's later text nodes (an <li> with text,
+  // a <span>, then text again: found by the M2 gate deck).
+  const targets = reqs.map((r) => {
+    const node = all[r.domIndex].childNodes[r.childIndex];
+    if (!node || node.nodeType !== Node.TEXT_NODE) throw new Error(`wrapClusters: child ${r.childIndex} of element ${r.domIndex} is not a text node`);
+    return node as Text;
+  });
+  for (const [i, r] of reqs.entries()) {
     const el = all[r.domIndex];
-    const text = el.childNodes[r.childIndex] as Text;
+    const text = targets[i];
     const data = text.data;
     const spans: HTMLElement[] = [];
     const frag = document.createDocumentFragment();
