@@ -23,6 +23,9 @@
 //!   the content area of the font (ascent + descent), not the CSS line box.
 
 use std::collections::{BTreeMap, HashMap};
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+use std::sync::atomic::{AtomicU32, Ordering};
 
 use lutea_core::common::{Direction, FontId, Point, Rect, UnknownReason};
 use lutea_core::scene::{FontFile, Scene};
@@ -540,6 +543,190 @@ fn text_block(
     };
     let block = json!({"content": content, "lines": lines, "runs": runs});
     Ok((block, geometry(ink), geometry(control)))
+}
+
+/// How the browser probe is run: the options `lutea measure` passes through to it.
+#[derive(Debug, Clone, Default)]
+pub struct ProbeOptions {
+    /// Options given verbatim to the probe (`--viewport WxH`, `--dpr n`, `--settle ms`,
+    /// `--chrome path`).
+    pub passthrough: Vec<String>,
+    /// Resolve system fonts to files (slower; needed for the ink of text in system fonts).
+    pub system_fonts: bool,
+    /// Write a PNG of the viewport here (the probe's `--screenshot`).
+    pub screenshot: Option<PathBuf>,
+}
+
+impl ProbeOptions {
+    /// Take `flag` (and its value from `rest`) when it is a probe option. True when taken.
+    pub fn take(&mut self, flag: &str, rest: &mut std::slice::Iter<'_, String>) -> bool {
+        match flag {
+            "--viewport" | "--dpr" | "--settle" | "--chrome" => {
+                self.passthrough.push(flag.to_owned());
+                self.passthrough.extend(rest.next().cloned());
+                true
+            }
+            "--system-fonts" => {
+                self.system_fonts = true;
+                true
+            }
+            "--screenshot" => {
+                self.screenshot = rest.next().map(PathBuf::from);
+                true
+            }
+            _ => false,
+        }
+    }
+}
+
+/// The probe's command line script: `LUTEA_PROBE`, or `probe/src/cli.ts` from the working
+/// directory.
+pub fn probe_script() -> PathBuf {
+    std::env::var_os("LUTEA_PROBE").map_or_else(|| PathBuf::from("probe/src/cli.ts"), PathBuf::from)
+}
+
+/// A fresh scratch directory for one probe run.
+fn scratch_dir(what: &str) -> PathBuf {
+    static RUNS: AtomicU32 = AtomicU32::new(0);
+    std::env::temp_dir().join(format!(
+        "lutea-{what}-{}-{}",
+        std::process::id(),
+        RUNS.fetch_add(1, Ordering::Relaxed)
+    ))
+}
+
+/// Read the bytes of a fragment face: web fonts from the directory the probe saved them in (by
+/// fingerprint), system fonts from their path. A collection is read only when it is a single face
+/// (the core takes one face per file in M1).
+fn face_bytes(fonts_dir: &Path, face: &Value) -> Result<Vec<u8>, String> {
+    match face["file"]["kind"].as_str() {
+        Some("web") => {
+            let name = face["bytes_path"]
+                .as_str()
+                .ok_or("the probe did not save its bytes")?;
+            std::fs::read(fonts_dir.join(name)).map_err(|e| format!("{name}: {e}"))
+        }
+        Some("system") => {
+            if face["file"]["collection"].as_bool() == Some(true) {
+                return Err("a face inside a font collection".into());
+            }
+            let path = face["file"]["path"].as_str().ok_or("no path")?;
+            std::fs::read(path).map_err(|e| format!("{path}: {e}"))
+        }
+        _ => Err("the probe could not tell which file drew the text".into()),
+    }
+}
+
+/// Build the scene of a fragment file, reading font bytes from `fonts_dir`.
+pub fn measure_fragment(fragment_path: &Path, fonts_dir: &Path) -> Result<Measured, String> {
+    let fragment: Value = std::fs::read_to_string(fragment_path)
+        .map_err(|e| e.to_string())
+        .and_then(|t| serde_json::from_str(&t).map_err(|e| e.to_string()))
+        .map_err(|e| format!("{}: {e}", fragment_path.display()))?;
+    scene_from_fragment(&fragment, &mut |face| face_bytes(fonts_dir, face))
+}
+
+/// Run the probe on `page` (a path or URL) and build its scene: what `lutea measure` does.
+pub fn measure_page(page: &str, opts: &ProbeOptions) -> Result<Measured, String> {
+    let work = scratch_dir("measure");
+    let fragment = work.join("fragment.json");
+    let fonts_dir = work.join("fonts");
+    let script = probe_script();
+    let mut cmd = std::process::Command::new("node");
+    cmd.arg(&script)
+        .arg(page)
+        .arg("--out")
+        .arg(&fragment)
+        .arg("--fonts-dir")
+        .arg(&fonts_dir)
+        .args(&opts.passthrough);
+    if let Some(png) = &opts.screenshot {
+        cmd.arg("--screenshot").arg(png);
+    }
+    if !opts.system_fonts {
+        cmd.arg("--no-system-fonts");
+    }
+    let result = match cmd.status() {
+        Ok(s) if s.success() => measure_fragment(&fragment, &fonts_dir),
+        Ok(s) => Err(format!("the probe failed ({s})")),
+        Err(e) => Err(format!(
+            "cannot run the probe (node {}): {e}",
+            script.display()
+        )),
+    };
+    let _ = std::fs::remove_dir_all(&work);
+    result
+}
+
+/// Write a scene as pretty JSON (to standard output when `out` is `None`).
+pub fn write_scene(scene: &Scene, out: Option<&Path>) -> Result<(), String> {
+    let text = serde_json::to_string_pretty(scene).expect("a scene serialises");
+    match out {
+        Some(p) => std::fs::write(p, text + "\n").map_err(|e| format!("{}: {e}", p.display())),
+        None => {
+            println!("{text}");
+            Ok(())
+        }
+    }
+}
+
+/// `lutea measure`: run the browser probe on a page (or read a fragment it wrote), then build the
+/// scene with the core. The probe is `node probe/src/cli.ts` from the working directory, or the
+/// script named by `LUTEA_PROBE`; it needs `npm --prefix probe install` once.
+pub fn command(args: &[String], usage: &str) -> ExitCode {
+    let mut page = None;
+    let mut fragment_path = None;
+    let mut fonts_dir = None;
+    let mut out = None;
+    let mut opts = ProbeOptions::default();
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--fragment" => fragment_path = it.next().map(PathBuf::from),
+            "--fonts-dir" => fonts_dir = it.next().map(PathBuf::from),
+            "--out" => out = it.next().map(PathBuf::from),
+            flag if opts.take(flag, &mut it) => {}
+            s if !s.starts_with("--") && page.is_none() => page = Some(s.to_owned()),
+            _ => {
+                eprintln!("{usage}");
+                return ExitCode::from(2);
+            }
+        }
+    }
+    let result = match (fragment_path, page) {
+        (Some(f), None) if opts.screenshot.is_none() => {
+            let dir = fonts_dir.unwrap_or_else(|| f.with_extension("fonts"));
+            measure_fragment(&f, &dir)
+        }
+        (None, Some(page)) => measure_page(&page, &opts),
+        _ => {
+            eprintln!("{usage}");
+            return ExitCode::from(2);
+        }
+    };
+    let measured = match result {
+        Ok(m) => m,
+        Err(e) => {
+            eprintln!("{e}");
+            return ExitCode::from(1);
+        }
+    };
+    for n in &measured.notes {
+        eprintln!("note: {n}");
+    }
+    let issues = lutea_core::validate::scene(&measured.scene);
+    if let Err(e) = write_scene(&measured.scene, out.as_deref()) {
+        eprintln!("{e}");
+        return ExitCode::from(2);
+    }
+    if !issues.is_empty() {
+        eprintln!("the scene is not valid:");
+        for i in &issues {
+            eprintln!("  {i}");
+        }
+        return ExitCode::from(1);
+    }
+    ExitCode::SUCCESS
 }
 
 #[cfg(test)]

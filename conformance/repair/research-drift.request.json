@@ -1,0 +1,17 @@
+{
+  "format": "lutea.repair-request/0.1",
+  "via": "style",
+  "edits": [
+    {"element": "#panel-1", "property": "left", "value": "208px"},
+    {"element": "#title", "property": "left", "value": "48px"},
+    {"element": "#label-2", "property": "font-size", "value": "16px"}
+  ],
+  "objectives": [
+    {"kind": "align-edge", "subject": "#panel-1", "reference": "#rule-1", "edge": "inline-start", "geometry": "layout",
+     "tolerance": {"value": 0, "unit": "css-px", "reason": "the panel starts on its column's rule (fixtures/truth.json: grid left 48, pitch 160)"}},
+    {"kind": "align-edge", "subject": "#title", "reference": "#running", "edge": "inline-start", "geometry": "layout",
+     "tolerance": {"value": 0, "unit": "css-px", "reason": "the title starts on the first column (grid left 48), as the running head does"}},
+    {"kind": "align-edge", "subject": "#label-2", "reference": "#label-0", "edge": "block-end", "geometry": "layout",
+     "tolerance": {"value": 0, "unit": "css-px", "reason": "labels of one row share the body size (16 px) and line height, so their boxes end on one line"}}
+  ]
+}

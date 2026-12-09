@@ -17,6 +17,8 @@ usage: node probe/src/cli.ts <page.html|url> [options]
   --no-system-fonts   do not resolve system fonts to files (saves ~10 s on macOS)
   --chrome <path>     Chromium headless shell to use (default: the one playwright-core expects, build 1255)
   --settle <ms>       wait this long after load
+  --screenshot <png>  also write a PNG of the viewport at the page's device pixel ratio, taken
+                      before the probe touches the document (the fragment does not change)
   -h, --help          this text
 `;
 
@@ -40,6 +42,7 @@ let dpr = 1;
 let systemFonts = true;
 let chrome: string | undefined;
 let settle = 0;
+let screenshot: string | undefined;
 
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
@@ -55,6 +58,7 @@ for (let i = 0; i < args.length; i++) {
   else if (a === '--no-system-fonts') systemFonts = false;
   else if (a === '--chrome') chrome = val();
   else if (a === '--settle') settle = Number(val());
+  else if (a === '--screenshot') screenshot = val();
   else if (a.startsWith('-')) fail(`unknown option ${a}\n\n${HELP}`);
   else if (source === undefined) source = a;
   else fail(`unexpected argument ${a}`);
@@ -70,6 +74,7 @@ if (!noFonts && !fontsDir && out) {
 try {
   const { fragment, fontFiles } = await probe({
     source, viewport, deviceScaleFactor: dpr, systemFonts, executablePath: chrome, settleMs: settle,
+    screenshotPath: screenshot,
     fontsDir: noFonts ? undefined : fontsDir,
   });
   if (out) {

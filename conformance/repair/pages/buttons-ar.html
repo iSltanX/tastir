@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>P2.2: two Arabic buttons in a row</title>
+<!-- A flex row of two buttons. Enlarging the first label widens its button and pushes the second
+     (a sibling moves: rejected). Centring the first label's ink by `position: relative; top`
+     moves the text alone (accepted). The Latin mirror is buttons-la.html. -->
+<style>
+@font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
+html,body{margin:0;background:#fff}
+.row{display:flex;gap:16px;padding:24px;font-family:plex_ar}
+button{all:unset;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 18px;background:#eee;color:#000;font-size:16px;line-height:normal}
+</style>
+<div class="row"><button id="save"><span class="lab">حفظ</span></button><button id="cancel"><span class="lab">إلغاء</span></button></div>
+</html>
