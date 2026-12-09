@@ -9,6 +9,7 @@ import json
 import sys
 
 from .check import Unsupported, check
+from .moments import outline_moments
 from .text import glyph_bounds, mark_split, measure_text, predict_ink, script_ink
 
 HANDLERS = {
@@ -18,6 +19,7 @@ HANDLERS = {
     "mark-split": mark_split,
     "script-ink": script_ink,
     "check": check,
+    "outline-moments": outline_moments,
 }
 
 

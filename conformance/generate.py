@@ -16,6 +16,9 @@ with cargo, or the command in `LUTEA_RUST_IMPL`): the generator fails on any dif
 case's tolerance, and on glyphs or advances that are not identical. The D1 cases are also compared
 with D1's own Rust output. The expected values of `ink-prediction` are measured on the Chromium
 raster. The expected statuses of `check` come from the research labels, never from the oracle.
+The expected values of `outline-moments` come from the oracle and are checked against exact rational
+arithmetic (and, for the hand-made paths, against closed forms worked out on paper); that kind reads only
+the fonts under conformance/fonts, not the research archive.
 """
 import argparse
 import hashlib
@@ -26,6 +29,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from fractions import Fraction
+from math import hypot, pi
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +41,11 @@ import numpy as np  # noqa: E402
 from fontTools.ttLib import TTFont  # noqa: E402
 from PIL import Image  # noqa: E402
 
+from fontTools.pens.basePen import BasePen  # noqa: E402
+from fontTools.pens.recordingPen import DecomposingRecordingPen  # noqa: E402
+from fontTools.pens.transformPen import TransformPen  # noqa: E402
+
+from lutea_oracle.moments import DEGENERATE_AREA, outline_moments  # noqa: E402
 from lutea_oracle.text import glyph_bounds, load_font, mark_split, measure_text, script_ink  # noqa: E402
 from run import Impl  # noqa: E402
 
@@ -97,6 +107,24 @@ def dump(obj):
     return json.dumps(obj, indent=2, ensure_ascii=False) + "\n"
 
 
+def dump_compact(obj, indent=0):
+    """JSON with indent=2, except that arrays of scalars (and arrays of such arrays) take one line each."""
+    pad = "  " * indent
+    scalar = lambda v: not isinstance(v, (dict, list))  # noqa: E731
+    if isinstance(obj, dict):
+        if not obj:
+            return "{}"
+        rows = [f"{pad}  {json.dumps(k, ensure_ascii=False)}: {dump_compact(v, indent + 1)}" for k, v in obj.items()]
+        return "{\n" + ",\n".join(rows) + f"\n{pad}}}"
+    if isinstance(obj, list):
+        if all(scalar(v) for v in obj):
+            return json.dumps(obj, ensure_ascii=False)
+        rows = [f"{pad}  " + (json.dumps(v, ensure_ascii=False) if isinstance(v, list) and all(scalar(x) for x in v)
+                              else dump_compact(v, indent + 1)) for v in obj]
+        return "[\n" + ",\n".join(rows) + f"\n{pad}]"
+    return json.dumps(obj, ensure_ascii=False)
+
+
 class Writer:
     def __init__(self, out):
         self.out = out
@@ -105,6 +133,10 @@ class Writer:
 
     def json(self, relpath, obj):
         self.bytes(relpath, dump(obj).encode("utf-8"))
+
+    def compact(self, relpath, obj):
+        """Like `json`, but every array of numbers (a path segment, a point) stays on one line."""
+        self.bytes(relpath, (dump_compact(obj) + "\n").encode("utf-8"))
 
     def bytes(self, relpath, data):
         path = self.out / relpath
@@ -520,6 +552,309 @@ def gen_ink_prediction(w):
     print(f"ink-prediction: {len(probe['buttons'])} cases")
 
 
+# ---------------------------------------------------------------- outline-moments (P1.3)
+
+MOMENTS_FIELDS = {
+    "area": ("em2", "the signed area"),
+    "centroid": ("em", "the centre of mass"),
+    "covariance": ("em2", "the second central moments divided by the area"),
+}
+EXACT_TOLERANCE = 1e-12  # the generator's own check of the oracle against exact rational arithmetic
+
+
+def tol_moments(field):
+    unit, what = MOMENTS_FIELDS[field]
+    return {
+        "value": 1e-9, "unit": unit,
+        "reason": f"{what}, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against "
+        f"exact rational arithmetic on every case and requires a difference below {EXACT_TOLERANCE:g}; the Rust core "
+        "integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double "
+        "rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px.",
+    }
+
+
+class SegmentPen(BasePen):
+    """Explicit segments: BasePen decomposes TrueType's implied on-curve points into plain quadratics."""
+
+    def __init__(self):
+        super().__init__(None)
+        self.path = []
+
+    @staticmethod
+    def _n(v):
+        v = float(v)
+        return int(v) if v.is_integer() else v
+
+    def _moveTo(self, p):
+        self.path.append(["M", self._n(p[0]), self._n(p[1])])
+
+    def _lineTo(self, p):
+        self.path.append(["L", self._n(p[0]), self._n(p[1])])
+
+    def _qCurveToOne(self, p1, p2):
+        self.path.append(["Q", *(self._n(v) for v in (*p1, *p2))])
+
+    def _curveToOne(self, p1, p2, p3):
+        self.path.append(["C", *(self._n(v) for v in (*p1, *p2, *p3))])
+
+    def _closePath(self):
+        self.path.append(["Z"])
+
+    def _endPath(self):
+        pass  # an open contour: closed implicitly by the consumer, as a fill does
+
+
+def shaped_path(font, text):
+    """The outlines of `text` shaped by HarfBuzz, each glyph moved to its pen position (advance plus
+    offset), as explicit segments in font units, y up. Also returns the glyph ids."""
+    rec, x, gids = DecomposingRecordingPen(font.glyph_set), 0, []  # composite glyphs are flattened to outlines
+    for gid, _cluster, x_advance, _y_advance, x_offset, y_offset in font.shape(text):
+        assert gid != 0, f".notdef for {text!r}: the font does not cover it"
+        font.glyph_set[font.order[gid]].draw(TransformPen(rec, (1, 0, 0, 1, x + x_offset, y_offset)))
+        x += x_advance
+        gids.append(gid)
+    pen = SegmentPen()
+    rec.replay(pen)
+    return pen.path, gids
+
+
+def exact_moments(path, upem):
+    """The same output as the oracle, in exact rational arithmetic (Python Fractions): a third
+    implementation, used only to check the oracle while generating."""
+    F = Fraction
+
+    def mul(a, b):
+        out = [F(0)] * (len(a) + len(b) - 1)
+        for i, x in enumerate(a):
+            for j, y in enumerate(b):
+                out[i + j] += x * y
+        return out
+
+    def power(ctrl):  # Bernstein control values -> power basis, degree <= 3
+        p = [F(c) for c in ctrl]
+        if len(p) == 2:
+            return [p[0], p[1] - p[0]]
+        if len(p) == 3:
+            return [p[0], 2 * (p[1] - p[0]), p[0] - 2 * p[1] + p[2]]
+        return [p[0], 3 * (p[1] - p[0]), 3 * (p[0] - 2 * p[1] + p[2]), -p[0] + 3 * p[1] - 3 * p[2] + p[3]]
+
+    def deriv(a):
+        return [k * c for k, c in enumerate(a)][1:] or [F(0)]
+
+    def integral(a):
+        return sum(c / (k + 1) for k, c in enumerate(a))
+
+    acc = dict(a=F(0), mx=F(0), my=F(0), sxx=F(0), syy=F(0), sxy=F(0))
+
+    def add(xs, ys):
+        x, y = power(xs), power(ys)
+        dx, dy = deriv(x), deriv(y)
+        x2, y2 = mul(x, x), mul(y, y)
+        acc["a"] += integral(mul(x, dy))
+        acc["mx"] += integral(mul(x2, dy)) / 2
+        acc["my"] -= integral(mul(y2, dx)) / 2
+        acc["sxx"] += integral(mul(mul(x2, x), dy)) / 3
+        acc["syy"] -= integral(mul(mul(y2, y), dx)) / 3
+        acc["sxy"] += integral(mul(mul(x2, y), dy)) / 2
+
+    start = cur = None
+
+    def close():
+        if cur is not None and cur != start:
+            add([cur[0], start[0]], [cur[1], start[1]])
+
+    for seg in path:
+        tag, n = seg[0], seg[1:]
+        if tag == "M":
+            close()
+            start = cur = (F(n[0]), F(n[1]))
+        elif tag == "Z":
+            close()
+            cur = None
+        else:
+            pts = [cur] + [(F(n[i]), F(n[i + 1])) for i in range(0, len(n), 2)]
+            add([p[0] for p in pts], [p[1] for p in pts])
+            cur = pts[-1]
+    close()
+    pts = [(seg[i], seg[i + 1]) for seg in path if seg[0] != "Z" for i in range(1, len(seg), 2)]
+    diagonal = hypot(max(p[0] for p in pts) - min(p[0] for p in pts), max(p[1] for p in pts) - min(p[1] for p in pts))
+    a = acc["a"]
+    em2 = F(upem) ** 2
+    if not abs(float(a)) > DEGENERATE_AREA * diagonal * diagonal:
+        return {"area": float(a / em2), "centroid": None, "covariance": None}
+    mx, my = acc["mx"] / a, acc["my"] / a
+    return {
+        "area": float(a / em2),
+        "centroid": [float(mx / upem), float(my / upem)],
+        "covariance": [float((acc["sxx"] / a - mx * mx) / em2), float((acc["syy"] / a - my * my) / em2),
+                       float((acc["sxy"] / a - mx * my) / em2)],
+    }
+
+
+def moments_difference(a, b):
+    """Largest absolute difference between two outline-moments outputs (inf when one is null and not the other)."""
+    worst = abs(a["area"] - b["area"])
+    for k in ("centroid", "covariance"):
+        if (a[k] is None) != (b[k] is None):
+            return float("inf")
+        if a[k] is not None:
+            worst = max(worst, *(abs(x - y) for x, y in zip(a[k], b[k])))
+    return worst
+
+
+# Hand-made paths with values known on paper (font units, a 1000-unit em). `closed` gives the value
+# the oracle must reproduce: (area, centroid, [xx, yy, xy]) in font units, None for a path of zero area.
+def _poly(*pts):
+    return [["M", *pts[0]], *[["L", *p] for p in pts[1:]], ["Z"]]
+
+
+def _circle(cx, cy, r):
+    k = 0.5522847498307936 * r  # the standard four-cubic circle
+    return [["M", cx + r, cy], ["C", cx + r, cy + k, cx + k, cy + r, cx, cy + r],
+            ["C", cx - k, cy + r, cx - r, cy + k, cx - r, cy], ["C", cx - r, cy - k, cx - k, cy - r, cx, cy - r],
+            ["C", cx + k, cy - r, cx + r, cy - k, cx + r, cy], ["Z"]]
+
+
+SYNTHETIC = [
+    # name, description, path, closed form
+    ("square", "an axis-aligned square, counter-clockwise: A = s², centre at the middle, xx = yy = s²/12, xy = 0",
+     _poly((100, 200), (500, 200), (500, 600), (100, 600)),
+     (160000, (300, 400), (160000 / 12, 160000 / 12, 0))),
+    ("rectangle-clockwise", "a rectangle drawn clockwise (the TrueType winding): the area is negative, the centroid "
+     "and the covariance are those of the same rectangle drawn the other way",
+     _poly((100, 100), (100, 300), (700, 300), (700, 100)),
+     (-120000, (400, 200), (600 ** 2 / 12, 200 ** 2 / 12, 0))),
+    ("right-triangle", "a right triangle with legs b = 600 and h = 300: A = bh/2, centroid (b/3, h/3), xx = b²/18, "
+     "yy = h²/18, xy = -bh/36",
+     _poly((0, 0), (600, 0), (0, 300)),
+     (90000, (200, 100), (600 ** 2 / 18, 300 ** 2 / 18, -600 * 300 / 36))),
+    ("parabolic-segment", "one quadratic from (0,0) through the control point (500,1000) to (1000,0), closed by its "
+     "chord: Archimedes gives A = 2/3 of the control triangle (clockwise, so negative); centroid (500, 400), "
+     "xx = 1/5·500², yy = 12/175·500², xy = 0 (the parabola y = 500·(1 - ((x-500)/500)²))",
+     [["M", 0, 0], ["Q", 500, 1000, 1000, 0], ["Z"]],
+     (-(2 / 3) * 500000, (500, 200), (0.2 * 500 ** 2, 12 / 175 * 500 ** 2, 0))),
+    ("square-with-hole", "a 1000 x 1000 square with a 400 x 400 hole drawn against its winding (A = 840000), as in "
+     "the counter of a letter",
+     _poly((0, 0), (1000, 0), (1000, 1000), (0, 1000)) + _poly((300, 300), (300, 700), (700, 700), (700, 300)),
+     (840000, (500, 500), ((1000 ** 4 - 400 ** 4) / 12 / 840000, (1000 ** 4 - 400 ** 4) / 12 / 840000, 0))),
+    ("circle-four-cubics", "a circle of radius 300 as four cubics (the usual 0.5523 constant): within 4e-4 of the true "
+     "circle's area π r² and 1e-3 of its xx = r²/4; the centroid is its centre",
+     _circle(500, 350, 300), None),
+    ("open-contour-triangle", "a triangle with no closing Z: it is closed implicitly by a line back to its start, as "
+     "every fill does; the same values as the closed triangle (0,0) (400,0) (400,400)",
+     [["M", 0, 0], ["L", 400, 0], ["L", 400, 400]],
+     (80000, (800 / 3, 400 / 3), (400 ** 2 / 18, 400 ** 2 / 18, 400 * 400 / 36))),
+    ("collinear-zero-area", "three collinear points: a path of zero area has no centroid and no covariance (null), "
+     "never a point at the origin",
+     _poly((0, 0), (300, 150), (600, 300)), (0, None, None)),
+    ("bowtie-cancelling-lobes", "two triangles of equal area and opposite winding (a bowtie): the signed areas cancel "
+     "to zero, so there is no centroid (null) even though the shape is not empty",
+     _poly((0, 0), (600, 600), (600, 0), (0, 600)), (0, None, None)),
+]
+
+
+def check_closed_form(name, out, closed, upem):
+    if closed is None:
+        # The circle: close to the true one.
+        r = 300
+        assert abs(out["area"] * upem ** 2 / (pi * r * r) - 1) < 4e-4, name
+        assert abs(out["covariance"][0] * upem ** 2 / (r * r / 4) - 1) < 1e-3, name
+        assert max(abs(out["centroid"][0] * upem - 500), abs(out["centroid"][1] * upem - 350)) < 1e-9, name
+        return
+    area, centroid, cov = closed
+    assert abs(out["area"] * upem ** 2 - area) <= 1e-12 * max(1, abs(area)), (name, out["area"] * upem ** 2, area)
+    if centroid is None:
+        assert out["centroid"] is None and out["covariance"] is None, name
+        return
+    for got, want in zip(out["centroid"], centroid):
+        assert abs(got * upem - want) <= 1e-7, (name, got * upem, want)
+    scale = max(1, *(abs(v) for v in cov))  # a zero cross term is zero up to the size of its neighbours
+    for got, want in zip(out["covariance"], cov):
+        assert abs(got * upem ** 2 - want) <= 1e-12 * scale, (name, got * upem ** 2, want)
+
+
+# (slug, text) per font. The Arabic list is the longer one (the Arabic Bench rule): words with vowel marks,
+# a shadda with a fatha, tanween, a madda, and Persian and Urdu letters; then single isolated letters.
+ARABIC_WORDS = [
+    ("mizan", "ميزان"),  # the word of Evidence B: its centre of mass is not the centre of its box
+    ("bismi", "بِسْمِ"),  # kasra, sukun
+    ("allah", "اللَّهِ"),  # shadda with fatha on the second lam, kasra on the heh
+    ("hafz", "حفظ"),  # the D1 word
+    ("muhammad", "مُحَمَّدٌ"),  # damma, fatha, shadda with fatha, tanween damma
+    ("kitab", "كِتَابٌ"),  # kasra, fatha, tanween damma
+    ("quran", "الْقُرْآنِ"),  # sukun, damma, sukun, madda alef, kasra
+    ("arabiyya", "العربية"),  # unvowelled
+    ("pazhuhesh", "پژوهش"),  # Persian letters (peh, jeh)
+    ("tik", "ٹھیک"),  # Urdu letters (tteh, heh doachashmee, farsi yeh)
+]
+ARABIC_GLYPHS = [("ayn", "ع"), ("heh", "ه"), ("yeh", "ي"), ("sad", "ص"), ("qaf", "ق"), ("lam", "ل")]
+LATIN_WORDS = [("lutea", "Lutea"), ("hamburgefonts", "Hamburgefonts"), ("gypsy", "gypsy")]
+LATIN_GLYPHS = [("a", "a"), ("g", "g"), ("S", "S"), ("ampersand", "&"), ("i", "i")]
+MOMENTS_FONTS = [("plex_ar", FONT_FILES[0]), ("noto_ar", FONT_FILES[1]), ("plex_la", FONT_FILES[2])]
+
+
+def gen_outline_moments(w):
+    n, worst = 0, 0.0
+
+    def emit(case_id, scripts, source, path, upem, annotations):
+        nonlocal n, worst
+        inp = {"path": path, "units_per_em": upem}
+        expected = outline_moments(inp)
+        diff = moments_difference(expected, exact_moments(path, upem))
+        assert diff < EXACT_TOLERANCE, f"{case_id}: the oracle differs from exact arithmetic by {diff:g}"
+        worst = max(worst, diff)
+        w.compact(f"cases/outline-moments/{case_id}.json", {
+            "id": case_id,
+            "kind": "outline-moments",
+            "scripts": scripts,
+            "source": source,
+            "input": inp,
+            "expected": expected,
+            "tolerance": {field: tol_moments(field) for field in MOMENTS_FIELDS},
+            "annotations": annotations,
+        })
+        n += 1
+        return expected
+
+    # ---- paths with known closed forms (no script: Zyyy)
+    for name, description, path, closed in SYNTHETIC:
+        out = outline_moments({"path": path, "units_per_em": 1000})
+        check_closed_form(name, out, closed, 1000)
+        emit(f"om-synthetic-{name}", ["Zyyy"], "conformance/generate.py#SYNTHETIC", path, 1000,
+             {"description": description, "closed_form": closed is not None})
+
+    # ---- outlines of real glyphs: text shaped by HarfBuzz, each glyph at its pen position
+    def glyph_cases(font_key, font_file, kind, items):
+        font = load_font(str(w.out / "fonts" / font_file))
+        for slug, text in items:
+            path, gids = shaped_path(font, text)
+            ink = font.measure(text)["ink"]
+            upem = font.units_per_em
+            cps = " ".join(f"U+{ord(c):04X}" for c in text)
+            centroid = outline_moments({"path": path, "units_per_em": upem})["centroid"]
+            out = emit(
+                f"om-{font_key}-{kind}-{slug}", scripts_of(text) or ["Zyyy"],
+                f"conformance/fonts/{font_file}#{cps}", path, upem,
+                {
+                    "text": text, "font": f"conformance/fonts/{font_file}", "glyph_ids": gids,
+                    "derivation": "shaped with HarfBuzz (uharfbuzz); outlines recorded with fontTools DecomposingRecordingPen "
+                    "and moved to each glyph's pen position (advance plus offset); TrueType implied on-curve points "
+                    "made explicit by fontTools BasePen",
+                    "ink_box_em": [v / upem for v in ink],
+                    "centroid_minus_ink_box_center_em": [
+                        centroid[0] - (ink[0] + ink[2]) / 2 / upem, centroid[1] - (ink[1] + ink[3]) / 2 / upem],
+                },
+            )
+            assert out["centroid"] is not None, slug
+
+    for key, file in MOMENTS_FONTS[:2]:
+        glyph_cases(key, file, "word", ARABIC_WORDS)
+        glyph_cases(key, file, "glyph", ARABIC_GLYPHS)
+    glyph_cases(*MOMENTS_FONTS[2], "word", LATIN_WORDS)
+    glyph_cases(*MOMENTS_FONTS[2], "glyph", LATIN_GLYPHS)
+    print(f"outline-moments: {n} cases; oracle vs exact rational arithmetic: worst difference {worst:.2g} em")
+
+
 # ---------------------------------------------------------------- check
 
 GRID_TOLERANCE = {
@@ -726,6 +1061,7 @@ def generate(out):
         rust.impl.close()
     rust.finish()
     gen_ink_prediction(w)
+    gen_outline_moments(w)
     gen_check(w)
 
 

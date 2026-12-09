@@ -22,7 +22,9 @@
 pub mod common;
 pub mod contract;
 pub mod findings;
+pub mod geom;
 pub mod logical;
+pub mod measure;
 pub mod scene;
 pub mod schema;
 pub mod text;

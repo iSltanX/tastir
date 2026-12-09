@@ -1,0 +1,40 @@
+{
+  "id": "om-synthetic-open-contour-triangle",
+  "kind": "outline-moments",
+  "scripts": ["Zyyy"],
+  "source": "conformance/generate.py#SYNTHETIC",
+  "input": {
+    "path": [
+      ["M", 0, 0],
+      ["L", 400, 0],
+      ["L", 400, 400]
+    ],
+    "units_per_em": 1000
+  },
+  "expected": {
+    "area": 0.08,
+    "centroid": [0.2666666666666666, 0.1333333333333333],
+    "covariance": [0.008888888888888889, 0.008888888888888887, 0.0044444444444444444]
+  },
+  "tolerance": {
+    "area": {
+      "value": 1e-09,
+      "unit": "em2",
+      "reason": "the signed area, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    },
+    "centroid": {
+      "value": 1e-09,
+      "unit": "em",
+      "reason": "the centre of mass, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    },
+    "covariance": {
+      "value": 1e-09,
+      "unit": "em2",
+      "reason": "the second central moments divided by the area, in em. The generator checks the oracle (fontTools MomentsPen, sympy closed forms) against exact rational arithmetic on every case and requires a difference below 1e-12; the Rust core integrates the same Green's-theorem integrals by a different derivation. Both are exact up to double rounding, so 1e-9 leaves three orders of magnitude of margin and still means 3e-8 px at 32 px."
+    }
+  },
+  "annotations": {
+    "description": "a triangle with no closing Z: it is closed implicitly by a line back to its start, as every fill does; the same values as the closed triangle (0,0) (400,0) (400,400)",
+    "closed_form": true
+  }
+}

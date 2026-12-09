@@ -22,6 +22,7 @@ pub const KINDS: &[&str] = &[
     "ink-prediction",
     "mark-split",
     "measure-text",
+    "outline-moments",
     "script-ink",
 ];
 
@@ -114,6 +115,10 @@ impl<S: FontSource> Implementation<S> {
             "glyph-bounds" => self.glyph_bounds(input),
             "mark-split" => self.mark_split(input),
             "script-ink" => self.script_ink(input),
+            // Green moments of an explicit path (P1.3): no font, so no font source either.
+            "outline-moments" => lutea_core::geom::segments::outline_moments_output(input)
+                .map(Reply::Output)
+                .map_err(|e| e.to_string()),
             "check" => Ok(Reply::Unsupported(
                 "check: contracts are evaluated from phase P2.1; this is the typesetting engine (P1.1)"
                     .into(),

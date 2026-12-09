@@ -35,7 +35,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = ROOT / "conformance/cases"
-KINDS = ("measure-text", "ink-prediction", "glyph-bounds", "mark-split", "script-ink", "check")
+KINDS = ("measure-text", "ink-prediction", "glyph-bounds", "mark-split", "script-ink", "check", "outline-moments")
 STATUSES = ("violation", "pass", "abstain")
 EXPECTED_FIELDS = {
     "measure-text": {"glyphs", "advance", "ink", "control"},
@@ -44,6 +44,7 @@ EXPECTED_FIELDS = {
     "mark-split": {"base_ink", "marks_ink"},
     "script-ink": {"ink_ascent", "ink_descent", "arabic_body", "x_height", "cap_height"},
     "check": {"findings", "rule_types"},
+    "outline-moments": {"area", "centroid", "covariance"},
 }
 
 
