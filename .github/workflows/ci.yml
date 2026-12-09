@@ -37,8 +37,14 @@ jobs:
           node-version: "22"
       - name: Install the pinned Rust toolchain (validate, the Rust implementation, native and wasm32)
         run: rustup show active-toolchain || rustup toolchain install
-      - name: Conformance gate (documents, oracle, Rust native and wasm32 byte-identical, broken implementation rejected)
+      - name: Python environment for the PyO3 binding (maturin, version pinned)
+        run: |
+          python -m venv .venv-py
+          .venv-py/bin/pip install maturin==1.16.0
+      - name: Conformance gate (documents, oracle, Rust native, wasm32, MCP and Python byte-identical, broken implementation rejected)
         shell: bash
+        env:
+          LUTEA_PY_REQUIRED: "1"  # the Python binding's step may not be skipped here
         run: bash scripts/conformance.sh
 
   # The probe's pure parts (offsets, lines, matrices, paint order, font files, schema). No browser and no
