@@ -1,0 +1,156 @@
+{
+  "id": "mt-t046-f0",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "research/decisive/d1-kernel-parity/corpus.json#t046-f0",
+  "input": {
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf",
+    "text": "یہ ایک کتاب ہے"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        1043,
+        13,
+        293,
+        0,
+        0,
+        0
+      ],
+      [
+        948,
+        12,
+        480,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        11,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        510,
+        10,
+        839,
+        0,
+        0,
+        0
+      ],
+      [
+        291,
+        9,
+        270,
+        0,
+        0,
+        0
+      ],
+      [
+        319,
+        8,
+        310,
+        0,
+        0,
+        0
+      ],
+      [
+        855,
+        7,
+        332,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        6,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        885,
+        5,
+        970,
+        0,
+        0,
+        0
+      ],
+      [
+        413,
+        4,
+        253,
+        0,
+        0,
+        0
+      ],
+      [
+        284,
+        3,
+        224,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        2,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        945,
+        1,
+        589,
+        0,
+        0,
+        0
+      ],
+      [
+        413,
+        0,
+        253,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 5521,
+    "ink": [
+      40,
+      -240,
+      5520,
+      751
+    ],
+    "control": [
+      40,
+      -240,
+      5520,
+      751
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "cross_checked_against": "research/decisive/d1-kernel-parity/results/native.json (harfrust 0.16.2 + skrifa)"
+  }
+}

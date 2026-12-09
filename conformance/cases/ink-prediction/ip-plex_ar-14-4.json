@@ -1,0 +1,44 @@
+{
+  "id": "ip-plex_ar-14-4",
+  "kind": "ink-prediction",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "research/decisive/d2-arabic-ink-in-browser/results/probe.json#plex_ar-14-4 + page@4x.png",
+  "input": {
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf",
+    "text": "بحث",
+    "font_size": 14,
+    "units_per_em": 1000,
+    "origin": {
+      "x": 401.765625,
+      "y": 42.5
+    }
+  },
+  "expected": {
+    "ink": [
+      402.25,
+      34.75,
+      426.75,
+      45.75
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 0.75,
+      "unit": "css-px",
+      "reason": "D2 observed a maximum edge error of 0.62 px and a 95th percentile of 0.55 px between the analytic prediction and the Chromium raster (macOS, Chromium 159, device pixel ratio 4, threshold luminance 128)"
+    }
+  },
+  "annotations": {
+    "button_box": [
+      383.765625,
+      16,
+      445.46875,
+      60
+    ],
+    "chromium": "159.0.8154.6",
+    "device_pixel_ratio": 4,
+    "ink_threshold_luminance": 128
+  }
+}

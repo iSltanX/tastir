@@ -1,0 +1,273 @@
+{
+  "format": "lutea.scene/0.1",
+  "source": {
+    "media": "html",
+    "uri": "research/archive/visual-geometry/fixtures/alternate.html (panel-1 left += 8px in the browser, case ar-unannotated-exception-8) (synthetic RTL mirror)"
+  },
+  "adapter": {
+    "name": "conformance/generate.py mirror of: visual-geometry research probe (experiments/challenge-render.cjs)",
+    "version": "P0.2",
+    "engine": "Chromium 159.0.8154.6 via Playwright 1.62.1 (engine as recorded in browser.json; challenges.json does not record its own)",
+    "platform": "darwin arm64"
+  },
+  "root_frame": "page",
+  "frames": [
+    {
+      "id": "page",
+      "unit": "css-px",
+      "y_axis": "down",
+      "direction": "rtl",
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "device_pixel_ratio": 1,
+      "extent": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 720,
+        "y1": 440
+      }
+    }
+  ],
+  "elements": [
+    {
+      "id": "rule-0",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#rule-0"
+      },
+      "frame": "page",
+      "paint_order": 0,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 528,
+            "y0": 186,
+            "x1": 672,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "panel-0",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#panel-0"
+      },
+      "frame": "page",
+      "paint_order": 1,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 528,
+            "y0": 212,
+            "x1": 672,
+            "y1": 292
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "rule-1",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#rule-1"
+      },
+      "frame": "page",
+      "paint_order": 2,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 368,
+            "y0": 186,
+            "x1": 512,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "panel-1",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#panel-1"
+      },
+      "frame": "page",
+      "paint_order": 3,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 360,
+            "y0": 212,
+            "x1": 504,
+            "y1": 292
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "rule-2",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#rule-2"
+      },
+      "frame": "page",
+      "paint_order": 4,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 208,
+            "y0": 186,
+            "x1": 352,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "panel-2",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#panel-2"
+      },
+      "frame": "page",
+      "paint_order": 5,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 208,
+            "y0": 212,
+            "x1": 352,
+            "y1": 292
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "rule-3",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#rule-3"
+      },
+      "frame": "page",
+      "paint_order": 6,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 186,
+            "x1": 192,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "panel-3",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#panel-3"
+      },
+      "frame": "page",
+      "paint_order": 7,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 212,
+            "x1": 192,
+            "y1": 292
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "foot-rule",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#foot-rule"
+      },
+      "frame": "page",
+      "paint_order": 8,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 385,
+            "x1": 672,
+            "y1": 387
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    }
+  ]
+}

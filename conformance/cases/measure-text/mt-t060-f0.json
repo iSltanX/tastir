@@ -1,0 +1,236 @@
+{
+  "id": "mt-t060-f0",
+  "kind": "measure-text",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "research/decisive/d1-kernel-parity/corpus.json#t060-f0",
+  "input": {
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf",
+    "text": "Ægir façade naïve résumé"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        242,
+        0,
+        902,
+        0,
+        0,
+        0
+      ],
+      [
+        8,
+        1,
+        528,
+        0,
+        0,
+        0
+      ],
+      [
+        12,
+        2,
+        250,
+        0,
+        0,
+        0
+      ],
+      [
+        21,
+        3,
+        367,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        4,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        7,
+        5,
+        324,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        6,
+        534,
+        0,
+        0,
+        0
+      ],
+      [
+        200,
+        7,
+        503,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        8,
+        534,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        9,
+        580,
+        0,
+        0,
+        0
+      ],
+      [
+        6,
+        10,
+        549,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        11,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        17,
+        12,
+        568,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        13,
+        534,
+        0,
+        0,
+        0
+      ],
+      [
+        209,
+        14,
+        250,
+        0,
+        0,
+        0
+      ],
+      [
+        25,
+        15,
+        484,
+        0,
+        0,
+        0
+      ],
+      [
+        6,
+        16,
+        549,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        17,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        21,
+        18,
+        362,
+        0,
+        0,
+        0
+      ],
+      [
+        202,
+        19,
+        549,
+        0,
+        0,
+        0
+      ],
+      [
+        22,
+        20,
+        487,
+        0,
+        0,
+        0
+      ],
+      [
+        24,
+        21,
+        568,
+        0,
+        0,
+        0
+      ],
+      [
+        16,
+        22,
+        873,
+        0,
+        0,
+        0
+      ],
+      [
+        202,
+        23,
+        549,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 11552,
+    "ink": [
+      4,
+      -212,
+      11505,
+      779
+    ],
+    "control": [
+      4,
+      -212,
+      11505,
+      779
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "cross_checked_against": "research/decisive/d1-kernel-parity/results/native.json (harfrust 0.16.2 + skrifa)"
+  }
+}

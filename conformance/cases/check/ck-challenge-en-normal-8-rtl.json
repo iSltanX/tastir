@@ -1,0 +1,58 @@
+{
+  "id": "ck-challenge-en-normal-8-rtl",
+  "kind": "check",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "research/archive/visual-geometry/fixtures/challenge.json#en-normal-8 + results/challenges.json#scenes.en-normal-8",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/challenge-en-normal-8.rtl.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/challenge.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "align-edge"
+    ],
+    "findings": [
+      {
+        "rule": "grid.panels",
+        "element": "panel-0",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.panels",
+        "element": "panel-1",
+        "status": "violation"
+      },
+      {
+        "rule": "grid.panels",
+        "element": "panel-2",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.panels",
+        "element": "panel-3",
+        "status": "pass"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "case": "en-normal-8",
+    "truth_issue": true,
+    "override": 0,
+    "lang": "en",
+    "family": "normal",
+    "change": {
+      "id": "panel-1",
+      "property": "left",
+      "delta": 8
+    },
+    "direction": "rtl",
+    "mirror_of": "ck-challenge-en-normal-8-ltr"
+  }
+}

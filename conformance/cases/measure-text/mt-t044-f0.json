@@ -1,0 +1,132 @@
+{
+  "id": "mt-t044-f0",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "research/decisive/d1-kernel-parity/corpus.json#t044-f0",
+  "input": {
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf",
+    "text": "ئ ؤ ء أ إ آ"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        298,
+        10,
+        224,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        9,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        286,
+        8,
+        224,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        7,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        295,
+        6,
+        224,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        5,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        281,
+        4,
+        388,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        3,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        957,
+        2,
+        455,
+        0,
+        0,
+        0
+      ],
+      [
+        1698,
+        1,
+        236,
+        0,
+        0,
+        0
+      ],
+      [
+        992,
+        0,
+        726,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 3421,
+    "ink": [
+      -24,
+      -260,
+      3391,
+      904
+    ],
+    "control": [
+      -24,
+      -260,
+      3391,
+      904
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "cross_checked_against": "research/decisive/d1-kernel-parity/results/native.json (harfrust 0.16.2 + skrifa)"
+  }
+}

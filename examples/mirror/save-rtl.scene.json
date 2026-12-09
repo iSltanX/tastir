@@ -1,0 +1,217 @@
+{
+  "format": "lutea.scene/0.1",
+  "source": {
+    "media": "html",
+    "uri": "examples/mirror/save-rtl (synthetic page, real shaping)"
+  },
+  "adapter": {
+    "name": "tools/research_samples.py",
+    "version": "M0",
+    "engine": "harfrust 0.16.2 + skrifa 0.50.0 + kurbo 0.13.1 (D1 native run)"
+  },
+  "root_frame": "page",
+  "frames": [
+    {
+      "id": "page",
+      "unit": "css-px",
+      "y_axis": "down",
+      "direction": "rtl",
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "device_pixel_ratio": 1,
+      "extent": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 400,
+        "y1": 120
+      }
+    }
+  ],
+  "fonts": [
+    {
+      "id": "plex-arabic",
+      "requested": "IBM Plex Sans Arabic",
+      "family": "IBM Plex Sans Arabic",
+      "weight": 400,
+      "file": {
+        "kind": "web",
+        "uri": "research/archive/visual-geometry/type/fonts/IBMPlexSansArabic-Regular.otf"
+      },
+      "sha256": "43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e",
+      "units_per_em": 1000
+    }
+  ],
+  "elements": [
+    {
+      "id": "save",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#save"
+      },
+      "frame": "page",
+      "paint_order": 0,
+      "tag": "button",
+      "direction": "rtl",
+      "paint": {
+        "background": "#1f4fd1"
+      },
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 256,
+            "y0": 38,
+            "x1": 376,
+            "y1": 82
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 256,
+            "y0": 38,
+            "x1": 376,
+            "y1": 82
+          },
+          "source": "adapter"
+        }
+      }
+    },
+    {
+      "id": "save-label",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#save > span"
+      },
+      "frame": "page",
+      "parent": "save",
+      "paint_order": 1,
+      "tag": "span",
+      "direction": "rtl",
+      "paint": {
+        "color": "#ffffff"
+      },
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 301.096,
+            "y0": 50,
+            "x1": 330.904,
+            "y1": 70
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 301.416,
+            "y0": 54.16,
+            "x1": 330.104,
+            "y1": 66.0
+          },
+          "source": "core-analytic"
+        }
+      },
+      "text": {
+        "content": "حفظ",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 301.096,
+              "y0": 50,
+              "x1": 330.904,
+              "y1": 70
+            },
+            "baseline": 66.0
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "language": "ar",
+            "font": "plex-arabic",
+            "font_size": 16.0,
+            "line": 0,
+            "origin": {
+              "x": 301.096,
+              "y": 66.0
+            },
+            "shaping": {
+              "unit": "font-unit",
+              "cluster_unit": "codepoint",
+              "shaper": "harfrust 0.16.2",
+              "glyphs": [
+                {
+                  "glyph_id": 727,
+                  "cluster": 2,
+                  "x_advance": 787,
+                  "y_advance": 0,
+                  "x_offset": 0,
+                  "y_offset": 0,
+                  "ink": {
+                    "x0": 50.0,
+                    "y0": 0.0,
+                    "x1": 787.0,
+                    "y1": 740.0
+                  }
+                },
+                {
+                  "glyph_id": 794,
+                  "cluster": 1,
+                  "x_advance": 442,
+                  "y_advance": 0,
+                  "x_offset": 0,
+                  "y_offset": 0,
+                  "ink": {
+                    "x0": -20.0,
+                    "y0": 0.0,
+                    "x1": 442.0,
+                    "y1": 697.0
+                  }
+                },
+                {
+                  "glyph_id": 622,
+                  "cluster": 0,
+                  "x_advance": 634,
+                  "y_advance": 0,
+                  "x_offset": 0,
+                  "y_offset": 0,
+                  "ink": {
+                    "x0": -20.0,
+                    "y0": 0.0,
+                    "x1": 614.0,
+                    "y1": 375.0
+                  }
+                }
+              ]
+            },
+            "ink": {
+              "x0": 301.416,
+              "y0": 54.16,
+              "x1": 330.104,
+              "y1": 66.0
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

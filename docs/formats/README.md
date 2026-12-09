@@ -1,0 +1,64 @@
+# صيغ Lutea v0
+
+> الحالة: **v0.1 معتمدة** · 2026-12-09 (اعتمدها سلطان عند نقطة توقف M0). ولا تتغير بعد اليوم إلا بقرار معماري موثّق ([ADR-0004](../adr/0004-scene-format-and-conformance-suite.md)).
+
+ثلاث صيغ JSON، ومخططاتها مولَّدة من أنواع Rust في `crates/lutea-core`، فلا مصدرين للحقيقة:
+
+| الصيغة | الوسم | المخطط | النوع في Rust |
+|---|---|---|---|
+| المشهد | `lutea.scene/0.1` | [`schemas/lutea.scene.v0.1.schema.json`](../../schemas/lutea.scene.v0.1.schema.json) | `scene::Scene` |
+| العقد | `lutea.contract/0.1` | [`schemas/lutea.contract.v0.1.schema.json`](../../schemas/lutea.contract.v0.1.schema.json) | `contract::Contract` |
+| النتائج | `lutea.findings/0.1` | [`schemas/lutea.findings.v0.1.schema.json`](../../schemas/lutea.findings.v0.1.schema.json) | `findings::Findings` |
+
+```bash
+cargo run -p lutea-cli -- validate examples/research/drift.scene.json
+```
+
+```bash
+cargo run -p lutea-cli -- schema --out schemas
+```
+
+الأمر الأول يتحقق من مستند بمخططه وبالتحقق الدلالي معًا. والثاني يعيد توليد المخططات بعد أي تغيير في الأنواع. والتكامل المستمر يرفض مخططًا لا يطابق الأنواع.
+
+## القواعد التي تحكم الصيغ الثلاث
+
+1. **كل رقم في إطار ووحدة.** المشهد يعلن إطاراته (`frames`)، ولكل إطار وحدته (`css-px` أو `pt` أو `mm` أو `device-px` أو `font-unit`) واتجاه محوره الرأسي ومصفوفة تحويله. وكل عنصر يسمّي إطاره. وكميات الحروف المشكَّلة بوحدات تصميم الخط، معلنةً في `shaping.unit`.
+2. **المجهول قيمة صريحة:** `{"unknown": "<السبب>"}` بأسباب محددة (`not-computed`، `font-file-unavailable`، `glyph-outline-missing`، `unsupported-by-adapter`، `not-applicable`). و`null` في موضع القيمة يرفضه المخطط، والحقل الإلزامي لا يغيب: من لم يحسب قيمة يكتب سبب جهله بها، لا صفرًا.
+3. **الهندسات مسمّاة ولكل منها مصدرها:** `layout` و`ink` و`control` و`visible`، ومصدر كل منها `adapter` أو `core-analytic` أو `raster` أو `estimated` ([ADR-0005](../adr/0005-analytic-ink-and-named-geometries.md)).
+4. **الإزاحات النصية بوحدة معلنة إلزامًا** في كل مدى (`unit`)، وهي في المشهد نقاط الشيفرة (`codepoint`)، والعناقيد كذلك. والمحوّلات تحوّل من UTF-16 أو UTF-8 عند الحدود بـ`text::convert_offset`، والإزاحة الواقعة داخل حرف خطأ لا تقريب ([ADR-0006](../adr/0006-logical-coordinates-and-text-offsets.md)).
+5. **الإحداثيات فيزيائية في المشهد، ومنطقية في العقد والنتائج** (`inline-start` و`inline-end` و`block-start` و`block-end`). والذي يحدد `inline-start` هو اتجاه **الكتلة الحاوية** لا اتجاه النص داخل العنصر: سطر عربي في صفحة LTR يبدأ من يسار الصفحة. والدوال في `logical`، ومعها اختبارات خاصّية للمرآة والإزاحة والتكبير.
+6. **لكل قيمة في العقد مصدرها:** `declared` (الافتراضي إن لم يُذكر)، أو `planned` (ومعه اسم اشتقاقه في `derivations`)، أو `proposed` (لا يُفحص حتى يُعتمد) ([ADR-0002](../adr/0002-declared-contract-is-the-source-of-truth.md) و[ADR-0010](../adr/0010-planning-before-design.md)). والرموز بصيغة DTCG 2025.10، ومصدرها في `$extensions["org.lutea"]`.
+7. **أوليات النظام في العقد** منذ v0: السلالم (`explicit` أو `modular` مع التقريب)، والشبكات (بهوامش منطقية)، والإيقاع الرأسي، وسلالم المسافة، والمواءمة بين الكتابات بهدف مسمّى ولا افتراضي له قبل R3.
+8. **ست قواعد في v0** (تُنفَّذ في P2.1): `align-edge` و`size-in-tokens` و`spacing` و`center` و`no-overflow` و`font-identity`. وكل قاعدة مقيسة تعلن تسامحها بوحدته وسببه، والاستثناء يعلن سببه.
+9. **ثلاث حالات للنتيجة:** `violation` أو `pass` أو `abstain`، والامتناع بسبب محدد (منها `excepted-by-contract` و`not-adopted`).
+
+## التحقق الدلالي
+
+ما لا يقوله المخطط تفحصه `validate`، ولكل مشكلة رمز ثابت:
+
+| الرمز | المعنى |
+|---|---|
+| `duplicate-id`، `dangling-ref` | معرّف مكرر، أو إشارة إلى ما لا يوجد |
+| `rect-ill-formed` | مستطيل غير مرتب أو غير منتهٍ |
+| `offset-unit-not-codepoint`، `range-out-of-bounds`، `cluster-outside-run` | إزاحات نصية بغير الوحدة القانونية، أو خارج النص، أو داخل حرف |
+| `token-type-mismatch` | قيمة رمز لا توافق `$type` |
+| `planned-without-derivation` | قيمة مخطَّطة بلا اشتقاق |
+| `tolerance-missing`، `tolerance-ill-formed` | قاعدة مقيسة بلا تسامح، أو تسامح بلا سبب |
+| `grid-does-not-add-up` | الهوامش والأعمدة والفواصل لا تساوي عرض الحاوية |
+| `summary-mismatch` | خلاصة النتائج لا تعدّها |
+
+## الإصدارات
+
+`MAJOR.MINOR` في الوسم. والقراءة صارمة: الحقل المجهول يُرفض، لأن خطأ إملائيًّا في عقد (`tolerence`) يجب ألا يمرّ صامتًا. فكل تغيير يرفع `MINOR` على الأقل، ويتحدّث معه القارئ والمرجع في المستودع نفسه. وتغيير يكسر المستندات القائمة يرفع `MAJOR` بقرار معماري.
+
+## العيّنات
+
+| الملف | المحتوى | مصدره |
+|---|---|---|
+| `examples/research/{clean,drift,alternate}.scene.json` | صناديق التخطيط لعيّنات البحث الثلاث كما قاسها Chromium 159. والحبر والخط الفعلي «مجهولان» صراحة لأن مسبار البحث لم يحسبهما | `results/browser.json` في الحزمة الأساسية |
+| `examples/research/template.contract.json` | عقد القالب: شبكة أربعة أعمدة، وسلّم 1.25 على 16px، وثلاث قواعد | `fixtures/truth.json` |
+| `examples/research/drift.findings.json` | العيوب الثلاثة المحقونة. **توضيح للصيغة كُتب يدويًّا من الحقيقة الأرضية**، لا ناتج `check` | `fixtures/truth.json` |
+| `examples/mirror/save-{ltr,rtl}.scene.json` | زر عربي «حفظ» بتشكيل وحبر حقيقيين من D1، ومرآته RTL. واختبار يثبت تساوي المواضع المنطقية | `results/native.json` في D1 |
+| `examples/planned/bilingual.contract.json` | عقد بقيم مخطَّطة واشتقاقاتها من حدود الحروف الحقيقية. **محسوب يدويًّا**، والفعل `plan` يأتي في PP.2 | `glyph_bounds` في D1 |
+
+وتُعاد كلها بالأمر `python3 -I tools/research_samples.py`، وهو يحتاج الأرشيف البحثي المحلي.

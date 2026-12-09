@@ -1,0 +1,76 @@
+{
+  "id": "mt-t025-f2",
+  "kind": "measure-text",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "research/decisive/d1-kernel-parity/corpus.json#t025-f2",
+  "input": {
+    "font": "conformance/fonts/IBMPlexSans-Regular.otf",
+    "text": "Edit"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        34,
+        0,
+        573,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        1,
+        580,
+        0,
+        0,
+        0
+      ],
+      [
+        12,
+        2,
+        250,
+        0,
+        0,
+        0
+      ],
+      [
+        23,
+        3,
+        351,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 1754,
+    "ink": [
+      93,
+      -12,
+      1710,
+      740
+    ],
+    "control": [
+      93,
+      -12,
+      1710,
+      740
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "cross_checked_against": "research/decisive/d1-kernel-parity/results/native.json (harfrust 0.16.2 + skrifa)"
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "id": "mt-t061-f1",
+  "kind": "measure-text",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "research/decisive/d1-kernel-parity/corpus.json#t061-f1",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "Ŵ ő ŧ ñ ü ß"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        1638,
+        0,
+        930,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        1,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        1613,
+        2,
+        605,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        3,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        600,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        5,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        1544,
+        6,
+        618,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        7,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        1555,
+        8,
+        618,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        9,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        1526,
+        10,
+        631,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 5302,
+    "ink": [
+      12,
+      -10,
+      5257,
+      944
+    ],
+    "control": [
+      12,
+      -10,
+      5257,
+      944
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "cross_checked_against": "research/decisive/d1-kernel-parity/results/native.json (harfrust 0.16.2 + skrifa)"
+  }
+}

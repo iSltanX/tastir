@@ -1,0 +1,58 @@
+{
+  "id": "ck-challenge-en-unannotated-exception-1-rtl",
+  "kind": "check",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "research/archive/visual-geometry/fixtures/challenge.json#en-unannotated-exception-1 + results/challenges.json#scenes.en-unannotated-exception-1",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/challenge-en-unannotated-exception-1.rtl.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/challenge.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "align-edge"
+    ],
+    "findings": [
+      {
+        "rule": "grid.panels",
+        "element": "panel-0",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.panels",
+        "element": "panel-1",
+        "status": "violation"
+      },
+      {
+        "rule": "grid.panels",
+        "element": "panel-2",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.panels",
+        "element": "panel-3",
+        "status": "pass"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "case": "en-unannotated-exception-1",
+    "truth_issue": false,
+    "override": 0,
+    "lang": "en",
+    "family": "unannotated-exception",
+    "change": {
+      "id": "panel-1",
+      "property": "left",
+      "delta": 1
+    },
+    "direction": "rtl",
+    "mirror_of": "ck-challenge-en-unannotated-exception-1-ltr"
+  }
+}

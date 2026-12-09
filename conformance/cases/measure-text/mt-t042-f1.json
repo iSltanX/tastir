@@ -1,0 +1,172 @@
+{
+  "id": "mt-t042-f1",
+  "kind": "measure-text",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "research/decisive/d1-kernel-parity/corpus.json#t042-f1",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "لأن الإنسان"
+  },
+  "expected": {
+    "glyphs": [
+      [
+        282,
+        10,
+        0,
+        0,
+        256,
+        -168
+      ],
+      [
+        80,
+        10,
+        685,
+        0,
+        0,
+        0
+      ],
+      [
+        9,
+        9,
+        291,
+        0,
+        0,
+        0
+      ],
+      [
+        36,
+        8,
+        850,
+        0,
+        0,
+        0
+      ],
+      [
+        282,
+        7,
+        0,
+        0,
+        52,
+        -59
+      ],
+      [
+        19,
+        7,
+        269,
+        0,
+        0,
+        0
+      ],
+      [
+        325,
+        6,
+        0,
+        0,
+        53,
+        0
+      ],
+      [
+        10,
+        6,
+        363,
+        0,
+        0,
+        0
+      ],
+      [
+        73,
+        5,
+        219,
+        0,
+        0,
+        0
+      ],
+      [
+        8,
+        4,
+        238,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        3,
+        260,
+        0,
+        0,
+        0
+      ],
+      [
+        282,
+        2,
+        0,
+        0,
+        256,
+        -168
+      ],
+      [
+        80,
+        2,
+        685,
+        0,
+        0,
+        0
+      ],
+      [
+        297,
+        1,
+        0,
+        0,
+        -6,
+        50
+      ],
+      [
+        10,
+        1,
+        363,
+        0,
+        0,
+        0
+      ],
+      [
+        73,
+        0,
+        219,
+        0,
+        0,
+        0
+      ]
+    ],
+    "advance": 4442,
+    "ink": [
+      30,
+      -303,
+      4377,
+      864
+    ],
+    "control": [
+      30,
+      -303,
+      4377,
+      864
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    },
+    "control": {
+      "value": 1e-06,
+      "unit": "font-unit",
+      "reason": "D1 measured a maximum difference of 4.5e-13 font units between Rust and HarfBuzz+fontTools; 1e-6 leaves room for float noise and none for a real geometry difference"
+    }
+  },
+  "annotations": {
+    "cross_checked_against": "research/decisive/d1-kernel-parity/results/native.json (harfrust 0.16.2 + skrifa)"
+  }
+}

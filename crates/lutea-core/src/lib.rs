@@ -1,0 +1,101 @@
+//! # lutea-core
+//!
+//! The data formats of Lutea and the pure functions over them. Version 0 (milestone M0) fixes
+//! the three formats every later phase builds on:
+//!
+//! - [`scene::Scene`]: what was actually rendered, with named geometries (`layout`, `ink`,
+//!   `control`, `visible`), each with its source, in declared frames and units.
+//! - [`contract::Contract`]: what the designer declares, including system primitives (scales,
+//!   grids, rhythms, spacing, harmonizations) and the provenance of every value
+//!   (`declared`, `planned`, `proposed`).
+//! - [`findings::Findings`]: the verdict of each rule, in three states (violation, pass,
+//!   abstain).
+//!
+//! JSON Schemas are generated from these types ([`schema`]), so there is one source of truth.
+//! The crate does no I/O: it builds for `wasm32-unknown-unknown` in CI to prove it.
+
+pub mod common;
+pub mod contract;
+pub mod findings;
+pub mod logical;
+pub mod scene;
+pub mod schema;
+pub mod text;
+pub mod validate;
+
+use serde::de::DeserializeOwned;
+
+/// A Lutea document of any of the three formats.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Document {
+    /// A scene.
+    Scene(Box<scene::Scene>),
+    /// A contract.
+    Contract(Box<contract::Contract>),
+    /// Findings.
+    Findings(Box<findings::Findings>),
+}
+
+/// Why a document could not be read.
+#[derive(Debug)]
+pub enum ReadError {
+    /// Not JSON, or not an object with a `format` string.
+    NotADocument(String),
+    /// The `format` names no known format or version.
+    UnknownFormat(String),
+    /// The document does not match its format.
+    Invalid(serde_json::Error),
+}
+
+impl std::fmt::Display for ReadError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            ReadError::NotADocument(m) => write!(f, "not a Lutea document: {m}"),
+            ReadError::UnknownFormat(m) => write!(f, "unknown format `{m}`"),
+            ReadError::Invalid(e) => write!(f, "invalid document: {e}"),
+        }
+    }
+}
+
+impl std::error::Error for ReadError {}
+
+fn parse<T: DeserializeOwned>(value: serde_json::Value) -> Result<T, ReadError> {
+    serde_json::from_value(value).map_err(ReadError::Invalid)
+}
+
+impl Document {
+    /// Read a document from JSON text, choosing the format from its `format` field.
+    pub fn from_json(text: &str) -> Result<Document, ReadError> {
+        let value: serde_json::Value =
+            serde_json::from_str(text).map_err(|e| ReadError::NotADocument(e.to_string()))?;
+        let format = value
+            .get("format")
+            .and_then(|f| f.as_str())
+            .ok_or_else(|| ReadError::NotADocument("no `format` string".into()))?
+            .to_owned();
+        match format.as_str() {
+            "lutea.scene/0.1" => Ok(Document::Scene(Box::new(parse(value)?))),
+            "lutea.contract/0.1" => Ok(Document::Contract(Box::new(parse(value)?))),
+            "lutea.findings/0.1" => Ok(Document::Findings(Box::new(parse(value)?))),
+            _ => Err(ReadError::UnknownFormat(format)),
+        }
+    }
+
+    /// The format tag.
+    pub fn format(&self) -> &'static str {
+        match self {
+            Document::Scene(_) => "lutea.scene/0.1",
+            Document::Contract(_) => "lutea.contract/0.1",
+            Document::Findings(_) => "lutea.findings/0.1",
+        }
+    }
+
+    /// Semantic validation issues (empty when the document is valid).
+    pub fn validate(&self) -> Vec<validate::Issue> {
+        match self {
+            Document::Scene(s) => validate::scene(s),
+            Document::Contract(c) => validate::contract(c),
+            Document::Findings(f) => validate::findings(f),
+        }
+    }
+}

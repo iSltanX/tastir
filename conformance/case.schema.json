@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lutea.invalid/conformance/case.schema.json",
+  "title": "Lutea conformance case",
+  "description": "One case of the conformance suite. conformance/run.py validates the same structure by hand (standard library only).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "kind", "scripts", "source", "input", "expected", "tolerance"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "description": "Equal to the file name without .json; unique across the suite." },
+    "kind": { "enum": ["measure-text", "ink-prediction", "check"], "description": "Equal to the directory the file sits in." },
+    "scripts": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[A-Z][a-z]{3}$", "description": "ISO 15924 code (Arab, Latn...)." }
+    },
+    "source": { "type": "string", "minLength": 1, "description": "The research file (and key) the case came from." },
+    "input": {
+      "type": "object",
+      "description": "Sent to the implementation. Any object of the form {\"$ref\": \"<repo-relative path>\"} is replaced by that JSON document before sending."
+    },
+    "expected": { "type": "object", "description": "Per kind: measure-text {glyphs, advance, ink, control}; ink-prediction {ink}; check {findings, rule_types}." },
+    "tolerance": {
+      "type": "object",
+      "description": "Per expected field. A field without an entry is compared exactly.",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["value", "unit", "reason"],
+        "properties": {
+          "value": { "type": "number", "minimum": 0 },
+          "unit": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "annotations": { "type": "object", "description": "Free metadata. For check cases: mirror_of (on RTL cases), truth_issue, override, lang, family." }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "measure-text" } } },
+      "then": { "properties": { "expected": { "type": "object", "additionalProperties": false, "required": ["glyphs", "advance", "ink", "control"],
+        "properties": {
+          "glyphs": { "type": "array", "items": { "type": "array", "minItems": 6, "maxItems": 6, "items": { "type": "integer" } } },
+          "advance": { "type": "integer" },
+          "ink": { "type": ["array", "null"], "minItems": 4, "maxItems": 4, "items": { "type": "number" } },
+          "control": { "type": ["array", "null"], "minItems": 4, "maxItems": 4, "items": { "type": "number" } }
+        } } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "ink-prediction" } } },
+      "then": { "properties": { "expected": { "type": "object", "additionalProperties": false, "required": ["ink"],
+        "properties": { "ink": { "type": ["array", "null"], "minItems": 4, "maxItems": 4, "items": { "type": "number" } } } } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "check" } } },
+      "then": { "properties": { "expected": { "type": "object", "additionalProperties": false, "required": ["findings", "rule_types"],
+        "properties": {
+          "rule_types": { "type": "array", "items": { "type": "string" } },
+          "findings": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["rule", "element", "status"],
+            "properties": { "rule": { "type": "string" }, "element": { "type": "string" }, "status": { "enum": ["violation", "pass", "abstain"] } } } }
+        } } } }
+    }
+  ]
+}

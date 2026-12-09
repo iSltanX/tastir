@@ -1,0 +1,1423 @@
+{
+  "$defs": {
+    "AdapterInfo": {
+      "additionalProperties": false,
+      "description": "The program that produced the scene.",
+      "properties": {
+        "engine": {
+          "description": "Rendering engine and version (for example `Chromium 159.0.8154.6`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "Adapter name.",
+          "type": "string"
+        },
+        "platform": {
+          "description": "Operating system and architecture.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "description": "Adapter version.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "Band": {
+      "additionalProperties": false,
+      "description": "A vertical band `[bottom, top]`.",
+      "properties": {
+        "bottom": {
+          "description": "Lower limit.",
+          "format": "double",
+          "type": "number"
+        },
+        "top": {
+          "description": "Upper limit.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "bottom",
+        "top"
+      ],
+      "type": "object"
+    },
+    "Direction": {
+      "description": "Inline base direction of a run or block.",
+      "oneOf": [
+        {
+          "const": "ltr",
+          "description": "Left to right.",
+          "type": "string"
+        },
+        {
+          "const": "rtl",
+          "description": "Right to left.",
+          "type": "string"
+        }
+      ]
+    },
+    "Element": {
+      "additionalProperties": false,
+      "description": "One element of the scene.",
+      "properties": {
+        "anchor": {
+          "$ref": "#/$defs/SourceAnchor",
+          "description": "Location in the editable source."
+        },
+        "clip": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rect"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Clip rectangle applied to the element, if any."
+        },
+        "computed": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Computed style values reported by the adapter (`font-size`, `line-height`…), verbatim.",
+          "type": "object"
+        },
+        "direction": {
+          "$ref": "#/$defs/Direction",
+          "description": "Inline base direction of the element's own content."
+        },
+        "frame": {
+          "$ref": "#/$defs/FrameId",
+          "description": "The frame its coordinates are in."
+        },
+        "geometry": {
+          "$ref": "#/$defs/Geometries",
+          "description": "The named geometries."
+        },
+        "id": {
+          "$ref": "#/$defs/ElementId",
+          "description": "Stable identifier."
+        },
+        "kind": {
+          "$ref": "#/$defs/ElementKind",
+          "description": "What the element is."
+        },
+        "paint": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Paint"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Paint, if the element paints."
+        },
+        "paint_order": {
+          "description": "Paint order: larger paints later (on top).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ElementId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Parent element, if any."
+        },
+        "tag": {
+          "description": "Source element type (`h1`, `rect`…), as reported by the adapter.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextBlock"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Text content, for text elements."
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "anchor",
+        "frame",
+        "paint_order",
+        "direction",
+        "geometry"
+      ],
+      "type": "object"
+    },
+    "ElementId": {
+      "description": "Stable identifier of a scene element, unique within its scene.",
+      "type": "string"
+    },
+    "ElementKind": {
+      "description": "What an element is.",
+      "oneOf": [
+        {
+          "const": "box",
+          "description": "A box that may paint a background or border.",
+          "type": "string"
+        },
+        {
+          "const": "text",
+          "description": "A box whose content is text.",
+          "type": "string"
+        },
+        {
+          "const": "image",
+          "description": "A raster image.",
+          "type": "string"
+        },
+        {
+          "const": "path",
+          "description": "A vector path.",
+          "type": "string"
+        },
+        {
+          "const": "group",
+          "description": "A group without its own paint.",
+          "type": "string"
+        }
+      ]
+    },
+    "FontFace": {
+      "additionalProperties": false,
+      "description": "A font face used by the document.",
+      "properties": {
+        "family": {
+          "$ref": "#/$defs/Measured",
+          "description": "Family name of the face the renderer actually used. Unknown when the adapter could not\ntell which face a fallback resolved to."
+        },
+        "file": {
+          "$ref": "#/$defs/FontFile",
+          "description": "Where the font bytes come from."
+        },
+        "id": {
+          "$ref": "#/$defs/FontId",
+          "description": "Face identifier within the scene."
+        },
+        "measured_metrics": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MeasuredMetrics"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Metrics measured from the glyphs themselves (not the declared tables), in font units."
+        },
+        "requested": {
+          "description": "Family requested by the document (for example the CSS `font-family` stack), verbatim.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "$ref": "#/$defs/Measured",
+          "description": "SHA-256 of the font file: the font's fingerprint."
+        },
+        "style": {
+          "description": "Style (`normal`, `italic`, `oblique`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "units_per_em": {
+          "$ref": "#/$defs/Measured2",
+          "description": "Units per em of the font."
+        },
+        "variations": {
+          "additionalProperties": {
+            "format": "double",
+            "type": "number"
+          },
+          "description": "Variation axis values (`wght`, `opsz`…), for variable fonts.",
+          "type": "object"
+        },
+        "weight": {
+          "description": "Weight (100–1000), when known.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "family",
+        "file",
+        "sha256",
+        "units_per_em"
+      ],
+      "type": "object"
+    },
+    "FontFile": {
+      "description": "Where the bytes of a font face come from.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "A web font, by the URL it was loaded from.",
+          "properties": {
+            "kind": {
+              "const": "web",
+              "type": "string"
+            },
+            "uri": {
+              "description": "URL of the font resource.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "uri"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A system font, by its resolved path.",
+          "properties": {
+            "kind": {
+              "const": "system",
+              "type": "string"
+            },
+            "path": {
+              "description": "Path of the font file on the rendering machine.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "path"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A font embedded in the document (PDF, SVG).",
+          "properties": {
+            "kind": {
+              "const": "embedded",
+              "type": "string"
+            },
+            "reference": {
+              "description": "Reference to the embedded font object.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "reference"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The font file could not be identified.",
+          "properties": {
+            "kind": {
+              "const": "unresolved",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "FontId": {
+      "description": "Identifier of a font face, unique within its scene.",
+      "type": "string"
+    },
+    "Frame": {
+      "additionalProperties": false,
+      "description": "A coordinate frame: the unit, orientation and placement of the numbers that refer to it.",
+      "properties": {
+        "device_pixel_ratio": {
+          "description": "Device pixel ratio of the rendering, when the frame was rasterised.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Direction"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Inline base direction of the content laid out directly in this frame: for a page or a\nviewport, the direction of the document's root element. It decides `inline-start` for\nelements without a parent element. Required on the root frame (validation\n`root-direction-missing`)."
+        },
+        "extent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rect"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Extent of the frame (viewport, page, artboard), in its own unit."
+        },
+        "id": {
+          "$ref": "#/$defs/FrameId",
+          "description": "Frame identifier."
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FrameId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The frame this one is placed in. Absent for the root frame only."
+        },
+        "transform": {
+          "description": "Affine map `[a, b, c, d, e, f]` from this frame to its parent:\n`x' = a·x + c·y + e`, `y' = b·x + d·y + f`. Identity for the root frame.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 6,
+          "minItems": 6,
+          "type": "array"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "Unit of every coordinate in this frame."
+        },
+        "y_axis": {
+          "$ref": "#/$defs/YAxis",
+          "description": "Orientation of the y axis."
+        }
+      },
+      "required": [
+        "id",
+        "unit",
+        "y_axis",
+        "transform"
+      ],
+      "type": "object"
+    },
+    "FrameId": {
+      "description": "Identifier of a coordinate frame, unique within its scene.",
+      "type": "string"
+    },
+    "Geometries": {
+      "additionalProperties": false,
+      "description": "The named geometries of an element (ADR-0005).",
+      "properties": {
+        "control": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Measured5"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Control-point bounds (diagnostic)."
+        },
+        "ink": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Measured5"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Analytic ink bounds."
+        },
+        "layout": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Geometry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The layout box."
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Measured6"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Visible presence."
+        }
+      },
+      "type": "object"
+    },
+    "Geometry": {
+      "additionalProperties": false,
+      "description": "A geometry with its source.",
+      "properties": {
+        "rect": {
+          "$ref": "#/$defs/Rect",
+          "description": "The bounds, in the element's frame."
+        },
+        "source": {
+          "$ref": "#/$defs/GeometrySource",
+          "description": "Where they came from."
+        }
+      },
+      "required": [
+        "rect",
+        "source"
+      ],
+      "type": "object"
+    },
+    "GeometrySource": {
+      "description": "Where a geometry came from.",
+      "oneOf": [
+        {
+          "const": "adapter",
+          "description": "Reported by the adapter (DOM, SVG tree, PDF content stream).",
+          "type": "string"
+        },
+        {
+          "const": "core-analytic",
+          "description": "Computed analytically by the core from font outlines or paths.",
+          "type": "string"
+        },
+        {
+          "const": "raster",
+          "description": "Measured on a raster rendering.",
+          "type": "string"
+        },
+        {
+          "const": "estimated",
+          "description": "An estimate with a declared fallback (for example, system font file not resolved).",
+          "type": "string"
+        }
+      ]
+    },
+    "GlyphUnit": {
+      "description": "Unit of shaped glyph quantities. Only font design units in version 0.",
+      "oneOf": [
+        {
+          "const": "font-unit",
+          "description": "Font design units of the run's font (y up).",
+          "type": "string"
+        }
+      ]
+    },
+    "Measured": {
+      "anyOf": [
+        {
+          "description": "The value is known.",
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/Unknown",
+          "description": "The value is unknown, with the reason."
+        }
+      ],
+      "description": "A value that is either known or explicitly unknown with a reason."
+    },
+    "Measured2": {
+      "anyOf": [
+        {
+          "description": "The value is known.",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "$ref": "#/$defs/Unknown",
+          "description": "The value is unknown, with the reason."
+        }
+      ],
+      "description": "A value that is either known or explicitly unknown with a reason."
+    },
+    "Measured3": {
+      "anyOf": [
+        {
+          "description": "The value is known.",
+          "format": "double",
+          "type": "number"
+        },
+        {
+          "$ref": "#/$defs/Unknown",
+          "description": "The value is unknown, with the reason."
+        }
+      ],
+      "description": "A value that is either known or explicitly unknown with a reason."
+    },
+    "Measured4": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Band",
+          "description": "The value is known."
+        },
+        {
+          "$ref": "#/$defs/Unknown",
+          "description": "The value is unknown, with the reason."
+        }
+      ],
+      "description": "A value that is either known or explicitly unknown with a reason."
+    },
+    "Measured5": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Geometry",
+          "description": "The value is known."
+        },
+        {
+          "$ref": "#/$defs/Unknown",
+          "description": "The value is unknown, with the reason."
+        }
+      ],
+      "description": "A value that is either known or explicitly unknown with a reason."
+    },
+    "Measured6": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Visible",
+          "description": "The value is known."
+        },
+        {
+          "$ref": "#/$defs/Unknown",
+          "description": "The value is unknown, with the reason."
+        }
+      ],
+      "description": "A value that is either known or explicitly unknown with a reason."
+    },
+    "Measured7": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Point",
+          "description": "The value is known."
+        },
+        {
+          "$ref": "#/$defs/Unknown",
+          "description": "The value is unknown, with the reason."
+        }
+      ],
+      "description": "A value that is either known or explicitly unknown with a reason."
+    },
+    "Measured8": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Rect",
+          "description": "The value is known."
+        },
+        {
+          "$ref": "#/$defs/Unknown",
+          "description": "The value is unknown, with the reason."
+        }
+      ],
+      "description": "A value that is either known or explicitly unknown with a reason."
+    },
+    "MeasuredMetrics": {
+      "additionalProperties": false,
+      "description": "Metrics measured from glyph outlines, in font units (y up, baseline at 0).",
+      "properties": {
+        "arabic_body": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Measured4"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Vertical band of the Arabic letter body (the \"teeth\" band), when the font covers Arabic."
+        },
+        "cap_height": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Measured3"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Ink height of uppercase Latin (`H`), when the font covers it."
+        },
+        "ink_ascent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Measured3"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Highest ink over the measured corpus, marks included."
+        },
+        "ink_descent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Measured3"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Lowest ink over the measured corpus, marks included (negative below the baseline)."
+        },
+        "x_height": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Measured3"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Ink height of lowercase Latin (`x`), when the font covers it."
+        }
+      },
+      "type": "object"
+    },
+    "Media": {
+      "description": "Medium of a rendered document.",
+      "oneOf": [
+        {
+          "const": "html",
+          "description": "HTML rendered by a browser.",
+          "type": "string"
+        },
+        {
+          "const": "svg",
+          "description": "SVG.",
+          "type": "string"
+        },
+        {
+          "const": "pdf",
+          "description": "PDF.",
+          "type": "string"
+        },
+        {
+          "const": "other",
+          "description": "Another medium, through a dedicated adapter.",
+          "type": "string"
+        }
+      ]
+    },
+    "OffsetUnit": {
+      "description": "The unit a text offset counts in.",
+      "oneOf": [
+        {
+          "const": "codepoint",
+          "description": "Unicode scalar values. The canonical unit of a scene.",
+          "type": "string"
+        },
+        {
+          "const": "utf16",
+          "description": "UTF-16 code units, as counted by the DOM.",
+          "type": "string"
+        },
+        {
+          "const": "utf8",
+          "description": "UTF-8 bytes, as counted by Rust strings and harfrust clusters.",
+          "type": "string"
+        }
+      ]
+    },
+    "Paint": {
+      "additionalProperties": false,
+      "description": "How an element paints.",
+      "properties": {
+        "background": {
+          "description": "Background colour, as a CSS colour string.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "color": {
+          "description": "Fill or text colour, as a CSS colour string.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "opacity": {
+          "description": "Opacity in `[0, 1]`.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Point": {
+      "additionalProperties": false,
+      "description": "A point in the unit and orientation of its frame.",
+      "properties": {
+        "x": {
+          "description": "x coordinate.",
+          "format": "double",
+          "type": "number"
+        },
+        "y": {
+          "description": "y coordinate.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "type": "object"
+    },
+    "Rect": {
+      "additionalProperties": false,
+      "description": "An axis-aligned rectangle given by its extremes, in the unit and orientation of its frame.\nInvariant (checked by validation): `x0 <= x1` and `y0 <= y1`.",
+      "properties": {
+        "x0": {
+          "description": "Smallest x.",
+          "format": "double",
+          "type": "number"
+        },
+        "x1": {
+          "description": "Largest x.",
+          "format": "double",
+          "type": "number"
+        },
+        "y0": {
+          "description": "Smallest y.",
+          "format": "double",
+          "type": "number"
+        },
+        "y1": {
+          "description": "Largest y.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x0",
+        "y0",
+        "x1",
+        "y1"
+      ],
+      "type": "object"
+    },
+    "SceneFormat": {
+      "description": "Format tag of a scene document.",
+      "oneOf": [
+        {
+          "const": "lutea.scene/0.1",
+          "description": "Scene format, major version 0, minor version 1.",
+          "type": "string"
+        }
+      ]
+    },
+    "ShapedGlyph": {
+      "additionalProperties": false,
+      "description": "One shaped glyph.",
+      "properties": {
+        "cluster": {
+          "description": "Start of the cluster this glyph belongs to, relative to the start of the text content.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "glyph_id": {
+          "description": "Glyph id in the font.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "ink": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Measured8"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Analytic ink of the glyph in font units, relative to its own origin."
+        },
+        "is_mark": {
+          "description": "True for a mark glyph (from the font's GDEF class), when known.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "x_advance": {
+          "description": "Horizontal advance.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "x_offset": {
+          "description": "Horizontal offset.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "y_advance": {
+          "description": "Vertical advance.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "y_offset": {
+          "description": "Vertical offset.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "glyph_id",
+        "cluster",
+        "x_advance",
+        "y_advance",
+        "x_offset",
+        "y_offset"
+      ],
+      "type": "object"
+    },
+    "Shaping": {
+      "additionalProperties": false,
+      "description": "The output of shaping a run.",
+      "properties": {
+        "cluster_unit": {
+          "$ref": "#/$defs/OffsetUnit",
+          "description": "Unit of the `cluster` offsets below. Code points in a scene."
+        },
+        "glyphs": {
+          "description": "Glyphs in visual order.",
+          "items": {
+            "$ref": "#/$defs/ShapedGlyph"
+          },
+          "type": "array"
+        },
+        "shaper": {
+          "description": "Shaper and version (for example `harfrust 0.16.2`).",
+          "type": "string"
+        },
+        "unit": {
+          "$ref": "#/$defs/GlyphUnit",
+          "description": "Unit of advances, offsets and glyph ink below."
+        }
+      },
+      "required": [
+        "unit",
+        "cluster_unit",
+        "shaper",
+        "glyphs"
+      ],
+      "type": "object"
+    },
+    "SourceAnchor": {
+      "description": "Where an element lives in its editable source.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "A CSS selector that matches exactly this element.",
+          "properties": {
+            "kind": {
+              "const": "css-selector",
+              "type": "string"
+            },
+            "selector": {
+              "description": "The selector.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "selector"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An SVG element id.",
+          "properties": {
+            "id": {
+              "description": "The id.",
+              "type": "string"
+            },
+            "kind": {
+              "const": "svg-id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A PDF object reference (for example `12 0 R`).",
+          "properties": {
+            "kind": {
+              "const": "pdf-object",
+              "type": "string"
+            },
+            "reference": {
+              "description": "The reference.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "reference"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "No editable source location is known.",
+          "properties": {
+            "kind": {
+              "const": "none",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "SourceDocument": {
+      "additionalProperties": false,
+      "description": "The rendered document.",
+      "properties": {
+        "media": {
+          "$ref": "#/$defs/Media",
+          "description": "The medium."
+        },
+        "sha256": {
+          "description": "SHA-256 of the document bytes, lowercase hex.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "uri": {
+          "description": "Where the document was read from, if it has a location.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "media"
+      ],
+      "type": "object"
+    },
+    "TextBlock": {
+      "additionalProperties": false,
+      "description": "The text of a text element.",
+      "properties": {
+        "content": {
+          "description": "The logical text.",
+          "type": "string"
+        },
+        "lines": {
+          "default": [],
+          "description": "Lines, in block order.",
+          "items": {
+            "$ref": "#/$defs/TextLine"
+          },
+          "type": "array"
+        },
+        "runs": {
+          "default": [],
+          "description": "Runs: maximal ranges with one script, direction, font and size.",
+          "items": {
+            "$ref": "#/$defs/TextRun"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "content"
+      ],
+      "type": "object"
+    },
+    "TextLine": {
+      "additionalProperties": false,
+      "description": "One line of laid-out text.",
+      "properties": {
+        "baseline": {
+          "$ref": "#/$defs/Measured3",
+          "description": "y of the line's alphabetic baseline, in the element's frame."
+        },
+        "layout": {
+          "$ref": "#/$defs/Rect",
+          "description": "The line box."
+        },
+        "range": {
+          "$ref": "#/$defs/TextRange",
+          "description": "The logical range of the line."
+        }
+      },
+      "required": [
+        "range",
+        "layout",
+        "baseline"
+      ],
+      "type": "object"
+    },
+    "TextRange": {
+      "additionalProperties": false,
+      "description": "A half-open range `[start, end)` over a text, in an explicit unit.",
+      "properties": {
+        "end": {
+          "description": "First offset excluded.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "start": {
+          "description": "First offset included.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "unit": {
+          "$ref": "#/$defs/OffsetUnit",
+          "description": "The unit both offsets count in. Mandatory: there is no implicit unit."
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "TextRun": {
+      "additionalProperties": false,
+      "description": "A run: one script, direction, bidi level, font and size.",
+      "properties": {
+        "base_ink": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Measured8"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Analytic ink of base glyphs only (marks excluded)."
+        },
+        "bidi_level": {
+          "description": "Unicode bidi embedding level (UAX #9).",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "direction": {
+          "$ref": "#/$defs/Direction",
+          "description": "Resolved direction of the run."
+        },
+        "font": {
+          "$ref": "#/$defs/FontId",
+          "description": "The font face."
+        },
+        "font_size": {
+          "description": "Font size, in the element's frame unit.",
+          "format": "double",
+          "type": "number"
+        },
+        "ink": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Measured8"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Analytic ink of the run."
+        },
+        "language": {
+          "description": "Language, as a BCP 47 tag, when known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "line": {
+          "description": "Index of the line the run sits on, when lines are known.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "marks_ink": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Measured8"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Analytic ink of marks only (harakat and other combining marks)."
+        },
+        "origin": {
+          "$ref": "#/$defs/Measured7",
+          "description": "Pen origin on the baseline where the run starts, in the element's frame."
+        },
+        "range": {
+          "$ref": "#/$defs/TextRange",
+          "description": "The logical range of the run."
+        },
+        "script": {
+          "description": "Script, as an ISO 15924 code (`Arab`, `Latn`…).",
+          "type": "string"
+        },
+        "shaping": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Shaping"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Shaped glyphs, when the run was shaped."
+        }
+      },
+      "required": [
+        "range",
+        "script",
+        "direction",
+        "bidi_level",
+        "font",
+        "font_size",
+        "origin"
+      ],
+      "type": "object"
+    },
+    "Unit": {
+      "description": "Unit of a length or coordinate. Every number in a Lutea document is in a declared unit.",
+      "oneOf": [
+        {
+          "const": "css-px",
+          "description": "CSS reference pixel (1/96 in).",
+          "type": "string"
+        },
+        {
+          "const": "device-px",
+          "description": "Device pixel: CSS px multiplied by the frame's device pixel ratio.",
+          "type": "string"
+        },
+        {
+          "const": "pt",
+          "description": "PostScript point (1/72 in), as in PDF.",
+          "type": "string"
+        },
+        {
+          "const": "mm",
+          "description": "Millimetre.",
+          "type": "string"
+        },
+        {
+          "const": "font-unit",
+          "description": "Font design unit of the font in context (see `units_per_em`).",
+          "type": "string"
+        },
+        {
+          "const": "ratio",
+          "description": "Dimensionless ratio.",
+          "type": "string"
+        }
+      ]
+    },
+    "Unknown": {
+      "additionalProperties": false,
+      "description": "The explicit marker of an unknown value: `{\"unknown\": \"<reason>\"}`.",
+      "properties": {
+        "unknown": {
+          "$ref": "#/$defs/UnknownReason",
+          "description": "Why the value is unknown."
+        }
+      },
+      "required": [
+        "unknown"
+      ],
+      "type": "object"
+    },
+    "UnknownReason": {
+      "description": "Why a value is not known. The unknown is an explicit value, never a zero or a missing field.",
+      "oneOf": [
+        {
+          "const": "not-computed",
+          "description": "The producer did not compute this value (for example, an adapter that does not shape text).",
+          "type": "string"
+        },
+        {
+          "const": "font-file-unavailable",
+          "description": "The font file could not be obtained, so analytic ink cannot be computed.",
+          "type": "string"
+        },
+        {
+          "const": "glyph-outline-missing",
+          "description": "The font has no outline for a glyph that was drawn.",
+          "type": "string"
+        },
+        {
+          "const": "unsupported-by-adapter",
+          "description": "The adapter or medium cannot express this value.",
+          "type": "string"
+        },
+        {
+          "const": "not-applicable",
+          "description": "The value does not apply to this element (for example, ink of an empty box).",
+          "type": "string"
+        }
+      ]
+    },
+    "Visible": {
+      "additionalProperties": false,
+      "description": "Visible presence after compositing.",
+      "properties": {
+        "rect": {
+          "$ref": "#/$defs/Rect",
+          "description": "Bounds of the visible footprint."
+        },
+        "source": {
+          "$ref": "#/$defs/GeometrySource",
+          "description": "Where it came from."
+        },
+        "weight": {
+          "description": "Presence weight vᵢ in `[0, 1]` from the Porter–Duff composition.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "rect",
+        "weight",
+        "source"
+      ],
+      "type": "object"
+    },
+    "YAxis": {
+      "description": "Orientation of the y axis of a frame.",
+      "oneOf": [
+        {
+          "const": "down",
+          "description": "y grows downwards (CSS, SVG).",
+          "type": "string"
+        },
+        {
+          "const": "up",
+          "description": "y grows upwards (PDF, font design space).",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$id": "urn:lutea:schema:scene:0.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A scene: the elements of one rendered document (or page) with their geometries.",
+  "properties": {
+    "adapter": {
+      "$ref": "#/$defs/AdapterInfo",
+      "description": "The adapter that produced the scene."
+    },
+    "elements": {
+      "description": "Elements, in document order.",
+      "items": {
+        "$ref": "#/$defs/Element"
+      },
+      "type": "array"
+    },
+    "fonts": {
+      "default": [],
+      "description": "Font faces used by text runs.",
+      "items": {
+        "$ref": "#/$defs/FontFace"
+      },
+      "type": "array"
+    },
+    "format": {
+      "$ref": "#/$defs/SceneFormat",
+      "description": "Format tag."
+    },
+    "frames": {
+      "description": "Coordinate frames.",
+      "items": {
+        "$ref": "#/$defs/Frame"
+      },
+      "type": "array"
+    },
+    "root_frame": {
+      "$ref": "#/$defs/FrameId",
+      "description": "The frame every other frame descends from."
+    },
+    "source": {
+      "$ref": "#/$defs/SourceDocument",
+      "description": "The rendered document this scene describes."
+    }
+  },
+  "required": [
+    "format",
+    "source",
+    "adapter",
+    "root_frame",
+    "frames",
+    "elements"
+  ],
+  "title": "Scene",
+  "type": "object"
+}

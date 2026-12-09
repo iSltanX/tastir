@@ -1,0 +1,44 @@
+{
+  "id": "ip-noto_ar-20-2",
+  "kind": "ink-prediction",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "research/decisive/d2-arabic-ink-in-browser/results/probe.json#noto_ar-20-2 + page@4x.png",
+  "input": {
+    "font": "conformance/fonts/NotoSansArabic.ttf",
+    "text": "إرسال",
+    "font_size": 20,
+    "units_per_em": 1000,
+    "origin": {
+      "x": 210.734375,
+      "y": 364
+    }
+  },
+  "expected": {
+    "ink": [
+      211.25,
+      349.75,
+      257.75,
+      370.0
+    ]
+  },
+  "tolerance": {
+    "ink": {
+      "value": 0.75,
+      "unit": "css-px",
+      "reason": "D2 observed a maximum edge error of 0.62 px and a 95th percentile of 0.55 px between the analytic prediction and the Chromium raster (macOS, Chromium 159, device pixel ratio 4, threshold luminance 128)"
+    }
+  },
+  "annotations": {
+    "button_box": [
+      192.734375,
+      336,
+      275.640625,
+      380
+    ],
+    "chromium": "159.0.8154.6",
+    "device_pixel_ratio": 4,
+    "ink_threshold_luminance": 128
+  }
+}

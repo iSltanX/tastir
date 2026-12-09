@@ -1,0 +1,59 @@
+{
+  "format": "lutea.contract/0.1",
+  "id": "challenge-template",
+  "description": "The research template reduced to what the challenge scenes measure: the four panels and the grid rule. The challenge scenes carry layout boxes only, no text.",
+  "profile": {
+    "id": "editorial",
+    "version": "0"
+  },
+  "system": {
+    "grids": [
+      {
+        "id": "page",
+        "unit": "css-px",
+        "container_inline_size": 720,
+        "columns": 4,
+        "column_width": 144,
+        "gutter": 16,
+        "margin_inline_start": 48,
+        "margin_inline_end": 48
+      }
+    ]
+  },
+  "roles": [
+    {
+      "id": "panel",
+      "select": {
+        "elements": [
+          "panel-0",
+          "panel-1",
+          "panel-2",
+          "panel-3"
+        ]
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "grid.panels",
+      "applies_to": [
+        "panel"
+      ],
+      "kind": {
+        "type": "align-edge",
+        "edge": "inline-start",
+        "geometry": "layout",
+        "target": {
+          "kind": "grid",
+          "grid": "page",
+          "lines": "column-start"
+        }
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0"
+      }
+    }
+  ]
+}

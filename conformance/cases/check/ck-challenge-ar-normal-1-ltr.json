@@ -1,0 +1,57 @@
+{
+  "id": "ck-challenge-ar-normal-1-ltr",
+  "kind": "check",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "research/archive/visual-geometry/fixtures/challenge.json#ar-normal-1 + results/challenges.json#scenes.ar-normal-1",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/challenge-ar-normal-1.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/challenge.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "align-edge"
+    ],
+    "findings": [
+      {
+        "rule": "grid.panels",
+        "element": "panel-0",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.panels",
+        "element": "panel-1",
+        "status": "violation"
+      },
+      {
+        "rule": "grid.panels",
+        "element": "panel-2",
+        "status": "pass"
+      },
+      {
+        "rule": "grid.panels",
+        "element": "panel-3",
+        "status": "pass"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "case": "ar-normal-1",
+    "truth_issue": true,
+    "override": 0,
+    "lang": "ar",
+    "family": "normal",
+    "change": {
+      "id": "panel-1",
+      "property": "left",
+      "delta": 1
+    },
+    "direction": "ltr"
+  }
+}

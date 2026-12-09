@@ -1,0 +1,11 @@
+# Text files are LF everywhere: generated schemas and examples are compared byte for byte in CI,
+# including on Windows runners where a CRLF checkout would make them look stale.
+* text=auto eol=lf
+*.otf binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+*.png binary
+*.pdf binary
+# Fonts and their licence texts are verbatim copies of upstream files (hashes in conformance/fonts/README.md).
+conformance/fonts/** -text

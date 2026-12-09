@@ -1,0 +1,20 @@
+[package]
+name = "lutea-core"
+description = "Lutea core: the Scene, Contract and Findings formats and the pure functions over them."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+schemars.workspace = true
+
+[dev-dependencies]
+jsonschema.workspace = true
+proptest.workspace = true
+
+[lints]
+workspace = true
