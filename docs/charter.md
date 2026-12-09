@@ -249,7 +249,7 @@
 
 **شرط التراجع:** إن عجزت النواة عن مطابقة المرجع في حزمة المطابقة، أو عطّلت حزمُ PyO3 أو WASM التسليمَ في المرحلة الأولى أكثر من أسبوعين من العمل، يصير مرجع Python نواة المنتج حتى بوابة القيمة، وتبقى صيغ البيانات كما هي.
 
-**الاعتماديات:** في النواة: harfrust وskrifa وread-fonts وkurbo وunicode-bidi وicu_segmenter وserde (رخص MIT أو Apache-2.0). وفي المحوّلات: Playwright (Apache-2.0) للمسبار، وusvg/resvg لـSVG، ومحرك PDF يُختار بتجربة (hayro أو pdfium). **ولا تُستعمل:** شيفرة PosterLayout (بلا رخصة)، وPyMuPDF (AGPL)، وKiwi/kasuari وShapely وskia-pathops (لا حاجة إليها في أي تجربة).
+**الاعتماديات:** في النواة: harfrust وskrifa وread-fonts وkurbo وunicode-bidi وicu_segmenter وserde (رخص MIT أو Apache-2.0، ومعها Unicode-3.0 وZlib لحزم انتقالية بقائمة ADR-0009 المسموحة). وفي المحوّلات: Playwright (Apache-2.0) للمسبار، وusvg/resvg لـSVG، ومحرك PDF يُختار بتجربة (hayro أو pdfium). **ولا تُستعمل:** شيفرة PosterLayout (بلا رخصة)، وPyMuPDF (AGPL)، وKiwi/kasuari وShapely وskia-pathops (لا حاجة إليها في أي تجربة).
 
 ---
 
