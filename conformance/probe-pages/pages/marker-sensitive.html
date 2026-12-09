@@ -9,12 +9,17 @@
      must be known. -->
 <style>
 @font-face{font-family:plex_la;src:url("../../fonts/IBMPlexSans-Regular.otf")}
+@font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
 html,body{margin:0}
 p{margin:0;position:absolute;left:40px;white-space:pre;font-family:plex_la;font-size:24px;line-height:40px}
 #sensitive > span:first-child{margin-left:60px}
+#sensitive-ar > span:first-child{margin-right:60px}
+p[dir=rtl]{left:auto;right:40px;font-family:plex_ar}
 
 </style>
 <body>
 <p id="sensitive" style="top:20px">Before <span id="s1">first</span><span id="s2">second</span></p>
 <p id="stable" style="top:90px">Before <span class="k">first</span><span class="k">second</span></p>
+<p id="sensitive-ar" dir="rtl" style="top:160px">قبل <span id="a1">الأول</span><span id="a2">الثاني</span></p>
+<p id="stable-ar" dir="rtl" style="top:230px">قبل <span class="k">الأول</span><span class="k">الثاني</span></p>
 </body>

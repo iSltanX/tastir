@@ -8,11 +8,13 @@
      then positive z-index; opacity < 1 makes a stacking context. -->
 <style>
 @font-face{font-family:plex_la;src:url("../../fonts/IBMPlexSans-Regular.otf")}
+@font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
 html,body{margin:0;font-family:plex_la;font-size:16px}
 #outer{position:relative;left:20px;top:20px;width:400px;height:300px}
 #clipper{overflow:hidden;width:150px;height:100px;background:#eee}
 #clipper-pos{position:relative;overflow:hidden;left:200px;top:0;width:150px;height:100px;background:#ddd}
 #in-clipper{width:300px;height:30px;background:#acf}
+#ar-clipped{width:300px;height:30px;background:#cfa;font-family:plex_ar}
 #abs-escapes{position:absolute;left:10px;top:120px;width:300px;height:20px;background:#fca}
 #abs-inside{position:absolute;left:0;top:20px;width:300px;height:20px;background:#afc}
 #fixed{position:fixed;left:30px;top:200px;width:60px;height:20px;background:#cfa}
@@ -26,7 +28,7 @@ html,body{margin:0;font-family:plex_la;font-size:16px}
 </style>
 <body>
 <div id="outer">
-  <div id="clipper"><div id="in-clipper">wide child</div></div>
+  <div id="clipper"><div id="in-clipper">wide child</div><div id="ar-clipped" dir="rtl" lang="ar">طفل عريض يتجاوز المقصّ</div></div>
   <div id="clipper-pos"><div id="abs-inside">inside</div></div>
   <div id="abs-escapes">escapes</div>
 </div>

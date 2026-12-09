@@ -378,3 +378,18 @@ describe('web font bytes', () => {
     assert.equal(f.fonts.length, 3);
   });
 });
+
+describe('Arabic is the benchmark (charter 5.4, rule 10)', () => {
+  it('the pages with Arabic text are at least as many as the pages with Latin text', async () => {
+    const pages = (await readdir(join(HERE, 'pages'))).filter((f) => f.endsWith('.html') && !f.endsWith('.ref.html'));
+    let arabic = 0, latin = 0;
+    for (const f of pages) {
+      const html = await readFile(join(HERE, 'pages', f), 'utf8');
+      const body = (html.split(/<body[^>]*>/)[1] ?? '').replace(/<[^>]*>/g, ' ');
+      if (/[\u0600-\u06FF]/.test(body)) arabic++;
+      if (/[A-Za-z]{3}/.test(body)) latin++;
+    }
+    assert.ok(pages.length >= 12, `${pages.length} pages`);
+    assert.ok(arabic >= latin, `${arabic} Arabic pages against ${latin} Latin pages`);
+  });
+});

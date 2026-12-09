@@ -42,6 +42,12 @@
    "custom": true,
    "sha256": "c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203",
    "format": "sfnt"
+  },
+  {
+   "postscript_name": "IBMPlexSansArabic",
+   "custom": true,
+   "sha256": "43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e",
+   "format": "sfnt"
   }
  ],
  "elements": {
@@ -82,7 +88,7 @@
     "y1": 50
    },
    "paint_order": 6,
-   "paint_order_text": 7,
+   "paint_order_text": 8,
    "clip": {
     "x0": 20,
     "y0": 20,
@@ -223,6 +229,257 @@
     ]
    }
   },
+  "#ar-clipped": {
+   "tag": "div",
+   "direction": "rtl",
+   "frame": "page",
+   "layout": {
+    "x0": 20,
+    "y0": 50,
+    "x1": 320,
+    "y1": 80
+   },
+   "paint_order": 7,
+   "paint_order_text": 9,
+   "clip": {
+    "x0": 20,
+    "y0": 20,
+    "x1": 170,
+    "y1": 120
+   },
+   "clip_by": [
+    "#clipper"
+   ],
+   "text": {
+    "content": "طفل عريض يتجاوز المقصّ",
+    "nodes": [
+     {
+      "faces": [
+       {
+        "postscript_name": "IBMPlexSansArabic",
+        "glyph_count": 21
+       }
+      ],
+      "segments": [
+       {
+        "range": [
+         0,
+         22
+        ],
+        "font": "IBMPlexSansArabic"
+       }
+      ],
+      "lines": [
+       {
+        "range": [
+         0,
+         22
+        ],
+        "box": {
+         "x0": 170.921875,
+         "y0": 50,
+         "x1": 320,
+         "y1": 74
+        },
+        "fragments": 1,
+        "baseline": 67
+       }
+      ],
+      "clusters": [
+       {
+        "range": [
+         0,
+         1
+        ],
+        "x0": 309.078125,
+        "x1": 320,
+        "line": 0
+       },
+       {
+        "range": [
+         1,
+         2
+        ],
+        "x0": 302,
+        "x1": 309.09375,
+        "line": 0
+       },
+       {
+        "range": [
+         2,
+         3
+        ],
+        "x0": 290.765625,
+        "x1": 302.015625,
+        "line": 0
+       },
+       {
+        "range": [
+         3,
+         4
+        ],
+        "x0": 287,
+        "x1": 290.78125,
+        "line": 0
+       },
+       {
+        "range": [
+         4,
+         5
+        ],
+        "x0": 279.328125,
+        "x1": 287.015625,
+        "line": 0
+       },
+       {
+        "range": [
+         5,
+         6
+        ],
+        "x0": 272.78125,
+        "x1": 279.34375,
+        "line": 0
+       },
+       {
+        "range": [
+         6,
+         7
+        ],
+        "x0": 268.734375,
+        "x1": 272.796875,
+        "line": 0
+       },
+       {
+        "range": [
+         7,
+         8
+        ],
+        "x0": 248.65625,
+        "x1": 268.75,
+        "line": 0
+       },
+       {
+        "range": [
+         8,
+         9
+        ],
+        "x0": 244.875,
+        "x1": 248.671875,
+        "line": 0
+       },
+       {
+        "range": [
+         9,
+         10
+        ],
+        "x0": 240.828125,
+        "x1": 244.890625,
+        "line": 0
+       },
+       {
+        "range": [
+         10,
+         11
+        ],
+        "x0": 235.875,
+        "x1": 240.84375,
+        "line": 0
+       },
+       {
+        "range": [
+         11,
+         12
+        ],
+        "x0": 225.265625,
+        "x1": 235.890625,
+        "line": 0
+       },
+       {
+        "range": [
+         12,
+         13
+        ],
+        "x0": 220.953125,
+        "x1": 225.28125,
+        "line": 0
+       },
+       {
+        "range": [
+         13,
+         14
+        ],
+        "x0": 213.671875,
+        "x1": 220.96875,
+        "line": 0
+       },
+       {
+        "range": [
+         14,
+         15
+        ],
+        "x0": 209.421875,
+        "x1": 213.6875,
+        "line": 0
+       },
+       {
+        "range": [
+         15,
+         16
+        ],
+        "x0": 205.65625,
+        "x1": 209.4375,
+        "line": 0
+       },
+       {
+        "range": [
+         16,
+         17
+        ],
+        "x0": 202.0625,
+        "x1": 205.671875,
+        "line": 0
+       },
+       {
+        "range": [
+         17,
+         18
+        ],
+        "x0": 200.0625,
+        "x1": 202.078125,
+        "line": 0
+       },
+       {
+        "range": [
+         18,
+         19
+        ],
+        "x0": 198.0625,
+        "x1": 200.078125,
+        "line": 0
+       },
+       {
+        "range": [
+         19,
+         20
+        ],
+        "x0": 191,
+        "x1": 198.078125,
+        "line": 0
+       },
+       {
+        "range": [
+         20,
+         22
+        ],
+        "x0": 170.921875,
+        "x1": 191.015625,
+        "line": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
   "#clipper-pos": {
    "tag": "div",
    "direction": "ltr",
@@ -233,7 +490,7 @@
     "x1": 370,
     "y1": 220
    },
-   "paint_order": 8,
+   "paint_order": 10,
    "clip": null
   },
   "#abs-inside": {
@@ -246,8 +503,8 @@
     "x1": 520,
     "y1": 160
    },
-   "paint_order": 9,
-   "paint_order_text": 10,
+   "paint_order": 11,
+   "paint_order_text": 12,
    "clip": {
     "x0": 220,
     "y0": 120,
@@ -362,8 +619,8 @@
     "x1": 330,
     "y1": 160
    },
-   "paint_order": 11,
-   "paint_order_text": 12,
+   "paint_order": 13,
+   "paint_order_text": 14,
    "clip": null,
    "text": {
     "content": "escapes",
@@ -479,8 +736,8 @@
     "x1": 90,
     "y1": 220
    },
-   "paint_order": 13,
-   "paint_order_text": 14,
+   "paint_order": 15,
+   "paint_order_text": 16,
    "stacking_context": "position-fixed",
    "clip": null,
    "text": {
@@ -593,7 +850,7 @@
     "x1": 400,
     "y1": 240
    },
-   "paint_order": 15,
+   "paint_order": 17,
    "clip": null
   },
   "#z2": {
@@ -606,7 +863,7 @@
     "x1": 380,
     "y1": 230
    },
-   "paint_order": 18,
+   "paint_order": 20,
    "stacking_context": "z-index",
    "clip": null
   },
@@ -620,7 +877,7 @@
     "x1": 400,
     "y1": 250
    },
-   "paint_order": 17,
+   "paint_order": 19,
    "stacking_context": "z-index",
    "clip": null
   },
@@ -634,7 +891,7 @@
     "x1": 420,
     "y1": 270
    },
-   "paint_order": 16,
+   "paint_order": 18,
    "stacking_context": "opacity",
    "clip": null
   },

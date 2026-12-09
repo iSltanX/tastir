@@ -104,11 +104,11 @@ export const PAGES: Record<string, PageConfig> = {
     extra: { invariants: ['all'], independent: INDEPENDENT },
   },
   'marker-sensitive': {
-    selectors: ['#sensitive', '#s1', '#s2', '#stable'],
+    selectors: ['#sensitive', '#s1', '#s2', '#stable', '#sensitive-ar', '#a1', '#a2', '#stable-ar'],
     purpose: 'A page whose layout reacts to an inserted element: the baseline of the affected line must be an explicit unknown with a reason, the others known.',
     provenance: 'the unknown follows from the CSS: #sensitive > span:first-child loses its margin when a marker precedes it',
     tolerance: TOL,
-    extra: { invariants: ['all'], independent: INDEPENDENT, expects_unknown_baseline: ['#sensitive'] },
+    extra: { invariants: ['all'], independent: INDEPENDENT, expects_unknown_baseline: ['#sensitive', '#sensitive-ar'] },
   },
   'nested-inline': {
     selectors: ['#p', '#sub', '#sup', '#big'],
@@ -118,7 +118,7 @@ export const PAGES: Record<string, PageConfig> = {
     extra: { invariants: ['all'], independent: INDEPENDENT, baseline_order: { above: '#sup', line: '#big', below: '#sub' } },
   },
   'clip-paint': {
-    selectors: ['#outer', '#clipper', '#in-clipper', '#clipper-pos', '#abs-inside', '#abs-escapes', '#fixed', '#neg', '#block', '#z2', '#z1', '#faded', '#flt'],
+    selectors: ['#outer', '#clipper', '#in-clipper', '#ar-clipped', '#clipper-pos', '#abs-inside', '#abs-escapes', '#fixed', '#neg', '#block', '#z2', '#z1', '#faded', '#flt'],
     purpose: 'Clipping by the containing-block chain (an absolutely positioned box outside the clipper is not clipped) and CSS 2.1 Appendix E paint order.',
     provenance: 'clip rectangles follow from the CSS (the padding box of #clipper is 150×100 at 20,20); the paint order is the algorithm of CSS 2.1 Appendix E applied by hand: #neg < in-flow < float < inline < positioned z auto/0 (tree order) < z1 < z2',
     tolerance: TOL,
