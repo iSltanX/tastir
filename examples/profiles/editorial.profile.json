@@ -1,0 +1,105 @@
+{
+  "format": "lutea.profile/0.1",
+  "id": "editorial",
+  "version": "0",
+  "description": "Editorial and printed pages: running text, headings and captions on a paper size. Data only: no code in the core is named after this domain.",
+  "sources": [
+    {
+      "id": "iso-216",
+      "kind": "standard",
+      "title": "ISO 216: the A and B series of paper sizes",
+      "url": "https://www.iso.org/standard/36631.html",
+      "note": "A4 is 210 × 297 mm and A5 148 × 210 mm. The standard's page refuses automated reading (HTTP 403): the sizes are its well-known values, not re-read for this profile."
+    },
+    {
+      "id": "bringhurst-2.1.2",
+      "kind": "reference",
+      "title": "Robert Bringhurst, The Elements of Typographic Style",
+      "locator": "§2.1.2",
+      "note": "45 to 75 characters is widely regarded as a satisfactory line for single-column text. Cited from the book, which is not online; written for Latin text, so for Arabic it is a starting point that the line-length method (PP.2) measures, not a finding."
+    },
+    {
+      "id": "lutea-a2",
+      "kind": "assumption",
+      "title": "Lutea charter, assumption ا-2: a default tolerance of 0.5 px is suitable",
+      "locator": "docs/charter.md §12",
+      "note": "An untested assumption, decided by the validity gate V0."
+    }
+  ],
+  "roles": [
+    {
+      "id": "body",
+      "description": "Running text."
+    },
+    {
+      "id": "heading",
+      "description": "Headings of articles and sections."
+    },
+    {
+      "id": "caption",
+      "description": "Captions of figures and tables."
+    }
+  ],
+  "rules": [
+    {
+      "id": "text.size",
+      "applies_to": ["body", "heading", "caption"],
+      "kind": {
+        "type": "size-in-tokens",
+        "property": "font-size",
+        "allowed": { "scales": ["type"] }
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "Assumption ا-2 (0.5 px), to be tested at V0."
+      },
+      "description": "Every text size is a step of the type scale.",
+      "sources": ["lutea-a2"]
+    },
+    {
+      "id": "body.line-height",
+      "applies_to": ["body"],
+      "kind": {
+        "type": "size-in-tokens",
+        "property": "line-height",
+        "allowed": { "tokens": ["line-height.body"] }
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "Assumption ا-2 (0.5 px), to be tested at V0."
+      },
+      "description": "Running text uses the planned line height, so lines keep the rhythm.",
+      "sources": ["lutea-a2"]
+    }
+  ],
+  "planning": {
+    "sizes": [
+      {
+        "id": "a4",
+        "unit": "mm",
+        "inline_size": 210,
+        "block_size": 297,
+        "description": "A4, portrait.",
+        "sources": ["iso-216"]
+      },
+      {
+        "id": "a5",
+        "unit": "mm",
+        "inline_size": 148,
+        "block_size": 210,
+        "description": "A5, portrait.",
+        "sources": ["iso-216"]
+      }
+    ],
+    "constraints": [
+      {
+        "id": "body.line-length",
+        "kind": { "type": "line-length", "roles": ["body"], "min_chars": 45, "max_chars": 75 },
+        "description": "Lines of running text hold 45 to 75 characters.",
+        "sources": ["bringhurst-2.1.2"]
+      }
+    ]
+  }
+}

@@ -14,7 +14,7 @@ fn repo() -> PathBuf {
 
 fn examples() -> Vec<PathBuf> {
     let mut out = Vec::new();
-    for dir in ["research", "mirror", "planned"] {
+    for dir in ["research", "mirror", "planned", "intent", "profiles"] {
         let mut v: Vec<PathBuf> = std::fs::read_dir(repo().join("examples").join(dir))
             .expect("examples dir")
             .map(|e| e.expect("entry").path())
@@ -35,7 +35,11 @@ fn schema_for(format: &str) -> Value {
     let name = match format {
         "lutea.scene/0.2" => "lutea.scene.v0.2.schema.json",
         "lutea.contract/0.3" => "lutea.contract.v0.3.schema.json",
+        "lutea.contract/0.4" => "lutea.contract.v0.4.schema.json",
         "lutea.findings/0.2" => "lutea.findings.v0.2.schema.json",
+        "lutea.intent/0.1" => "lutea.intent.v0.1.schema.json",
+        "lutea.profile/0.1" => "lutea.profile.v0.1.schema.json",
+        "lutea.plan/0.1" => "lutea.plan.v0.1.schema.json",
         other => panic!("unknown format {other}"),
     };
     serde_json::from_str(&std::fs::read_to_string(repo().join("schemas").join(name)).unwrap())
@@ -87,6 +91,9 @@ fn documents_round_trip_without_loss() {
             Document::Scene(s) => serde_json::to_value(s).unwrap(),
             Document::Contract(c) => serde_json::to_value(c).unwrap(),
             Document::Findings(f) => serde_json::to_value(f).unwrap(),
+            Document::Intent(i) => serde_json::to_value(i).unwrap(),
+            Document::Profile(p) => serde_json::to_value(p).unwrap(),
+            Document::Plan(r) => serde_json::to_value(r).unwrap(),
         };
         // Nothing is lost: every field of the original comes back with the same value.
         // (Serialization may add defaults, such as `severity: error` or empty lists.)

@@ -20,6 +20,9 @@
 //! Milestone M2 (phase P2.1) adds the check loop's pure half: [`check`] evaluates a contract on a
 //! scene into findings in three states, [`report`] writes them as JSON, SARIF 2.1.0 and an
 //! annotated SVG, and [`dtcg`] imports DTCG 2025.10 token files into a contract.
+//! Milestone MP (phase PP.1, ADR-0016) adds the planning formats, [`intent::Intent`] and
+//! [`profile::Profile`], and [`plan`], which turns an intent under a profile into a contract whose
+//! every value has a derivation, with the feasibility of its constraints.
 //! Milestone M2 adds [`verify`] (the difference between the scenes before and after an edit, with
 //! its side effects) and [`repair`] (the repair request and the computation of an edit:
 //! projection, then sensitivity by trial rendering), ADR-0007.
@@ -32,8 +35,11 @@ pub mod contract;
 pub mod dtcg;
 pub mod findings;
 pub mod geom;
+pub mod intent;
 pub mod logical;
 pub mod measure;
+pub mod plan;
+pub mod profile;
 pub mod repair;
 pub mod report;
 pub mod scene;
@@ -45,15 +51,21 @@ pub mod verify;
 
 use serde::de::DeserializeOwned;
 
-/// A Lutea document of any of the three formats.
+/// A Lutea document of any of the formats.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Document {
     /// A scene.
     Scene(Box<scene::Scene>),
-    /// A contract.
+    /// A contract (0.3 or 0.4).
     Contract(Box<contract::Contract>),
     /// Findings.
     Findings(Box<findings::Findings>),
+    /// An intent (ADR-0016).
+    Intent(Box<intent::Intent>),
+    /// A domain profile (ADR-0016).
+    Profile(Box<profile::Profile>),
+    /// A plan report (ADR-0016).
+    Plan(Box<plan::PlanReport>),
 }
 
 /// Why a document could not be read.
@@ -95,8 +107,13 @@ impl Document {
             .to_owned();
         match format.as_str() {
             "lutea.scene/0.2" => Ok(Document::Scene(Box::new(parse(value)?))),
-            "lutea.contract/0.3" => Ok(Document::Contract(Box::new(parse(value)?))),
+            "lutea.contract/0.3" | "lutea.contract/0.4" => {
+                Ok(Document::Contract(Box::new(parse(value)?)))
+            }
             "lutea.findings/0.2" => Ok(Document::Findings(Box::new(parse(value)?))),
+            "lutea.intent/0.1" => Ok(Document::Intent(Box::new(parse(value)?))),
+            "lutea.profile/0.1" => Ok(Document::Profile(Box::new(parse(value)?))),
+            "lutea.plan/0.1" => Ok(Document::Plan(Box::new(parse(value)?))),
             _ => Err(ReadError::UnknownFormat(format)),
         }
     }
@@ -105,8 +122,11 @@ impl Document {
     pub fn format(&self) -> &'static str {
         match self {
             Document::Scene(_) => "lutea.scene/0.2",
-            Document::Contract(_) => "lutea.contract/0.3",
+            Document::Contract(c) => c.format.tag(),
             Document::Findings(_) => "lutea.findings/0.2",
+            Document::Intent(_) => "lutea.intent/0.1",
+            Document::Profile(_) => "lutea.profile/0.1",
+            Document::Plan(_) => "lutea.plan/0.1",
         }
     }
 
@@ -116,6 +136,9 @@ impl Document {
             Document::Scene(s) => validate::scene(s),
             Document::Contract(c) => validate::contract(c),
             Document::Findings(f) => validate::findings(f),
+            Document::Intent(i) => validate::intent(i),
+            Document::Profile(p) => validate::profile(p),
+            Document::Plan(r) => validate::plan(r),
         }
     }
 }

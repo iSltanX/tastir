@@ -1,14 +1,20 @@
 # صيغ Lutea v0
 
 > الحالة: **v0.1 معتمدة** · 2026-12-09 (اعتمدها سلطان عند نقطة توقف M0). **والمشهد 0.2 والعقد 0.3** · 2026-12-10 بقرار [ADR-0012](../adr/0012-format-0.2-before-the-check-loop.md) و[ADR-0015](../adr/0015-contract-0.3-center-in-own-box.md)، **والنتائج 0.2** بقرار [ADR-0013](../adr/0013-findings-0.2-diagnostics-and-abstain-reasons.md). ولا تتغير إلا بقرار معماري موثّق ([ADR-0004](../adr/0004-scene-format-and-conformance-suite.md)).
+> **ومقترح في PP.1** ([ADR-0016](../adr/0016-intent-profile-derivation.md)، ينتظر اعتماد سلطان): صيغ التخطيط الثلاث (النية، والملف التعريفي، وتقرير التخطيط)، والعقد 0.4 إضافةً خالصة تُبقي قراءة 0.3 كما هي.
 
-ثلاث صيغ JSON، ومخططاتها مولَّدة من أنواع Rust في `crates/lutea-core`، فلا مصدرين للحقيقة:
+صيغ JSON، ومخططاتها مولَّدة من أنواع Rust في `crates/lutea-core`، فلا مصدرين للحقيقة:
 
 | الصيغة | الوسم | المخطط | النوع في Rust |
 |---|---|---|---|
 | المشهد | `lutea.scene/0.2` | [`schemas/lutea.scene.v0.2.schema.json`](../../schemas/lutea.scene.v0.2.schema.json) | `scene::Scene` |
-| العقد | `lutea.contract/0.3` | [`schemas/lutea.contract.v0.3.schema.json`](../../schemas/lutea.contract.v0.3.schema.json) | `contract::Contract` |
+| العقد | `lutea.contract/0.4`، ويُقرأ `0.3` كما هو | [`schemas/lutea.contract.v0.4.schema.json`](../../schemas/lutea.contract.v0.4.schema.json)، و[`…v0.3…`](../../schemas/lutea.contract.v0.3.schema.json) | `contract::Contract` |
 | النتائج | `lutea.findings/0.2` | [`schemas/lutea.findings.v0.2.schema.json`](../../schemas/lutea.findings.v0.2.schema.json) | `findings::Findings` |
+| النية | `lutea.intent/0.1` | [`schemas/lutea.intent.v0.1.schema.json`](../../schemas/lutea.intent.v0.1.schema.json) | `intent::Intent` |
+| الملف التعريفي | `lutea.profile/0.1` | [`schemas/lutea.profile.v0.1.schema.json`](../../schemas/lutea.profile.v0.1.schema.json) | `profile::Profile` |
+| تقرير التخطيط | `lutea.plan/0.1` | [`schemas/lutea.plan.v0.1.schema.json`](../../schemas/lutea.plan.v0.1.schema.json) | `plan::PlanReport` |
+
+ومخطط العقد 0.3 يُولَّد من النوع نفسه بإسقاط ما أضافه 0.4 (`intent` و`from`)، وبقي متطابقًا بايتًا ببايت مع الملف المعتمد.
 
 ```bash
 cargo run -p lutea-cli -- validate examples/research/drift.scene.json
@@ -20,14 +26,14 @@ cargo run -p lutea-cli -- schema --out schemas
 
 الأمر الأول يتحقق من مستند بمخططه وبالتحقق الدلالي معًا. والثاني يعيد توليد المخططات بعد أي تغيير في الأنواع. والتكامل المستمر يرفض مخططًا لا يطابق الأنواع.
 
-## القواعد التي تحكم الصيغ الثلاث
+## القواعد التي تحكم الصيغ
 
 1. **كل رقم في إطار ووحدة.** المشهد يعلن إطاراته (`frames`)، ولكل إطار وحدته (`css-px` أو `pt` أو `mm` أو `device-px` أو `font-unit`) واتجاه محوره الرأسي ومصفوفة تحويله. وكل عنصر يسمّي إطاره. وكميات الحروف المشكَّلة بوحدات تصميم الخط، معلنةً في `shaping.unit`.
 2. **المجهول قيمة صريحة:** `{"unknown": "<السبب>"}` بأسباب محددة (`not-computed`، `font-file-unavailable`، `glyph-outline-missing`، `unsupported-by-adapter`، `not-applicable`، و`adapter-perturbed` منذ 0.2: قياس المحوّل أفسد المستند فلم تُقرأ القيمة). و`null` في موضع القيمة يرفضه المخطط، والحقل الإلزامي لا يغيب: من لم يحسب قيمة يكتب سبب جهله بها، لا صفرًا.
 3. **الهندسات مسمّاة ولكل منها مصدرها:** `layout` و`ink` و`control` و`visible`، ومصدر كل منها `adapter` أو `core-analytic` أو `raster` أو `estimated` ([ADR-0005](../adr/0005-analytic-ink-and-named-geometries.md)).
 4. **الإزاحات النصية بوحدة معلنة إلزامًا** في كل مدى (`unit`)، وهي في المشهد نقاط الشيفرة (`codepoint`)، والعناقيد كذلك. والمحوّلات تحوّل من UTF-16 أو UTF-8 عند الحدود بـ`text::convert_offset`، والإزاحة الواقعة داخل حرف خطأ لا تقريب ([ADR-0006](../adr/0006-logical-coordinates-and-text-offsets.md)).
 5. **الإحداثيات فيزيائية في المشهد، ومنطقية في العقد والنتائج** (`inline-start` و`inline-end` و`block-start` و`block-end`). والذي يحدد `inline-start` هو اتجاه **الكتلة الحاوية** لا اتجاه النص داخل العنصر: سطر عربي في صفحة LTR يبدأ من يسار الصفحة. والدوال في `logical`، ومعها اختبارات خاصّية للمرآة والإزاحة والتكبير.
-6. **لكل قيمة في العقد مصدرها:** `declared` (الافتراضي إن لم يُذكر)، أو `planned` (ومعه اسم اشتقاقه في `derivations`)، أو `proposed` (لا يُفحص حتى يُعتمد) ([ADR-0002](../adr/0002-declared-contract-is-the-source-of-truth.md) و[ADR-0010](../adr/0010-planning-before-design.md)). والرموز بصيغة DTCG 2025.10، ومصدرها في `$extensions["org.lutea"]`.
+6. **لكل قيمة في العقد مصدرها:** `declared` (الافتراضي إن لم يُذكر)، أو `planned` (ومعه اسم اشتقاقه في `derivations`)، أو `proposed` (لا يُفحص حتى يُعتمد) ([ADR-0002](../adr/0002-declared-contract-is-the-source-of-truth.md) و[ADR-0010](../adr/0010-planning-before-design.md)). والرموز بصيغة DTCG 2025.10، ومصدرها في `$extensions["org.lutea"]`. **ومنذ العقد 0.4** يقول الاشتقاق أين أُعلن كل مدخل (`from`: في النية أو الملف التعريفي بمؤشر JSON، أو قيمة اشتقاق آخر)، ويسمّي العقد نيته (`intent`) ([ADR-0016](../adr/0016-intent-profile-derivation.md)).
 7. **أوليات النظام في العقد** منذ v0: السلالم (`explicit` أو `modular` مع التقريب)، والشبكات (بهوامش منطقية)، والإيقاع الرأسي، وسلالم المسافة، والمواءمة بين الكتابات بهدف مسمّى ولا افتراضي له قبل R3.
 8. **ست قواعد في v0** (تُنفَّذ في P2.1): `align-edge` و`size-in-tokens` و`spacing` و`center` و`no-overflow` و`font-identity`. وكل قاعدة مقيسة تعلن تسامحها بوحدته وسببه، والاستثناء يعلن سببه. ولقاعدة `center` منذ 0.2 إزاحة معلنة اختيارية `offset` عن خط منتصف الحاوية نحو نهاية المحور، والمقارن بالتسامح `المقيس − الإزاحة`. ومنذ العقد 0.3 حاوية `container`: `parent` (الافتراضي) أو `self`، أي حبر العضو أو خط أساسه في صندوقه هو، وهو نمط الزر أو الشارة ذات النص المباشر ([ADR-0015](../adr/0015-contract-0.3-center-in-own-box.md)).
 9. **ثلاث حالات للنتيجة:** `violation` أو `pass` أو `abstain`، والامتناع بسبب محدد (منها `excepted-by-contract` و`not-adopted`، و`not-applicable` و`unit-not-convertible` منذ 0.2). وما يقوله الفحص عن العقد نفسه (محدد لا يُحلّ، قاعدة بلا أعضاء) في `diagnostics` منذ 0.2، لا في النتائج.
@@ -47,7 +53,17 @@ cargo run -p lutea-cli -- schema --out schemas
 | `grid-does-not-add-up` | الهوامش والأعمدة والفواصل لا تساوي عرض الحاوية |
 | `offset-ill-formed` | إزاحة توسيط غير منتهية أو بوحدة ليست طولًا (0.2) |
 | `center-self-box` | `container: self` مع الهدف `box`: الصندوق في نفسه موسّط دائمًا (العقد 0.3) |
-| `summary-mismatch` | خلاصة النتائج لا تعدّها |
+| `summary-mismatch` | خلاصة النتائج (أو تقرير التخطيط) لا تعدّها |
+| `field-not-in-version` | `intent` أو `from` في عقد 0.3 (العقد 0.4) |
+| `pointer-ill-formed`، `derivation-cycle` | مصدر مدخل ليس مؤشر JSON، أو اشتقاق يعتمد على نفسه (العقد 0.4) |
+| `id-ill-formed`، `reserved-id` | معرّف في النية أو الملف ليس كلمات صغيرة بشرطات، أو مدخل مساحة يأخذ اسم أولية مخطَّطة (`type` و`space` و`rhythm` و`harmonization`) |
+| `size-missing`، `size-ambiguous`، `unit-not-length`، `unit-missing` | مدخل مساحة بلا مقاس أو بمقاسين، ووحدة ليست طولًا، وأطوال شبكة بلا وحدة |
+| `script-ill-formed`، `script-without-font`، `languages-empty` | كتابة ليست رمز ISO 15924، أو بلا خط، أو بلا لغات |
+| `convention-without-source` | قاعدة أو مقاس أو اختيار افتراضي أو قيد في ملف تعريفي لا يستشهد بمصدر |
+| `profile-grid-entry` | ملف تعريفي يسمّي مدخل مساحة أو شبكة، وهو لا يعرف المداخل |
+| `value-not-derived`، `input-without-source`، `plan-format` | في عقد مخطَّط: قيمة ليست `planned` باشتقاق، أو مدخل بلا مصدر، أو عقد بغير 0.4 |
+| `reason-mismatch`، `method-missing` | حكم جدوى سببه لا يوافق حالته، أو قيمة معلّقة لا تسمّي طريقتها |
+| `preset-unit-mismatch` | مقاس مسبق بوحدة غير وحدة المساحة (عند التخطيط) |
 
 ## الفحص (`lutea check`، P2.1)
 
@@ -84,6 +100,7 @@ lutea check examples/research/drift.scene.json examples/research/template.contra
 | المشهد 0.2 والعقد 0.2 | 2026-12-10 | إزاحة `center` المعلنة، وسبب `adapter-perturbed`، وتوثيق `clip` و`TextLine.layout` و`TextRun.origin` و`ShapedGlyph.ink` ([ADR-0012](../adr/0012-format-0.2-before-the-check-loop.md)). إضافة خالصة: كل مستند 0.1 صالح بعد تغيير وسمه، ونُقلت مستندات المستودع كلها |
 | النتائج 0.2 | 2026-12-10 | `diagnostics`، وسببا الامتناع `not-applicable` و`unit-not-convertible` ([ADR-0013](../adr/0013-findings-0.2-diagnostics-and-abstain-reasons.md)) |
 | العقد 0.3 | 2026-12-10 | `container: self` في قاعدة `center`، وتحقق `center-self-box` ([ADR-0015](../adr/0015-contract-0.3-center-in-own-box.md)) |
+| العقد 0.4، والنية 0.1، والملف التعريفي 0.1، وتقرير التخطيط 0.1 | 2026-12-10 (مقترح) | `intent` ومصادر مدخلات الاشتقاق `from` في العقد، إضافةً خالصة، ويُقرأ 0.3 كما هو؛ وصيغ التخطيط الثلاث ([ADR-0016](../adr/0016-intent-profile-derivation.md)) |
 
 **دلالات تُقرأ مع الأنواع** (موثّقة فيها وفي المخطط المولَّد): `Element.clip` في إطار العنصر؛ و`TextLine.layout` مستطيل السطر كما يبلّغه المحوّل (في HTML صندوق محتوى الخط، لا صندوق السطر في CSS)؛ و`TextRun.origin` الطرف الأيسر البصري للمجرى أيًّا كان اتجاهه؛ و`ShapedGlyph.ink` بوحدات الخط نسبةً إلى أصل الحرف قبل الإزاحات. ولا وحدة مربعة: المساحات تشخيص في واجهة Rust لا في النتائج.
 
@@ -96,9 +113,28 @@ lutea check examples/research/drift.scene.json examples/research/template.contra
 | `examples/research/drift.findings.json` | **ناتج `lutea check` الحقيقي** على مشهد الانحراف وعقد القالب: عشرون نتيجة، منها المخالفات الثلاث المحقونة (`grid.panels/panel-1` بفرق 4px، و`grid.masthead/title` بفرق 8px، و`type.sizes/label-2` بفرق 2px) بالعقد لا بالاستنتاج. واختبار `crates/lutea-core/tests/check_examples.rs` يعيد حسابه ويفشل إن اختلف | `lutea check examples/research/drift.scene.json examples/research/template.contract.json` |
 | `examples/mirror/save-{ltr,rtl}.scene.json` | زر عربي «حفظ» بتشكيل وحبر حقيقيين من D1، ومرآته RTL. واختبار يثبت تساوي المواضع المنطقية | `results/native.json` في D1 |
 | `examples/buttons/labels.contract.json` | عقد تسميات الأزرار: توسيط بالصندوق على المحور المضمّن، وبالحبر على محور الكتلة، وبخط الأساس بإزاحة معلنة (0.2). **مكتوب يدويًّا** عيّنةً للصيغة | صفحة أزرار D2 |
-| `examples/planned/bilingual.contract.json` | عقد بقيم مخطَّطة واشتقاقاتها من حدود الحروف الحقيقية. **محسوب يدويًّا**، والفعل `plan` يأتي في PP.2 | `glyph_bounds` في D1 |
+| `examples/planned/bilingual.contract.json` | عقد 0.3 بقيم مخطَّطة واشتقاقاتها من حدود الحروف الحقيقية. **محسوب يدويًّا** عيّنةً للصيغة، وتحسب PP.2 مثله بطرقها | `glyph_bounds` في D1 |
+| `examples/profiles/{ui,slides,editorial}.profile.json` | الملفات التعريفية الثلاثة: الواجهات، والعروض، والتحريري. بيانات خالصة، ولكل عرف مصدره | مصادرها مسمّاة فيها |
+| `examples/intent/*.intent.json` | نية ثنائية الكتابة (عربية ولاتينية) لكل مجال، ومرآة LTR لكل نية (`*.ltr.intent.json`) تخطّط العقد نفسه، ونية متعذّرة (`slides-infeasible`) | مكتوبة يدويًّا |
+| `examples/planned/*.plan.json`، `ui-bilingual.contract.json` | **ناتج `lutea plan` الحقيقي** على النوايا الأربع، والعقد 0.4 وحده لنية الواجهات. ويعيد اختبار `crates/lutea-surface/tests/plan_examples.rs` توليدها ويفشل إن اختلفت | `lutea plan` |
 
-وتُعاد كلها بالأمر `python3 -I tools/research_samples.py`، وهو يحتاج الأرشيف البحثي المحلي، إلا `drift.findings.json` فيُعاد بالأمر `lutea check` المذكور في جدوله.
+وتُعاد عيّنات البحث بالأمر `python3 -I tools/research_samples.py`، وهو يحتاج الأرشيف البحثي المحلي، إلا `drift.findings.json` فيُعاد بالأمر `lutea check` المذكور في جدوله، وتقارير التخطيط بالأمر `lutea plan`.
+
+## التخطيط (`lutea plan`، PP.1)
+
+```bash
+lutea plan examples/intent/ui-bilingual.intent.json --profile examples/profiles/ui.profile.json \
+  [--out plan.json] [--contract contract.json]
+```
+
+يخطّط عقدًا من نية تحت ملف تعريفي (`lutea-core::plan`، دوال خالصة تُبنى إلى wasm32، عبر `lutea-surface::plan`)، ويكتب تقرير التخطيط في المخرج القياسي أو `--out`، والعقد وحده في `--contract` جاهزًا لـ`lutea check`. والخطوط التي تسمّيها النية بـ`file` تُقرأ نسبةً إلى ملف النية، وبصمتها المعلنة يجب أن تطابق. الخروج: 0 بلا قيد متعذّر، و1 بقيد متعذّر، و2 لخطأ في الاستعمال أو القراءة أو مستند غير صالح.
+
+**الدلالة** (التفصيل في [ADR-0016](../adr/0016-intent-profile-derivation.md) وتوثيق `crates/lutea-core/src/plan/mod.rs`):
+
+- **المجموعة كاملة من أول مستوى يعلنها:** النية ثم الملف التعريفي، وللشبكة: شبكة المدخل، ثم شبكة النية الافتراضية، ثم شبكة الملف. ولا قيم افتراضية في الشيفرة.
+- **في PP.1 لا يُحسب شيء:** القيمة المعلنة كاملة تمرّ بطريقة `declared.passthrough/1`، وقواعد الملف تُربط بأدوار النية المربوطة بعناصر بطريقة `profile.rule-binding/1`، وما يحتاج حسابًا يُعلن في `unplanned` بالسبب `method-pending` والطريقة التي ستحسبه (PP.2 وPP.3).
+- **أسماء ما يُخرجه ثابتة:** السلّم `type`، والمسافة `space`، والإيقاع `rhythm`، والمواءمة `harmonization`، وشبكة لكل مدخل مساحة باسمه، والرموز `font.size.<role>` و`line-height.<role>` و`font.family.<font>`.
+- **الجدوى بثلاث حالات** لكل قيد على كل دور أو مدخل: `feasible`، أو `infeasible` بسببه، أو `abstain` بسببه. والقيود التي تقارن قيمًا معلنة تُحسم (الحد الأدنى للحجم، ومضاعف الإيقاع، والشبكة الصحيحة، ومجموع الشبكة)، وما يحتاج قياس الخط أو حلًّا يمتنع بـ`method-pending`.
 
 ## ميزانية الحجم والمغلّف المقطوع (P2.3)
 

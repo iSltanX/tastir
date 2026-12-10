@@ -1,0 +1,817 @@
+{
+  "format": "lutea.plan/0.1",
+  "intent": {
+    "uri": "examples/intent/ui-bilingual.intent.json",
+    "sha256": "b5248b9b66b450ce8d438fc6536a98e0c345966d0c0104e32d68b2f13207804b"
+  },
+  "profile": {
+    "uri": "examples/profiles/ui.profile.json",
+    "sha256": "2dcaead3e2d73fac0b482fca5a010888e837d0a22cb69d6cc3b5ee4751251aa8"
+  },
+  "engine": {
+    "name": "lutea",
+    "version": "0.0.0"
+  },
+  "contract": {
+    "format": "lutea.contract/0.4",
+    "id": "ui-bilingual",
+    "description": "A settings screen in Arabic and English, Arabic first. Declared: the scale's ratio, the rhythm, two grids, the body's size and line height, the harmonization target. Left to later methods: the label and heading sizes (scale steps), the harmonization factor, line estimates.",
+    "profile": {
+      "id": "ui",
+      "version": "0"
+    },
+    "intent": {
+      "id": "ui-bilingual"
+    },
+    "tokens": {
+      "font.family.arabic": {
+        "$type": "fontFamily",
+        "$value": [
+          "IBM Plex Sans Arabic",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.font.family.arabic"
+            }
+          }
+        }
+      },
+      "font.family.latin": {
+        "$type": "fontFamily",
+        "$value": [
+          "IBM Plex Sans",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.font.family.latin"
+            }
+          }
+        }
+      },
+      "font.size.body": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.font.size.body"
+            }
+          }
+        }
+      },
+      "line-height.body": {
+        "$type": "dimension",
+        "$value": {
+          "value": 28.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.line-height.body"
+            }
+          }
+        }
+      }
+    },
+    "system": {
+      "scales": [
+        {
+          "id": "type",
+          "unit": "css-px",
+          "definition": {
+            "method": "modular",
+            "base": 16.0,
+            "ratio": 1.2,
+            "min_step": -1,
+            "max_step": 4
+          },
+          "rounding": {
+            "step": 1.0,
+            "mode": "nearest"
+          },
+          "provenance": {
+            "origin": "planned",
+            "derivation": "scale.type"
+          }
+        }
+      ],
+      "grids": [
+        {
+          "id": "compact",
+          "unit": "css-px",
+          "container_inline_size": 360.0,
+          "columns": 4,
+          "column_width": 68.0,
+          "gutter": 16.0,
+          "margin_inline_start": 24.0,
+          "margin_inline_end": 16.0,
+          "provenance": {
+            "origin": "planned",
+            "derivation": "grid.compact"
+          }
+        },
+        {
+          "id": "wide",
+          "unit": "css-px",
+          "container_inline_size": 1200.0,
+          "columns": 12,
+          "column_width": 70.0,
+          "gutter": 24.0,
+          "margin_inline_start": 48.0,
+          "margin_inline_end": 48.0,
+          "provenance": {
+            "origin": "planned",
+            "derivation": "grid.wide"
+          }
+        }
+      ],
+      "rhythms": [
+        {
+          "id": "rhythm",
+          "unit": "css-px",
+          "step": 4.0,
+          "origin": 0.0,
+          "provenance": {
+            "origin": "planned",
+            "derivation": "rhythm.rhythm"
+          }
+        }
+      ],
+      "spacing": [
+        {
+          "id": "space",
+          "unit": "css-px",
+          "base": 4.0,
+          "multiples": [
+            0.5,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            6.0,
+            8.0,
+            10.0,
+            12.0,
+            16.0,
+            20.0,
+            24.0,
+            40.0
+          ],
+          "provenance": {
+            "origin": "planned",
+            "derivation": "spacing.space"
+          }
+        }
+      ],
+      "harmonizations": []
+    },
+    "roles": [
+      {
+        "id": "body",
+        "select": {
+          "css": [
+            "#intro",
+            "#details"
+          ]
+        },
+        "description": "Running text: paragraphs, descriptions, messages."
+      },
+      {
+        "id": "label",
+        "select": {
+          "css": [
+            "#save",
+            "#cancel"
+          ]
+        },
+        "description": "The direct text of a button, badge or chip: the label is the element's own text, without an inner element."
+      },
+      {
+        "id": "heading",
+        "select": {
+          "css": [
+            "#title"
+          ]
+        },
+        "description": "Headings of screens and sections."
+      }
+    ],
+    "rules": [
+      {
+        "id": "text.size",
+        "applies_to": [
+          "body",
+          "label",
+          "heading"
+        ],
+        "kind": {
+          "type": "size-in-tokens",
+          "property": "font-size",
+          "allowed": {
+            "scales": [
+              "type"
+            ]
+          }
+        },
+        "tolerance": {
+          "value": 0.5,
+          "unit": "css-px",
+          "reason": "Assumption ا-2 (0.5 px), to be tested at V0. Sizes on the scale are whole pixels once rounded, so a smaller deviation is not a different step."
+        },
+        "severity": "error",
+        "description": "Every text size is a step of the type scale.",
+        "provenance": {
+          "origin": "planned",
+          "derivation": "rule.text.size"
+        }
+      },
+      {
+        "id": "body.line-height",
+        "applies_to": [
+          "body"
+        ],
+        "kind": {
+          "type": "size-in-tokens",
+          "property": "line-height",
+          "allowed": {
+            "tokens": [
+              "line-height.body"
+            ]
+          }
+        },
+        "tolerance": {
+          "value": 0.5,
+          "unit": "css-px",
+          "reason": "Assumption ا-2 (0.5 px), to be tested at V0."
+        },
+        "severity": "error",
+        "description": "Running text uses the planned line height.",
+        "provenance": {
+          "origin": "planned",
+          "derivation": "rule.body.line-height"
+        }
+      },
+      {
+        "id": "label.ink-inside",
+        "applies_to": [
+          "label"
+        ],
+        "kind": {
+          "type": "no-overflow",
+          "geometry": "ink"
+        },
+        "tolerance": {
+          "value": 0.5,
+          "unit": "css-px",
+          "reason": "D2: the ink of Arabic labels is not where the box is; ink that leaves the label's container is the defect named here. The 0.5 px is assumption ا-2, to be tested at V0."
+        },
+        "severity": "error",
+        "description": "The ink of a label, marks included, stays inside its container.",
+        "provenance": {
+          "origin": "planned",
+          "derivation": "rule.label.ink-inside"
+        }
+      }
+    ],
+    "exceptions": [],
+    "derivations": [
+      {
+        "id": "token.font.family.arabic",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "fallback": [
+            "sans-serif"
+          ],
+          "family": "IBM Plex Sans Arabic"
+        },
+        "facts": [],
+        "from": {
+          "fallback": {
+            "intent": "/fonts/0/fallback"
+          },
+          "family": {
+            "intent": "/fonts/0/family"
+          }
+        }
+      },
+      {
+        "id": "token.font.family.latin",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "fallback": [
+            "sans-serif"
+          ],
+          "family": "IBM Plex Sans"
+        },
+        "facts": [],
+        "from": {
+          "fallback": {
+            "intent": "/fonts/1/fallback"
+          },
+          "family": {
+            "intent": "/fonts/1/family"
+          }
+        }
+      },
+      {
+        "id": "scale.type",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "definition": {
+            "base": 16.0,
+            "max_step": 4,
+            "method": "modular",
+            "min_step": -1,
+            "ratio": 1.2
+          },
+          "rounding": {
+            "mode": "nearest",
+            "step": 1.0
+          },
+          "unit": "css-px"
+        },
+        "facts": [],
+        "from": {
+          "definition": {
+            "intent": "/choices/type_scale/definition"
+          },
+          "rounding": {
+            "intent": "/choices/type_scale/rounding"
+          },
+          "unit": {
+            "intent": "/choices/type_scale/unit"
+          }
+        }
+      },
+      {
+        "id": "token.font.size.body",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "value": {
+            "unit": "px",
+            "value": 16.0
+          }
+        },
+        "facts": [],
+        "from": {
+          "value": {
+            "intent": "/roles/0/font_size"
+          }
+        }
+      },
+      {
+        "id": "token.line-height.body",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "value": {
+            "unit": "px",
+            "value": 28.0
+          }
+        },
+        "facts": [],
+        "from": {
+          "value": {
+            "intent": "/roles/0/line_height"
+          }
+        }
+      },
+      {
+        "id": "spacing.space",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "base": 4.0,
+          "multiples": [
+            0.5,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            6.0,
+            8.0,
+            10.0,
+            12.0,
+            16.0,
+            20.0,
+            24.0,
+            40.0
+          ],
+          "unit": "css-px"
+        },
+        "facts": [],
+        "from": {
+          "base": {
+            "profile": "/planning/choices/spacing/base"
+          },
+          "multiples": {
+            "profile": "/planning/choices/spacing/multiples"
+          },
+          "unit": {
+            "profile": "/planning/choices/spacing/unit"
+          }
+        }
+      },
+      {
+        "id": "rhythm.rhythm",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "origin": 0.0,
+          "step": 4.0,
+          "unit": "css-px"
+        },
+        "facts": [],
+        "from": {
+          "origin": {
+            "intent": "/choices/rhythm/origin"
+          },
+          "step": {
+            "intent": "/choices/rhythm/step"
+          },
+          "unit": {
+            "intent": "/choices/rhythm/unit"
+          }
+        }
+      },
+      {
+        "id": "grid.compact",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "column_width": 68.0,
+          "columns": 4,
+          "container_inline_size": 360.0,
+          "gutter": 16.0,
+          "margin_inline_end": 16.0,
+          "margin_inline_start": 24.0,
+          "unit": "css-px"
+        },
+        "facts": [],
+        "from": {
+          "column_width": {
+            "intent": "/choices/grids/compact/column_width"
+          },
+          "columns": {
+            "intent": "/choices/grids/compact/columns"
+          },
+          "container_inline_size": {
+            "intent": "/space/entries/0/inline_size"
+          },
+          "gutter": {
+            "intent": "/choices/grids/compact/gutter"
+          },
+          "margin_inline_end": {
+            "intent": "/choices/grids/compact/margin_inline_end"
+          },
+          "margin_inline_start": {
+            "intent": "/choices/grids/compact/margin_inline_start"
+          },
+          "unit": {
+            "intent": "/choices/grids/compact/unit"
+          }
+        }
+      },
+      {
+        "id": "grid.wide",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "column_width": 70.0,
+          "columns": 12,
+          "container_inline_size": 1200.0,
+          "gutter": 24.0,
+          "margin_inline_end": 48.0,
+          "margin_inline_start": 48.0,
+          "unit": "css-px"
+        },
+        "facts": [],
+        "from": {
+          "column_width": {
+            "intent": "/choices/grids/wide/column_width"
+          },
+          "columns": {
+            "intent": "/choices/grids/wide/columns"
+          },
+          "container_inline_size": {
+            "intent": "/space/entries/1/container_inline_size"
+          },
+          "gutter": {
+            "intent": "/choices/grids/wide/gutter"
+          },
+          "margin_inline_end": {
+            "intent": "/choices/grids/wide/margin_inline_end"
+          },
+          "margin_inline_start": {
+            "intent": "/choices/grids/wide/margin_inline_start"
+          },
+          "unit": {
+            "intent": "/choices/grids/wide/unit"
+          }
+        }
+      },
+      {
+        "id": "rule.text.size",
+        "method": "profile.rule-binding/1",
+        "inputs": {
+          "rule": "text.size",
+          "select.body": {
+            "css": [
+              "#intro",
+              "#details"
+            ]
+          },
+          "select.heading": {
+            "css": [
+              "#title"
+            ]
+          },
+          "select.label": {
+            "css": [
+              "#save",
+              "#cancel"
+            ]
+          }
+        },
+        "facts": [],
+        "from": {
+          "rule": {
+            "profile": "/rules/0/id"
+          },
+          "select.body": {
+            "intent": "/roles/0/select"
+          },
+          "select.heading": {
+            "intent": "/roles/2/select"
+          },
+          "select.label": {
+            "intent": "/roles/1/select"
+          }
+        }
+      },
+      {
+        "id": "rule.body.line-height",
+        "method": "profile.rule-binding/1",
+        "inputs": {
+          "rule": "body.line-height",
+          "select.body": {
+            "css": [
+              "#intro",
+              "#details"
+            ]
+          }
+        },
+        "facts": [],
+        "from": {
+          "rule": {
+            "profile": "/rules/1/id"
+          },
+          "select.body": {
+            "intent": "/roles/0/select"
+          }
+        }
+      },
+      {
+        "id": "rule.label.ink-inside",
+        "method": "profile.rule-binding/1",
+        "inputs": {
+          "rule": "label.ink-inside",
+          "select.label": {
+            "css": [
+              "#save",
+              "#cancel"
+            ]
+          }
+        },
+        "facts": [],
+        "from": {
+          "rule": {
+            "profile": "/rules/2/id"
+          },
+          "select.label": {
+            "intent": "/roles/1/select"
+          }
+        }
+      }
+    ]
+  },
+  "feasibility": [
+    {
+      "constraint": "grid.compact",
+      "subject": "compact",
+      "status": "feasible",
+      "method": "grid.adds-up/1",
+      "about": {
+        "intent": "/choices/grids/compact"
+      },
+      "value": {
+        "value": 360.0,
+        "unit": "css-px"
+      },
+      "limit": {
+        "value": 360.0,
+        "unit": "css-px"
+      },
+      "detail": "margins + 4 columns + 3 gutters = 360; the container is 360"
+    },
+    {
+      "constraint": "grid.wide",
+      "subject": "wide",
+      "status": "feasible",
+      "method": "grid.adds-up/1",
+      "about": {
+        "intent": "/choices/grids/wide"
+      },
+      "value": {
+        "value": 1200.0,
+        "unit": "css-px"
+      },
+      "limit": {
+        "value": 1200.0,
+        "unit": "css-px"
+      },
+      "detail": "margins + 12 columns + 11 gutters = 1200; the container is 1200"
+    },
+    {
+      "constraint": "body.line-length",
+      "subject": "body",
+      "status": "abstain",
+      "reason": "method-pending",
+      "method": "line-length.estimate/1",
+      "about": {
+        "profile": "/planning/constraints/0"
+      },
+      "detail": "characters per line are estimated from the shaped advance of the role's samples by a method this version does not implement"
+    },
+    {
+      "constraint": "text.min-size",
+      "subject": "body",
+      "status": "feasible",
+      "method": "min-font-size.declared/1",
+      "about": {
+        "intent": "/constraints/0"
+      },
+      "value": {
+        "value": 16.0,
+        "unit": "css-px"
+      },
+      "limit": {
+        "value": 12.0,
+        "unit": "css-px"
+      },
+      "detail": "declared 16 against a minimum of 12, in the same unit"
+    },
+    {
+      "constraint": "text.min-size",
+      "subject": "label",
+      "status": "abstain",
+      "reason": "method-pending",
+      "method": "type-scale.role-size/1",
+      "about": {
+        "intent": "/constraints/0"
+      },
+      "limit": {
+        "value": 12.0,
+        "unit": "css-px"
+      },
+      "detail": "the role's size is its type scale step, which a method this version does not implement computes"
+    },
+    {
+      "constraint": "text.min-size",
+      "subject": "heading",
+      "status": "abstain",
+      "reason": "method-pending",
+      "method": "type-scale.role-size/1",
+      "about": {
+        "intent": "/constraints/0"
+      },
+      "limit": {
+        "value": 12.0,
+        "unit": "css-px"
+      },
+      "detail": "the role's size is its type scale step, which a method this version does not implement computes"
+    },
+    {
+      "constraint": "body.rhythm",
+      "subject": "body",
+      "status": "feasible",
+      "method": "rhythm-multiple.declared/1",
+      "about": {
+        "intent": "/constraints/1"
+      },
+      "value": {
+        "value": 28.0,
+        "unit": "css-px"
+      },
+      "limit": {
+        "value": 4.0,
+        "unit": "css-px"
+      },
+      "detail": "line height / rhythm step = 7"
+    },
+    {
+      "constraint": "text.no-collision",
+      "subject": "body",
+      "status": "abstain",
+      "reason": "method-pending",
+      "method": "line-height.ink-collision-free/1",
+      "about": {
+        "intent": "/constraints/2"
+      },
+      "detail": "whether the ink of two lines collides is measured from the fonts and the samples, marks included, by a method this version does not implement"
+    },
+    {
+      "constraint": "text.no-collision",
+      "subject": "heading",
+      "status": "abstain",
+      "reason": "method-pending",
+      "method": "line-height.ink-collision-free/1",
+      "about": {
+        "intent": "/constraints/2"
+      },
+      "detail": "whether the ink of two lines collides is measured from the fonts and the samples, marks included, by a method this version does not implement"
+    },
+    {
+      "constraint": "label.one-line",
+      "subject": "label",
+      "status": "abstain",
+      "reason": "method-pending",
+      "method": "line-count.estimate/1",
+      "about": {
+        "intent": "/constraints/3"
+      },
+      "detail": "the lines of each sample at the inline size are estimated from the shaped advance and the break opportunities by a method this version does not implement"
+    },
+    {
+      "constraint": "grid.whole-pixels",
+      "subject": "compact",
+      "status": "feasible",
+      "method": "integer-grid.declared/1",
+      "about": {
+        "intent": "/constraints/4"
+      },
+      "detail": "every length is a whole number of css-px"
+    },
+    {
+      "constraint": "grid.whole-pixels",
+      "subject": "wide",
+      "status": "feasible",
+      "method": "integer-grid.declared/1",
+      "about": {
+        "intent": "/constraints/4"
+      },
+      "detail": "every length is a whole number of css-px"
+    }
+  ],
+  "unplanned": [
+    {
+      "kind": "token",
+      "id": "font.size.label",
+      "reason": "method-pending",
+      "method": "type-scale.role-size/1",
+      "detail": "the role is set at a step of the type scale; the size at that step (rounded with awareness of the other steps and of `opsz`) is computed by a method this version does not implement"
+    },
+    {
+      "kind": "token",
+      "id": "line-height.label",
+      "reason": "method-pending",
+      "method": "line-height.ink-collision-free/1",
+      "detail": "no line height is declared for this text role; the least line height whose ink never collides is computed from the fonts and the samples by a method this version does not implement"
+    },
+    {
+      "kind": "token",
+      "id": "font.size.heading",
+      "reason": "method-pending",
+      "method": "type-scale.role-size/1",
+      "detail": "the role is set at a step of the type scale; the size at that step (rounded with awareness of the other steps and of `opsz`) is computed by a method this version does not implement"
+    },
+    {
+      "kind": "token",
+      "id": "line-height.heading",
+      "reason": "method-pending",
+      "method": "line-height.ink-collision-free/1",
+      "detail": "no line height is declared for this text role; the least line height whose ink never collides is computed from the fonts and the samples by a method this version does not implement"
+    },
+    {
+      "kind": "harmonization",
+      "id": "harmonization",
+      "reason": "method-pending",
+      "method": "harmonization.ink-match/1",
+      "detail": "the factor that matches the declared ink measure of the two scripts is computed from the fonts by a method this version does not implement"
+    }
+  ],
+  "summary": {
+    "planned": 12,
+    "unplanned": 5,
+    "feasible": 6,
+    "infeasible": 0,
+    "abstain": 6
+  }
+}

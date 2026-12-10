@@ -9,6 +9,7 @@
 //!               [--screenshot f.png]
 //! lutea measure --fragment <fragment.json> [--fonts-dir <dir>] [--out scene.json]
 //! lutea check <scene.json> <contract.json> [--format json|sarif] [--annotate out.svg] [--background page.png] [--tokens t.json]...
+//! lutea plan <intent.json> --profile <profile.json> [--out plan.json] [--contract contract.json]
 //! lutea verify <before.scene.json> <after.scene.json> [options]   (see verify.rs)
 //! lutea repair <page.html> <edit or objective>... [options]       (see repair.rs)
 //! lutea mcp [--conformance]    the MCP server on stdio (see mcp.rs)
@@ -30,6 +31,7 @@ mod check;
 mod html_edit;
 mod mcp;
 mod measure;
+mod plan;
 mod repair;
 mod verify;
 
@@ -43,6 +45,7 @@ const USAGE: &str = "usage:
   lutea measure --fragment <fragment.json> [--fonts-dir <dir>] [--out scene.json] [--max-bytes n|agent]
   lutea check <scene.json> <contract.json> [--format json|sarif] [--annotate out.svg]
               [--background page.png] [--tokens tokens.json]... [--max-bytes n|agent]
+  lutea plan <intent.json> --profile <profile.json> [--out plan.json] [--contract contract.json]
   lutea verify <before.scene.json> <after.scene.json> [--target <id>]... [--objectives <file>]
                [--tolerance <css-px>] [--out report.json] [--max-bytes n|agent]
   lutea repair <page.html> --element <id> --property <p> --value <v> [--out new.html]
@@ -67,6 +70,7 @@ fn main() -> ExitCode {
         Some("verify") if args.len() > 1 => verify::command(&args[1..], USAGE),
         Some("repair") if args.len() > 1 => repair::command(&args[1..], USAGE),
         Some("check") => check::run(&args[1..]),
+        Some("plan") => plan::run(&args[1..]),
         Some("mcp") => mcp::run(&args[1..]),
         Some("--version") => {
             println!("lutea {}", env!("CARGO_PKG_VERSION"));

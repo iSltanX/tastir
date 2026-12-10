@@ -17,6 +17,20 @@ pub enum ContractFormat {
     /// Contract format, major version 0, minor version 3 (ADR-0015).
     #[serde(rename = "lutea.contract/0.3")]
     V0_3,
+    /// Contract format 0.4 (ADR-0016): adds the intent a contract was planned from and, in each
+    /// derivation, where every input was declared. A 0.3 document reads unchanged.
+    #[serde(rename = "lutea.contract/0.4")]
+    V0_4,
+}
+
+impl ContractFormat {
+    /// The format tag as written.
+    pub fn tag(self) -> &'static str {
+        match self {
+            ContractFormat::V0_3 => "lutea.contract/0.3",
+            ContractFormat::V0_4 => "lutea.contract/0.4",
+        }
+    }
 }
 
 /// A design contract.
@@ -34,6 +48,10 @@ pub struct Contract {
     /// The domain profile the contract builds on (ADR-0011).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub profile: Option<ProfileRef>,
+    /// The intent the contract was planned from (0.4, ADR-0016). The `intent` sources of its
+    /// derivations point into that document.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub intent: Option<IntentRef>,
     /// Design tokens, keyed by their dotted path (`font.size.body`). DTCG 2025.10 token objects.
     #[serde(default)]
     pub tokens: BTreeMap<String, Token>,
@@ -62,6 +80,14 @@ pub struct ProfileRef {
     pub id: String,
     /// Profile version.
     pub version: String,
+}
+
+/// Reference to the intent a contract was planned from (0.4).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct IntentRef {
+    /// The intent's `id`.
+    pub id: String,
 }
 
 /// DTCG token types supported in version 0.
@@ -628,4 +654,23 @@ pub struct Derivation {
     /// Human explanation.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+    /// Where each input was declared (0.4, ADR-0016), keyed by input name: in the intent, in the
+    /// profile, or as the output of another derivation. A taste choice thus shows whether the user
+    /// or the domain profile made it.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub from: BTreeMap<String, InputSource>,
+}
+
+/// Where a derivation input (or anything else a plan reports on) was declared (0.4).
+#[derive(
+    Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
+)]
+#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+pub enum InputSource {
+    /// A JSON pointer into the intent the contract was planned from (`/choices/type_scale/ratio`).
+    Intent(String),
+    /// A JSON pointer into the domain profile the contract builds on.
+    Profile(String),
+    /// The value planned by another derivation of the same contract.
+    Derivation(DerivationId),
 }
