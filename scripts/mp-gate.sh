@@ -24,10 +24,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 D=demos/mp-intent-to-page
 OUT=$D/out
-PY="${PYTHON:-${LUTEA_RESEARCH_ROOT:-research}/.venv/bin/python}"
+PY="${PYTHON:-${TASTIR_RESEARCH_ROOT:-research}/.venv/bin/python}"
 mkdir -p "$OUT"
-cargo build -q --release --locked -p lutea-cli
-L=./target/release/lutea
+cargo build -q --release --locked -p tastir-cli
+L=./target/release/tastir
 step() { printf '\n== %s\n' "$*"; }
 
 step "plan the intent: every value has a derivation, and the output is the committed one"
@@ -46,7 +46,7 @@ check_page() { # <page> <name> <viewport> <findings options>: measure and check 
   status=$?
   set -e
   "$PY" -I tools/mp_gate.py findings "$OUT/$name.findings.json" "$@"
-  [ "$status" -le 1 ] || { echo "$name: lutea check exited $status" >&2; exit 1; }
+  [ "$status" -le 1 ] || { echo "$name: tastir check exited $status" >&2; exit 1; }
 }
 
 step "the agent's page at the wide breakpoint (1280 css px): measured and checked against the planned contract"

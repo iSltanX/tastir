@@ -281,7 +281,7 @@ def mirror_errors(cases):
 # ---------------------------------------------------------------- main
 
 def main():
-    ap = argparse.ArgumentParser(description="Run the Lutea conformance suite against an implementation.")
+    ap = argparse.ArgumentParser(description="Run the Tastir conformance suite against an implementation.")
     ap.add_argument("--impl", required=True, help="command that speaks the JSON Lines protocol")
     ap.add_argument("--kind", help="run one kind only")
     ap.add_argument("--case", help="run the cases whose id matches this glob")

@@ -220,8 +220,8 @@ describe('the fragment schema validator', () => {
     assert.notDeepEqual(validate(m, { unknown: 7 }), []);
   });
   it('a document without the required parts is rejected', () => {
-    assert.ok(validate(schema, { format: 'lutea.probe-fragment/0.1' }).length >= 6);
-    assert.ok(validate(schema, { format: 'lutea.probe-fragment/0.2' }).some((e) => e.includes('expected "lutea.probe-fragment/0.1"')));
+    assert.ok(validate(schema, { format: 'tastir.probe-fragment/0.1' }).length >= 6);
+    assert.ok(validate(schema, { format: 'tastir.probe-fragment/0.2' }).some((e) => e.includes('expected "tastir.probe-fragment/0.1"')));
   });
 });
 

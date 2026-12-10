@@ -1,19 +1,19 @@
 {
-  "format": "lutea.plan/0.1",
+  "format": "tastir.plan/0.1",
   "intent": {
     "uri": "examples/intent/slides-bilingual.intent.json",
-    "sha256": "ebbe13c7a13eae4caacdbd373e79320351b091b5791cf86fa34fb21e5d5eef08"
+    "sha256": "97a1583a4cb13c674b647b850bb0cabfc741724658f3d405df1773eee85c68a7"
   },
   "profile": {
     "uri": "examples/profiles/slides.profile.json",
-    "sha256": "c3de6212f15873aa0494c90f0cbb62e5386f8d3a12135735e95b653b77b47368"
+    "sha256": "021c7ef10bb6cf0d665b81c32e64201a1bf9d9023c6f3d5f0f976ddaf7b5d473"
   },
   "engine": {
-    "name": "lutea",
+    "name": "tastir",
     "version": "0.1.0"
   },
   "contract": {
-    "format": "lutea.contract/0.4",
+    "format": "tastir.contract/0.4",
     "id": "slides-bilingual",
     "description": "A bilingual slide, Arabic first, on the profile's 16:9 preset. Everything the system needs is declared, the harmonization factor included, so the whole system passes through with its derivation.",
     "profile": {
@@ -22,7 +22,7 @@
     },
     "intent": {
       "id": "slides-bilingual",
-      "sha256": "ebbe13c7a13eae4caacdbd373e79320351b091b5791cf86fa34fb21e5d5eef08"
+      "sha256": "97a1583a4cb13c674b647b850bb0cabfc741724658f3d405df1773eee85c68a7"
     },
     "tokens": {
       "font.family.arabic": {
@@ -32,7 +32,7 @@
           "sans-serif"
         ],
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.family.arabic"
@@ -47,7 +47,7 @@
           "sans-serif"
         ],
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.family.latin"
@@ -62,7 +62,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.harmonized-size.body"
@@ -77,7 +77,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.harmonized-size.title"
@@ -92,7 +92,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.size.body"
@@ -107,7 +107,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.size.title"
@@ -122,7 +122,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.line-height.body"
@@ -137,7 +137,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.line-height.title"

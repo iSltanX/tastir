@@ -21,7 +21,7 @@ def main():
         info.uid = info.gid = 0
         info.uname = info.gname = ""
         info.mtime = 0
-        executable = info.isdir() or Path(info.name).name in ("lutea", "lutea.exe")
+        executable = info.isdir() or Path(info.name).name in ("tastir", "tastir.exe")
         info.mode = 0o755 if executable else 0o644
         return info
 

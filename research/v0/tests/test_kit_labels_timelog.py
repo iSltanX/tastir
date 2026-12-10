@@ -13,8 +13,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from lutea_v0 import evaluate, kit, labels, plant as P, timelog  # noqa: E402
-from lutea_v0.common import read_json, sha256_file, write_json  # noqa: E402
+from tastir_v0 import evaluate, kit, labels, plant as P, timelog  # noqa: E402
+from tastir_v0.common import read_json, sha256_file, write_json  # noqa: E402
 from test_plant import all_plants, context  # noqa: E402
 
 
@@ -52,7 +52,7 @@ def fake_run(root: Path) -> Path:
                      screenshot=f"mutants/{tid}/{p['id']}.png", detection={"outcome": "detected"})
             plants.append(p)
     natural, passes = evaluate._natural(contexts, {t: {"family": "test", "script": t[-2:]} for t in contexts})
-    write_json(run / "run.json", {"format": "lutea-v0.run/0.1", "label": "test", "originals": originals,
+    write_json(run / "run.json", {"format": "tastir-v0.run/0.1", "label": "test", "originals": originals,
                                   "templates": [{"id": t} for t in contexts]})
     write_json(run / "natural.json", {"alarms": natural, "passes": passes})
     write_json(run / "plants.json", {"plants": plants})

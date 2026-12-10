@@ -1,11 +1,11 @@
 {
- "format": "lutea.r1.session/0.1",
+ "format": "tastir.r1.session/0.1",
  "simulation": true,
  "app": {
   "version": "r1-app/0.1",
   "protocol": "r1-protocol/0.1",
-  "data_format": "lutea.r1.app-data/0.1",
-  "stimuli_sha256": "5af083ae37624acb04abd6d4a9db1a7f15b2783f6e34667a60603c02591d9252",
+  "data_format": "tastir.r1.app-data/0.1",
+  "stimuli_sha256": "591cd61e602ae806ebe1250a3ac10ea50c9f6d4661c75b7449cffdd9f6c71008",
   "consent_version": "r1-consent/0.1"
  },
  "collection": {

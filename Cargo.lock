@@ -515,24 +515,24 @@ dependencies = [
 ]
 
 [[package]]
-name = "lutea-cli"
+name = "tastir-cli"
 version = "0.1.0"
 dependencies = [
- "lutea-core",
- "lutea-surface",
+ "tastir-core",
+ "tastir-surface",
  "serde_json",
 ]
 
 [[package]]
-name = "lutea-conformance"
+name = "tastir-conformance"
 version = "0.1.0"
 dependencies = [
- "lutea-core",
+ "tastir-core",
  "serde_json",
 ]
 
 [[package]]
-name = "lutea-core"
+name = "tastir-core"
 version = "0.1.0"
 dependencies = [
  "harfrust",
@@ -550,21 +550,21 @@ dependencies = [
 ]
 
 [[package]]
-name = "lutea-surface"
+name = "tastir-surface"
 version = "0.1.0"
 dependencies = [
- "lutea-conformance",
- "lutea-core",
+ "tastir-conformance",
+ "tastir-core",
  "serde_json",
 ]
 
 [[package]]
-name = "lutea-wasm"
+name = "tastir-wasm"
 version = "0.1.0"
 dependencies = [
- "lutea-conformance",
- "lutea-core",
- "lutea-surface",
+ "tastir-conformance",
+ "tastir-core",
+ "tastir-surface",
  "serde_json",
 ]
 

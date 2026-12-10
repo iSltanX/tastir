@@ -1,16 +1,16 @@
-// The conformance suite's protocol, answered by the installed package @lutea/core.
+// The conformance suite's protocol, answered by the installed package @tastir/core.
 //
 // scripts/package-verify.sh copies this file into a directory where the package was installed from
-// its tarball (so that `@lutea/core` resolves to the installed copy, never to the repository) and
+// its tarball (so that `@tastir/core` resolves to the installed copy, never to the repository) and
 // runs it under conformance/run.py, whose working directory is the repository root. It is
 // tools/conformance-wasm.mjs, over the package's API instead of the raw module.
 //
-// LUTEA_REQUESTS and LUTEA_ANSWERS, when set, name files that get a copy of every request line and
+// TASTIR_REQUESTS and TASTIR_ANSWERS, when set, name files that get a copy of every request line and
 // every answer, for the browser step (tools/package/browser.mjs).
 import fs from 'node:fs';
-import { createLutea } from '@lutea/core';
+import { createTastir } from '@tastir/core';
 
-const lutea = await createLutea();
+const tastir = await createTastir();
 const given = new Set();
 function provideFont(path) {
   if (typeof path !== 'string' || given.has(path)) return;
@@ -21,7 +21,7 @@ function provideFont(path) {
   } catch {
     return; // the core answers with an `error` naming the missing font
   }
-  lutea.addFont(path, data);
+  tastir.addFont(path, data);
 }
 
 // Lines are split at U+000A alone: a JSON string may hold U+2028 unescaped.
@@ -38,7 +38,7 @@ async function* lines(stream) {
   if (pending.length) yield pending.toString('utf8');
 }
 
-const { LUTEA_REQUESTS: requests, LUTEA_ANSWERS: answers } = process.env;
+const { TASTIR_REQUESTS: requests, TASTIR_ANSWERS: answers } = process.env;
 for await (const line of lines(process.stdin)) {
   if (!line.trim()) continue;
   try {
@@ -48,7 +48,7 @@ for await (const line of lines(process.stdin)) {
   } catch {
     // not JSON: the core reports it
   }
-  const answer = lutea.handleLine(line);
+  const answer = tastir.handleLine(line);
   if (requests) fs.appendFileSync(requests, line + '\n');
   if (answers) fs.appendFileSync(answers, answer + '\n');
   process.stdout.write(answer + '\n');

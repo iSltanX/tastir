@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inter-labeller agreement for R2 label files (lutea.r2.labels/0.1) against label tasks.
+"""Inter-labeller agreement for R2 label files (tastir.r2.labels/0.1) against label tasks.
 
 Neutral like make_tasks.py: it never looks at any R2 method output.
 """
@@ -8,8 +8,8 @@ import json
 import sys
 from pathlib import Path
 
-LABELS_FORMAT = "lutea.r2.labels/0.1"
-TASK_FORMAT = "lutea.r2.label-task/0.1"
+LABELS_FORMAT = "tastir.r2.labels/0.1"
+TASK_FORMAT = "tastir.r2.label-task/0.1"
 VERDICTS = ("intended", "coincidental", "unsure")
 
 
@@ -260,7 +260,7 @@ def run(a_path, b_path, tasks_dir, allow_simulated=False):
                 {"columns": gb.get("columns"), "gutter": gb.get("gutter")})
 
     result = {
-        "format": "lutea.r2.agreement/0.1",
+        "format": "tastir.r2.agreement/0.1",
         "labelers": {"A": la, "B": lb},
         "contains_simulated": bool(sim_a or sim_b),
         "tasks": {"in_common": len(common), "only_A": len(set(A) - set(B)), "only_B": len(set(B) - set(A))},

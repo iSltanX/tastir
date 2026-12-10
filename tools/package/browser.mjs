@@ -1,10 +1,10 @@
-// The installed @lutea/core in a real browser: every conformance request, answered in Chromium,
+// The installed @tastir/core in a real browser: every conformance request, answered in Chromium,
 // must give the bytes Node gave.
 //
 //   node browser.mjs <installed-package-dir> <requests.jsonl> <node-answers.jsonl> <repo-root>
 //
 // scripts/package-verify.sh copies this file beside an installed `playwright-core` (the probe's
-// dependency). Nothing goes to the network: the browser's requests to http://lutea.test/ are
+// dependency). Nothing goes to the network: the browser's requests to http://tastir.test/ are
 // answered here from the installed package and from the repository's fonts.
 import fs from 'node:fs';
 import { join, resolve, sep } from 'node:path';
@@ -22,7 +22,7 @@ try {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.route('http://lutea.test/**', async (route) => {
+  await page.route('http://tastir.test/**', async (route) => {
     const path = decodeURIComponent(new URL(route.request().url()).pathname);
     if (path === '/') return route.fulfill({ contentType: 'text/html', body: '<!doctype html><meta charset="utf-8">' });
     const [base, rest] = path.startsWith('/pkg/') ? [pkg, path.slice(5)] : [repo, path.slice('/repo/'.length)];
@@ -31,17 +31,17 @@ try {
     const type = TYPES[file.slice(file.lastIndexOf('.'))] ?? 'application/octet-stream';
     return route.fulfill({ contentType: type, body: fs.readFileSync(file) });
   });
-  await page.goto('http://lutea.test/');
+  await page.goto('http://tastir.test/');
   const requests = fs.readFileSync(requestsPath, 'utf8').split('\n').filter(Boolean);
   const answers = await page.evaluate(async (lines) => {
-    const { createLutea } = await import('http://lutea.test/pkg/index.js');
-    const lutea = await createLutea(); // fetches lutea.wasm beside the module
+    const { createTastir } = await import('http://tastir.test/pkg/index.js');
+    const tastir = await createTastir(); // fetches tastir.wasm beside the module
     const given = new Set();
     const provide = async (path) => {
       if (typeof path !== 'string' || given.has(path)) return;
       given.add(path);
-      const response = await fetch('http://lutea.test/repo/' + path);
-      if (response.ok) lutea.addFont(path, await response.arrayBuffer());
+      const response = await fetch('http://tastir.test/repo/' + path);
+      if (response.ok) tastir.addFont(path, await response.arrayBuffer());
     };
     const out = [];
     for (const line of lines) {
@@ -49,7 +49,7 @@ try {
       try { input = JSON.parse(line)?.input; } catch { input = undefined; }
       await provide(input?.font);
       for (const f of input?.intent?.fonts ?? []) await provide(f?.file);
-      out.push(lutea.handleLine(line));
+      out.push(tastir.handleLine(line));
     }
     return out;
   }, requests);

@@ -1,5 +1,5 @@
 {
-  "format": "lutea.contract/0.3",
+  "format": "tastir.contract/0.3",
   "id": "normal-leading",
   "description": "Line heights as a token or a ratio, measured on paragraphs whose line-height is normal.",
   "profile": {

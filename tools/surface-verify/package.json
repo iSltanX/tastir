@@ -1,8 +1,8 @@
 {
-  "name": "lutea-surface-verify",
+  "name": "tastir-surface-verify",
   "version": "0.0.0",
   "private": true,
-  "description": "Development-only checks of Lutea's public surfaces against official third-party tools. Not a product dependency.",
+  "description": "Development-only checks of Tastir's public surfaces against official third-party tools. Not a product dependency.",
   "type": "module",
   "engines": {
     "node": ">=24.16"

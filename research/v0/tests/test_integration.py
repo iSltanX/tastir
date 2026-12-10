@@ -1,8 +1,8 @@
 """The whole label-free pipeline in a real browser, on the two mirrored test pages: measure, check,
 plant, re-measure, verify, detect; then the blinded packets. Opt-in, because it needs the probe
-(node, playwright-core, Chromium headless shell 1255) and target/debug/lutea:
+(node, playwright-core, Chromium headless shell 1255) and target/debug/tastir:
 
-    LUTEA_V0_BROWSER=1 python3 -I -m unittest discover -s research/v0/tests -p 'test_integration.py'
+    TASTIR_V0_BROWSER=1 python3 -I -m unittest discover -s research/v0/tests -p 'test_integration.py'
 
 A pipeline test on pages an agent wrote: not a V0 result.
 """
@@ -16,11 +16,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from lutea_v0 import evaluate, kit, pipeline  # noqa: E402
-from lutea_v0.common import RULE_TYPES, read_json, write_json  # noqa: E402
+from tastir_v0 import evaluate, kit, pipeline  # noqa: E402
+from tastir_v0.common import RULE_TYPES, read_json, write_json  # noqa: E402
 
 
-@unittest.skipUnless(os.environ.get("LUTEA_V0_BROWSER") == "1", "set LUTEA_V0_BROWSER=1 to run in a browser")
+@unittest.skipUnless(os.environ.get("TASTIR_V0_BROWSER") == "1", "set TASTIR_V0_BROWSER=1 to run in a browser")
 class Pipeline(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

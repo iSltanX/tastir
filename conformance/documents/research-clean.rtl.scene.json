@@ -1,5 +1,5 @@
 {
-  "format": "lutea.scene/0.2",
+  "format": "tastir.scene/0.2",
   "source": {
     "media": "html",
     "uri": "research/archive/visual-geometry/fixtures/clean.html (synthetic RTL mirror)"

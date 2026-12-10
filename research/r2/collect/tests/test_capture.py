@@ -7,15 +7,15 @@ import time
 import unittest
 from pathlib import Path
 
-from tests.helpers import COLLECT, LUTEA, PAGES
+from tests.helpers import COLLECT, TASTIR, PAGES
 
 CAPTURE = COLLECT / "capture.py"
 
 
 def run_capture(*args):
     cmd = [sys.executable, str(CAPTURE), *map(str, args)]
-    if LUTEA:
-        cmd[2:2] = ["--lutea", str(LUTEA)]
+    if TASTIR:
+        cmd[2:2] = ["--tastir", str(TASTIR)]
     return subprocess.run(cmd, capture_output=True, text=True)
 
 
@@ -23,10 +23,10 @@ class RefuseLive(unittest.TestCase):
     def test_live_refused_before_any_browser(self):
         out = Path(tempfile.mkdtemp())
         try:
-            # nonexistent probe/lutea: if the refusal came after the tool checks the message would differ
+            # nonexistent probe/tastir: if the refusal came after the tool checks the message would differ
             for url in ("http://example.invalid/", "https://example.invalid/a/b"):
                 r = subprocess.run([sys.executable, str(CAPTURE), "--out", str(out), "--probe", "/nonexistent/probe",
-                                    "--lutea", "/nonexistent/lutea", url], capture_output=True, text=True)
+                                    "--tastir", "/nonexistent/tastir", url], capture_output=True, text=True)
                 self.assertEqual(r.returncode, 2, r.stderr)
                 self.assertIn("--allow-live", r.stderr)
             self.assertFalse((out / "index.jsonl").exists(), "nothing may be recorded or run")
@@ -35,7 +35,7 @@ class RefuseLive(unittest.TestCase):
             shutil.rmtree(out, ignore_errors=True)
 
 
-@unittest.skipUnless(LUTEA, "lutea binary not found (set LUTEA_BIN)")
+@unittest.skipUnless(TASTIR, "tastir binary not found (set TASTIR_BIN)")
 class CaptureLocal(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -60,7 +60,7 @@ class CaptureLocal(unittest.TestCase):
         self.assertEqual(slugs, ["arabic-wrap", "bidi-line", "rtl-page"])
         for f in fs:
             cj = json.loads((f / "capture.json").read_text(encoding="utf-8"))
-            self.assertEqual(cj["format"], "lutea.r2.capture/0.1")
+            self.assertEqual(cj["format"], "tastir.r2.capture/0.1")
             self.assertTrue(f.name.endswith("--" + cj["capture_id"]))
             self.assertFalse(cj["live"])
             self.assertRegex(cj["captured_at"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
@@ -72,7 +72,7 @@ class CaptureLocal(unittest.TestCase):
             # capture.json exact serialisation
             raw = (f / "capture.json").read_text(encoding="utf-8")
             self.assertEqual(raw, json.dumps(cj, sort_keys=True, ensure_ascii=False, indent=1) + "\n")
-            r = subprocess.run([str(LUTEA), "validate", str(f / "scene.json")], capture_output=True, text=True)
+            r = subprocess.run([str(TASTIR), "validate", str(f / "scene.json")], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
         index = [json.loads(l) for l in (self.out / "index.jsonl").read_text().splitlines()]
         self.assertEqual([e["status"] for e in index[:3]], ["new"] * 3)

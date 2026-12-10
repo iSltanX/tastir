@@ -28,9 +28,9 @@ def toml_version(path, header):
 
 
 def lock_versions(path):
-    """The version of every `lutea*` package a Cargo.lock records."""
+    """The version of every `tastir*` package a Cargo.lock records."""
     text = (ROOT / path).read_text(encoding="utf-8")
-    return re.findall(r'^name = "(lutea[^"]*)"\nversion = "([^"]+)"', text, re.M)
+    return re.findall(r'^name = "(tastir[^"]*)"\nversion = "([^"]+)"', text, re.M)
 
 
 def load(path):
@@ -41,18 +41,18 @@ def main():
     version = toml_version("Cargo.toml", "workspace.package")
     if not version:
         sys.exit("Cargo.toml has no [workspace.package] version")
-    found = [("crates/lutea-py/Cargo.toml", toml_version("crates/lutea-py/Cargo.toml", "package"))]
+    found = [("crates/tastir-py/Cargo.toml", toml_version("crates/tastir-py/Cargo.toml", "package"))]
     for path in ("packages/core/package.json", "probe/package.json", "probe/package-lock.json"):
         found.append((path, load(path).get("version")))
     found.append(("probe/package-lock.json (packages.\"\")", load("probe/package-lock.json")["packages"][""].get("version")))
-    for path in ("Cargo.lock", "crates/lutea-py/Cargo.lock"):
+    for path in ("Cargo.lock", "crates/tastir-py/Cargo.lock"):
         entries = lock_versions(path)
         if not entries:
-            sys.exit(f"{path} records no lutea package")
+            sys.exit(f"{path} records no tastir package")
         found += [(f"{path}: {name}", v) for name, v in entries]
     # Every crate of the workspace inherits the version instead of writing one.
     for manifest in sorted(ROOT.glob("crates/*/Cargo.toml")):
-        if manifest.parent.name != "lutea-py" and not re.search(r"^version\.workspace\s*=\s*true", manifest.read_text(encoding="utf-8"), re.M):
+        if manifest.parent.name != "tastir-py" and not re.search(r"^version\.workspace\s*=\s*true", manifest.read_text(encoding="utf-8"), re.M):
             found.append((str(manifest.relative_to(ROOT)), "(does not inherit version.workspace)"))
     bad = [f"{where}: {v}" for where, v in found if v != version]
     if bad:

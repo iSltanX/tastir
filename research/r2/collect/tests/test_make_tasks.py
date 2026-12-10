@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests.helpers import COLLECT, LUTEA, MIRROR, PAGES
+from tests.helpers import COLLECT, TASTIR, MIRROR, PAGES
 
 import make_tasks as mt
 
@@ -21,7 +21,7 @@ def synthetic_scene(items):
                     "tag": "p", "direction": d, "paint_order": i,
                     "geometry": {"layout": {"rect": {"x0": x0, "y0": 10 * i, "x1": x1, "y1": 10 * i + 8}, "source": "adapter"}},
                     "text": {"content": "نص " + eid, "lines": [], "runs": [{"font_size": fs}]}})
-    return {"format": "lutea.scene/0.2", "root_frame": "page",
+    return {"format": "tastir.scene/0.2", "root_frame": "page",
             "frames": [{"id": "page", "unit": "css-px", "direction": "ltr", "device_pixel_ratio": 1,
                         "extent": {"x0": 0, "y0": 0, "x1": 1000, "y1": 500}}], "elements": els}
 
@@ -112,18 +112,18 @@ class MirrorScenes(unittest.TestCase):
             a = next(out1.glob("*.task.json")).read_bytes()
             b = next(out2.glob("*.task.json")).read_bytes()
             self.assertEqual(a, b)
-            self.assertEqual(json.loads(a)["format"], "lutea.r2.label-task/0.1")
+            self.assertEqual(json.loads(a)["format"], "tastir.r2.label-task/0.1")
         finally:
             shutil.rmtree(out1, ignore_errors=True)
             shutil.rmtree(out2, ignore_errors=True)
 
 
-@unittest.skipUnless(LUTEA, "lutea binary not found (set LUTEA_BIN)")
+@unittest.skipUnless(TASTIR, "tastir binary not found (set TASTIR_BIN)")
 class CapturedRtlPage(unittest.TestCase):
     def test_rtl_page_capture(self):
         work = Path(tempfile.mkdtemp())
         try:
-            r = subprocess.run([sys.executable, str(COLLECT / "capture.py"), "--lutea", str(LUTEA), "--out", str(work / "c"),
+            r = subprocess.run([sys.executable, str(COLLECT / "capture.py"), "--tastir", str(TASTIR), "--out", str(work / "c"),
                                 "--no-system-fonts", str(PAGES / "rtl-page.html")], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             cap = next((work / "c").glob("rtl-page--*"))

@@ -110,7 +110,7 @@
 <script>
 (() => {
   const P = window.PACKET;
-  const KEY = "lutea-v0-labels:" + P.packet;
+  const KEY = "tastir-v0-labels:" + P.packet;
   const store = (() => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } })();
   store.labels = store.labels || {};
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} render.state(); };
@@ -243,7 +243,7 @@
     record();
     if (!store.rater) { alert("اكتب رمزك المستعار أولًا."); return; }
     const doc = {
-      format: "lutea-v0.labels/0.1",
+      format: "tastir-v0.labels/0.1",
       packet: { id: P.packet, key_sha256: P.key_sha256 },
       rater: store.rater,
       created_by: P.rater === "consensus" ? "consensus" : "human-rater",

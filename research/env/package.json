@@ -1,5 +1,5 @@
 {
-  "name": "lutea-research-env",
+  "name": "tastir-research-env",
   "private": true,
   "description": "Node dependencies for the browser probes in research/ (E4, X2, D2). Chromium headless shell build 1255: npx --yes --package=playwright@1.65.2 playwright install chromium --only-shell",
   "dependencies": {

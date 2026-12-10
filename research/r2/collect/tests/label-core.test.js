@@ -5,7 +5,7 @@ const C = require('../label/label-core.js');
 
 function task() {
   return {
-    format: 'lutea.r2.label-task/0.1', capture_id: 'cap', task_sha256: 'abc',
+    format: 'tastir.r2.label-task/0.1', capture_id: 'cap', task_sha256: 'abc',
     viewport: { width: 400, height: 300, device_pixel_ratio: 1 },
     elements: [
       { id: 'a', rect: { x0: 10, y0: 10, x1: 110, y1: 30 } },
@@ -86,7 +86,7 @@ test('export of a complete state', () => {
   C.toggleDrifted(t, s, 'g000', 'n');
   s.groups.g000.note = 'ok';
   const out = C.buildExport(t, s, ' rater-1 ', LATER);
-  assert.equal(out.format, 'lutea.r2.labels/0.1');
+  assert.equal(out.format, 'tastir.r2.labels/0.1');
   assert.equal(out.labeler_id, 'rater-1');
   assert.equal(out.task_sha256, 'abc');
   assert.equal(out.started_at, NOW);

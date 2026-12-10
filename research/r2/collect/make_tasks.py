@@ -13,7 +13,7 @@ import statistics
 import sys
 from pathlib import Path
 
-FORMAT = "lutea.r2.label-task/0.1"
+FORMAT = "tastir.r2.label-task/0.1"
 EPS = 1e-9
 
 

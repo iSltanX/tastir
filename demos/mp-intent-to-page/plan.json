@@ -1,28 +1,28 @@
 {
-  "format": "lutea.plan/0.1",
+  "format": "tastir.plan/0.1",
   "intent": {
     "uri": "demos/mp-intent-to-page/intent.json",
-    "sha256": "6f0423330a8dd308e368c070841e75f2d1f779fd021d93bf49207fe1796da01b"
+    "sha256": "d9c618494b0053b03fb9b0b3711e0130fe900fa0793bb8108f9ca75ad3fff25a"
   },
   "profile": {
     "uri": "examples/profiles/ui.profile.json",
-    "sha256": "3eab5512d17053da48243f8af348bf960aadad4dc9542b014596f5e30eaf85d1"
+    "sha256": "4d17009c793da1f1dd47cff857c9ea11e3fa10675f649b53419fc5564a85144e"
   },
   "engine": {
-    "name": "lutea",
+    "name": "tastir",
     "version": "0.1.0"
   },
   "contract": {
-    "format": "lutea.contract/0.4",
+    "format": "tastir.contract/0.4",
     "id": "mp-gate-reading",
-    "description": "MP gate demo: a bilingual reading page (Arabic first, with fully vocalized Arabic whose marks stack) for the web. The intent declares the type scale, the grid with the column width left out, the base unit, the scripts and their fonts, and a one-pixel ink clearance; it leaves the body line height, the column width, the rhythm and the spacing to `lutea plan`. The harmonization target is a declared choice, not a recommendation (no default before R3).",
+    "description": "MP gate demo: a bilingual reading page (Arabic first, with fully vocalized Arabic whose marks stack) for the web. The intent declares the type scale, the grid with the column width left out, the base unit, the scripts and their fonts, and a one-pixel ink clearance; it leaves the body line height, the column width, the rhythm and the spacing to `tastir plan`. The harmonization target is a declared choice, not a recommendation (no default before R3).",
     "profile": {
       "id": "ui",
       "version": "0"
     },
     "intent": {
       "id": "mp-gate-reading",
-      "sha256": "6f0423330a8dd308e368c070841e75f2d1f779fd021d93bf49207fe1796da01b"
+      "sha256": "d9c618494b0053b03fb9b0b3711e0130fe900fa0793bb8108f9ca75ad3fff25a"
     },
     "tokens": {
       "font.family.arabic": {
@@ -32,7 +32,7 @@
           "serif"
         ],
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.family.arabic"
@@ -47,7 +47,7 @@
           "serif"
         ],
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.family.latin"
@@ -62,7 +62,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.harmonized-size.body"
@@ -77,7 +77,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.harmonized-size.heading"
@@ -92,7 +92,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.harmonized-size.label"
@@ -107,7 +107,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.size.body"
@@ -122,7 +122,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.size.heading"
@@ -137,7 +137,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.size.label"
@@ -152,7 +152,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.line-height.body"
@@ -167,7 +167,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.line-height.heading"
@@ -182,7 +182,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.line-height.label"

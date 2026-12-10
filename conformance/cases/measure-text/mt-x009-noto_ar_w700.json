@@ -243,6 +243,6 @@
   },
   "annotations": {
     "note": "Persian gaf, peh, jeh, keheh",
-    "cross_checked_against": "lutea conformance-impl (Rust)"
+    "cross_checked_against": "tastir conformance-impl (Rust)"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "format": "lutea.contract/0.3",
+  "format": "tastir.contract/0.3",
   "id": "fonts",
   "description": "Text set in IBM Plex, by family and by file.",
   "profile": {

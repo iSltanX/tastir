@@ -1,28 +1,28 @@
 {
-  "format": "lutea.plan/0.1",
+  "format": "tastir.plan/0.1",
   "intent": {
     "uri": "examples/intent/slides-infeasible.intent.json",
-    "sha256": "b961f9b72b794702e0c0213472cbd2c7322cb526893e098f4b1b14f37983b29c"
+    "sha256": "c5881661a7e9e400e88368076f01ce05bf6b061ab244828082fb3a9cd793c33c"
   },
   "profile": {
     "uri": "examples/profiles/slides.profile.json",
-    "sha256": "c3de6212f15873aa0494c90f0cbb62e5386f8d3a12135735e95b653b77b47368"
+    "sha256": "021c7ef10bb6cf0d665b81c32e64201a1bf9d9023c6f3d5f0f976ddaf7b5d473"
   },
   "engine": {
-    "name": "lutea",
+    "name": "tastir",
     "version": "0.1.0"
   },
   "contract": {
-    "format": "lutea.contract/0.4",
+    "format": "tastir.contract/0.4",
     "id": "slides-infeasible",
-    "description": "The bilingual slide with three declared values that cannot hold: points at 20 px under a 24 px minimum, a 36 px line height on an 8 px rhythm, and a grid whose columns do not fill the slide. `lutea plan` says which, and why, and exits with 1.",
+    "description": "The bilingual slide with three declared values that cannot hold: points at 20 px under a 24 px minimum, a 36 px line height on an 8 px rhythm, and a grid whose columns do not fill the slide. `tastir plan` says which, and why, and exits with 1.",
     "profile": {
       "id": "slides",
       "version": "0"
     },
     "intent": {
       "id": "slides-infeasible",
-      "sha256": "b961f9b72b794702e0c0213472cbd2c7322cb526893e098f4b1b14f37983b29c"
+      "sha256": "c5881661a7e9e400e88368076f01ce05bf6b061ab244828082fb3a9cd793c33c"
     },
     "tokens": {
       "font.family.arabic": {
@@ -32,7 +32,7 @@
           "sans-serif"
         ],
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.family.arabic"
@@ -47,7 +47,7 @@
           "sans-serif"
         ],
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.family.latin"
@@ -62,7 +62,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.harmonized-size.body"
@@ -77,7 +77,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.harmonized-size.title"
@@ -92,7 +92,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.size.body"
@@ -107,7 +107,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.size.title"
@@ -122,7 +122,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.line-height.body"
@@ -137,7 +137,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.line-height.title"

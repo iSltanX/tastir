@@ -187,6 +187,6 @@
   },
   "annotations": {
     "note": "shadda with superscript vowel over lam, the Allah ligature context",
-    "cross_checked_against": "lutea conformance-impl (Rust)"
+    "cross_checked_against": "tastir conformance-impl (Rust)"
   }
 }

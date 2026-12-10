@@ -40,5 +40,5 @@ rustup toolchain install # the one rust-toolchain.toml names, with its targets
 "$PY" -m venv "$TMP/maturin"
 "$TMP/maturin/bin/pip" install --quiet "maturin==$MATURIN_VERSION"
 
-PYTHON="$PY" LUTEA_PY_ENV="$TMP/maturin" LUTEA_WHEEL_COMPAT=manylinux_2_28 \
+PYTHON="$PY" TASTIR_PY_ENV="$TMP/maturin" TASTIR_WHEEL_COMPAT=manylinux_2_28 \
   bash scripts/package.sh --only "wheel cli"

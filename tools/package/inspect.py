@@ -27,7 +27,7 @@ def main():
     for name, digest in sums.items():
         if hashlib.sha256((dist / name).read_bytes()).hexdigest() != digest:
             problems.append(f"{name}: SHA-256 differs from SHA256SUMS")
-    kinds = {"core": "lutea-core-*.tgz", "probe": "lutea-probe-*.tgz", "wheel": "lutea-*.whl", "cli": "lutea-*.tar.gz"}
+    kinds = {"core": "tastir-core-*.tgz", "probe": "tastir-probe-*.tgz", "wheel": "tastir-*.whl", "cli": "tastir-*.tar.gz"}
     for kind, pattern in kinds.items():
         found = sorted(dist.glob(pattern))
         if len(found) != 1:

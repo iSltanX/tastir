@@ -1,7 +1,7 @@
 {
-  "format": "lutea.intent/0.1",
+  "format": "tastir.intent/0.1",
   "id": "ui-bilingual-ltr",
-  "description": "The LTR mirror of `ui-bilingual`: the same intent with the inline base direction flipped. Planning is logical, so it plans the same contract (crates/lutea-core/tests/plan.rs).",
+  "description": "The LTR mirror of `ui-bilingual`: the same intent with the inline base direction flipped. Planning is logical, so it plans the same contract (crates/tastir-core/tests/plan.rs).",
   "profile": {
     "id": "ui",
     "version": "0"

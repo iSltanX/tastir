@@ -1,5 +1,5 @@
 {
-  "format": "lutea.contract/0.3",
+  "format": "tastir.contract/0.3",
   "id": "spacing",
   "description": "Declared gaps: a spacing scale of 8 px and a 40 px section token.",
   "profile": {

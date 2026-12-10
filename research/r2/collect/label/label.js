@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
   let task = null, state = null, shotUrl = null, selected = null, picking = false, picked = [];
 
-  function storageKey() { return 'lutea-r2-label:' + task.task_sha256; }
+  function storageKey() { return 'tastir-r2-label:' + task.task_sha256; }
   function save() {
     try { localStorage.setItem(storageKey(), JSON.stringify({ state, labeler: $('labeler').value })); } catch (e) { /* page works without it */ }
   }

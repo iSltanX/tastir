@@ -1,5 +1,5 @@
 {
-  "format": "lutea.scene/0.2",
+  "format": "tastir.scene/0.2",
   "source": {
     "media": "html",
     "uri": "research/archive/visual-geometry/fixtures/alternate.html (panel-1 left += 8px in the browser, case ar-normal-8) (synthetic RTL mirror)"

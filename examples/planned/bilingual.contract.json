@@ -1,5 +1,5 @@
 {
-  "format": "lutea.contract/0.3",
+  "format": "tastir.contract/0.3",
   "id": "bilingual-ui-sample",
   "description": "A bilingual (Arabic/Latin) UI system with planned values. Hand-computed for the M0 format sample from D1 per-glyph ink bounds; the `plan` verb and its corpus-based methods arrive in PP.2.",
   "profile": {
@@ -14,7 +14,7 @@
         "unit": "px"
       },
       "$extensions": {
-        "org.lutea": {
+        "org.tastir": {
           "provenance": {
             "origin": "planned",
             "derivation": "scale"
@@ -30,7 +30,7 @@
       },
       "$description": "Collision-free for any two glyphs of either font at 16px, on the 4px rhythm.",
       "$extensions": {
-        "org.lutea": {
+        "org.tastir": {
           "provenance": {
             "origin": "planned",
             "derivation": "line-height-body"
@@ -117,7 +117,7 @@
         ],
         "rounding": "nearest 1px"
       },
-      "note": "The ratio is the designer's choice, not a recommendation of Lutea."
+      "note": "The ratio is the designer's choice, not a recommendation of Tastir."
     },
     {
       "id": "line-height-body",

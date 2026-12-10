@@ -1,19 +1,19 @@
 {
-  "format": "lutea.plan/0.1",
+  "format": "tastir.plan/0.1",
   "intent": {
     "uri": "examples/intent/ui-bilingual.intent.json",
-    "sha256": "f1c18de963a0d672c36ba283f2c5fa2b890a076660099e86a3b4a8c312738304"
+    "sha256": "bce5295337242bbbb71f03a68d38e444758fad0890ed8854f5fe6b92a5dc5efc"
   },
   "profile": {
     "uri": "examples/profiles/ui.profile.json",
-    "sha256": "3eab5512d17053da48243f8af348bf960aadad4dc9542b014596f5e30eaf85d1"
+    "sha256": "4d17009c793da1f1dd47cff857c9ea11e3fa10675f649b53419fc5564a85144e"
   },
   "engine": {
-    "name": "lutea",
+    "name": "tastir",
     "version": "0.1.0"
   },
   "contract": {
-    "format": "lutea.contract/0.4",
+    "format": "tastir.contract/0.4",
     "id": "ui-bilingual",
     "description": "A settings screen in Arabic and English, Arabic first. Declared: the scale's ratio, the rhythm, two grids, the body's size and line height, the harmonization target. Computed from the fonts (PP.2): the label and heading sizes at their scale steps, their safe line heights, the harmonization factor, and the line estimates.",
     "profile": {
@@ -22,7 +22,7 @@
     },
     "intent": {
       "id": "ui-bilingual",
-      "sha256": "f1c18de963a0d672c36ba283f2c5fa2b890a076660099e86a3b4a8c312738304"
+      "sha256": "bce5295337242bbbb71f03a68d38e444758fad0890ed8854f5fe6b92a5dc5efc"
     },
     "tokens": {
       "font.family.arabic": {
@@ -32,7 +32,7 @@
           "sans-serif"
         ],
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.family.arabic"
@@ -47,7 +47,7 @@
           "sans-serif"
         ],
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.family.latin"
@@ -62,7 +62,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.harmonized-size.body"
@@ -77,7 +77,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.harmonized-size.heading"
@@ -92,7 +92,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.harmonized-size.label"
@@ -107,7 +107,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.size.body"
@@ -122,7 +122,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.size.heading"
@@ -137,7 +137,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.size.label"
@@ -152,7 +152,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.line-height.body"
@@ -167,7 +167,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.line-height.heading"
@@ -182,7 +182,7 @@
           "unit": "px"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.line-height.label"

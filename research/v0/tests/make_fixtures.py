@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Regenerate the browser-free test fixtures from the two pipeline-test pages (needs the probe,
-Chromium headless shell build 1255 and target/debug/lutea):
+Chromium headless shell build 1255 and target/debug/tastir):
 
     python3 -I research/v0/tests/make_fixtures.py
 
@@ -20,8 +20,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from lutea_v0 import pipeline  # noqa: E402
-from lutea_v0.common import read_json, write_json  # noqa: E402
+from tastir_v0 import pipeline  # noqa: E402
+from tastir_v0.common import read_json, write_json  # noqa: E402
 
 KEEP_COMPUTED = (
     "position", "display", "box-sizing", "direction",
@@ -54,7 +54,7 @@ def reduce_scene(scene: dict) -> dict:
         "frames": scene["frames"],
         "fonts": [{"id": f["id"], "family": f.get("family")} for f in scene.get("fonts", [])],
         "elements": els,
-        "_note": "reduced for tests (research/v0/tests/make_fixtures.py); not a valid lutea.scene document",
+        "_note": "reduced for tests (research/v0/tests/make_fixtures.py); not a valid tastir.scene document",
     }
 
 

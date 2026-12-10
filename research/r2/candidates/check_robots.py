@@ -57,7 +57,7 @@ def main() -> int:
     with ThreadPoolExecutor(12) as ex:
         res = list(ex.map(check, entries))
     day = datetime.date.today().isoformat()
-    doc = dict(format='lutea.r2.robots-check/0.1', checked=day, user_agent=UA, agents=AGENTS,
+    doc = dict(format='tastir.r2.robots-check/0.1', checked=day, user_agent=UA, agents=AGENTS,
                note='robots.txt only; a later check at capture time is required (robots.txt changes)', results=res)
     (HERE / f'robots-{day}.json').write_text(json.dumps(doc, indent=1, ensure_ascii=False, sort_keys=True) + '\n')
     ok = sum(1 for r in res if r.get('allowed', {}).get('*'))

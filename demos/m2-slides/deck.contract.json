@@ -1,5 +1,5 @@
 {
-  "format": "lutea.contract/0.3",
+  "format": "tastir.contract/0.3",
   "id": "qiraa-deck",
   "description": "The design system the deck's author declared for itself (type scale, 12-column grid with 64px margins and 24px gutters, 8px spacing), written as a contract by the reviewer after reading the author's notes. Declared values, not inferred ones.",
   "profile": {
