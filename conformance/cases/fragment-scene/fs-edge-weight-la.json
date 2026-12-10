@@ -1,0 +1,414 @@
+{
+  "id": "fs-edge-weight-la",
+  "kind": "fragment-scene",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/generate.py#edge_cases",
+  "input": {
+    "fragment": {
+      "format": "tastir.probe-fragment/0.1",
+      "source": {
+        "uri": "file:///tastir/synthetic.html",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "adapter": {
+        "name": "@tastir/probe",
+        "version": "0.1.0",
+        "engine": "synthetic"
+      },
+      "page": {
+        "viewport": {
+          "extent": {
+            "x0": 0,
+            "y0": 0,
+            "x1": 800,
+            "y1": 600
+          },
+          "unit": "css-px"
+        },
+        "device_pixel_ratio": 1,
+        "direction": "ltr"
+      },
+      "frames": [
+        {
+          "id": "page",
+          "parent": null,
+          "unit": "css-px",
+          "y_axis": "down",
+          "direction": "ltr",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "fonts": [
+        {
+          "id": "font-0",
+          "family": "Roboto Flex",
+          "weight": 700,
+          "variations": {},
+          "file": {
+            "kind": "web",
+            "uri": "file:///tastir/conformance/fonts/RobotoFlex.subset.ttf"
+          },
+          "units_per_em": 2048,
+          "sha256": "724582eca27d1159d06bf62f5f9cb10322e6c2229db28850c42be79a4d8f496e"
+        }
+      ],
+      "elements": [
+        {
+          "id": "#t",
+          "anchor": {
+            "kind": "css-selector",
+            "selector": "#t",
+            "unique": true
+          },
+          "tag": "p",
+          "kind": "text",
+          "parent": null,
+          "frame": "page",
+          "paint_order": 1,
+          "direction": "ltr",
+          "language": "en",
+          "geometry": {
+            "layout": {
+              "rect": {
+                "x0": 40,
+                "y0": 0,
+                "x1": 400,
+                "y1": 200
+              },
+              "source": "adapter"
+            }
+          },
+          "clip": null,
+          "paint": {
+            "color": "rgb(0, 0, 0)",
+            "background": null,
+            "opacity": 1
+          },
+          "computed": {
+            "font-size": "16px",
+            "direction": "ltr"
+          },
+          "text": {
+            "content": "Save the file ",
+            "nodes": [
+              {
+                "range": {
+                  "start": 0,
+                  "end": 14,
+                  "unit": "codepoint"
+                },
+                "font": "font-0",
+                "segments": [
+                  {
+                    "range": {
+                      "start": 0,
+                      "end": 14,
+                      "unit": "codepoint"
+                    },
+                    "font": "font-0"
+                  }
+                ],
+                "lines": [
+                  {
+                    "range": {
+                      "start": 0,
+                      "end": 14,
+                      "unit": "codepoint"
+                    },
+                    "box": {
+                      "x0": 40.0,
+                      "y0": 16.0,
+                      "x1": 152.0,
+                      "y1": 34.0
+                    },
+                    "baseline": 30.0
+                  }
+                ],
+                "clusters": [
+                  {
+                    "range": {
+                      "start": 0,
+                      "end": 1,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 40.0,
+                      "y0": 16.0,
+                      "x1": 48.0,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 1,
+                      "end": 2,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 48.0,
+                      "y0": 16.0,
+                      "x1": 56.0,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 2,
+                      "end": 3,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 56.0,
+                      "y0": 16.0,
+                      "x1": 64.0,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 3,
+                      "end": 4,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 64.0,
+                      "y0": 16.0,
+                      "x1": 72.0,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 4,
+                      "end": 5,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 72.0,
+                      "y0": 16.0,
+                      "x1": 80.0,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 5,
+                      "end": 6,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 80.0,
+                      "y0": 16.0,
+                      "x1": 88.0,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 6,
+                      "end": 7,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 88.0,
+                      "y0": 16.0,
+                      "x1": 96.0,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 7,
+                      "end": 8,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 96.0,
+                      "y0": 16.0,
+                      "x1": 104.0,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 8,
+                      "end": 9,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 104.0,
+                      "y0": 16.0,
+                      "x1": 112.0,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 9,
+                      "end": 10,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 112.0,
+                      "y0": 16.0,
+                      "x1": 120.0,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 10,
+                      "end": 11,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 120.0,
+                      "y0": 16.0,
+                      "x1": 128.0,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 11,
+                      "end": 12,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 128.0,
+                      "y0": 16.0,
+                      "x1": 136.0,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 12,
+                      "end": 13,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 136.0,
+                      "y0": 16.0,
+                      "x1": 144.0,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 13,
+                      "end": 14,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 144.0,
+                      "y0": 16.0,
+                      "x1": 152.0,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "diagnostics": {
+        "warnings": []
+      }
+    },
+    "font": "conformance/fonts/RobotoFlex.subset.ttf"
+  },
+  "expected": {
+    "faces": [
+      [
+        "font-0",
+        true
+      ]
+    ],
+    "elements": [
+      [
+        "#t",
+        [
+          40.578125,
+          17.8828125,
+          130.1796875,
+          30.23828125
+        ],
+        [
+          40.578125,
+          17.8828125,
+          130.1796875,
+          30.23828125
+        ],
+        [
+          [
+            0,
+            14,
+            "Latn",
+            "ltr",
+            "font-0",
+            0,
+            40.0,
+            30.0,
+            [
+              40.578125,
+              17.8828125,
+              130.1796875,
+              30.23828125
+            ],
+            [
+              52,
+              66,
+              87,
+              70,
+              1,
+              85,
+              73,
+              70,
+              1,
+              102,
+              77,
+              70,
+              1
+            ]
+          ]
+        ]
+      ]
+    ]
+  },
+  "tolerance": {
+    "elements": {
+      "value": 0.0001,
+      "unit": "css-px",
+      "reason": "a face at a non-default variation location: the outline deltas are summed in f32 by the core and in f64 by fontTools, at most 3.4e-4 font units on measure-text (1e-3 font units there), i.e. 1.4e-5 CSS px at 40 px; 1e-4 CSS px leaves room for that and none for a misplaced glyph"
+    }
+  },
+  "annotations": {
+    "note": "a variable Latin face (Roboto Flex) set at wght = its computed font-weight (700)",
+    "cross_checked_against": "tastir conformance-impl (Rust)"
+  }
+}

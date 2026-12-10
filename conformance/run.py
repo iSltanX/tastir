@@ -35,7 +35,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = ROOT / "conformance/cases"
-KINDS = ("measure-text", "ink-prediction", "glyph-bounds", "mark-split", "script-ink", "check", "outline-moments", "plan")
+KINDS = ("measure-text", "ink-prediction", "glyph-bounds", "mark-split", "script-ink", "check", "outline-moments", "plan",
+         "fragment-scene")
 MIRRORED = ("check", "plan")  # kinds whose every LTR case has an RTL mirror with the same expected result
 STATUSES = ("violation", "pass", "abstain")
 EXPECTED_FIELDS = {
@@ -47,6 +48,7 @@ EXPECTED_FIELDS = {
     "check": {"findings", "rule_types"},
     "outline-moments": {"area", "centroid", "covariance"},
     "plan": {"tokens", "harmonization", "facts", "feasibility", "unplanned", "grids", "spacing", "rhythm"},
+    "fragment-scene": {"faces", "elements"},
 }
 
 

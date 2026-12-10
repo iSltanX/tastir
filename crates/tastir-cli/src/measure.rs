@@ -76,8 +76,9 @@ fn is_script(p: &Path) -> bool {
 
 /// The probe's script behind a `tastir-probe` command found in `dir` (a directory of `PATH`):
 /// the file the command links to (npm links it to the package's `dist/cli.js` on macOS and
-/// Linux), or the package beside the command (npm's Windows shims sit next to a `node_modules`,
-/// and a global prefix keeps its packages in `../lib/node_modules`).
+/// Linux), or the package beside the command: npm's Windows shims sit next to a `node_modules`
+/// (a global install) or inside one (`node_modules/.bin`), and a global prefix keeps its packages
+/// in `../lib/node_modules`.
 fn script_behind(command: &Path, dir: &Path) -> Option<PathBuf> {
     if command
         .symlink_metadata()
@@ -89,6 +90,7 @@ fn script_behind(command: &Path, dir: &Path) -> Option<PathBuf> {
     }
     [
         package_script(&dir.join("node_modules")),
+        package_script(&dir.join("..")),
         package_script(&dir.join("..").join("lib").join("node_modules")),
     ]
     .into_iter()
@@ -403,6 +405,20 @@ mod tests {
         std::os::unix::fs::symlink(&script, bin.join("tastir-probe")).unwrap();
         let found = find_probe(None, &root.join("cwd"), Some(bin.into_os_string())).unwrap();
         assert_eq!(found, std::fs::canonicalize(&script).unwrap());
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// npm's shim in a local `node_modules/.bin` on Windows: the package is its parent's.
+    #[test]
+    fn a_tastir_probe_shim_in_node_modules_bin_finds_the_package() {
+        let root = tree("bin-shim");
+        let modules = root.join("project/node_modules");
+        touch(&modules.join(".bin/tastir-probe.cmd"));
+        let script = package_script(&modules);
+        touch(&script);
+        let found = find_probe(None, &root, Some(modules.join(".bin").into_os_string())).unwrap();
+        assert_eq!(found, package_script(&modules.join(".bin").join("..")));
+        assert!(found.is_file());
         let _ = std::fs::remove_dir_all(&root);
     }
 

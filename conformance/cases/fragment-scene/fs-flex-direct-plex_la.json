@@ -1,0 +1,147 @@
+{
+  "id": "fs-flex-direct-plex_la",
+  "kind": "fragment-scene",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/probe-pages/pages/flex-direct.html",
+  "input": {
+    "fragment": {
+      "$ref": "conformance/corpus/fragments/flex-direct.json"
+    },
+    "font": "conformance/fonts/IBMPlexSans-Regular.otf"
+  },
+  "expected": {
+    "faces": [
+      [
+        "font-0",
+        false
+      ],
+      [
+        "font-1",
+        true
+      ]
+    ],
+    "elements": [
+      [
+        "#b-ar",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#b-ar2",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#b-la",
+        [
+          256.500125,
+          32.64,
+          289.316125,
+          44.192
+        ],
+        [
+          256.500125,
+          32.64,
+          289.316125,
+          44.192
+        ],
+        [
+          [
+            0,
+            4,
+            "Latn",
+            "ltr",
+            "font-1",
+            0,
+            255.828125,
+            44.0,
+            [
+              256.500125,
+              32.64,
+              289.316125,
+              44.192
+            ],
+            [
+              48,
+              1,
+              25,
+              6
+            ]
+          ]
+        ]
+      ],
+      [
+        "#g",
+        [
+          17.16,
+          119.2,
+          137.62,
+          134.24
+        ],
+        [
+          17.16,
+          119.2,
+          137.62,
+          134.24
+        ],
+        [
+          [
+            0,
+            14,
+            "Latn",
+            "ltr",
+            "font-1",
+            0,
+            16.0,
+            134.0,
+            [
+              17.16,
+              119.2,
+              137.62,
+              134.24
+            ],
+            [
+              36,
+              21,
+              12,
+              5,
+              905,
+              12,
+              23,
+              6,
+              16,
+              905,
+              23,
+              6,
+              27,
+              23
+            ]
+          ]
+        ]
+      ]
+    ]
+  },
+  "tolerance": {
+    "elements": {
+      "value": 1e-06,
+      "unit": "css-px",
+      "reason": "the ink and control boxes are font-unit bounds (equal to 1e-6 font units between Rust and HarfBuzz+fontTools, as in measure-text) scaled by the font size over units per em and moved to the pen: 1e-6 CSS px leaves room for float noise and none for a misplaced glyph"
+    }
+  },
+  "annotations": {
+    "note": "the probe's fragment of conformance/probe-pages/pages/flex-direct.html (Chromium), with IBMPlexSans-Regular.otf",
+    "cross_checked_against": "tastir conformance-impl (Rust)"
+  }
+}

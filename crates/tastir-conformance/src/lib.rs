@@ -17,6 +17,7 @@ use tastir_core::typeset::{
 /// The kinds this implementation answers.
 pub const KINDS: &[&str] = &[
     "check",
+    "fragment-scene",
     "glyph-bounds",
     "ink-prediction",
     "mark-split",
@@ -281,6 +282,8 @@ impl<S: FontSource> Implementation<S> {
             "check" => check(input),
             // An intent planned under a profile (PP.2), with the fonts its intent names.
             "plan" => self.plan(input),
+            // A probe fragment converted into a scene (L1), with the one font the case gives.
+            "fragment-scene" => self.fragment_scene(input),
             other => Ok(Reply::Unsupported(format!("kind `{other}`"))),
         };
         match outcome {
@@ -489,6 +492,109 @@ impl<S: FontSource> Implementation<S> {
             tastir_core::plan::plan(&intent, &profile, &fonts, None).map_err(|e| e.to_string())?;
         let value = serde_json::to_value(&report).map_err(|e| e.to_string())?;
         Ok(Reply::Output(plan_output(&value)))
+    }
+}
+
+/// A rectangle of the scene (`{x0, y0, x1, y1}`) as `[x0, y0, x1, y1]`.
+fn corners(r: &Value) -> Value {
+    json!([r["x0"], r["y0"], r["x1"], r["y1"]])
+}
+
+/// A measured geometry of the scene: its rectangle, `{"unknown": reason}`, or null when absent.
+fn measured_rect(g: &Value) -> Value {
+    if g.is_null() {
+        Value::Null
+    } else if let Some(reason) = g.get("unknown") {
+        json!({"unknown": reason})
+    } else if let Some(rect) = g.get("rect") {
+        corners(rect)
+    } else {
+        corners(g)
+    }
+}
+
+/// The output of a `fragment-scene` case, projected from a scene (as JSON):
+/// - `faces`: `[id, loaded]` for every face, `loaded` when the core read its bytes (the face
+///   carries metrics measured from its glyphs);
+/// - `elements`: `[id, ink, control, runs]` for every element with text, the ink and control
+///   boxes as `[x0, y0, x1, y1]` (CSS px), `{"unknown": reason}` or null, and each run as
+///   `[start, end, script, direction, face, line, origin_x, origin_y, ink, glyph ids]`.
+///
+/// The numbers are the scene's own, so a surface that projects the same scene writes the same
+/// bytes.
+pub fn fragment_scene_output(scene: &Value) -> Value {
+    let faces: Vec<Value> = scene["fonts"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|f| json!([f["id"], f.get("measured_metrics").is_some()]))
+        .collect();
+    let elements: Vec<Value> = scene["elements"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|e| e.get("text").is_some_and(|t| !t.is_null()))
+        .map(|e| {
+            let runs: Vec<Value> = e["text"]["runs"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|r| {
+                    let glyphs: Vec<Value> = r["shaping"]["glyphs"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .map(|g| g["glyph_id"].clone())
+                        .collect();
+                    json!([
+                        r["range"]["start"],
+                        r["range"]["end"],
+                        r["script"],
+                        r["direction"],
+                        r["font"],
+                        r["line"],
+                        r["origin"]["x"],
+                        r["origin"]["y"],
+                        measured_rect(&r["ink"]),
+                        glyphs,
+                    ])
+                })
+                .collect();
+            json!([
+                e["id"],
+                measured_rect(&e["geometry"]["ink"]),
+                measured_rect(&e["geometry"]["control"]),
+                runs,
+            ])
+        })
+        .collect();
+    json!({"faces": faces, "elements": elements})
+}
+
+impl<S: FontSource> Implementation<S> {
+    /// `fragment-scene`: a probe fragment converted into a scene by the core
+    /// (`tastir_core::fragment`). The case may give one font (`font`, a path): every face whose
+    /// SHA-256 (as the probe recorded it) is that file's takes its bytes, and every other face is
+    /// unavailable, as when the file is missing. Projected by [`fragment_scene_output`].
+    fn fragment_scene(&mut self, input: &Value) -> Outcome {
+        let fragment = field(input, "fragment")?;
+        let given = match input.get("font") {
+            None => None,
+            Some(f) => {
+                let path = f.as_str().ok_or("`font` is not a string")?;
+                let bytes = self.source.font_bytes(path)?;
+                Some((tastir_core::typeset::sha256_hex(&bytes), bytes))
+            }
+        };
+        let converted = tastir_core::fragment::scene_from_fragment(fragment, &mut |face| {
+            let sha = tastir_core::fragment::face_fingerprint(face)?;
+            match &given {
+                Some((s, bytes)) if s == sha => Ok(bytes.clone()),
+                _ => Err(format!("no font with SHA-256 {sha} was given")),
+            }
+        })?;
+        let scene = serde_json::to_value(&converted.scene).map_err(|e| e.to_string())?;
+        Ok(Reply::Output(fragment_scene_output(&scene)))
     }
 }
 
