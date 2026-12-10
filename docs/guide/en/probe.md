@@ -1,0 +1,86 @@
+# The probe: `@lutea/probe`
+
+English · [العربية](../ar/probe.md) · [Guide index](README.md)
+
+It opens an HTML page in Chromium and writes down what the browser knows about it: boxes, text lines, baselines, computed styles, and the font file that drew each piece of text. The output is a *probe fragment* (`lutea.probe-fragment/0.1`).
+
+**It computes no ink and does no shaping.** The core does that when it builds a scene from the fragment.
+
+**You rarely run it yourself:** [`lutea measure`](cli.md#measure) runs it and builds the scene in one command.
+
+## It needs a browser
+
+Node 24.16 or later, and Chromium headless shell build 1255, the one its only dependency (`playwright-core` 1.65.2) expects. `--chrome` names another browser, but only the build above has been tested.
+
+## From source
+
+Once, from the repository root:
+
+```bash
+npm --prefix probe ci
+```
+
+Then:
+
+```bash
+node probe/src/cli.ts demos/mp-intent-to-page/page.html --viewport 1280x1100 --dpr 2 --out build/fragment.json
+```
+
+```text
+probe: 11 elements, 2 web font file(s) -> build/fragment.json
+```
+
+The core builds the scene from the fragment, without a browser:
+
+```bash
+lutea measure --fragment build/fragment.json --out build/scene.json
+```
+
+Web font bytes are saved in `build/fragment.fonts/`, and the core reads them from there.
+
+## Options
+
+| Option | Meaning |
+|---|---|
+| `--out <file>` | Fragment file. Standard output by default |
+| `--viewport WxH` · `--dpr n` | Viewport and device pixel ratio. Defaults: 1280×800 and 1 |
+| `--fonts-dir <dir>` · `--no-fonts` | Where to save web fonts, or do not save them |
+| `--no-system-fonts` | Do not resolve system fonts to files. Faster |
+| `--screenshot <png>` | Screenshot taken before the probe touches the page |
+| `--settle <ms>` | Wait after load |
+| `--chrome <path>` | Another browser |
+
+## What to know
+
+- **It does not guess:** what it cannot read is written as an explicit *unknown* with its reason, not as zero.
+- **A web font that failed to load** produces a warning per face, which `lutea measure` prints. One example: a `<base>` that comes after the stylesheet, so Chromium never loads its fonts; the probe then measures the fallback font that was actually drawn.
+- **It does not read** `iframe` content, shadow DOM, or `::before` and `::after` text. Lines of rotated or vertical text are unknown.
+- **System font resolution** has only been tried on macOS.
+
+Details, including the fragment format, are in [`probe/README.md`](../../../probe/README.md) (in Arabic).
+
+## The package (after publication)
+
+> **`@lutea/probe` 0.1.0 is not published yet.**
+
+```bash
+npm install @lutea/probe
+```
+
+The package neither contains a browser nor downloads one on install:
+
+```bash
+npx playwright-core@1.65.2 install chromium-headless-shell
+```
+
+```bash
+npx lutea-probe page.html --out fragment.json
+```
+
+To have the command line measure with it:
+
+```bash
+export LUTEA_PROBE="$PWD/node_modules/@lutea/probe/dist/cli.js"
+```
+
+**A limitation of the current package build:** `lutea repair` does not work with it, because it looks for the source file `locate.ts` beside the script. For repairs, use the probe from the repository.
