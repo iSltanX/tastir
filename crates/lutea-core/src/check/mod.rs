@@ -1306,9 +1306,22 @@ impl<'a> Ctx<'a> {
         let el = self.view.element(id)?;
         let mut sizes = self.run_sizes(el);
         if descendants {
-            for other in &self.scene.elements {
-                if self.is_below(other, id)? {
-                    sizes.extend(self.run_sizes(other));
+            // Depth first through an index of children, built once, every element visited at
+            // most once (a cycle of parents, which validation does not refuse, ends the walk).
+            let mut children: BTreeMap<&ElementId, Vec<&crate::scene::Element>> = BTreeMap::new();
+            for e in &self.scene.elements {
+                if let Some(p) = &e.parent {
+                    children.entry(p).or_default().push(e);
+                }
+            }
+            let mut seen: BTreeSet<&ElementId> = BTreeSet::from([id]);
+            let mut stack: Vec<&ElementId> = vec![id];
+            while let Some(top) = stack.pop() {
+                for c in children.get(top).into_iter().flatten() {
+                    if seen.insert(&c.id) {
+                        sizes.extend(self.run_sizes(c));
+                        stack.push(&c.id);
+                    }
                 }
             }
         }
@@ -1339,20 +1352,6 @@ impl<'a> Ctx<'a> {
                     .map(|v| (v, Some(r.script.clone())))
             })
             .collect()
-    }
-
-    /// True when `el` is below the element `id` in the scene's tree (a descendant, not itself).
-    fn is_below(&self, el: &crate::scene::Element, id: &ElementId) -> Result<bool, CheckError> {
-        let mut parent = el.parent.as_ref();
-        // Validation refuses a cycle; the bound only guards the walk.
-        for _ in 0..=self.scene.elements.len() {
-            match parent {
-                None => return Ok(false),
-                Some(p) if p == id => return Ok(true),
-                Some(p) => parent = self.view.element(p)?.parent.as_ref(),
-            }
-        }
-        Ok(false)
     }
 
     /// The line heights of an element: the computed `line-height` in px, or else each pitch of

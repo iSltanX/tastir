@@ -301,3 +301,50 @@ fn the_new_fields_are_0_4_and_font_size_only() {
     dangling["rules"][0]["kind"]["harmonized"]["tokens"][0] = json!("font.harmonized-size.none");
     assert!(codes(&dangling).contains(&"dangling-ref"));
 }
+
+#[test]
+fn a_harmonized_size_not_planned_leaves_out_its_value_not_the_rule() {
+    // A role without a size has no harmonized size; the size rule stays, without that value.
+    let mut intent = read_json("examples/intent/ui-bilingual.intent.json");
+    let label = intent["roles"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|r| r["id"] == "label")
+        .unwrap();
+    let role = intent["roles"][label].as_object_mut().unwrap();
+    role.remove("type_step");
+    role.remove("font_size");
+    let profile = read_json("examples/profiles/ui.profile.json");
+    let r = run(&intent, &profile);
+    let rule = r
+        .contract
+        .rules
+        .iter()
+        .find(|x| x.id.as_str() == "text.size")
+        .expect("the size rule is bound");
+    let RuleKind::SizeInTokens {
+        harmonized: Some(h),
+        ..
+    } = &rule.kind
+    else {
+        panic!("harmonized values kept")
+    };
+    assert_eq!(
+        h.tokens,
+        ["font.harmonized-size.body", "font.harmonized-size.heading"]
+    );
+    let d = r
+        .contract
+        .derivations
+        .iter()
+        .find(|d| d.id.as_str() == "rule.text.size")
+        .unwrap();
+    assert!(
+        d.note
+            .as_deref()
+            .unwrap()
+            .contains("`font.harmonized-size.label`")
+    );
+    assert!(lutea_core::validate::contract(&r.contract).is_empty());
+}

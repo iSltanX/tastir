@@ -126,20 +126,43 @@ pub(super) fn roles_and_rules(ctx: &Ctx<'_>, out: &mut Out) {
             continue;
         }
         // The values a size rule allows for harmonized text apply to the runs in a secondary
-        // script of the contract's harmonizations. Without a planned harmonization no run is in
-        // one, and the harmonized sizes were not planned: the rule is bound without them, and the
-        // derivation says so (ADR-0017 §8).
+        // script of the contract's harmonizations. Without a planned harmonization the rule is
+        // bound without them; with one, a harmonized size that was not planned is left out of
+        // them. Either way the derivation's note says so (ADR-0017 §8).
         let mut kind = rule.kind.clone();
         let mut note = None;
         if let RuleKind::SizeInTokens { harmonized, .. } = &mut kind
-            && harmonized.is_some()
-            && out.system.harmonizations.is_empty()
+            && let Some(h) = harmonized
         {
-            *harmonized = None;
-            note = Some(
-                "the profile's `harmonized` values are left out: the contract plans no harmonization, so no text run is in a secondary script"
-                    .to_owned(),
-            );
+            if out.system.harmonizations.is_empty() {
+                // No run is in a secondary script of the contract's harmonizations: there are none.
+                *harmonized = None;
+                let declared =
+                    resolve::group(ctx, "harmonization", |c| c.harmonization.as_ref()).is_some();
+                note = Some(if declared {
+                    "the profile's `harmonized` values are left out: the declared harmonization was not planned (`unplanned` says why), so the contract has none, and every text run is judged against `allowed`".to_owned()
+                } else {
+                    "the profile's `harmonized` values are left out: the intent declares no harmonization, so no text run is in a secondary script".to_owned()
+                });
+            } else {
+                // A harmonized size that was not planned (a role without a size) leaves out its
+                // own value, not the rule: the scale still holds every other run.
+                let (kept, left): (Vec<String>, Vec<String>) =
+                    h.tokens.iter().cloned().partition(|t| out.has_token(t));
+                if !left.is_empty() {
+                    note = Some(format!(
+                        "harmonized sizes not planned, left out of the rule: {}",
+                        left.iter()
+                            .map(|t| format!("`{t}`"))
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    ));
+                    h.tokens = kept;
+                    if h.tokens.is_empty() && h.scales.is_empty() {
+                        *harmonized = None;
+                    }
+                }
+            }
         }
         let (scales, tokens, grids) = references(&kind);
         let absent: Vec<String> = scales

@@ -339,11 +339,13 @@ def px(s):
 
 
 def below(page, eid, top):
-    """True when the element `eid` is under `top` in the scene's tree (not `top` itself)."""
-    p = page.els[eid].get("parent")
-    while p:
+    """True when the element `eid` is under `top` in the scene's tree (not `top` itself). A cycle of
+    parents (which scene validation does not refuse) is walked at most once round."""
+    p, seen = page.els[eid].get("parent"), set()
+    while p and p not in seen:
         if p == top:
-            return True
+            return eid != top
+        seen.add(p)
         p = page.els[p].get("parent")
     return False
 
