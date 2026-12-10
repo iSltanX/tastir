@@ -1,0 +1,6 @@
+{
+  "parity": {
+    "$type": "dimension",
+    "gap": { "$value": { "value": 8, "unit": "px" } }
+  }
+}

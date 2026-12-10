@@ -9,15 +9,22 @@
 //! add_font(path_ptr, path_len, data_ptr, data_len)
 //!                                      register the bytes of the font a case names by path
 //! handle(line_ptr, line_len) -> len    answer one protocol line; read len bytes at out_ptr()
-//! out_ptr() -> ptr                     the last answer (valid until the next handle call)
+//! call(request_ptr, request_len) -> len
+//!                                      run one tool ([`api`]); read len bytes at out_ptr()
+//! failed() -> 0 or 1                   whether the last `call` answered with an error message
+//! out_ptr() -> ptr                     the last answer (valid until the next handle or call)
 //! ```
 //!
 //! The protocol itself is `lutea_conformance`, the same code the CLI runs natively; that is what
-//! makes a byte-for-byte comparison of native and wasm32 answers meaningful.
+//! makes a byte-for-byte comparison of native and wasm32 answers meaningful. The tools of [`api`]
+//! are `lutea_surface`, shared with the command line, the MCP server and the Python binding. The
+//! npm package `@lutea/core` (`packages/core`) is the JavaScript face of this module.
 
 use std::collections::HashMap;
 
 use lutea_conformance::FontSource;
+
+pub mod api;
 
 /// Fonts the host has handed over, by the path the cases use.
 #[derive(Default)]
@@ -40,7 +47,7 @@ impl FontSource for HostFonts {
 // back into slices (`slice::from_raw_parts`). Each pointer comes from `alloc` below, and the host
 // writes exactly `len` bytes there before the call, so the slices are valid for their length.
 mod abi {
-    use std::cell::RefCell;
+    use std::cell::{Cell, RefCell};
 
     use lutea_conformance::Implementation;
 
@@ -50,6 +57,7 @@ mod abi {
         static IMP: RefCell<Implementation<HostFonts>> =
             RefCell::new(Implementation::new(HostFonts::default()));
         static OUT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
+        static FAILED: Cell<bool> = const { Cell::new(false) };
     }
 
     /// Reserve `len` bytes for the host to fill.
@@ -103,10 +111,34 @@ mod abi {
     pub unsafe extern "C" fn handle(line_ptr: *const u8, line_len: usize) -> usize {
         let line = String::from_utf8_lossy(unsafe { bytes(line_ptr, line_len) }).into_owned();
         let answer = IMP.with(|imp| imp.borrow_mut().handle_line(&line));
+        keep(answer)
+    }
+
+    fn keep(answer: String) -> usize {
         OUT.with(|o| {
             *o.borrow_mut() = answer.into_bytes();
             o.borrow().len()
         })
+    }
+
+    /// Run one tool (see [`crate::api`]); returns the length of the answer, read at `out_ptr()`.
+    /// When `failed()` is then 1, the answer is an error message and not the tool's output.
+    ///
+    /// # Safety
+    /// The pair must point to `request_len` bytes the host wrote into memory from `alloc`.
+    #[unsafe(no_mangle)]
+    pub unsafe extern "C" fn call(request_ptr: *const u8, request_len: usize) -> usize {
+        let request =
+            String::from_utf8_lossy(unsafe { bytes(request_ptr, request_len) }).into_owned();
+        let result = IMP.with(|imp| crate::api::call(&mut imp.borrow_mut(), &request));
+        FAILED.with(|f| f.set(result.is_err()));
+        keep(result.unwrap_or_else(|message| message))
+    }
+
+    /// Whether the last `call` failed.
+    #[unsafe(no_mangle)]
+    pub extern "C" fn failed() -> u32 {
+        FAILED.with(|f| u32::from(f.get()))
     }
 
     /// The last answer.

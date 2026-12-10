@@ -28,6 +28,9 @@ cargo clippy -p lutea-wasm --target wasm32-unknown-unknown --locked -- -D warnin
 step "schemas are generated from the types"
 cargo run -q -p lutea-cli --locked -- schema --check schemas
 
+step "every package carries the workspace's version (tools/check_versions.py)"
+"${PYTHON:-$(command -v python3 || command -v python)}" -I tools/check_versions.py
+
 step "dependency licences are on the allow-list, with their notices (ADR-0009)"
 "${PYTHON:-$(command -v python3 || command -v python)}" tools/check_licenses.py
 
