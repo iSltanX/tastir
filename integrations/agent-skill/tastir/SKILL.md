@@ -1,11 +1,11 @@
 ---
-name: lutea
-description: Measure what a page really draws and check it against a design contract, then repair what is off and prove the repair by measuring again. Use when building, auditing or fixing the visual geometry of HTML (alignment to a grid, centring a label in its button, spacing, sizes from a scale, overflow and clipping, font identity), above all for Arabic and other right-to-left text, where the CSS box lies about where the ink is. Tools are the `lutea` MCP server (plan, measure, check, verify, repair, validate) or the `lutea` command line.
+name: tastir
+description: Measure what a page really draws and check it against a design contract, then repair what is off and prove the repair by measuring again. Use when building, auditing or fixing the visual geometry of HTML (alignment to a grid, centring a label in its button, spacing, sizes from a scale, overflow and clipping, font identity), above all for Arabic and other right-to-left text, where the CSS box lies about where the ink is. Tools are the `tastir` MCP server (plan, measure, check, verify, repair, validate) or the `tastir` command line.
 ---
 
-# Lutea: measure, check, repair, verify
+# Tastir: measure, check, repair, verify
 
-Lutea does not trust the box. It renders the page in a browser, reads what the browser drew (boxes,
+Tastir does not trust the box. It renders the page in a browser, reads what the browser drew (boxes,
 lines, baselines, the font file that drew each run), adds what only the font file knows (the ink of
 every glyph, analytically), and checks all of it against a **contract** the designer declared. It
 says **violation**, **pass** or **abstain**, with the numbers, and it never guesses.
@@ -17,16 +17,16 @@ Arabic and Latin). Do not use it to judge taste: it checks the rules a contract 
 
 | Step | What | MCP tool | Command line |
 |---|---|---|---|
-| 1. Plan | Decide the contract: roles, rules, tolerances with their reasons. Plan it from an intent, or write it yourself (`lutea.contract/0.3` or `0.4`). | `plan`, or `validate` | `lutea plan intent.json --profile profile.json --contract contract.json`, or `lutea validate contract.json` |
+| 1. Plan | Decide the contract: roles, rules, tolerances with their reasons. Plan it from an intent, or write it yourself (`tastir.contract/0.3` or `0.4`). | `plan`, or `validate` | `tastir plan intent.json --profile profile.json --contract contract.json`, or `tastir validate contract.json` |
 | 2. Build | Write or edit the HTML. | | |
-| 3. Measure | Render and read the page into a **scene** (`lutea.scene/0.2`). Keep the whole scene in a file (`out`). | `measure` | `lutea measure page.html --out scene.json` |
-| 4. Check | Evaluate the contract on the scene. | `check` | `lutea check scene.json contract.json` |
-| 5. Repair | For the violations the contract settles, apply an edit to a copy of the page, measure the copy, compare. | `repair` | `lutea repair page.html ...` |
-| 6. Verify | Compare two scenes: what moved, what got better, what else changed. | `verify` | `lutea verify before.scene.json after.scene.json` |
+| 3. Measure | Render and read the page into a **scene** (`tastir.scene/0.2`). Keep the whole scene in a file (`out`). | `measure` | `tastir measure page.html --out scene.json` |
+| 4. Check | Evaluate the contract on the scene. | `check` | `tastir check scene.json contract.json` |
+| 5. Repair | For the violations the contract settles, apply an edit to a copy of the page, measure the copy, compare. | `repair` | `tastir repair page.html ...` |
+| 6. Verify | Compare two scenes: what moved, what got better, what else changed. | `verify` | `tastir verify before.scene.json after.scene.json` |
 
 ## Planning from an intent
 
-`lutea plan intent.json --profile profile.json --contract contract.json` (MCP tool `plan`, with `contract_out`) writes a `lutea.contract/0.4` document whose every value has a derivation. Sizes come from the declared scale, safe line heights from the ink of the script's corpus with the declared clearance (never from `line-height: normal`), the harmonization factor only for a target the intent declares, and the feasibility of each constraint with its reason. A grid may leave out one part (columns, column width, gutter or a margin) and `plan` solves it in whole numbers; rhythm and spacing come from `choices.base_unit` when not declared. Text in the harmonized second script takes its size from `font.harmonized-size.<role>` (the role size times the factor, not rounded), and `check` holds it, inner elements included, to that size.
+`tastir plan intent.json --profile profile.json --contract contract.json` (MCP tool `plan`, with `contract_out`) writes a `tastir.contract/0.4` document whose every value has a derivation. Sizes come from the declared scale, safe line heights from the ink of the script's corpus with the declared clearance (never from `line-height: normal`), the harmonization factor only for a target the intent declares, and the feasibility of each constraint with its reason. A grid may leave out one part (columns, column width, gutter or a margin) and `plan` solves it in whole numbers; rhythm and spacing come from `choices.base_unit` when not declared. Text in the harmonized second script takes its size from `font.harmonized-size.<role>` (the role size times the factor, not rounded), and `check` holds it, inner elements included, to that size.
 
 Read the report before building:
 
@@ -48,7 +48,7 @@ re-measurement, with the numbers.
 The MCP server runs on standard input and output:
 
 ```json
-{"mcpServers": {"lutea": {"command": "lutea", "args": ["mcp"], "env": {"LUTEA_PROBE": "/path/to/lutea/probe/src/cli.ts"}}}}
+{"mcpServers": {"tastir": {"command": "tastir", "args": ["mcp"], "env": {"TASTIR_PROBE": "/path/to/tastir/probe/src/cli.ts"}}}}
 ```
 
 `measure` and `repair` drive a browser: they need `node`, the probe's dependencies
@@ -57,7 +57,7 @@ Relative paths are relative to the server's working directory; prefer absolute p
 instead be relative paths inside that directory, without `..`: `contract_out`, and the font files named
 by an intent you pass inline as `intent`.
 
-Every tool call has a time limit, 120 seconds by default (`lutea mcp --timeout <seconds>`, `0` for
+Every tool call has a time limit, 120 seconds by default (`tastir mcp --timeout <seconds>`, `0` for
 none). Over it you get a tool error starting `timeout:`; the server keeps answering. For `measure` and
 `repair` the process and its browser are stopped. An error starting `busy:` means two earlier calls
 that timed out are still computing: wait, do not retry in a loop. A `repair` stopped mid-write may
@@ -65,7 +65,7 @@ leave its copy incomplete, so do not use it.
 
 ## Reading a check
 
-`check` returns `lutea.findings/0.2`. Read, in this order:
+`check` returns `tastir.findings/0.2`. Read, in this order:
 
 1. **`summary`**: `{violation, pass, abstain}`. This is the answer; the rest is the detail.
 2. **Each finding with `outcome.status`**:
@@ -74,7 +74,7 @@ leave its copy incomplete, so do not use it.
      `visible`): never compare two different ones in your head. `elements[0]` is the subject.
    - `pass`: it meets the contract within the tolerance. Do not touch it.
    - `abstain`: **no verdict**, and that is a legitimate answer, not a failure. Read `reason`:
-     `geometry-unknown` or `font-file-unavailable` (Lutea could not compute what the rule needs:
+     `geometry-unknown` or `font-file-unavailable` (Tastir could not compute what the rule needs:
      measure again with `system_fonts`, or give the font file), `no-match` (the selector or id is
      not in the scene), `insufficient-members` (one member cannot be aligned with itself),
      `excepted-by-contract` and `not-adopted` (the contract set it aside on purpose),
@@ -118,7 +118,7 @@ objectives. It writes `<page>.repaired.html` next to the page and leaves the pag
 ## Output budget
 
 Every result is cut to `max_bytes` (default 32768 over MCP). When it is cut, the result is a
-`lutea.truncated/0.1` envelope: `document` holds the same document with its long lists reduced
+`tastir.truncated/0.1` envelope: `document` holds the same document with its long lists reduced
 (violations first, then abstentions, then passes; side effects before other changes), and
 `budget.omitted` says, for each list, how many items there were, how many are kept and how many of
 each class are left out. **Nothing is dropped silently**: if `budget.omitted` is not empty, you have
@@ -126,7 +126,7 @@ not seen everything, and `summary` still counts everything. To see the rest, cal
 larger `max_bytes`, or `0` for the whole document. A file you ask for (`out`, `contract_out`,
 `before_scene`) is always whole.
 
-A `plan` report is cut too (`--max-bytes` on `lutea plan`, `max_bytes` over MCP), but its contract
+A `plan` report is cut too (`--max-bytes` on `tastir plan`, `max_bytes` over MCP), but its contract
 never is: a contract missing derivations would be invalid. So the feasibility items go first, even
 the infeasible ones (they are counted in `omitted_by_class`), and the result can exceed the limit
 (`budget.below_minimum: true`). When the summary says something is infeasible and you cannot see it,

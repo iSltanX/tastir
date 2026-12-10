@@ -1,12 +1,12 @@
-# The probe: `@lutea/probe`
+# The probe: `@tastir/probe`
 
 English · [العربية](../ar/probe.md) · [Guide index](README.md)
 
-It opens an HTML page in Chromium and writes down what the browser knows about it: boxes, text lines, baselines, computed styles, and the font file that drew each piece of text. The output is a *probe fragment* (`lutea.probe-fragment/0.1`).
+It opens an HTML page in Chromium and writes down what the browser knows about it: boxes, text lines, baselines, computed styles, and the font file that drew each piece of text. The output is a *probe fragment* (`tastir.probe-fragment/0.1`).
 
 **It computes no ink and does no shaping.** The core does that when it builds a scene from the fragment.
 
-**You rarely run it yourself:** [`lutea measure`](cli.md#measure) runs it and builds the scene in one command.
+**You rarely run it yourself:** [`tastir measure`](cli.md#measure) runs it and builds the scene in one command.
 
 ## It needs a browser
 
@@ -34,7 +34,7 @@ probe: 11 elements, 2 web font file(s) -> build/fragment.json
 The core builds the scene from the fragment, without a browser:
 
 ```bash
-lutea measure --fragment build/fragment.json --out build/scene.json
+tastir measure --fragment build/fragment.json --out build/scene.json
 ```
 
 Web font bytes are saved in `build/fragment.fonts/`, and the core reads them from there.
@@ -54,7 +54,7 @@ Web font bytes are saved in `build/fragment.fonts/`, and the core reads them fro
 ## What to know
 
 - **It does not guess:** what it cannot read is written as an explicit *unknown* with its reason, not as zero.
-- **A web font that failed to load** produces a warning per face, which `lutea measure` prints. One example: a `<base>` that comes after the stylesheet, so Chromium never loads its fonts; the probe then measures the fallback font that was actually drawn.
+- **A web font that failed to load** produces a warning per face, which `tastir measure` prints. One example: a `<base>` that comes after the stylesheet, so Chromium never loads its fonts; the probe then measures the fallback font that was actually drawn.
 - **It does not read** `iframe` content, shadow DOM, or `::before` and `::after` text. Lines of rotated or vertical text are unknown.
 - **System font resolution** has only been tried on macOS.
 
@@ -62,7 +62,7 @@ Details, including the fragment format, are in [`probe/README.md`](../../../prob
 
 ## The package
 
-> **`@lutea/probe` is not on npm.** You build it from the repository.
+> **`@tastir/probe` is not on npm.** You build it from the repository.
 
 At the repository root:
 
@@ -70,10 +70,10 @@ At the repository root:
 bash scripts/package.sh --only probe
 ```
 
-Then in your project, with the repository's path in place of `/path/to/lutea`:
+Then in your project, with the repository's path in place of `/path/to/tastir`:
 
 ```bash
-npm install /path/to/lutea/target/package/dist/lutea-probe-0.1.0.tgz
+npm install /path/to/tastir/target/package/dist/tastir-probe-0.1.0.tgz
 ```
 
 The package neither contains a browser nor downloads one on install:
@@ -83,11 +83,11 @@ npx playwright-core@1.65.2 install chromium-headless-shell
 ```
 
 ```bash
-npx lutea-probe page.html --out fragment.json
+npx tastir-probe page.html --out fragment.json
 ```
 
 To have the command line measure and repair pages with it, from your project directory:
 
 ```bash
-export LUTEA_PROBE="$PWD/node_modules/@lutea/probe/dist/cli.js"
+export TASTIR_PROBE="$PWD/node_modules/@tastir/probe/dist/cli.js"
 ```

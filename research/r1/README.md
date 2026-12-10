@@ -20,7 +20,7 @@
 |---|---|
 | [`PREREGISTRATION.md`](PREREGISTRATION.md) | التسجيل المسبق: الفرضيات، والمثيرات، وQUEST+، والقياس، والتحليل، وقاعدة القرار وهوامشها، والاستبعاد، وحجم العينة، وسياسة الانحراف |
 | [`RECRUITMENT-ETHICS.md`](RECRUITMENT-ETHICS.md) | من يُقبل، والوقت، وإجراء الجلسة، والأخلاقيات، وأين تُحفظ البيانات وما يُستثنى من التتبع، وما يحتاج قرار سلطان |
-| `r1/stimuli.py` | **مولّد المثيرات:** صفحة أزرار D2 حقيقية تقيسها `lutea measure`، ومنها الأهداف لكل تسمية وخط، ومخطط كل تسمية مسارًا يطابق حبر النواة |
+| `r1/stimuli.py` | **مولّد المثيرات:** صفحة أزرار D2 حقيقية تقيسها `tastir measure`، ومنها الأهداف لكل تسمية وخط، ومخطط كل تسمية مسارًا يطابق حبر النواة |
 | `stimuli/` | مخرجاته الحتمية: `measure-page.html`، و`stimuli.json` (48 خلية والشريط، والثماني المختارة للتجربة)، و`preview.html` (كل زر بمواضع الأهداف الثلاثة) |
 | `r1/normal.py`، `r1/questplus.py`، `r1/golden.py` | QUEST+ المرجعي، ودالة التوزيع الطبيعي المشتركة مع التطبيق، والمتجهات الذهبية (`golden/`) |
 | `r1/protocol.py`، `r1/appdata.py` | أرقام البروتوكول في مكان واحد، وحزمة بيانات التطبيق `app/r1-data.js` |
@@ -32,7 +32,7 @@
 
 ## إعادة الإنتاج
 
-البيئة: `research/.venv` (numpy وscipy وfontTools: `bash research/env/setup.sh`)، وNode 24، وللمولّد واختبار التطبيق الطرفي: `cargo build --release --locked -p lutea-cli`، و`npm --prefix probe ci`، وChromium headless shell بناء 1255.
+البيئة: `research/.venv` (numpy وscipy وfontTools: `bash research/env/setup.sh`)، وNode 24، وللمولّد واختبار التطبيق الطرفي: `cargo build --release --locked -p tastir-cli`، و`npm --prefix probe ci`، وChromium headless shell بناء 1255.
 
 ```bash
 bash research/r1/tests/run.sh
@@ -42,7 +42,7 @@ bash research/r1/tests/run.sh
 bash research/r1/tests/run.sh --browser
 ```
 
-الأول يتحقق من المتجهات الذهبية وحزمة التطبيق ويشغّل اختبارات Python وJavaScript (ومنها جلسة محاكاة كاملة في Chromium). والثاني يعيد توليد المثيرات من `lutea measure` ويقارنها بايتًا ببايت.
+الأول يتحقق من المتجهات الذهبية وحزمة التطبيق ويشغّل اختبارات Python وJavaScript (ومنها جلسة محاكاة كاملة في Chromium). والثاني يعيد توليد المثيرات من `tastir measure` ويقارنها بايتًا ببايت.
 
 وكل مرحلة وحدها، من `research/r1/`:
 
@@ -64,8 +64,8 @@ bash research/r1/tests/run.sh --browser
 
 المحاكاة نحو ساعة على نواة واحدة. والتحليل بعد الجمع في [`data/README.md`](data/README.md).
 
-## كيف يُستعمل Lutea هنا (بلا تعديل في النواة)
+## كيف يُستعمل تسطير (Tastir) هنا (بلا تعديل في النواة)
 
-- `lutea measure` على `stimuli/measure-page.html`: صندوق كل زر، وخط أساسه في Chromium (هدف `box`)، وحبر تسميته التحليلي (`ink`)، ونطاق أسنان خطه (`arabic_body`، هدف `band`)، وحروفه المشكَّلة.
-- `lutea conformance-impl` بنوع `outline-moments`: مركز مساحة كل تسمية (`mass`، استكشافي).
+- `tastir measure` على `stimuli/measure-page.html`: صندوق كل زر، وخط أساسه في Chromium (هدف `box`)، وحبر تسميته التحليلي (`ink`)، ونطاق أسنان خطه (`arabic_body`، هدف `band`)، وحروفه المشكَّلة.
+- `tastir conformance-impl` بنوع `outline-moments`: مركز مساحة كل تسمية (`mass`، استكشافي).
 - fontTools يحوّل أرقام الحروف إلى مخططات فقط، والمولّد يتحقق أن حدود المخطط تساوي حبر النواة ضمن 10⁻⁶px.

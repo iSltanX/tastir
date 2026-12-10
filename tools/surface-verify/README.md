@@ -1,17 +1,17 @@
 # surface-verify
 
-Development-only checks of Lutea's public surfaces against **official third-party tools**. Nothing here is a dependency of the product: the directory has its own private `package.json`, `node_modules/` is ignored by git, and `Cargo.toml` and `probe/package.json` are untouched.
+Development-only checks of Tastir's public surfaces against **official third-party tools**. Nothing here is a dependency of the product: the directory has its own private `package.json`, `node_modules/` is ignored by git, and `Cargo.toml` and `probe/package.json` are untouched.
 
 ```bash
-bash scripts/surface-verify.sh                          # installs from the lockfile, builds lutea, runs both checks
-LUTEA_SURFACE_VERIFY_SKIP_BROWSER=1 bash scripts/surface-verify.sh   # no browser: measure and repair are reported SKIPPED
+bash scripts/surface-verify.sh                          # installs from the lockfile, builds tastir, runs both checks
+TASTIR_SURFACE_VERIFY_SKIP_BROWSER=1 bash scripts/surface-verify.sh   # no browser: measure and repair are reported SKIPPED
 ```
 
 Needs Node >= 24.16, network access the first time, and, for `measure` and `repair`, the probe's dependency (`npm --prefix probe ci`) and Chromium headless shell build 1255 (see `probe/README.md`). Temporary files go to a `mktemp` directory; no tracked file is written.
 
 ## What it checks
 
-**`mcp-client.mjs`: `lutea mcp` with the official MCP clients.** Four sessions, each a fresh `lutea mcp` child process over standard input and output, each checked for the handshake and the negotiated version, `tools/list` (six tools, closed object input schemas), then `tools/call` with documents of this repository, the shape of each answer (`isError`, the `format` of the JSON in the first text block), and the error paths (bad arguments are `isError: true`, an unknown tool is a protocol error).
+**`mcp-client.mjs`: `tastir mcp` with the official MCP clients.** Four sessions, each a fresh `tastir mcp` child process over standard input and output, each checked for the handshake and the negotiated version, `tools/list` (six tools, closed object input schemas), then `tools/call` with documents of this repository, the shape of each answer (`isError`, the `format` of the JSON in the first text block), and the error paths (bad arguments are `isError: true`, an unknown tool is a protocol error).
 
 | Session | Client | Protocol |
 |---|---|---|
@@ -22,12 +22,12 @@ Needs Node >= 24.16, network access the first time, and, for `measure` and `repa
 
 `measure` and `repair` need the browser, so they run in the two "all six tools" sessions only. `repair` runs on a copy of `conformance/repair` in the work directory (an edit that moves a sibling, rejected; the same edit `in_place`, rejected and writing nothing; centring the ink of two labels, accepted).
 
-**`sarif-validate.mjs`: SARIF 2.1.0.** The output of `lutea check --format sarif` (and of the `check` tool) is validated by two official validators:
+**`sarif-validate.mjs`: SARIF 2.1.0.** The output of `tastir check --format sarif` (and of the `check` tool) is validated by two official validators:
 
 - the OASIS JSON Schema `sarif-schema-2.1.0.json` (errata01), through Ajv in draft-04 mode, with formats;
 - Microsoft's SARIF Multitool `validate` (the schema, with its own bundled copy and with the OASIS one, and the SARIF specification's rules: `SARIF1xxx` are errors, `SARIF2xxx` are guidance warnings, which are printed and counted, not failures).
 
-Samples: a scene with violations and passes, a scene with violations, passes and abstentions, each whole (`--max-bytes 0`) and cut (`--max-bytes 20000`, `12000`, `3000`: some results kept, fewer, none). A cut report is the `lutea.truncated/0.1` envelope; its `document` is the SARIF log that is validated.
+Samples: a scene with violations and passes, a scene with violations, passes and abstentions, each whole (`--max-bytes 0`) and cut (`--max-bytes 20000`, `12000`, `3000`: some results kept, fewer, none). A cut report is the `tastir.truncated/0.1` envelope; its `document` is the SARIF log that is validated.
 
 ## Pinned tools
 

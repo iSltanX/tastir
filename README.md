@@ -1,4 +1,4 @@
-# Lutea
+# Tastir
 
 **Measure what the eye sees.**
 
@@ -6,7 +6,7 @@
 
 ## العربية
 
-Lutea مكتبة مفتوحة للهندسة البصرية والطباعة الرقمية، مكتوبة بـRust، تعمل في طرفَي التصميم:
+تسطير (Tastir) مكتبة مفتوحة للهندسة البصرية والطباعة الرقمية، مكتوبة بـRust، تعمل في طرفَي التصميم:
 
 - **قبله** تخطّط نظامه الطباعي والهندسي: السلّم، والشبكة، والإيقاع، وارتفاع السطر وطوله، والمواءمة بين الكتابات، من حبر الخط الفعلي.
 - **وبعده** تقيس ما رسمه المتصفح من صفحة HTML، وتفحصه بعقد يعلنه المصمم، وتثبت الإصلاح بإعادة القياس.
@@ -15,7 +15,7 @@ Lutea مكتبة مفتوحة للهندسة البصرية والطباعة ا�
 
 ### ما يميّزها
 
-- **تقيس الحبر لا الصندوق.** يوسّط المتصفح صندوق النص داخل الشارة العربية، فينزل حبره عن المنتصف 2 إلى 2.7px في [عرض الشرائح](demos/m2-slides/README.md). وLutea تحسب حبر كل حرف من ملف الخط بعد التشكيل.
+- **تقيس الحبر لا الصندوق.** يوسّط المتصفح صندوق النص داخل الشارة العربية، فينزل حبره عن المنتصف 2 إلى 2.7px في [عرض الشرائح](demos/m2-slides/README.md). وتسطير يحسب حبر كل حرف من ملف الخط بعد التشكيل.
 - **العربية معيار قبول أول.** في حزمة المطابقة، حالات العربية في كل نوع لا تقل عن اللاتينية، واجتازت كلها: 623 من 623.
 - **تقول «لا أعرف».** لكل نتيجة حالة من ثلاث: مخالفة، أو مطابقة، أو امتناع بسببه.
 - **لا إصلاح بلا إعادة قياس.** التعديل الذي يحرّك عنصرًا آخر أو يغيّر التفاف النص يُرفض بسببه.
@@ -28,7 +28,7 @@ Lutea مكتبة مفتوحة للهندسة البصرية والطباعة ا�
 تحتاج Rust (يختار `rustup` النسخة المثبّتة وحده). ولا متصفح لهذين المثالين.
 
 ```bash
-cargo build --release --locked -p lutea-cli
+cargo build --release --locked -p tastir-cli
 export PATH="$PWD/target/release:$PATH"
 mkdir -p build
 ```
@@ -36,7 +36,7 @@ mkdir -p build
 **افحص** مشهدًا فيه ثلاثة انحرافات زُرعت عمدًا:
 
 ```bash
-lutea check examples/research/drift.scene.json examples/research/template.contract.json > build/findings.json
+tastir check examples/research/drift.scene.json examples/research/template.contract.json > build/findings.json
 ```
 
 ```text
@@ -46,7 +46,7 @@ check: 3 violation, 17 pass, 0 abstain
 **خطّط** عقدًا من نية صفحة ثنائية الكتابة:
 
 ```bash
-lutea plan demos/mp-intent-to-page/intent.json --profile examples/profiles/ui.profile.json --contract build/contract.json > build/plan.json
+tastir plan demos/mp-intent-to-page/intent.json --profile examples/profiles/ui.profile.json --contract build/contract.json > build/plan.json
 ```
 
 ```text
@@ -58,8 +58,8 @@ plan: 20 planned, 0 unplanned; feasibility: 15 feasible, 0 infeasible, 0 abstain
 ```bash
 npm --prefix probe ci
 node probe/node_modules/playwright-core/cli.js install chromium-headless-shell
-lutea measure demos/mp-intent-to-page/page.html --viewport 1280x1100 --out build/scene.json
-lutea check build/scene.json build/contract.json > build/page.findings.json
+tastir measure demos/mp-intent-to-page/page.html --viewport 1280x1100 --out build/scene.json
+tastir check build/scene.json build/contract.json > build/page.findings.json
 ```
 
 ```text
@@ -70,10 +70,10 @@ check: 0 violation, 11 pass, 0 abstain
 
 | ماذا | من المصدر | حزمة تبنيها بـ`bash scripts/package.sh` |
 |---|---|---|
-| سطر الأوامر وخادم MCP | `cargo build --release --locked -p lutea-cli` | أرشيف ثنائي (macOS arm64) |
-| Python | [بـmaturin](docs/guide/ar/python.md#التثبيت-من-المصدر) | عجلة `lutea` |
-| JavaScript (wasm32) | — | [`@lutea/core`](docs/guide/ar/npm-core.md#التثبيت) |
-| المسبار | `npm --prefix probe ci` | [`@lutea/probe`](docs/guide/ar/probe.md#الحزمة) |
+| سطر الأوامر وخادم MCP | `cargo build --release --locked -p tastir-cli` | أرشيف ثنائي (macOS arm64) |
+| Python | [بـmaturin](docs/guide/ar/python.md#التثبيت-من-المصدر) | عجلة `tastir` |
+| JavaScript (wasm32) | — | [`@tastir/core`](docs/guide/ar/npm-core.md#التثبيت) |
+| المسبار | `npm --prefix probe ci` | [`@tastir/probe`](docs/guide/ar/probe.md#الحزمة) |
 
 خطوات بناء الحزم وتثبيتها في [الدليل](docs/guide/ar/README.md#التثبيت-من-الحزم). **ولم يُنشر شيء:** لا تثبّت من npm ولا PyPI حزمة بهذه الأسماء، فهي لم تُحجز بعد.
 
@@ -102,11 +102,11 @@ bash scripts/ci.sh
 يشغّل فحوص التكامل المستمر محليًّا: التنسيق، وclippy، والاختبارات، وبناء wasm32، والمخططات، والتراخيص.
 
 ```text
-crates/lutea-core/      النواة: الصيغ والدوال الخالصة، بلا إدخال ولا إخراج
-crates/lutea-surface/   ما تشترك فيه الأسطح
-crates/lutea-cli/       الأمر lutea وخادم MCP
-crates/lutea-py/        ربط Python
-crates/lutea-wasm/      وحدة wasm32
+crates/tastir-core/      النواة: الصيغ والدوال الخالصة، بلا إدخال ولا إخراج
+crates/tastir-surface/   ما تشترك فيه الأسطح
+crates/tastir-cli/       الأمر tastir وخادم MCP
+crates/tastir-py/        ربط Python
+crates/tastir-wasm/      وحدة wasm32
 probe/                  المسبار (TypeScript)
 conformance/            حزمة المطابقة وخطوطها
 schemas/ · examples/    المخططات المولَّدة والعيّنات
@@ -115,13 +115,13 @@ research/               الأرشيف البحثي (أغلبه خارج الت�
 
 ### الترخيص
 
-`MIT OR Apache-2.0`، والاختيار لك: [`LICENSE-MIT`](LICENSE-MIT) أو [`LICENSE-APACHE`](LICENSE-APACHE). وأي مساهمة تُقدَّم عمدًا لإدراجها في Lutea تُرخَّص بالترخيص المزدوج نفسه، ما لم يُنصّ على غير ذلك. وإشعارات الأطراف الثالثة في [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). والأرشيف البحثي يضم شيفرات وبيانات لأطراف ثالثة بتراخيصها الأصلية: [`research/README.md`](research/README.md).
+`MIT OR Apache-2.0`، والاختيار لك: [`LICENSE-MIT`](LICENSE-MIT) أو [`LICENSE-APACHE`](LICENSE-APACHE). وأي مساهمة تُقدَّم عمدًا لإدراجها في تسطير تُرخَّص بالترخيص المزدوج نفسه، ما لم يُنصّ على غير ذلك. وإشعارات الأطراف الثالثة في [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). والأرشيف البحثي يضم شيفرات وبيانات لأطراف ثالثة بتراخيصها الأصلية: [`research/README.md`](research/README.md).
 
 ---
 
 ## English
 
-Lutea is an open library for visual geometry and digital typography, written in Rust. It works at both ends of design:
+Tastir is an open library for visual geometry and digital typography, written in Rust. It works at both ends of design:
 
 - **Before**, it plans the typographic and geometric system (type scale, grid, rhythm, line height and length, cross-script harmonization) from the font's actual ink.
 - **After**, it measures what the browser drew from an HTML page, checks it against a contract the designer declared, and proves a repair by measuring again.
@@ -130,7 +130,7 @@ Lutea is an open library for visual geometry and digital typography, written in 
 
 ### What sets it apart
 
-- **It measures ink, not boxes.** The browser centres the text box inside an Arabic badge, and the ink ends up 2 to 2.7px below the middle in the [slide deck demo](demos/m2-slides/README.md#english). Lutea computes the ink of every glyph from the font file after shaping.
+- **It measures ink, not boxes.** The browser centres the text box inside an Arabic badge, and the ink ends up 2 to 2.7px below the middle in the [slide deck demo](demos/m2-slides/README.md#english). Tastir computes the ink of every glyph from the font file after shaping.
 - **Arabic is a first-class acceptance case.** In the conformance suite, every kind of case has at least as many Arabic cases as Latin ones, and all of them pass: 623 of 623.
 - **It can say "I don't know".** Every finding is a violation, a pass, or an abstention with its reason.
 - **No repair without re-measurement.** An edit that moves another element or changes how text wraps is rejected, with the reason.
@@ -143,7 +143,7 @@ Anything that is a judgement not yet calibrated with people is labelled **experi
 You need Rust (`rustup` picks the pinned version). These two examples need no browser.
 
 ```bash
-cargo build --release --locked -p lutea-cli
+cargo build --release --locked -p tastir-cli
 export PATH="$PWD/target/release:$PATH"
 mkdir -p build
 ```
@@ -151,7 +151,7 @@ mkdir -p build
 **Check** a scene with three deviations planted on purpose:
 
 ```bash
-lutea check examples/research/drift.scene.json examples/research/template.contract.json > build/findings.json
+tastir check examples/research/drift.scene.json examples/research/template.contract.json > build/findings.json
 ```
 
 ```text
@@ -161,7 +161,7 @@ check: 3 violation, 17 pass, 0 abstain
 **Plan** a contract from the intent of a bilingual page:
 
 ```bash
-lutea plan demos/mp-intent-to-page/intent.json --profile examples/profiles/ui.profile.json --contract build/contract.json > build/plan.json
+tastir plan demos/mp-intent-to-page/intent.json --profile examples/profiles/ui.profile.json --contract build/contract.json > build/plan.json
 ```
 
 ```text
@@ -173,8 +173,8 @@ plan: 20 planned, 0 unplanned; feasibility: 15 feasible, 0 infeasible, 0 abstain
 ```bash
 npm --prefix probe ci
 node probe/node_modules/playwright-core/cli.js install chromium-headless-shell
-lutea measure demos/mp-intent-to-page/page.html --viewport 1280x1100 --out build/scene.json
-lutea check build/scene.json build/contract.json > build/page.findings.json
+tastir measure demos/mp-intent-to-page/page.html --viewport 1280x1100 --out build/scene.json
+tastir check build/scene.json build/contract.json > build/page.findings.json
 ```
 
 ```text
@@ -185,10 +185,10 @@ check: 0 violation, 11 pass, 0 abstain
 
 | What | From source | A package you build with `bash scripts/package.sh` |
 |---|---|---|
-| Command line and MCP server | `cargo build --release --locked -p lutea-cli` | A binary archive (macOS arm64) |
-| Python | [With maturin](docs/guide/en/python.md#install-from-source) | The `lutea` wheel |
-| JavaScript (wasm32) | — | [`@lutea/core`](docs/guide/en/npm-core.md#install) |
-| Probe | `npm --prefix probe ci` | [`@lutea/probe`](docs/guide/en/probe.md#the-package) |
+| Command line and MCP server | `cargo build --release --locked -p tastir-cli` | A binary archive (macOS arm64) |
+| Python | [With maturin](docs/guide/en/python.md#install-from-source) | The `tastir` wheel |
+| JavaScript (wasm32) | — | [`@tastir/core`](docs/guide/en/npm-core.md#install) |
+| Probe | `npm --prefix probe ci` | [`@tastir/probe`](docs/guide/en/probe.md#the-package) |
 
 The [guide](docs/guide/en/README.md#install-from-packages) shows how to build and install them. **Nothing is published:** do not install packages with these names from npm or PyPI, as the names are not reserved yet.
 
@@ -211,4 +211,4 @@ The design documents ([charter](docs/charter.md), [roadmap](docs/roadmap.md), [d
 
 ### License
 
-`MIT OR Apache-2.0`, at your option: [`LICENSE-MIT`](LICENSE-MIT) or [`LICENSE-APACHE`](LICENSE-APACHE). Any contribution intentionally submitted for inclusion in Lutea is dual-licensed the same way unless you state otherwise. Third-party notices are in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). The research archive contains third-party code and data under their original licences: [`research/README.md`](research/README.md).
+`MIT OR Apache-2.0`, at your option: [`LICENSE-MIT`](LICENSE-MIT) or [`LICENSE-APACHE`](LICENSE-APACHE). Any contribution intentionally submitted for inclusion in Tastir is dual-licensed the same way unless you state otherwise. Third-party notices are in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). The research archive contains third-party code and data under their original licences: [`research/README.md`](research/README.md).

@@ -1,4 +1,4 @@
-# The `lutea` command line
+# The `tastir` command line
 
 English · [العربية](../ar/cli.md) · [Guide index](README.md)
 
@@ -21,7 +21,7 @@ mkdir -p build
 | [`mcp`](mcp.md) | MCP server on standard input and output | For the `measure` and `repair` tools |
 | `schema` | Writes the JSON Schemas (`--out`) or verifies them (`--check`) | No |
 
-Running `lutea` with no arguments prints the help, including a section that names what is experimental.
+Running `tastir` with no arguments prints the help, including a section that names what is experimental.
 
 **Exit codes:**
 
@@ -35,15 +35,15 @@ Running `lutea` with no arguments prints the help, including a section that name
 
 ## validate
 
-Reads a Lutea document and validates it.
+Reads a Tastir document and validates it.
 
 ```bash
-lutea validate examples/research/drift.scene.json examples/research/template.contract.json
+tastir validate examples/research/drift.scene.json examples/research/template.contract.json
 ```
 
 ```text
-ok examples/research/drift.scene.json (lutea.scene/0.2)
-ok examples/research/template.contract.json (lutea.contract/0.3)
+ok examples/research/drift.scene.json (tastir.scene/0.2)
+ok examples/research/template.contract.json (tastir.contract/0.3)
 ```
 
 ## check
@@ -53,7 +53,7 @@ Evaluates a contract on a scene. Every finding is a `violation`, a `pass`, or an
 This example scene has three deviations planted on purpose:
 
 ```bash
-lutea check examples/research/drift.scene.json examples/research/template.contract.json > build/findings.json
+tastir check examples/research/drift.scene.json examples/research/template.contract.json > build/findings.json
 ```
 
 On standard error, with exit code 1:
@@ -97,10 +97,10 @@ One of the violations in `build/findings.json`, abridged:
 
 ## plan
 
-Plans from an intent (`lutea.intent/0.1`) under a domain profile (`lutea.profile/0.1`): type scale, grid, rhythm, spacing, line height, and cross-script harmonization if the intent declares a target for it. The output is a plan report holding a contract, and every value in that contract has a **derivation**: its inputs, what was measured in the font, and the named method.
+Plans from an intent (`tastir.intent/0.1`) under a domain profile (`tastir.profile/0.1`): type scale, grid, rhythm, spacing, line height, and cross-script harmonization if the intent declares a target for it. The output is a plan report holding a contract, and every value in that contract has a **derivation**: its inputs, what was measured in the font, and the named method.
 
 ```bash
-lutea plan demos/mp-intent-to-page/intent.json --profile examples/profiles/ui.profile.json \
+tastir plan demos/mp-intent-to-page/intent.json --profile examples/profiles/ui.profile.json \
   --out build/plan.json --contract build/contract.json
 ```
 
@@ -115,7 +115,7 @@ plan: 20 planned, 0 unplanned; feasibility: 15 feasible, 0 infeasible, 0 abstain
 ### When a constraint is infeasible
 
 ```bash
-lutea plan examples/intent/ui-bilingual.intent.json --profile examples/profiles/ui.profile.json > build/plan-ui.json
+tastir plan examples/intent/ui-bilingual.intent.json --profile examples/profiles/ui.profile.json > build/plan-ui.json
 ```
 
 ```text
@@ -148,17 +148,17 @@ plan: 12 planned, 8 unplanned; feasibility: 7 feasible, 0 infeasible, 8 abstain
 
 ## measure
 
-Renders the page in Chromium through the [probe](probe.md), then the core adds what the browser does not know: the ink of every glyph, computed from the font file after shaping. The output is the **scene** (`lutea.scene/0.2`).
+Renders the page in Chromium through the [probe](probe.md), then the core adds what the browser does not know: the ink of every glyph, computed from the font file after shaping. The output is the **scene** (`tastir.scene/0.2`).
 
 ```bash
-lutea measure demos/mp-intent-to-page/page.html --viewport 1280x1100 --dpr 2 \
+tastir measure demos/mp-intent-to-page/page.html --viewport 1280x1100 --dpr 2 \
   --screenshot "build/page@2x.png" --out build/scene.json
 ```
 
 Then check it against the contract planned above:
 
 ```bash
-lutea check build/scene.json build/contract.json \
+tastir check build/scene.json build/contract.json \
   --annotate build/page.svg --background "build/page@2x.png" > build/page.findings.json
 ```
 
@@ -179,7 +179,7 @@ Anything that cannot be computed stays in the scene as an explicit *unknown* wit
 **Outside the repository:** the command looks for the probe at `probe/src/cli.ts` under the working directory. Point it there:
 
 ```bash
-export LUTEA_PROBE=/path/to/lutea/probe/src/cli.ts
+export TASTIR_PROBE=/path/to/tastir/probe/src/cli.ts
 ```
 
 ## repair
@@ -192,7 +192,7 @@ The example is two Arabic buttons in a row. Copy the page and its font into `bui
 mkdir -p build/repair/pages build/fonts
 cp conformance/repair/pages/buttons-ar.html build/repair/pages/
 cp conformance/fonts/IBMPlexSansArabic-Regular.otf build/fonts/
-lutea measure build/repair/pages/buttons-ar.html --out build/before.scene.json
+tastir measure build/repair/pages/buttons-ar.html --out build/before.scene.json
 ```
 
 ### A rejected edit
@@ -200,7 +200,7 @@ lutea measure build/repair/pages/buttons-ar.html --out build/before.scene.json
 Enlarging the first label widens its button, which pushes the second one:
 
 ```bash
-lutea repair build/repair/pages/buttons-ar.html \
+tastir repair build/repair/pages/buttons-ar.html \
   --element "#save > span" --property font-size --value 24px --report build/refused.json
 ```
 
@@ -215,7 +215,7 @@ The rejected copy stays on disk for inspection and the report says `output.is_a_
 The ink of the Arabic word "حفظ" (Save) is not vertically centred in its button, even though the browser centred its box. Ask for the **ink** to be centred:
 
 ```bash
-lutea repair build/repair/pages/buttons-ar.html \
+tastir repair build/repair/pages/buttons-ar.html \
   --center "#save > span" --in "#save" --axis block --target ink --tolerance 0.25 \
   --report build/accepted.json --after-scene build/after.scene.json
 ```
@@ -234,7 +234,7 @@ The ink was 0.92px off centre; after re-measurement it is 0.014px off. The edit 
 |---|---|
 | Explicit edit | `--element <id> --property <p> --value <v>` |
 | Centring | `--center <id> [--in <container>] --axis block\|inline --target ink\|box\|baseline --tolerance <px>` |
-| Request file | `--request request.json` (`lutea.repair-request/0.1`), for example `demos/m2-slides/badges.request.json` |
+| Request file | `--request request.json` (`tastir.repair-request/0.1`), for example `demos/m2-slides/badges.request.json` |
 
 **Centring an element in its own box** (`--in` naming the element itself, or its `container` in a request file) is refused before anything is measured. Moving the element moves its box with its text, so the deviation inside the box does not change. Give an explicit edit that moves the text inside the box instead (`padding`, say), which is checked against the objective, as the badge request `demos/m2-slides/badges.request.json` does.
 
@@ -249,7 +249,7 @@ The ink was 0.92px off centre; after re-measurement it is 0.014px off. The edit 
 Compares two scenes of one document: what moved, what got better, what changed as a side effect. Name what you meant to move with `--target`; otherwise its movement counts as a side effect.
 
 ```bash
-lutea verify build/before.scene.json build/after.scene.json --target "#save > span" > build/verify.json
+tastir verify build/before.scene.json build/after.scene.json --target "#save > span" > build/verify.json
 ```
 
 ```text
