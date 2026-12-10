@@ -18,6 +18,7 @@
 # (`npm --prefix probe ci`), and a Python >= 3.10 with oracle/requirements.txt for the runner
 # ($PYTHON). The network is used for two downloads from the npm registry: playwright-core 1.65.2
 # (the probe's dependency) and typescript 5.9.3 (to check the types).
+# Runs on macOS, on Linux, and on Windows under Git Bash; only macOS arm64 has been run so far.
 #   LUTEA_VERIFY_KEEP=1   keep the temporary directory, and print where it is
 #   LUTEA_VERIFY_REPRO=1  also build everything again from a copy of the sources in the temporary
 #                         directory and require the same SHA-256 of every artifact (a full build:
@@ -25,9 +26,17 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$(pwd -P)"
+PY="${PYTHON:-python3}"
+# Where a virtual environment keeps its programs, and what the binary is called.
+VENV_BIN=bin
+EXE=""
+case "${OSTYPE:-}" in msys* | cygwin*) VENV_BIN=Scripts; EXE=".exe" ;; esac
+# Under Git Bash, paths are written C:/... so that native programs (node, python, lutea) read
+# them too, also inside a quoted command line. Elsewhere a path stays as it is.
+portable() { if command -v cygpath > /dev/null; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
+ROOT="$(portable "$ROOT")"
 # The reference binary is the one this run builds, wherever the caller's cargo usually writes.
 export CARGO_TARGET_DIR="$ROOT/target"
-PY="${PYTHON:-python3}"
 DIST="$ROOT/target/package/dist"
 TYPESCRIPT=5.9.3
 
@@ -37,9 +46,9 @@ fail() { echo "package-verify: $*" >&2; exit 1; }
 [ -f "$DIST/SHA256SUMS" ] || fail "nothing built: run bash scripts/package.sh first"
 [ -d probe/node_modules/playwright-core ] || fail "probe/node_modules is missing: npm --prefix probe ci"
 "$PY" -c 'import sys; sys.exit(sys.version_info < (3, 10))' || fail "PYTHON must be 3.10 or later"
-VERSION="$("$PY" -I tools/check_versions.py --print)"
+VERSION="$("$PY" -I tools/check_versions.py --print | tr -d '\r')"
 
-T="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/lutea-verify.XXXXXX")" && pwd -P)"
+T="$(portable "$(cd "$(mktemp -d "${TMPDIR:-/tmp}/lutea-verify.XXXXXX")" && pwd -P)")"
 case "$T/" in "$ROOT"/*) fail "the temporary directory is inside the repository" ;; esac
 if [ "${LUTEA_VERIFY_KEEP:-0}" = "1" ]; then echo "keeping $T"; else trap 'rm -rf "$T"' EXIT; fi
 
@@ -49,11 +58,16 @@ same_as_native() { # <record> <what>
   echo "identical to the repository CLI: $2, $(wc -l < "$1" | tr -d ' ') response lines, sha256 $(sha "$1")"
 }
 readme_block() { # <README> <language>: the first fenced block of that language
-  "$PY" -I -c 'import re,sys; m=re.search(r"^```"+sys.argv[2]+r"\n(.*?)^```", open(sys.argv[1],encoding="utf-8").read(), re.M|re.S); sys.stdout.write(m.group(1)) if m else sys.exit("no "+sys.argv[2]+" block in "+sys.argv[1])' "$1" "$2"
+  "$PY" -I -c 'import re,sys; m=re.search(r"^```"+sys.argv[2]+r"\n(.*?)^```", open(sys.argv[1],encoding="utf-8").read(), re.M|re.S); sys.stdout.buffer.write(m.group(1).encode("utf-8")) if m else sys.exit("no "+sys.argv[2]+" block in "+sys.argv[1])' "$1" "$2"
 }
 
 step "the artifacts: checksums, licenses and notices, private, no local path"
-"$PY" -I tools/package/inspect.py "$DIST" "$T/inside" "$HOME" "$ROOT"
+LOCAL_PATHS=("$HOME" "$ROOT")
+# On Windows an artifact could name them with either slash.
+if command -v cygpath > /dev/null; then
+  LOCAL_PATHS=("$(cygpath -m "$HOME")" "$(cygpath -w "$HOME")" "$ROOT" "$(cygpath -w "$ROOT")")
+fi
+"$PY" -I tools/package/inspect.py "$DIST" "$T/inside" "${LOCAL_PATHS[@]}"
 
 step "the reference record: the CLI built from the repository"
 cargo build -q --release --locked -p lutea-cli
@@ -61,7 +75,7 @@ cargo build -q --release --locked -p lutea-cli
 
 # ------------------------------------------------------------------------------------ the binary
 step "the binary, unpacked from its archive"
-CLI="$(echo "$T"/inside/cli/lutea-*/lutea)"
+CLI="$(echo "$T"/inside/cli/lutea-*/lutea"$EXE")"
 [ "$("$CLI" --version)" = "lutea $VERSION" ] || fail "the binary says $("$CLI" --version), not lutea $VERSION"
 "$PY" conformance/run.py --impl "'$CLI' conformance-impl" --record "$T/cli.jsonl"
 same_as_native "$T/cli.jsonl" "the unpacked binary"
@@ -113,25 +127,27 @@ cp conformance/fonts/Amiri-Regular.ttf "$T/core/font.ttf"
 # ------------------------------------------------------------------------------------ the wheel
 step "the wheel: pip install into a new virtual environment"
 "$PY" -m venv "$T/venv"
-"$T/venv/bin/python" -m pip install --quiet --no-index --no-deps "$DIST"/lutea-*.whl
-"$T/venv/bin/python" -I -c 'import sys, lutea
-assert lutea.__file__.startswith(sys.argv[1]), lutea.__file__
+VPY="$T/venv/$VENV_BIN/python"
+"$VPY" -m pip install --quiet --no-index --no-deps "$DIST"/lutea-*.whl
+"$VPY" -I -c 'import os, sys, lutea
+norm = lambda p: os.path.normcase(os.path.realpath(p))
+assert norm(lutea.__file__).startswith(norm(sys.argv[1]) + os.sep), lutea.__file__
 assert lutea.__version__ == sys.argv[2], lutea.__version__
-print("lutea", lutea.__version__, "from", lutea.__file__)' "$T/venv/" "$VERSION"
+print("lutea", lutea.__version__, "from", lutea.__file__)' "$T/venv" "$VERSION"
 
 step "the wheel: the conformance suite"
-"$PY" conformance/run.py --impl "'$T/venv/bin/python' -I tools/conformance-py.py" --record "$T/python.jsonl"
+"$PY" conformance/run.py --impl "'$VPY' -I tools/conformance-py.py" --record "$T/python.jsonl"
 same_as_native "$T/python.jsonl" "the installed wheel"
 
 step "the wheel: the README's example"
 mkdir "$T/py-example"
 readme_block crates/lutea-py/README.md python > "$T/py-example/example.py"
 cp conformance/fonts/Amiri-Regular.ttf "$T/py-example/font.ttf"
-(cd "$T/py-example" && "$T/venv/bin/python" -I example.py)
+(cd "$T/py-example" && "$VPY" -I -X utf8 example.py)
 
 step "@lutea/core and the wheel answer every tool alike, byte for byte (the full documents, not only the protocol)"
 (cd "$T/core" && node parity.mjs "$ROOT" "$T/parity-js")
-"$T/venv/bin/python" -I tools/package/parity.py "$ROOT" "$T/parity-py"
+"$VPY" -I tools/package/parity.py "$ROOT" "$T/parity-py"
 diff -r "$T/parity-js" "$T/parity-py"
 echo "identical: $(ls "$T/parity-js" | wc -l | tr -d ' ') answers"
 

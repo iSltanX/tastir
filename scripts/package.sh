@@ -9,12 +9,16 @@
 # Everything is written under target/package/ (dist/ holds the four artifacts and SHA256SUMS).
 # A run with `--only` keeps the other artifacts already in dist/.
 # `--target` is a Rust target triple for the wheel and the binary (default: this machine); the
-# npm packages do not depend on it. Building for another platform needs its linker; only the host
-# has been built and tested.
+# npm packages do not depend on it. Building for another platform needs its linker; only macOS
+# arm64 has been built and tested. .github/workflows/packages.yml builds Linux and Windows too
+# (on Windows this script runs under Git Bash).
 #
 # Needs: the Rust toolchain of rust-toolchain.toml, Node >= 24.16 with npm, Python 3, and for the
 # wheel a virtual environment with maturin ($LUTEA_PY_ENV, default .venv-py):
 #   python3.12 -m venv .venv-py && .venv-py/bin/pip install maturin==1.16.0
+# (on Windows the environment's programs are in .venv-py/Scripts).
+#   LUTEA_WHEEL_COMPAT=manylinux_2_28  the platform tag a Linux wheel must satisfy
+#                                      (scripts/package-manylinux.sh sets it)
 # Builds are locked (cargo --locked, maturin --locked, npm ci), and the same commit gives the same
 # bytes in whatever directory it is built with the same tools (LUTEA_VERIFY_REPRO=1 of
 # package-verify.sh checks it). Another Node compresses the npm tarballs differently.
@@ -26,7 +30,11 @@ cd "$(dirname "$0")/.."
 ROOT="$(pwd -P)"
 PY="${PYTHON:-python3}"
 PYENV="${LUTEA_PY_ENV:-.venv-py}"
-HOST="$(rustc -vV | sed -n 's/^host: //p')"
+HOST="$(rustc -vV | tr -d '\r' | sed -n 's/^host: //p')"
+# Where a virtual environment keeps its programs, and what they are called.
+VENV_BIN=bin
+HOST_EXE=""
+case "$HOST" in *windows*) VENV_BIN=Scripts; HOST_EXE=".exe" ;; esac
 TARGET="$HOST"
 ONLY="core probe wheel cli"
 
@@ -47,12 +55,12 @@ want() { case " $ONLY " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 step() { printf '\n== %s\n' "$*"; }
 
 step "one version everywhere, and the licenses of every dependency are allowed"
-VERSION="$("$PY" -I tools/check_versions.py --print)"
+VERSION="$("$PY" -I tools/check_versions.py --print | tr -d '\r')"
 echo "version $VERSION"
 "$PY" -I tools/check_licenses.py
 
-if want wheel && [ ! -x "$PYENV/bin/maturin" ]; then
-  echo "no maturin at $PYENV/bin/maturin (see the header of this script)" >&2
+if want wheel && [ ! -x "$PYENV/$VENV_BIN/maturin$HOST_EXE" ]; then
+  echo "no maturin at $PYENV/$VENV_BIN/maturin$HOST_EXE (see the header of this script)" >&2
   exit 1
 fi
 
@@ -72,7 +80,11 @@ mkdir -p "$DIST" "$STAGE"
 export CARGO_TARGET_DIR="$OUT/cargo"
 # No path of this machine goes into an artifact (panic messages record source paths).
 CARGO_HOME_DIR="${CARGO_HOME:-$HOME/.cargo}"
-export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$CARGO_HOME_DIR=/cargo"$'\x1f'"--remap-path-prefix=$ROOT=/lutea"
+# rustc sees Windows paths, so under Git Bash the prefixes must be written that way, and Git Bash
+# must not rewrite the "/cargo" and "/lutea" of this variable into paths of its own.
+native() { if command -v cygpath > /dev/null; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
+export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$(native "$CARGO_HOME_DIR")=/cargo"$'\x1f'"--remap-path-prefix=$(native "$ROOT")=/lutea"
+export MSYS2_ENV_CONV_EXCL=CARGO_ENCODED_RUSTFLAGS
 
 licenses() { cp LICENSE-MIT LICENSE-APACHE "$1/"; }
 
@@ -131,8 +143,11 @@ PY
   # targets the linker is told to leave out the debug map, which names the builder's directories.
   FLAGS="$CARGO_ENCODED_RUSTFLAGS"
   case "$TARGET" in *apple*) FLAGS="$FLAGS"$'\x1f'"-Clink-arg=-Wl,-S" ;; esac
-  CARGO_ENCODED_RUSTFLAGS="$FLAGS" "$PYENV_ABS/bin/maturin" build --release --locked --target "$TARGET" --out "$DIST" \
-    --interpreter "$PYENV_ABS/bin/python" -m "$P/Cargo.toml"
+  COMPAT=()
+  [ -z "${LUTEA_WHEEL_COMPAT:-}" ] || COMPAT=(--compatibility "$LUTEA_WHEEL_COMPAT")
+  # (The odd expansion of COMPAT: an empty array is an error under `set -u` in the bash of macOS.)
+  CARGO_ENCODED_RUSTFLAGS="$FLAGS" "$PYENV_ABS/$VENV_BIN/maturin$HOST_EXE" build --release --locked --target "$TARGET" \
+    ${COMPAT[@]+"${COMPAT[@]}"} --out "$DIST" --interpreter "$PYENV_ABS/$VENV_BIN/python$HOST_EXE" -m "$P/Cargo.toml"
 fi
 
 if want cli; then
@@ -157,7 +172,7 @@ import hashlib, pathlib, sys
 dist = pathlib.Path(sys.argv[1])
 files = sorted(f for f in dist.iterdir() if f.is_file() and f.name != "SHA256SUMS")
 lines = [f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n" for f in files]
-(dist / "SHA256SUMS").write_text("".join(lines))
+(dist / "SHA256SUMS").write_bytes("".join(lines).encode())  # LF on Windows too
 for f, line in zip(files, lines):
     print(f"{line.rstrip()}  ({f.stat().st_size} bytes)")
 PY

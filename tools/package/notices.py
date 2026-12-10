@@ -58,7 +58,7 @@ def main():
     args = ap.parse_args()
     cmd = ["cargo", "metadata", "--format-version", "1", "--locked",
            "--manifest-path", args.manifest, "--filter-platform", args.target]
-    meta = json.loads(subprocess.run(cmd, cwd=ROOT, check=True, capture_output=True, text=True).stdout)
+    meta = json.loads(subprocess.run(cmd, cwd=ROOT, check=True, capture_output=True, encoding="utf-8").stdout)
     crates = linked(meta, args.package)
     if not crates:
         sys.exit(f"{args.package}: no third-party crate found, which cannot be right")
