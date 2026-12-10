@@ -14,9 +14,10 @@
 //! typographic system from the fonts the surface loaded ([`FontSet`]) and the content samples:
 //! a role's size from its step of the type scale, its safe line height from the ink of the
 //! script's corpus, the harmonization factor from a named ink measure, and the estimates that
-//! decide `line-length` and `max-lines`. What still needs a computation of phase PP.3 is reported
-//! in [`PlanReport::unplanned`] with the reason `method-pending` and the method that will compute
-//! it; a constraint that needs one abstains with the same method.
+//! decide `line-length` and `max-lines`. Phase PP.3 (ADR-0018) computes the geometric system: a
+//! grid declared in part is solved in whole numbers, and the rhythm and the spacing scale come
+//! from the base unit when they are not declared. What cannot be computed is reported in
+//! [`PlanReport::unplanned`] with its reason, and nothing is invented.
 //!
 //! | method | computes | stage | phase |
 //! |---|---|---|---|
@@ -25,9 +26,9 @@
 //! | [`HARMONIZATION_INK`] | the secondary script's size factor that matches the declared ink measure | `typography` | PP.2 |
 //! | [`LINE_LENGTH`] | the measures that hold the declared characters per line, from the shaped advance of the samples | `feasibility` | PP.2 |
 //! | [`LINE_COUNT`] | lines of each sample at an inline size, by greedy filling, with a declared error | `feasibility` | PP.2 |
-//! | [`GRID_SOLVE`] | an integer grid (columns, gutters, margins) for each space entry | `geometry` | PP.3 |
-//! | [`RHYTHM_FROM_BASE`] | the vertical rhythm from the base unit and the line heights | `geometry` | PP.3 |
-//! | [`SPACING_FROM_BASE`] | the spacing scale from the base unit | `geometry` | PP.3 |
+//! | [`GRID_SOLVE`] | the part a grid leaves out (columns, column width, gutter or a margin), in whole numbers, for each space entry | `geometry` | PP.3 |
+//! | [`RHYTHM_FROM_BASE`] | the vertical rhythm from the base unit alone | `geometry` | PP.3 |
+//! | [`SPACING_FROM_BASE`] | the spacing scale: every whole multiple of the base unit that fits the widest container | `geometry` | PP.3 |
 //!
 //! The names of what `plan` produces are fixed, so that a profile's rules can name them: the type
 //! scale [`TYPE_SCALE_ID`], the spacing scale [`SPACING_ID`], the rhythm [`RHYTHM_ID`], the

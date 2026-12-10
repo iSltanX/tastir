@@ -390,20 +390,20 @@ fn an_infeasible_intent_says_which_constraint_fails_and_why() {
 }
 
 #[test]
-fn what_needs_a_later_method_is_reported_not_invented() {
+fn nothing_is_left_pending_and_nothing_is_invented() {
     let (_, intent, profile) = examples()
         .into_iter()
         .find(|(n, ..)| n.starts_with("editorial"))
         .unwrap();
     let r = run(&intent, &profile);
-    let pending: Vec<(&str, &str)> = r
-        .unplanned
-        .iter()
-        .filter(|u| u.reason == UnplannedReason::MethodPending)
-        .map(|u| (u.id.as_str(), u.method.as_deref().unwrap()))
-        .collect();
-    // After PP.2 only the geometric methods of PP.3 are pending.
-    assert_eq!(pending, [("page", "grid.integer-solve/1")]);
+    // After PP.3 every method of the plan is implemented.
+    assert!(
+        r.unplanned
+            .iter()
+            .all(|u| u.reason != UnplannedReason::MethodPending),
+        "{:?}",
+        r.unplanned
+    );
     let method = |id: &str| {
         r.contract
             .derivations
@@ -423,12 +423,10 @@ fn what_needs_a_later_method_is_reported_not_invented() {
         method("token.line-height.heading"),
         Some("line-height.ink-collision-free/1")
     );
-    // The partly declared grid names the input it lacks.
-    let grid = r.unplanned.iter().find(|u| u.id == "page").unwrap();
-    assert_eq!(
-        grid.missing,
-        [InputSource::Intent("/choices/grid/column_width".into())]
-    );
+    // The grid declared without its column width is solved: 210 − 24 − 20 − 6 over 2 columns.
+    let grid = &r.contract.system.grids[0];
+    assert_eq!((grid.columns, grid.column_width), (2, 80.0));
+    assert_eq!(method("grid.page"), Some("grid.integer-solve/1"));
     // A rule on a role the intent does not bind is reported with the binding it lacks.
     let rule = r.unplanned.iter().find(|u| u.id == "text.size").unwrap();
     assert_eq!(rule.reason, UnplannedReason::InputMissing);
@@ -436,8 +434,6 @@ fn what_needs_a_later_method_is_reported_not_invented() {
         rule.missing,
         [InputSource::Intent("/roles/2/select".into())]
     );
-    // No value without its declaration: nothing pending is in the contract.
-    assert!(r.contract.system.grids.is_empty());
     // Without the fonts, what measures ink is not guessed: it names the files it lacks.
     let blind = plan(&intent_of(&intent), &profile_of(&profile), &FontSet::new()).unwrap();
     let h = blind

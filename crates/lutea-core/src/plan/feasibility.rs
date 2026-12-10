@@ -2,9 +2,8 @@
 //! states. A constraint that compares values is decided here, on the values as planned (declared,
 //! or computed by a method); the typographic ones measure the fonts (PP.2, ADR-0017): the safe
 //! line height for `no-ink-collision`, the shaped advance of the samples for `line-length`, the
-//! greedy line count for `max-lines`. One that needs a solver abstains with `method-pending`,
-//! naming the method that will decide it (PP.3 for the grid). An intent is never declared
-//! feasible by silence.
+//! greedy line count for `max-lines`; the grid ones read the grid as planned, declared or solved
+//! (PP.3, ADR-0018). An intent is never declared feasible by silence.
 
 use crate::common::{Quantity, Unit};
 use crate::contract::{Dimension, InputSource};
@@ -17,8 +16,8 @@ use super::text::{self, Text};
 use super::typography::{self, token_unit};
 use super::{
     Feasibility, FeasibilityItem, FeasibilityReason, INTEGER_GRID_DECLARED, LINE_COUNT,
-    LINE_HEIGHT_SAFE, LINE_LENGTH, MIN_FONT_SIZE_DECLARED, RHYTHM_ID, RHYTHM_MULTIPLE_DECLARED,
-    TargetKind, UnplannedReason, line_height_token,
+    LINE_HEIGHT_SAFE, LINE_LENGTH, MIN_FONT_SIZE_DECLARED, RHYTHM_MULTIPLE_DECLARED, TargetKind,
+    line_height_token,
 };
 
 /// The constraints in force: the profile's, each replaced by the intent's of the same id, then
@@ -98,18 +97,6 @@ fn quantity(d: Dimension) -> Option<Quantity> {
         value: d.value,
         unit,
     })
-}
-
-/// The pending method that will plan an unplanned value, if that is why it is unplanned.
-fn pending(out: &Out, kind: TargetKind, id: &str) -> Option<Option<String>> {
-    out.unplanned
-        .iter()
-        .find(|u| u.kind == kind && u.id == id)
-        .map(|u| {
-            (u.reason == UnplannedReason::MethodPending)
-                .then(|| u.method.clone())
-                .flatten()
-        })
 }
 
 pub(super) fn evaluate(ctx: &Ctx<'_>, out: &mut Out) {
@@ -646,22 +633,16 @@ fn min_font_size(ctx: &Ctx<'_>, out: &mut Out, item: &Item<'_>, role: &str, min:
 
 fn rhythm_multiple(ctx: &Ctx<'_>, out: &mut Out, item: &Item<'_>, role: &str) {
     let Some(rhythm) = out.system.rhythms.first().cloned() else {
-        let (reason, method) = match pending(out, TargetKind::Rhythm, RHYTHM_ID) {
-            Some(Some(m)) => (FeasibilityReason::MethodPending, m),
-            Some(None) => (
-                FeasibilityReason::NotPlanned,
-                RHYTHM_MULTIPLE_DECLARED.to_owned(),
-            ),
-            None => (
-                FeasibilityReason::InputMissing,
-                RHYTHM_MULTIPLE_DECLARED.to_owned(),
-            ),
+        let reason = if out.unplanned.iter().any(|u| u.kind == TargetKind::Rhythm) {
+            FeasibilityReason::NotPlanned
+        } else {
+            FeasibilityReason::InputMissing
         };
         item.push(
             out,
             Some(role),
             Err(reason),
-            &method,
+            RHYTHM_MULTIPLE_DECLARED,
             (None, None),
             "no rhythm was planned",
         );
@@ -747,24 +728,47 @@ fn integer_grid(out: &mut Out, item: &Item<'_>, entry: &str) {
         .find(|g| g.id.as_str() == entry)
         .cloned()
     else {
-        let (reason, method, detail) = match pending(out, TargetKind::Grid, entry) {
-            Some(Some(m)) => (
-                FeasibilityReason::MethodPending,
-                m,
-                "the grid is solved by a method this version does not implement",
-            ),
-            Some(None) => (
+        // A grid the solver found no whole-number solution for fails the constraint; any other
+        // unplanned grid leaves it undecided.
+        let implicit = format!("grid.{entry}");
+        let unsolved = out.feasibility.iter().find(|f| {
+            f.constraint == implicit && f.reason == Some(FeasibilityReason::NotAnInteger)
+        });
+        if let Some(f) = unsolved {
+            let (method, value, detail) = (f.method.clone(), f.value, f.detail.clone());
+            item.push(
+                out,
+                Some(entry),
+                Err(FeasibilityReason::NotAnInteger),
+                &method,
+                (value, None),
+                detail,
+            );
+            return;
+        }
+        let unplanned = out
+            .unplanned
+            .iter()
+            .any(|u| u.kind == TargetKind::Grid && u.id == entry);
+        let (reason, detail) = if unplanned {
+            (
                 FeasibilityReason::NotPlanned,
-                INTEGER_GRID_DECLARED.to_owned(),
                 "the grid was not planned (`unplanned` says why)",
-            ),
-            None => (
+            )
+        } else {
+            (
                 FeasibilityReason::InputMissing,
-                INTEGER_GRID_DECLARED.to_owned(),
                 "no grid is declared for this space entry",
-            ),
+            )
         };
-        item.push(out, Some(entry), Err(reason), &method, (None, None), detail);
+        item.push(
+            out,
+            Some(entry),
+            Err(reason),
+            INTEGER_GRID_DECLARED,
+            (None, None),
+            detail,
+        );
         return;
     };
     let lengths = [
