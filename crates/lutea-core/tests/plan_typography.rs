@@ -434,7 +434,11 @@ fn nothing_measured_is_not_a_line_height_and_a_size_must_be_positive_and_finite(
     let mut i = intent("IBMPlexSans-Regular.otf", "Grek", "el", &[], json!({}));
     i["fonts"][0]["scripts"] = json!(["Grek"]);
     let r = run(&i);
-    let u = r.unplanned.iter().find(|u| u.id == "line-height.body").unwrap();
+    let u = r
+        .unplanned
+        .iter()
+        .find(|u| u.id == "line-height.body")
+        .unwrap();
     assert_eq!(u.reason, UnplannedReason::InputMissing);
     assert_eq!(u.missing, [InputSource::Intent("/content".into())]);
     assert!(size(&r, "line-height.body").is_none());
@@ -449,8 +453,14 @@ fn nothing_measured_is_not_a_line_height_and_a_size_must_be_positive_and_finite(
     );
     i["roles"] = json!([{"id": "body", "type_step": 0}, {"id": "huge", "type_step": 2}, {"id": "nil", "type_step": -2}]);
     let r = run(&i);
-    assert_eq!(item(&r, "scale.type", "huge").reason, Some(FeasibilityReason::AboveMaximum));
-    assert_eq!(item(&r, "scale.type", "nil").reason, Some(FeasibilityReason::BelowMinimum));
+    assert_eq!(
+        item(&r, "scale.type", "huge").reason,
+        Some(FeasibilityReason::AboveMaximum)
+    );
+    assert_eq!(
+        item(&r, "scale.type", "nil").reason,
+        Some(FeasibilityReason::BelowMinimum)
+    );
     assert!(size(&r, "font.size.huge").is_none() && size(&r, "font.size.nil").is_none());
     assert!(lutea_core::validate::plan(&r).is_empty());
 }
