@@ -707,7 +707,6 @@ fn role_line_height(ctx: &Ctx<'_>, i: usize, role: &IntentRole, out: &mut Out) {
 fn ink_measure(
     ctx: &Ctx<'_>,
     script: &str,
-    font_id: &str,
     font: &crate::typeset::Font,
     target: HarmonizationTarget,
 ) -> Option<(f64, Vec<Fact>)> {
@@ -748,8 +747,6 @@ fn ink_measure(
         HarmonizationTarget::InkHeight | HarmonizationTarget::InkArea => {
             // The script's corpora and every sample of the intent in its languages, in this font
             // at one em.
-            let mut setting = BTreeMap::new();
-            setting.insert(script.to_owned(), 1.0);
             let texts = harmonization_texts(ctx, script);
             if target == HarmonizationTarget::InkHeight {
                 let (top, bottom) = ink_span(font, &texts)?;
@@ -785,7 +782,6 @@ fn ink_measure(
     }
     .map(|(m, mut facts)| {
         facts.dedup_by(|a, b| a.name == b.name);
-        let _ = font_id;
         (m, facts)
     })
 }
@@ -943,7 +939,7 @@ fn harmonization(ctx: &Ctx<'_>, out: &mut Out) {
             None => missing.push(InputSource::Intent("/fonts".into())),
             Some((i, f)) => match ctx.fonts.get(&f.id) {
                 None => missing.push(InputSource::Intent(format!("/fonts/{i}/file"))),
-                Some(font) => measured.push((script, i, f.id.as_str(), font)),
+                Some(font) => measured.push((script, i, font)),
             },
         }
     }
@@ -960,8 +956,8 @@ fn harmonization(ctx: &Ctx<'_>, out: &mut Out) {
     }
     let mut values = Vec::new();
     let mut facts = Vec::new();
-    for (script, i, id, font) in &measured {
-        match ink_measure(ctx, script, id, font, target) {
+    for (script, i, font) in &measured {
+        match ink_measure(ctx, script, font, target) {
             Some((m, f)) if m > 0.0 => {
                 values.push(m / f64::from(font.units_per_em()));
                 facts.extend(f);
@@ -988,9 +984,6 @@ fn harmonization(ctx: &Ctx<'_>, out: &mut Out) {
         }
     }
     let factor = values[0] / values[1];
-    if text::corpora(ctx, primary).is_empty() || text::corpora(ctx, secondary).is_empty() {
-        // Scripts without a corpus are measured on the samples alone; the facts say so.
-    }
     for c in ctx.intent.content.iter().enumerate().filter(|(_, c)| {
         target != HarmonizationTarget::XHeightToArabicBody
             && matches!(text::script_of_lang(ctx, &c.lang), Some(s) if s == primary || s == secondary)
