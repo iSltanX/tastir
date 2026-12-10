@@ -6,6 +6,7 @@ build-backend = "maturin"
 name = "lutea"
 description = "Measure what a page really draws, and check it against a contract: the Lutea core for Python."
 requires-python = ">=3.10"
+readme = "README.md"
 license = "MIT OR Apache-2.0"
 classifiers = [
     "Programming Language :: Rust",
@@ -13,5 +14,12 @@ classifiers = [
 ]
 dynamic = ["version"]
 
+# No upload is configured: nothing is published before Sultan approves (ADR-0009). The license
+# files are added to the staged copy by scripts/package.sh.
 [tool.maturin]
 module-name = "lutea"
+
+# The CycloneDX SBOM that maturin writes by default records the builder's file system paths. The
+# crates compiled in are listed, with their licenses, in THIRD-PARTY-NOTICES.md.
+[tool.maturin.sbom]
+rust = false

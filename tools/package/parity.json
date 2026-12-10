@@ -1,0 +1,23 @@
+[
+  {"name": "validate-contract", "op": "validate", "document": "examples/research/template.contract.json"},
+  {"name": "validate-scene-arabic", "op": "validate", "document": "examples/mirror/save-rtl.scene.json"},
+  {"name": "validate-not-a-document", "op": "validate", "document": "tools/package/parity.json"},
+  {"name": "check-json", "op": "check", "scene": "examples/research/drift.scene.json", "contract": "examples/research/template.contract.json"},
+  {"name": "check-sarif", "op": "check", "scene": "examples/research/drift.scene.json", "contract": "examples/research/template.contract.json", "format": "sarif"},
+  {"name": "check-budget", "op": "check", "scene": "examples/research/drift.scene.json", "contract": "examples/research/template.contract.json", "max_bytes": 3000},
+  {"name": "check-wrong-kind", "op": "check", "scene": "examples/research/template.contract.json", "contract": "examples/research/template.contract.json", "refused": true},
+  {"name": "check-tokens", "op": "check", "scene": "examples/research/drift.scene.json", "contract": "examples/research/template.contract.json", "tokens": ["tools/package/parity-tokens.json"]},
+  {"name": "verify", "op": "verify", "before": "examples/research/drift.scene.json", "after": "examples/research/clean.scene.json"},
+  {"name": "verify-budget", "op": "verify", "before": "examples/research/drift.scene.json", "after": "examples/research/clean.scene.json", "tolerance": 0.25, "max_bytes": 2000},
+  {"name": "verify-targets-objectives", "op": "verify", "before": "examples/research/drift.scene.json", "after": "examples/research/clean.scene.json", "targets": ["title", "subtitle"], "objectives": "tools/package/parity-objectives.json"},
+  {"name": "plan-ui", "op": "plan", "intent": "examples/intent/ui-bilingual.intent.json", "profile": "examples/profiles/ui.profile.json"},
+  {"name": "plan-ui-ltr", "op": "plan", "intent": "examples/intent/ui-bilingual.ltr.intent.json", "profile": "examples/profiles/ui.profile.json"},
+  {"name": "plan-slides", "op": "plan", "intent": "examples/intent/slides-bilingual.intent.json", "profile": "examples/profiles/slides.profile.json"},
+  {"name": "plan-slides-infeasible", "op": "plan", "intent": "examples/intent/slides-infeasible.intent.json", "profile": "examples/profiles/slides.profile.json"},
+  {"name": "plan-editorial", "op": "plan", "intent": "examples/intent/editorial-bilingual.intent.json", "profile": "examples/profiles/editorial.profile.json"},
+  {"name": "plan-budget", "op": "plan", "intent": "examples/intent/ui-bilingual.intent.json", "profile": "examples/profiles/ui.profile.json", "max_bytes": 8000},
+  {"name": "measure-arabic", "op": "measure-text", "font": "conformance/fonts/Amiri-Regular.ttf", "text": "مَرْحَبًا بِالْعَالَمِ"},
+  {"name": "measure-variations", "op": "measure-text", "font": "conformance/fonts/RobotoFlex.subset.ttf", "text": "Hamburg", "variations": {"wght": 700}},
+  {"name": "measure-missing-glyphs", "op": "measure-text", "font": "conformance/fonts/IBMPlexSans-Regular.otf", "text": "ا"},
+  {"name": "truncate", "op": "truncate", "document": "examples/planned/ui-bilingual.plan.json", "max_bytes": 8000}
+]

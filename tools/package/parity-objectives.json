@@ -1,0 +1,10 @@
+[
+  {
+    "kind": "align-edge",
+    "subject": "title",
+    "reference": "subtitle",
+    "edge": "inline-start",
+    "geometry": "layout",
+    "tolerance": { "value": 0.5, "unit": "css-px", "reason": "a case of tools/package/parity.json" }
+  }
+]

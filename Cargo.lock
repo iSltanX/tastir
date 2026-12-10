@@ -516,7 +516,7 @@ dependencies = [
 
 [[package]]
 name = "lutea-cli"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "lutea-core",
  "lutea-surface",
@@ -525,7 +525,7 @@ dependencies = [
 
 [[package]]
 name = "lutea-conformance"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "lutea-core",
  "serde_json",
@@ -533,7 +533,7 @@ dependencies = [
 
 [[package]]
 name = "lutea-core"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "harfrust",
  "jsonschema",
@@ -551,7 +551,7 @@ dependencies = [
 
 [[package]]
 name = "lutea-surface"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "lutea-conformance",
  "lutea-core",
@@ -560,9 +560,12 @@ dependencies = [
 
 [[package]]
 name = "lutea-wasm"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "lutea-conformance",
+ "lutea-core",
+ "lutea-surface",
+ "serde_json",
 ]
 
 [[package]]
