@@ -250,6 +250,17 @@ pub fn scene_from_fragment(
         return Err(format!("not a {FRAGMENT_FORMAT} document"));
     }
     let mut notes = Vec::new();
+    // What the probe warned of (a web font face whose load failed, a style sheet it could not
+    // read, a running animation) is said, never dropped (MR, PR.1): a page whose web fonts did not
+    // load is drawn, and measured, in its fallback fonts.
+    for w in fragment["diagnostics"]["warnings"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+    {
+        notes.push(format!("probe: {w}"));
+    }
     let page = &fragment["page"];
 
     // Frames: the first is the page (the root), with the viewport and device pixel ratio.
@@ -613,7 +624,12 @@ fn face_bytes(fonts_dir: &Path, face: &Value) -> Result<Vec<u8>, String> {
             let path = face["file"]["path"].as_str().ok_or("no path")?;
             std::fs::read(path).map_err(|e| format!("{path}: {e}"))
         }
-        _ => Err("the probe could not tell which file drew the text".into()),
+        // The probe's own reason when it gave one (a web font that did not load, system fonts
+        // not resolved), so that the note says why and not only that.
+        _ => Err(match face["sha256"]["detail"].as_str() {
+            Some(why) => format!("the probe has no file for it: {why}"),
+            None => "the probe could not tell which file drew the text".into(),
+        }),
     }
 }
 
@@ -847,6 +863,32 @@ mod tests {
         assert!(!m.notes.is_empty());
         // The face keeps what the probe knew.
         assert_eq!(m.scene.fonts[0].units_per_em, M::Known(1000));
+    }
+
+    /// What the probe warned of reaches the notes, and an unresolved face carries the probe's own
+    /// reason (MR, PR.1): a page whose web fonts did not load (a `<base>` after its style sheet)
+    /// used to say only that the probe could not tell which file drew the text.
+    #[test]
+    fn the_probe_warnings_and_its_reasons_are_said() {
+        let mut f = fragment("unresolved");
+        f["diagnostics"] = json!({"warnings": ["font face \"w2\" has status \"error\""]});
+        f["fonts"][0]["sha256"] = json!({"unknown": "font-file-unavailable", "detail": "no downloaded web font has the PostScript name X"});
+        let m =
+            scene_from_fragment(&f, &mut |face| face_bytes(Path::new("/nowhere"), face)).unwrap();
+        assert!(
+            m.notes
+                .iter()
+                .any(|n| n == "probe: font face \"w2\" has status \"error\""),
+            "{:?}",
+            m.notes
+        );
+        assert!(
+            m.notes
+                .iter()
+                .any(|n| n.contains("the probe has no file for it: no downloaded web font")),
+            "{:?}",
+            m.notes
+        );
     }
 
     #[test]

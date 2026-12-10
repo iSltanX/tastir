@@ -217,7 +217,12 @@ fn measured<'a>(
             "the role's size is in `rem`, which needs a root font size",
         );
     };
-    let samples = text::samples(ctx, role);
+    let samples = match text::samples(ctx, role) {
+        Ok(s) => s,
+        Err(too_long) => {
+            return abstain(out, FeasibilityReason::SampleTooLong, &too_long.detail());
+        }
+    };
     if samples.is_empty() {
         return abstain(
             out,

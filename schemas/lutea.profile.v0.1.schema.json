@@ -783,7 +783,7 @@
     },
     "ProfileRule": {
       "additionalProperties": false,
-      "description": "A rule of the domain: a contract rule without provenance, with the sources it rests on. It\nmay name the primitives `plan` produces: the scales `type` and `space`, the tokens\n`font.size.<role>` and `line-height.<role>`.",
+      "description": "A rule of the domain: a contract rule without provenance, with the sources it rests on. It\nmay name the primitives `plan` produces: the scales `type` and `space`, the tokens\n`font.size.<role>` and `line-height.<role>`, and the token `font.harmonized-size.<role>` (the\nsize of the harmonization's secondary script, since ADR-0017 §8; named in a size rule's\n`harmonized` values, which `plan` leaves out of the contract when it plans no harmonization).\nValidation refuses any other token (`validate::planning`).",
       "properties": {
         "applies_to": {
           "description": "The profile roles it applies to.",

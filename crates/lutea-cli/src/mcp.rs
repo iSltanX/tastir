@@ -1,7 +1,7 @@
 //! `lutea mcp`: the Model Context Protocol server, JSON-RPC over standard input and output.
 //!
 //! ```text
-//! lutea mcp [--conformance]
+//! lutea mcp [--conformance] [--timeout <seconds>]
 //! ```
 //!
 //! **Why hand-written and not a library.** The server needs five methods (`initialize`, `ping`,
@@ -28,6 +28,13 @@
 //! `repair` writes `<page>.repaired.html` beside the page unless told otherwise, and overwrites
 //! the page itself only with `in_place: true` (ADR-0007).
 //!
+//! **A time limit on every tool** (MR, PR.1): a call that has not answered in `--timeout`
+//! seconds ([`DEFAULT_TIMEOUT_S`] by default, 0 for none) is answered with a tool error whose text
+//! starts `timeout:` and names the tool and the limit, so that an agent is never left waiting. A
+//! pure tool runs on a worker thread, which is abandoned (its result discarded) when the limit
+//! passes; `measure` and `repair` run in a process group of their own, killed with the browser it
+//! drives. The server answers the next request either way.
+//!
 //! `--conformance` adds a tool, `conformance`, that answers one line of the conformance protocol
 //! (`conformance/README.md`) the way `lutea conformance-impl` does: the conformance runner's MCP
 //! adapter (`tools/conformance-mcp.py`) uses it for the kinds that have no public tool, and the
@@ -35,10 +42,11 @@
 //!
 //! Standard output carries protocol messages only; diagnostics go to standard error.
 
-use std::io::{BufRead, Write};
+use std::io::{BufRead, Read, Write};
 use std::path::PathBuf;
 use std::process::{Command, ExitCode, Stdio};
 use std::sync::atomic::{AtomicU32, Ordering};
+use std::time::{Duration, Instant};
 
 use lutea_core::common::ElementId;
 use lutea_core::verify::Objective;
@@ -54,11 +62,35 @@ const STATELESS: &str = "2026-07-28";
 const META_VERSION: &str = "io.modelcontextprotocol/protocolVersion";
 /// The `_meta` key of the server's identity in stateless results.
 const META_SERVER: &str = "io.modelcontextprotocol/serverInfo";
+/// The time a tool call may take, in seconds, unless `--timeout` says otherwise: room for
+/// `repair`'s renders in a browser, far above what the pure tools take on any input the formats
+/// allow (an intent's samples are bounded, `MAX_SAMPLE_CHARS`).
+pub const DEFAULT_TIMEOUT_S: u64 = 120;
+/// What a tool driving a subprocess is given beyond the limit to stop it and say so itself.
+const KILL_GRACE: Duration = Duration::from_secs(2);
+/// The most workers abandoned at their limit that may still be computing: past it a new call is
+/// refused with a `busy:` error, rather than share the processor with them and time out in turn.
+const MAX_ABANDONED: usize = 2;
+/// Tool workers abandoned at their limit and still computing.
+static ABANDONED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// The meeting point of a worker and the call that waits for it: whichever of the two comes
+/// second (the worker ending, or the call giving up on it) finds the flag set. A call that gives
+/// up first counts the worker abandoned; the worker, ending after that, uncounts itself.
+struct Handover(std::sync::Arc<std::sync::atomic::AtomicBool>);
+impl Drop for Handover {
+    fn drop(&mut self) {
+        if self.0.swap(true, Ordering::SeqCst) {
+            ABANDONED.fetch_sub(1, Ordering::SeqCst);
+        }
+    }
+}
 
 const INSTRUCTIONS: &str = "Lutea measures what a page really draws and checks it against a contract, instead of trusting the box. \
 The loop: `plan` the contract from an intent (or write it), build the page, `measure` it (a scene), `check` the scene against the contract (findings: violation, pass, abstain), \
 `repair` the page for the violations the contract settles (it re-measures and refuses an edit that moves a sibling, changes a wrap or adds a clip), then `verify` two scenes. \
-Never trust a repair without its re-measurement. Results are cut to `max_bytes` (default 32768); a `lutea.truncated/0.1` result says exactly what it left out, and `max_bytes: 0` returns the whole document.";
+Never trust a repair without its re-measurement. Results are cut to `max_bytes` (default 32768); a `lutea.truncated/0.1` result says exactly what it left out, and `max_bytes: 0` returns the whole document. \
+What is experimental (a default or a judgement not yet calibrated with people) says so in each tool's description; docs/capabilities.md lists it. A call over the server's time limit is a `timeout:` error.";
 
 // ------------------------------------------------------------------------------ the tools' schemas
 
@@ -171,7 +203,7 @@ fn tools(conformance: bool) -> Vec<Value> {
         (
             "target",
             string_enum(
-                "What is centred: the ink of the text, its box, or its baseline.",
+                "What is centred: the ink of the text, its box, or its baseline. No default: for Arabic text the target is experimental before experiment R1, and the user's choice.",
                 &["ink", "box", "baseline"],
             ),
         ),
@@ -244,7 +276,7 @@ fn tools(conformance: bool) -> Vec<Value> {
         json!({
             "name": "check",
             "title": "Check a scene against a contract",
-            "description": "Evaluate a contract on a scene: every finding is a violation, a pass or an abstention, with the geometry used, the measured and expected values, and the evidence. Returns the lutea.findings/0.2 document (or SARIF 2.1.0), cut to max_bytes with violations first. Give exactly one of `scene` and `scene_path`, and one of `contract` and `contract_path`.",
+            "description": "Evaluate a contract on a scene: every finding is a violation, a pass or an abstention, with the geometry used, the measured and expected values, and the evidence. Returns the lutea.findings/0.2 document (or SARIF 2.1.0), cut to max_bytes with violations first. Experimental (docs/capabilities.md): the 0.5 px tolerance of the rules of the shipped profiles is assumption A-2, not calibrated before experiment V0 (declare your own in the contract); the mechanism of the verdicts is stable, their precision on real templates is not yet measured. Give exactly one of `scene` and `scene_path`, and one of `contract` and `contract_path`.",
             "inputSchema": schema(vec![
                 ("scene", object("A lutea.scene/0.2 document.")),
                 ("scene_path", string("Path of a scene file (as `measure` wrote it).")),
@@ -260,7 +292,7 @@ fn tools(conformance: bool) -> Vec<Value> {
         json!({
             "name": "plan",
             "title": "Plan a contract from an intent",
-            "description": "Plan the typographic and geometric system of a design from an intent under a domain profile (ADR-0016, ADR-0017): a lutea.contract/0.4 whose every value has a derivation (the inputs with where each was declared, the facts measured in the fonts, the named method), the feasibility of every constraint (feasible, infeasible with its reason, or an abstention with its reason), and what was not planned and why. Line heights come from the ink of the script's corpus, never from the declared metrics; a harmonization is computed only for the target the intent declares. Returns the lutea.plan/0.1 report, cut to max_bytes, then a summary. Give exactly one of `intent` and `intent_path`, and one of `profile` and `profile_path`. The intent's font files are read relative to the intent file, or, for an intent given inline, relative to the server's working directory (and must stay inside it). The contract's `intent` records the SHA-256 of the intent file's bytes; an intent given inline has no original bytes, and the digest is omitted.",
+            "description": "Plan the typographic and geometric system of a design from an intent under a domain profile (ADR-0016, ADR-0017): a lutea.contract/0.4 whose every value has a derivation (the inputs with where each was declared, the facts measured in the fonts, the named method), the feasibility of every constraint (feasible, infeasible with its reason, or an abstention with its reason), and what was not planned and why. Line heights come from the ink of the script's corpus, never from the declared metrics; a harmonization is computed only for the target the intent declares. Experimental (docs/capabilities.md): the harmonization (no default target before experiment R3, and its factor is not a recommendation), the aesthetic adequacy of the planned line heights (the collision-free guarantee is computed; the Arabic ratios of about 2.0-2.25 of the size are untested before VP), and the 0.5 px tolerance of the shipped profiles' rules (assumption A-2, V0). A content sample over 4096 code points is not measured: what would measure it abstains with `sample-too-long`. Returns the lutea.plan/0.1 report, cut to max_bytes (infeasible items first; the contract is never cut, and `contract_out` writes it alone), then a summary. Give exactly one of `intent` and `intent_path`, and one of `profile` and `profile_path`. The intent's font files are read relative to the intent file, or, for an intent given inline, relative to the server's working directory (and must stay inside it). The contract's `intent` records the SHA-256 of the intent file's bytes; an intent given inline has no original bytes, and the digest is omitted.",
             "inputSchema": schema(vec![
                 ("intent", object("A lutea.intent/0.1 document.")),
                 ("intent_path", string("Path of an intent file; its font files are read relative to it.")),
@@ -297,7 +329,7 @@ fn tools(conformance: bool) -> Vec<Value> {
         json!({
             "name": "repair",
             "title": "Repair a page and prove it by re-measuring",
-            "description": "Apply an edit to a copy of an HTML page, measure the copy, compare the two scenes, and accept the edit or reject it with its reasons: no repair without re-measurement. Edits are explicit (`edits`), or computed to centre elements (`centers`), or both in a `request`. A rejected edit (a sibling moved, a wrap changed, a clip appeared, an objective not met) writes nothing. Returns the lutea.repair-report/0.1 document, cut to max_bytes. The page itself is overwritten only with `in_place: true`.",
+            "description": "Apply an edit to a copy of an HTML page, measure the copy, compare the two scenes, and accept the edit or reject it with its reasons: no repair without re-measurement. Edits are explicit (`edits`), or computed to centre elements (`centers`), or both in a `request`. A rejected edit (a sibling moved, a wrap changed, a clip appeared, an objective not met) never touches the page: the rejected copy is left at `out` (default `<page>.repaired.html`) for inspection, and the report says `output.is_a_repair: false`; with `in_place: true` nothing is written. Experimental (docs/capabilities.md): which target centres Arabic text (`ink`, `box` or `baseline`) is the user's choice, with no default before experiment R1. Returns the lutea.repair-report/0.1 document, cut to max_bytes. The page itself is overwritten only with `in_place: true`.",
             "inputSchema": schema(repair, &["page"]),
             "annotations": {"readOnlyHint": false, "idempotentHint": false, "openWorldHint": true}
         }),
@@ -577,19 +609,101 @@ impl Drop for Cleanup {
     }
 }
 
-/// This binary, run with `args`: standard input closed (it is the protocol's), output captured.
-fn run_self(args: &[String]) -> Result<(i32, String), String> {
+/// This binary, run with `args`: standard input closed (it is the protocol's), standard error
+/// captured, stopped at `limit`.
+fn run_self(args: &[String], tool: &str, limit: Option<Duration>) -> Result<(i32, String), String> {
     let exe =
         std::env::current_exe().map_err(|e| format!("cannot find the lutea executable: {e}"))?;
-    let out = Command::new(exe)
-        .args(args)
-        .stdin(Stdio::null())
-        .output()
-        .map_err(|e| format!("cannot run lutea: {e}"))?;
-    Ok((
-        out.status.code().unwrap_or(-1),
-        String::from_utf8_lossy(&out.stderr).into_owned(),
-    ))
+    let mut cmd = Command::new(exe);
+    cmd.args(args);
+    run_limited(cmd, tool, limit)
+}
+
+/// Kill the process `pid`, its process group and every descendant (Unix): the group is the
+/// child's own (`process_group(0)`), and the descendants are listed with `pgrep -P` first, in case
+/// one (a browser) runs in a group of its own. `kill` and `pgrep` are the system's; when they are
+/// missing, the caller's `Child::kill` still stops the child.
+#[cfg(unix)]
+fn kill_tree(pid: u32) {
+    let mut all = vec![pid];
+    let mut i = 0;
+    while i < all.len() && all.len() < 4096 {
+        if let Ok(out) = Command::new("pgrep")
+            .args(["-P", &all[i].to_string()])
+            .stderr(Stdio::null())
+            .output()
+        {
+            all.extend(
+                String::from_utf8_lossy(&out.stdout)
+                    .split_whitespace()
+                    .filter_map(|p| p.parse::<u32>().ok()),
+            );
+        }
+        i += 1;
+    }
+    let mut args = vec!["-KILL".to_owned(), format!("-{pid}")];
+    args.extend(all.iter().map(u32::to_string));
+    let _ = Command::new("kill")
+        .args(&args)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
+}
+
+/// The error of a call that outlived its limit: the same words on every path.
+fn timeout_error(tool: &str, limit: Duration, what: &str) -> String {
+    format!(
+        "timeout: the `{tool}` tool did not finish in {} s, the server's limit (`lutea mcp --timeout <seconds>`, 0 for none); {what}",
+        limit.as_secs_f64()
+    )
+}
+
+/// Run `cmd` to its end, or to `limit`: standard input closed, standard output discarded,
+/// standard error captured. On Unix the child leads a process group of its own, and the whole
+/// group (the probe's node and its browser with it) is killed at the limit.
+fn run_limited(
+    mut cmd: Command,
+    tool: &str,
+    limit: Option<Duration>,
+) -> Result<(i32, String), String> {
+    cmd.stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped());
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        cmd.process_group(0);
+    }
+    let mut child = cmd.spawn().map_err(|e| format!("cannot run lutea: {e}"))?;
+    let mut pipe = child.stderr.take().expect("standard error is piped");
+    // Read standard error on its own thread, so that a full pipe never blocks the child.
+    let reader = std::thread::spawn(move || {
+        let mut buf = Vec::new();
+        let _ = pipe.read_to_end(&mut buf);
+        String::from_utf8_lossy(&buf).into_owned()
+    });
+    let deadline = limit.map(|l| Instant::now() + l);
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) => {}
+            Err(e) => return Err(format!("cannot wait for lutea: {e}")),
+        }
+        if deadline.is_some_and(|d| Instant::now() >= d) {
+            #[cfg(unix)]
+            kill_tree(child.id());
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(timeout_error(
+                tool,
+                limit.expect("a deadline has a limit"),
+                "the process it ran was stopped, with the browser it drove",
+            ));
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    };
+    let stderr = reader.join().unwrap_or_default();
+    Ok((status.code().unwrap_or(-1), stderr))
 }
 
 fn probe_args(a: &Args, args: &mut Vec<String>) {
@@ -614,7 +728,7 @@ fn stderr_notes(stderr: &str) -> Option<String> {
     (!t.is_empty()).then(|| format!("{t}\n"))
 }
 
-fn measure_tool(a: &Args) -> Answer {
+fn measure_tool(a: &Args, limit: Option<Duration>) -> Answer {
     let mut cleanup = Cleanup(Vec::new());
     let out = match a.str("out") {
         Some(p) => PathBuf::from(p),
@@ -644,7 +758,7 @@ fn measure_tool(a: &Args) -> Answer {
         args.push(s.to_owned());
     }
     probe_args(a, &mut args);
-    let (code, stderr) = run_self(&args)?;
+    let (code, stderr) = run_self(&args, "measure", limit)?;
     if code != 0 {
         return Err(format!("measure failed (exit {code}):\n{}", stderr.trim()));
     }
@@ -654,7 +768,7 @@ fn measure_tool(a: &Args) -> Answer {
     Ok(blocks)
 }
 
-fn repair_tool(a: &Args) -> Answer {
+fn repair_tool(a: &Args, limit: Option<Duration>) -> Answer {
     let page = a.str("page").ok_or("give `page`")?;
     let mut cleanup = Cleanup(Vec::new());
     let report = scratch("report.json");
@@ -725,7 +839,7 @@ fn repair_tool(a: &Args) -> Answer {
     args.push("--report".into());
     args.push(report.to_string_lossy().into_owned());
     probe_args(a, &mut args);
-    let (code, stderr) = run_self(&args)?;
+    let (code, stderr) = run_self(&args, "repair", limit)?;
     // 0: accepted, 1: rejected (the report says why, and nothing was written); anything else: not run.
     if code != 0 && code != 1 {
         return Err(format!("repair failed (exit {code}):\n{}", stderr.trim()));
@@ -742,6 +856,74 @@ fn repair_tool(a: &Args) -> Answer {
 /// The MCP server's state: whether it answers conformance lines, and its endpoint for them.
 struct Server {
     conformance: Option<lutea_surface::fonts::Conformance>,
+    /// The time a tool call may take; `None` for no limit.
+    timeout: Option<Duration>,
+}
+
+/// Run the public tool `name` (every tool but `conformance`).
+fn run_tool(name: &str, a: &Args, limit: Option<Duration>) -> Answer {
+    match name {
+        "validate" => validate_tool(a),
+        "check" => check_tool(a),
+        "plan" => plan_tool(a),
+        "verify" => verify_tool(a),
+        "measure" => measure_tool(a, limit),
+        "repair" => repair_tool(a, limit),
+        _ => unreachable!("listed tools are all handled"),
+    }
+}
+
+/// The `busy:` error when `abandoned` workers, past their limit, are still computing.
+fn refuse_if_busy(abandoned: usize) -> Result<(), String> {
+    if abandoned >= MAX_ABANDONED {
+        return Err(format!(
+            "busy: {abandoned} earlier calls that outlived the time limit are still computing; try again when they end (their results are discarded)"
+        ));
+    }
+    Ok(())
+}
+
+/// Run the public tool `name` on a worker thread and wait for it at most `limit` (beyond it, a
+/// tool that drives a subprocess gets [`KILL_GRACE`] to stop it and answer itself). A call over
+/// the limit is answered with the `timeout:` error, and the worker is abandoned: its result, when
+/// it comes, is discarded.
+fn run_tool_limited(name: &str, args: Map<String, Value>, limit: Option<Duration>) -> Answer {
+    let Some(limit) = limit else {
+        return run_tool(name, &args_of(&args), None);
+    };
+    refuse_if_busy(ABANDONED.load(Ordering::SeqCst))?;
+    let (tx, rx) = std::sync::mpsc::channel();
+    let flag = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let handover = Handover(flag.clone());
+    let owned = name.to_owned();
+    std::thread::Builder::new()
+        .name(format!("lutea-mcp-{name}"))
+        .spawn(move || {
+            let _handover = handover;
+            let _ = tx.send(run_tool(&owned, &args_of(&args), Some(limit)));
+        })
+        .map_err(|e| format!("cannot start the `{name}` tool: {e}"))?;
+    let wait = if matches!(name, "measure" | "repair") {
+        limit + KILL_GRACE
+    } else {
+        limit
+    };
+    match rx.recv_timeout(wait) {
+        Ok(answer) => answer,
+        Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
+            if !flag.swap(true, Ordering::SeqCst) {
+                ABANDONED.fetch_add(1, Ordering::SeqCst);
+            }
+            Err(timeout_error(
+                name,
+                limit,
+                "the computation was abandoned, and its result will be discarded",
+            ))
+        }
+        Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
+            Err(format!("the `{name}` tool stopped without an answer"))
+        }
+    }
 }
 
 fn error(id: &Value, code: i64, message: &str, data: Option<Value>) -> Value {
@@ -863,16 +1045,10 @@ impl Server {
             Err(e) => Err(format!("Invalid arguments for tool {name}: {e}")),
             Ok(()) => {
                 let args = arguments.as_object().expect("the schema says object");
-                let a = args_of(args);
-                match name {
-                    "validate" => validate_tool(&a),
-                    "check" => check_tool(&a),
-                    "plan" => plan_tool(&a),
-                    "verify" => verify_tool(&a),
-                    "measure" => measure_tool(&a),
-                    "repair" => repair_tool(&a),
-                    "conformance" => self.conformance_tool(&a),
-                    _ => unreachable!("listed tools are all handled"),
+                if name == "conformance" {
+                    self.conformance_tool(&args_of(args))
+                } else {
+                    run_tool_limited(name, args.clone(), self.timeout)
                 }
             }
         };
@@ -899,16 +1075,29 @@ impl Server {
 
 /// `lutea mcp`.
 pub fn run(args: &[String]) -> ExitCode {
-    let conformance = match args {
-        [] => false,
-        [f] if f == "--conformance" => true,
-        _ => {
-            eprintln!("usage: lutea mcp [--conformance]");
-            return ExitCode::from(2);
+    const USAGE: &str = "usage: lutea mcp [--conformance] [--timeout <seconds>]";
+    let mut conformance = false;
+    let mut timeout_s = DEFAULT_TIMEOUT_S;
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--conformance" => conformance = true,
+            "--timeout" => match it.next().and_then(|v| v.parse::<u64>().ok()) {
+                Some(n) => timeout_s = n,
+                None => {
+                    eprintln!("{USAGE}\n  --timeout: a whole number of seconds, 0 for none");
+                    return ExitCode::from(2);
+                }
+            },
+            _ => {
+                eprintln!("{USAGE}");
+                return ExitCode::from(2);
+            }
         }
-    };
+    }
     let mut server = Server {
         conformance: conformance.then(lutea_surface::fonts::conformance),
+        timeout: (timeout_s > 0).then(|| Duration::from_secs(timeout_s)),
     };
     let stdin = std::io::stdin();
     let mut stdout = std::io::stdout().lock();
@@ -952,7 +1141,10 @@ mod tests {
     use super::*;
 
     fn server() -> Server {
-        Server { conformance: None }
+        Server {
+            conformance: None,
+            timeout: Some(Duration::from_secs(DEFAULT_TIMEOUT_S)),
+        }
     }
 
     fn call(s: &mut Server, msg: Value) -> Value {
@@ -974,6 +1166,148 @@ mod tests {
 
     const SCENE: &str = "../../examples/research/drift.scene.json";
     const CONTRACT: &str = "../../examples/research/template.contract.json";
+
+    /// A call over the server's limit is a tool error named `timeout:` (MR, PR.1), and the server
+    /// answers the next call. A plan reads fonts and shapes the corpora: never under a
+    /// microsecond.
+    #[test]
+    fn a_call_over_the_limit_is_a_named_timeout_and_the_server_goes_on() {
+        let mut s = Server {
+            conformance: None,
+            timeout: Some(Duration::from_micros(1)),
+        };
+        let args = json!({
+            "intent_path": "../../examples/intent/ui-bilingual.intent.json",
+            "profile_path": "../../examples/profiles/ui.profile.json"
+        });
+        let r = tool(&mut s, "plan", args.clone());
+        assert_eq!(r["result"]["isError"], true, "{r}");
+        let t = text(&r);
+        assert!(
+            t.starts_with("timeout: the `plan` tool did not finish in"),
+            "{t}"
+        );
+        assert!(t.contains("--timeout"), "{t}");
+        // The same server, with room, answers.
+        s.timeout = Some(Duration::from_secs(DEFAULT_TIMEOUT_S));
+        let r = tool(&mut s, "plan", args);
+        assert_eq!(r["result"]["isError"], false, "{r}");
+    }
+
+    /// Workers abandoned at their limit are bounded: past `MAX_ABANDONED` a call is refused
+    /// with a named `busy:` error rather than compete with them (MR, PR.1, review).
+    #[test]
+    fn abandoned_workers_are_bounded() {
+        assert!(refuse_if_busy(0).is_ok());
+        assert!(refuse_if_busy(MAX_ABANDONED - 1).is_ok());
+        let e = refuse_if_busy(MAX_ABANDONED).unwrap_err();
+        assert!(e.starts_with("busy: 2 earlier calls"), "{e}");
+    }
+
+    /// A subprocess over the limit is killed with its process group, and the error says so.
+    #[cfg(unix)]
+    #[test]
+    fn a_subprocess_over_the_limit_is_killed() {
+        let mut cmd = Command::new("sh");
+        // A child of the child: killed with the group, or `sleep 30` would outlive the test.
+        cmd.args(["-c", "sleep 30 & wait"]);
+        let t0 = Instant::now();
+        let e = run_limited(cmd, "measure", Some(Duration::from_millis(200))).unwrap_err();
+        assert!(t0.elapsed() < Duration::from_secs(5), "{:?}", t0.elapsed());
+        assert!(
+            e.starts_with("timeout: the `measure` tool did not finish in 0.2 s"),
+            "{e}"
+        );
+        assert!(e.contains("stopped"), "{e}");
+        // Within the limit, the exit code and standard error come back.
+        let mut cmd = Command::new("sh");
+        cmd.args(["-c", "echo note >&2; exit 3"]);
+        let (code, err) = run_limited(cmd, "measure", Some(Duration::from_secs(10))).unwrap();
+        assert_eq!((code, err.as_str()), (3, "note\n"));
+    }
+
+    /// The experimental capabilities of docs/capabilities.md are labelled where an agent reads
+    /// them (MR, PR.1): the descriptions of `check`, `plan` and `repair`, and the instructions.
+    #[test]
+    fn experimental_capabilities_are_labelled() {
+        let listed = tools(false);
+        let description = |name: &str| {
+            listed.iter().find(|t| t["name"] == name).unwrap()["description"]
+                .as_str()
+                .unwrap()
+                .to_owned()
+        };
+        for name in ["check", "plan", "repair"] {
+            let d = description(name);
+            assert!(
+                d.contains("Experimental (docs/capabilities.md)"),
+                "{name}: {d}"
+            );
+        }
+        let plan = description("plan");
+        assert!(
+            plan.contains("harmonization (no default target before experiment R3"),
+            "{plan}"
+        );
+        assert!(
+            plan.contains("aesthetic adequacy of the planned line heights"),
+            "{plan}"
+        );
+        assert!(description("check").contains("assumption A-2"));
+        assert!(INSTRUCTIONS.contains("docs/capabilities.md"));
+    }
+
+    /// The plan report is cut to `max_bytes` like every other document (MR, PR.1): before, the
+    /// budget had no sections for `lutea.plan`, so the agent default (32768) returned the whole
+    /// 37 KB report of the example, over its budget. The contract is never cut (a contract
+    /// without some of its derivations is not valid): under the agent default the example's
+    /// contract and summary leave no room for an item, and the envelope counts what it left out
+    /// by class; a little more room keeps the infeasible items first.
+    #[test]
+    fn plan_is_cut_to_the_budget_with_infeasible_items_first() {
+        let mut s = server();
+        let args = |max: usize| {
+            json!({
+                "intent_path": "../../examples/intent/ui-bilingual.intent.json",
+                "profile_path": "../../examples/profiles/ui.profile.json",
+                "max_bytes": max
+            })
+        };
+        let whole = tool(&mut s, "plan", args(0));
+        let full: Value = serde_json::from_str(text(&whole)).unwrap();
+        let full_len = text(&whole).len();
+        // The agent default: the contract whole, every item left out and counted by class.
+        let r = tool(&mut s, "plan", args(AGENT_MAX_BYTES));
+        assert_eq!(r["result"]["isError"], false, "{r}");
+        assert!(text(&r).len() <= AGENT_MAX_BYTES);
+        let v: Value = serde_json::from_str(text(&r)).unwrap();
+        assert_eq!(v["format"], budget::TRUNCATED_FORMAT);
+        assert_eq!(v["document"]["contract"], full["contract"]);
+        assert_eq!(
+            v["budget"]["omitted"][0]["omitted_by_class"]["infeasible"],
+            2
+        );
+        // Some room: both infeasible items of the example are kept, before any feasible one.
+        let max = full_len - 1500;
+        let r = tool(&mut s, "plan", args(max));
+        let t = text(&r);
+        assert!(t.len() <= max, "{} bytes", t.len());
+        let v: Value = serde_json::from_str(t).unwrap();
+        assert_eq!(v["format"], budget::TRUNCATED_FORMAT);
+        assert!(
+            v["budget"].get("below_minimum").is_none(),
+            "{}",
+            v["budget"]
+        );
+        assert_eq!(v["document"]["contract"], full["contract"]);
+        let kept = v["document"]["feasibility"].as_array().unwrap();
+        assert_eq!(
+            kept.iter().filter(|f| f["status"] == "infeasible").count(),
+            2
+        );
+        assert!(kept.len() < full["feasibility"].as_array().unwrap().len());
+        assert_eq!(v["document"]["summary"]["infeasible"], 2);
+    }
 
     #[test]
     fn plan_answers_the_report_the_command_line_writes() {
@@ -1133,6 +1467,7 @@ mod tests {
         // The conformance tool exists only when asked for.
         let mut c = Server {
             conformance: Some(lutea_surface::fonts::conformance()),
+            timeout: None,
         };
         let r = call(
             &mut c,
@@ -1277,6 +1612,7 @@ mod tests {
     fn the_conformance_tool_answers_lines_verbatim() {
         let mut s = Server {
             conformance: Some(lutea_surface::fonts::conformance()),
+            timeout: None,
         };
         let r = tool(
             &mut s,

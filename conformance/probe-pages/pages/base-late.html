@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>A base after the style sheet</title>
+<!-- MR, PR.1: the same faces, but <base> comes after the style sheet. Chromium resolves the @font-face URLs of
+     an inline sheet against the document's URL when it parses them, so it looks for pages/IBMPlex…, finds
+     nothing, and draws the page in a fallback face: the faces' status is "error". The probe measures what was
+     drawn, and must say so: a warning for each face that failed, and no web font file claimed. -->
+<style>
+@font-face{font-family:w2;src:url("IBMPlexSansArabic-Regular.woff2") format("woff2")}
+@font-face{font-family:w1;src:url("IBMPlexSans-Regular.woff") format("woff")}
+html,body{margin:0}
+p{margin:0;position:absolute;left:40px;white-space:pre;font-size:28px;line-height:40px}
+</style>
+<base href="../fonts/">
+</head>
+<body>
+<p id="ar" dir="rtl" style="top:20px;font-family:w2">خط عبر عنوان الأساس</p>
+<p id="la" dir="ltr" style="top:70px;font-family:w1">Font through the base</p>
+</body>
+</html>

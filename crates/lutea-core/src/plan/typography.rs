@@ -651,7 +651,14 @@ pub(super) fn safe_minimum(
                 "the ink is measured in the fonts of the role's scripts, and one of them was not loaded",
             )
         })?;
-    let samples = text::samples(ctx, role.id.as_str());
+    let samples = text::samples(ctx, role.id.as_str()).map_err(|too_long| {
+        no_minimum(
+            UnplannedReason::SampleTooLong,
+            FeasibilityReason::SampleTooLong,
+            vec![too_long.source()],
+            too_long.detail(),
+        )
+    })?;
     let mut texts: Vec<Text<'_>> = Vec::new();
     let mut corpus_names = Vec::new();
     for s in &scripts {
@@ -1098,6 +1105,32 @@ fn harmonization(ctx: &Ctx<'_>, out: &mut Out) {
             None,
             missing,
             "the factor is measured in the fonts of the two scripts, and one of them was not loaded",
+        );
+        return;
+    }
+    // The ink targets measure the intent's samples in the two scripts' languages: one over the
+    // limit is not measured, and the factor is not planned.
+    if matches!(
+        target,
+        HarmonizationTarget::InkHeight | HarmonizationTarget::InkArea
+    ) && let Some(too_long) = text::first_too_long(
+        ctx,
+        ctx.intent
+            .content
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| {
+                matches!(text::script_of_lang(ctx, &c.lang), Some(s) if s == primary || s == secondary)
+            })
+            .map(|(k, _)| k),
+    ) {
+        out.unplanned(
+            TargetKind::Harmonization,
+            HARMONIZATION_ID,
+            UnplannedReason::SampleTooLong,
+            None,
+            vec![too_long.source()],
+            too_long.detail(),
         );
         return;
     }

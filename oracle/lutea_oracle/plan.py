@@ -24,6 +24,9 @@ read from ADR-0017 and ADR-0018:
                                    gutters = container, accepted only as a whole number in range.
   rhythm.from-base-unit/1          the step is the base unit, the origin 0.
   spacing.from-base-unit/1         every whole multiple of the base unit up to the widest container.
+
+A content sample over MAX_SAMPLE_CHARS code points is not measured (MR, PR.1): every method that
+would measure it abstains with `sample-too-long`, or leaves its value unplanned for that reason.
 """
 import hashlib
 import json
@@ -54,6 +57,7 @@ PASSTHROUGH = "declared.passthrough/1"
 
 GRID_PARTS = ("columns", "column_width", "gutter", "margin_inline_start", "margin_inline_end")
 MOST_MULTIPLES = 4096
+MAX_SAMPLE_CHARS = 4096
 LARGEST_LENGTH = 2 ** 53
 
 PER_INCH = {"css-px": 96.0, "pt": 72.0, "mm": 25.4}
@@ -274,6 +278,11 @@ class Plan:
             if lang in s["languages"]:
                 return s["script"]
         return None
+
+    def too_long(self, indices):
+        """The first sample among `indices` of `content` over MAX_SAMPLE_CHARS code points, or None."""
+        content = self.intent.get("content", [])
+        return next((k for k in indices if len(content[k]["text"]) > MAX_SAMPLE_CHARS), None)
 
     def samples(self, role):
         return [(k, c["text"], self.script_of_lang(c["lang"]), c["lang"])
@@ -498,6 +507,10 @@ class Plan:
                 self.unplanned.append(["harmonization", "harmonization", "input-missing", None])
                 return
             fonts.append((script, self.fonts[found[1]["id"]][2]))
+        if target in ("ink-height", "ink-area") and self.too_long(
+                k for k, c in enumerate(self.intent.get("content", [])) if self.script_of_lang(c["lang"]) in (p, s)) is not None:
+            self.unplanned.append(["harmonization", "harmonization", "sample-too-long", None])
+            return
         values, facts = [], {}
         for script, font in fonts:
             m = self.ink_measure(script, font, target, facts)
@@ -674,6 +687,8 @@ class Plan:
         found, missing = self.setting(scripts, size[0], unit, factors)
         if found is None:
             return None, ("input-missing", "input-missing")
+        if self.too_long(k for k, *_ in self.samples(role["id"])) is not None:
+            return None, ("sample-too-long", "sample-too-long")
         faces, facts = found
         texts = [(t, s, None) for s in scripts for name in self.corpora(s) for t in CORPORA[name]]
         texts += [(text, script, lang) for _k, text, script, lang in self.samples(role["id"])]
@@ -831,6 +846,9 @@ class Plan:
             self.item(c, role["id"], "abstain", "unit-not-convertible")
             return None
         samples = self.samples(role["id"])
+        if self.too_long(k for k, *_ in samples) is not None:
+            self.item(c, role["id"], "abstain", "sample-too-long")
+            return None
         if not samples:
             self.item(c, role["id"], "abstain", "input-missing")
             return None

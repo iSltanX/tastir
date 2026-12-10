@@ -229,8 +229,10 @@ impl From<MeasureError> for CheckError {
 ///   secondary script of one of the contract's harmonizations is judged against those values,
 ///   every other run against `allowed`; with `descendants` (0.4), the runs of the elements below
 ///   the member in the scene are judged with its own (ADR-0017 §8). `line-height` is the
-///   computed `line-height` in px, or else the pitch of consecutive baselines; a `number` token
-///   is a ratio of the element's font size.
+///   computed `line-height` in px, or else (`normal`, or no computed value) the pitch of the
+///   element's lines: the distinct baselines of all its lines sorted by value, a baseline that
+///   several text nodes share on one line counted once (MR, PR.1: an inline element splitting a
+///   line used to give a pitch of 0); a `number` token is a ratio of the element's font size.
 /// - **`spacing`**: members are ordered by their start on `axis`; each consecutive pair is one
 ///   finding on the later member (`elements = [later, earlier]`), measured as the signed gap
 ///   between their `geometry`; expected one of the allowed gaps (tokens, type scales or spacing
@@ -1354,8 +1356,13 @@ impl<'a> Ctx<'a> {
             .collect()
     }
 
-    /// The line heights of an element: the computed `line-height` in px, or else each pitch of
-    /// consecutive known baselines.
+    /// The line heights of an element: the computed `line-height` in px, or else each pitch
+    /// between consecutive distinct known baselines, sorted by value (a single column of lines:
+    /// a baseline shifted inside a line, `vertical-align: super`, or a second column would add
+    /// a pitch of its own, a known limit). The lines of the element's
+    /// text nodes are listed node by node, so a line an inline element splits appears once per
+    /// node at one baseline: taking the baselines in list order gave a pitch of 0 there, and a
+    /// pitch across the nodes' lists elsewhere.
     fn line_heights(&self, id: &ElementId) -> Result<Vec<f64>, CheckError> {
         let el = self.view.element(id)?;
         if let Some(px) = el.computed.get("line-height").and_then(|s| css_px(s))
@@ -1370,12 +1377,15 @@ impl<'a> Ctx<'a> {
             .find(|f| f.id == el.frame)
             .map(|f| f.unit)
             .unwrap_or(self.unit);
-        let baselines: Vec<f64> = el
+        let mut baselines: Vec<f64> = el
             .text
             .iter()
             .flat_map(|t| t.lines.iter())
             .filter_map(|l| l.baseline.known().copied())
+            .filter(|b| b.is_finite())
             .collect();
+        baselines.sort_by(f64::total_cmp);
+        baselines.dedup();
         Ok(values::sorted_unique(baselines.windows(2).filter_map(
             |w| convert((w[1] - w[0]).abs(), frame_unit, self.unit, self.dpr),
         )))

@@ -1,0 +1,50 @@
+{
+  "id": "ck-normal-leading-ar-ltr",
+  "kind": "check",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/generate.py#gen_check_normal_leading (constructed)",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/normal-leading-ar.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/normal-leading.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "size-in-tokens"
+    ],
+    "findings": [
+      {
+        "rule": "type.leading",
+        "element": "lead",
+        "status": "pass"
+      },
+      {
+        "rule": "type.leading",
+        "element": "lead-late",
+        "status": "pass"
+      },
+      {
+        "rule": "type.leading",
+        "element": "lead-one",
+        "status": "abstain"
+      },
+      {
+        "rule": "type.leading",
+        "element": "lead-tall",
+        "status": "violation"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "rule_family": "size-in-tokens",
+    "lang": "ar",
+    "line_height": "normal: the pitch of distinct baselines (MR, PR.1)",
+    "direction": "ltr"
+  }
+}

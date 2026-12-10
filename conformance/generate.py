@@ -642,11 +642,52 @@ def plan_cases(absolute, direction):
         intent = plan_harmonized_intent(name, primary, choices_h, mins, extra, corpus, absolute, direction)
         out.append((name, [primary, "Latn" if primary == "Arab" else "Arab"], "conformance/generate.py (PLAN_HARMONIZED)",
                     intent))
+    # The limit on a sample's length (MR, PR.1): a label sample at MAX_SAMPLE_CHARS code points is measured, one
+    # code point more is not, and what would measure it abstains with `sample-too-long` (its safe line height, the
+    # ink-area harmonization over the samples, its line length), in Arabic and in Latin.
+    for lang in ("ar", "la"):
+        # `over-lh`: no harmonization, so the label's safe line height reaches the sample and abstains on it.
+        for name, chars, harmonize in (("at", PLAN_SAMPLE_LIMIT, True), ("over", PLAN_SAMPLE_LIMIT + 1, True),
+                                       ("over-lh", PLAN_SAMPLE_LIMIT + 1, False)):
+            out.append((f"sample-{name}-{lang}", ["Arab", "Latn"], "conformance/generate.py (sample limit, MR PR.1)",
+                        plan_sample_limit_intent(f"sample-{name}-{lang}", lang, chars, harmonize, corpus, absolute,
+                                                 direction)))
     for name, key, grids, choices in PLAN_GEOMETRY:
         intent = plan_geometry_intent(name, key, grids, choices, absolute, direction)
         scripts = [intent["scripts"][0]["script"]]
         out.append((name, scripts, "conformance/generate.py (PLAN_GEOMETRY)", intent))
     return out
+
+
+PLAN_SAMPLE_LIMIT = 4096  # lutea_core::plan::MAX_SAMPLE_CHARS, in code points
+
+
+def plan_sample_limit_intent(name, lang, chars, harmonize, corpus, absolute, direction):
+    """A bilingual intent whose `label` sample in `lang` is `chars` code points long, from the corpus paragraphs."""
+    of = "ar" if lang == "ar" else "la"
+    words = " ".join(p["text"] for p in corpus["paragraphs"] if p["lang"] == of)
+    long = (words + " ") * (chars // len(words) + 2)
+    long = long[:chars - 1] + ("ق" if lang == "ar" else "q")
+    assert len(long) == chars
+    para = {"ar": next(p for p in corpus["paragraphs"] if p["lang"] == "ar")["text"],
+            "en": next(p for p in corpus["paragraphs"] if p["lang"] == "la")["text"]}
+    long_lang = "ar" if lang == "ar" else "en"
+    short = {"ar": "حفظ", "en": "Save"}
+    content = [{"role": "body", "lang": "ar", "text": para["ar"]}, {"role": "body", "lang": "en", "text": para["en"]},
+               {"role": "label", "lang": long_lang, "text": long},
+               {"role": "label", "lang": "en" if long_lang == "ar" else "ar", "text": short["en" if long_lang == "ar" else "ar"]}]
+    return plan_intent(
+        f"plan-{name}", direction, [{"script": "Arab", "languages": ["ar"]}, {"script": "Latn", "languages": ["en"]}],
+        [("arabic", "noto_ar", ["Arab"]), ("latin", "noto_sans", ["Latn"])],
+        [{"id": "body", "select": {"css": ["#body"]}, "type_step": 0},
+         {"id": "label", "select": {"css": ["#label"]}, "type_step": -1}],
+        content,
+        {"type_scale": PLAN_SCALE, "rhythm": PLAN_RHYTHM, "line_height": {"clearance": {"value": 1, "unit": "css-px"}},
+         **({"harmonization": {"primary_script": "Arab", "secondary_script": "Latn", "target": "ink-area"}}
+            if harmonize else {})},
+        [{"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body", "label"]}},
+         {"id": "label.line-length", "kind": {"type": "line-length", "roles": ["label"], "max_chars": 40}}],
+        absolute)
 
 
 # The harmonized-size cases: (name, primary script, the harmonization's choices, the min-font-size limit in px,
@@ -2035,9 +2076,170 @@ def gen_check_harmonized(w):
     return n
 
 
+# ---- descendants in another frame (contract 0.4, MR PR.1) ------------------------------------------------
+#
+# The rule `type.harmonized` of gen_check_harmonized (a scale 13, 16, 20, 25, 31 px; harmonized sizes 13.44 and
+# 26.04 px for the secondary script; `descendants`), on members whose inner element lies in a frame of its own
+# whose unit is the point (an inset, 1 pt = 4/3 css px, placed at (48, 200) px). The run sizes of the inner
+# elements are in points: judged in the root's css px, each is converted from its own frame's unit. Expected,
+# with the size each inner run has in css px (an implementation that forgets the conversion inverts each verdict
+# of `type.harmonized`; `type.plain` sees the members' own runs alone, all on the scale):
+#   card       own 16 px; inner secondary run 10.08 pt = 13.44 px (harmonized)       pass / pass
+#   card-big   own 16 px; inner secondary run 13.44 pt = 17.92 px (not harmonized)   violation / pass
+#   card-step  own 20 px; inner primary run 15 pt = 20 px (a step)                   pass / pass
+#   card-off   own 16 px; inner primary run 16 pt = 21.33 px (not a step)            violation / pass
+
+INSET = {"id": "inset", "parent": "page", "unit": "pt", "y_axis": "down", "transform": [4 / 3, 0, 0, 4 / 3, 48, 200],
+         "extent": R(0, 0, 324, 120)}
+
+
+def mirror_framed_page(scene):
+    """The RTL mirror of a constructed page with one inset frame (a diagonal transform, no rotation): the
+    root's rectangles reflected about the root extent, the inset's about its own extent, and the inset's
+    translation moved so that it lands mirrored on the page. Box directions flip with the page."""
+    doc = json.loads(json.dumps(scene))
+    root = next(f for f in doc["frames"] if f["id"] == doc["root_frame"])
+    root["direction"] = "rtl"
+    width = root["extent"]["x0"] + root["extent"]["x1"]
+    exts = {f["id"]: f["extent"] for f in doc["frames"]}
+    for f in doc["frames"]:
+        if f["id"] != doc["root_frame"]:
+            a, b, c, d, e, g = f["transform"]
+            assert b == 0 and c == 0 and f["parent"] == doc["root_frame"], "a diagonal inset in the root"
+            ext = f["extent"]
+            f["transform"] = [a, b, c, d, width - e - a * (ext["x0"] + ext["x1"]), g]
+    for el in doc["elements"]:
+        ext = exts[el["frame"]]
+        for g in el["geometry"].values():
+            if isinstance(g, dict) and "rect" in g:
+                g["rect"] = mirror_rect(g["rect"], ext)
+        for line in (el.get("text") or {}).get("lines", []):
+            line["layout"] = mirror_rect(line["layout"], ext)
+        if el["kind"] in ("box", "group"):
+            el["direction"] = "rtl" if el["direction"] == "ltr" else "ltr"
+    src = doc["source"]
+    src["uri"] = f"{src.get('uri', 'scene')} (synthetic RTL mirror)"
+    doc["adapter"]["name"] = f"conformance/generate.py mirror of: {doc['adapter']['name']}"
+    return doc
+
+
+def gen_check_inner_frame(w):
+    scale = {"id": "type", "unit": "css-px",
+             "definition": {"method": "modular", "base": 16, "ratio": 1.25, "min_step": -1, "max_step": 3},
+             "rounding": {"step": 1, "mode": "nearest"}}
+    tol_size = {"value": 0.01, "unit": "css-px", "reason": "computed font sizes are reported to 1/64 px; this only absorbs float noise"}
+    tokens = {f"font.harmonized-size.{r}": {"$type": "dimension", "$value": {"value": v, "unit": "px"}}
+              for r, v in (("body", 13.44), ("heading", 26.04))}
+    members = ["card", "card-big", "card-step", "card-off"]
+    roles = [{"id": "body", "select": {"elements": members}}]
+    rules = [{"id": "type.harmonized", "applies_to": ["body"],
+              "kind": {"type": "size-in-tokens", "property": "font-size", "allowed": {"scales": ["type"]},
+                       "harmonized": {"tokens": ["font.harmonized-size.body", "font.harmonized-size.heading"]},
+                       "descendants": True}, "tolerance": tol_size},
+             {"id": "type.plain", "applies_to": ["body"],
+              "kind": {"type": "size-in-tokens", "property": "font-size", "allowed": {"scales": ["type"]}},
+              "tolerance": tol_size}]
+    exp_h = {"card": "pass", "card-big": "violation", "card-step": "pass", "card-off": "violation"}
+    exp = {("type.harmonized", e): v for e, v in exp_h.items()}
+    exp.update({("type.plain", e): "pass" for e in members})
+    n = 0
+    for lang, other in (("ar", "la"), ("la", "ar")):
+        p, q = WORDS[lang], WORDS[other]
+        contract = contract_doc(
+            f"inner-frame-{lang}", f"Sizes on a scale, the {q['script']} text of a {p['script']}-first page at its "
+            "harmonized sizes, and the inner elements of the members in an inset frame measured in points "
+            "(contract 0.4: descendants across frames).",
+            roles, rules, tokens=tokens,
+            system={"scales": [scale], "harmonizations": [
+                {"id": "harmonization", "primary_script": p["script"], "secondary_script": q["script"],
+                 "target": "ink-area", "factor": 0.84}]})
+        contract["format"] = "lutea.contract/0.4"
+        els, order = [], 0
+        for i, (eid, own, (wd, inner)) in enumerate((("card", 16, (q, 10.08)), ("card-big", 16, (q, 13.44)),
+                                                       ("card-step", 20, (p, 15)), ("card-off", 16, (p, 16)))):
+            y = 20 + 44 * i
+            text = p["cards"][i]
+            els.append(element(eid, "text", R(48, y, 480, y + 36), order, tag="p", direction=p["dir"],
+                               text=text_block(text, [(0, len(text), p["script"], p["dir"], "f", own)])))
+            inner_text = wd["cards"][i]
+            yi = 30 * i
+            child = element(f"{eid}-in", "text", R(0, yi, 300, yi + 24), order + 1, parent=eid, tag="span",
+                            direction=wd["dir"],
+                            text=text_block(inner_text, [(0, len(inner_text), wd["script"], wd["dir"], "f", inner)]))
+            child["frame"] = "inset"
+            els.append(child)
+            order += 2
+        scene = page(f"inner-frame-{lang}", 720, 420, els)
+        scene["frames"].append(json.loads(json.dumps(INSET)))
+        emit(w, f"inner-frame-{lang}", [p["script"], q["script"]],
+             "conformance/generate.py#gen_check_inner_frame (constructed)", scene, contract, exp,
+             {"rule_family": "size-in-tokens", "lang": lang,
+              "contract": "0.4: descendants in an inset frame whose unit is the point (MR, PR.1)"},
+             mirror=mirror_framed_page)
+        n += 2
+    return n
+
+
+# ---- line-height: normal, measured by the pitch of distinct baselines (MR PR.1) ----------------------------
+#
+# The leading rule of gen_check_size (the token 24 px and the number 1.5, a ratio of the element's font size) on
+# paragraphs whose computed line-height is `normal`, so that the pitch of their lines is measured. The lines of an
+# element are listed text node by text node, as the probe reports them: a line that an inline element (a span)
+# splits appears once per node, at one baseline. Expected:
+#   lead      20 px text; lines at 120 (two nodes), 150, 180: pitch 30 = 1.5 x 20        pass
+#   lead-late 20 px text; node lines 240, 270 | 270 | 270, 300: pitch 30                  pass
+#   lead-tall 16 px text; lines at 360, 390: pitch 30, allowed 24 and 1.5 x 16 = 24        violation
+#   lead-one  16 px text; one line, split in two nodes at 440: no pitch                    abstain
+# An implementation that takes the baselines in list order reads a pitch of 0 in `lead`, `lead-late` and
+# `lead-one`, and judges it.
+
+def gen_check_normal_leading(w):
+    tokens = {"line.height.body": {"$type": "dimension", "$value": {"value": 24, "unit": "px"}},
+              "line.ratio": {"$type": "number", "$value": 1.5}}
+    members = ["lead", "lead-late", "lead-tall", "lead-one"]
+    contract = contract_doc(
+        "normal-leading", "Line heights as a token or a ratio, measured on paragraphs whose line-height is normal.",
+        [{"id": "leading", "select": {"elements": members}}],
+        [{"id": "type.leading", "applies_to": ["leading"],
+          "kind": {"type": "size-in-tokens", "property": "line-height",
+                   "allowed": {"tokens": ["line.height.body", "line.ratio"]}}, "tolerance": TOL_RULE}],
+        tokens=tokens)
+    exp = {("type.leading", "lead"): "pass", ("type.leading", "lead-late"): "pass",
+           ("type.leading", "lead-tall"): "violation", ("type.leading", "lead-one"): "abstain"}
+    n = 0
+    for lang in ("ar", "la"):
+        wd = WORDS[lang]
+        sc, dr = wd["script"], wd["dir"]
+        content = " ".join([wd["lead"]] * 3)
+        k = len(content)
+        c = [0, k // 5, 2 * k // 5, 3 * k // 5, 4 * k // 5, k]
+
+        def par(eid, order, size, lines):
+            """`lines`: (start, end, baseline) in the order the text nodes list them."""
+            return element(eid, "text", R(48, min(b for *_, b in lines) - 20, 480, max(b for *_, b in lines) + 10),
+                           order, tag="p", direction=dr,
+                           text=text_block(content, [(0, k, sc, dr, "f", size)],
+                                           [(a, z, R(48, b - 20, 480, b + 6), b) for a, z, b in lines]),
+                           computed={"line-height": "normal", "font-size": f"{size}px"})
+        els = [
+            par("lead", 0, 20, [(c[0], c[1], 120), (c[1], c[2], 120), (c[2], c[3], 150), (c[3], k, 180)]),
+            par("lead-late", 1, 20, [(c[0], c[1], 240), (c[1], c[2], 270), (c[2], c[3], 270), (c[3], c[4], 270),
+                                     (c[4], k, 300)]),
+            par("lead-tall", 2, 16, [(c[0], c[2], 360), (c[2], k, 390)]),
+            par("lead-one", 3, 16, [(c[0], c[1], 440), (c[1], k, 440)]),
+        ]
+        scene = page(f"normal-leading-{lang}", 720, 480, els)
+        emit(w, f"normal-leading-{lang}", [sc], "conformance/generate.py#gen_check_normal_leading (constructed)",
+             scene, contract, exp, {"rule_family": "size-in-tokens", "lang": lang,
+                                    "line_height": "normal: the pitch of distinct baselines (MR, PR.1)"},
+             contract_name="normal-leading")
+        n += 2
+    return n
+
+
 def gen_check_rules(w):
     n = gen_check_align(w) + gen_check_size(w) + gen_check_spacing(w) + gen_check_center(w) + gen_check_center_self(w) + gen_check_buttons(w) \
-        + gen_check_fonts(w) + gen_check_harmonized(w)
+        + gen_check_fonts(w) + gen_check_harmonized(w) + gen_check_inner_frame(w) + gen_check_normal_leading(w)
     print(f"check (six rules): {n} cases ({n // 2} LTR + {n // 2} RTL mirrors)")
 
 

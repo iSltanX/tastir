@@ -144,6 +144,27 @@ const SCENE: Spec = Spec {
     order: "the document's order",
 };
 
+const PLAN: Spec = Spec {
+    sections: &[
+        Section {
+            path: "/feasibility",
+            rank: Rank::ByValue {
+                pointer: "/status",
+                order: &["infeasible", "abstain", "feasible"],
+            },
+            class: Some("/status"),
+        },
+        Section {
+            path: "/unplanned",
+            rank: Rank::Const(1),
+            class: Some("/reason"),
+        },
+    ],
+    // The contract is never cut: a contract without some of its derivations is not a valid
+    // contract (`dangling-ref`), and an agent may hand it to `check` as it comes.
+    order: "infeasible constraints, then abstentions and unplanned values, then feasible constraints; the document's order within each; the contract is whole",
+};
+
 const SARIF: Spec = Spec {
     sections: &[Section {
         path: "/runs/0/results",
@@ -163,6 +184,7 @@ fn spec_for(doc: &Value) -> Option<&'static Spec> {
             "lutea.verify" => Some(&VERIFY),
             "lutea.repair-report" => Some(&REPAIR),
             "lutea.scene" => Some(&SCENE),
+            "lutea.plan" => Some(&PLAN),
             _ => None,
         };
     }
@@ -414,6 +436,57 @@ mod tests {
         assert_eq!(v["budget"]["below_minimum"], true);
         assert!(v["document"]["findings"].as_array().unwrap().is_empty());
         assert_eq!(v["budget"]["omitted"][0]["omitted"], 12);
+    }
+
+    /// A plan report (MR, PR.1): infeasible items first, then abstentions and unplanned values,
+    /// then feasible items; the summary and the contract stay whole (a contract cut of its
+    /// derivations would not be valid).
+    #[test]
+    fn a_plan_report_keeps_infeasible_items_first() {
+        let mut feasibility = Vec::new();
+        for i in 0..20 {
+            feasibility.push(json!({"constraint": format!("c{i}"), "subject": "body",
+                "status": "feasible", "detail": "y".repeat(80)}));
+        }
+        feasibility.push(
+            json!({"constraint": "late", "subject": "label", "status": "infeasible",
+            "reason": "above-maximum", "detail": "z"}),
+        );
+        let derivations: Vec<Value> = (0..20)
+            .map(|i| json!({"id": format!("d{i}"), "method": "m", "inputs": [], "note": "w".repeat(80)}))
+            .collect();
+        let doc = json!({"format": "lutea.plan/0.1",
+            "contract": {"format": "lutea.contract/0.4", "tokens": {"a": 1}, "derivations": derivations},
+            "feasibility": feasibility,
+            "unplanned": [{"kind": "token", "id": "line-height.label", "reason": "sample-too-long", "detail": "x"}],
+            "summary": {"planned": 1, "unplanned": 1, "feasible": 20, "infeasible": 1, "abstain": 0}});
+        let mut text = serde_json::to_string_pretty(&doc).unwrap();
+        text.push('\n');
+        let out = finish(text.clone(), 6500);
+        assert!(out.len() <= 6500, "{} bytes", out.len());
+        let v: Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(v["format"], TRUNCATED_FORMAT);
+        let kept = v["document"]["feasibility"].as_array().unwrap();
+        assert_eq!(
+            kept[kept.len() - 1]["status"],
+            "infeasible",
+            "the document's order is kept"
+        );
+        assert!(kept.iter().any(|f| f["status"] == "infeasible"));
+        assert_eq!(v["document"]["unplanned"].as_array().unwrap().len(), 1);
+        assert_eq!(v["document"]["summary"]["infeasible"], 1);
+        assert_eq!(
+            v["document"]["contract"], doc["contract"],
+            "the contract is whole"
+        );
+        let paths: Vec<&str> = v["budget"]["omitted"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|o| o["path"].as_str().unwrap())
+            .collect();
+        assert_eq!(paths, ["/feasibility"]);
+        assert_eq!(finish(text.clone(), 0), text);
     }
 
     #[test]
