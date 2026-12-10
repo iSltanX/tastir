@@ -5,7 +5,7 @@
 
 use std::collections::{BTreeSet, HashSet};
 
-use super::{Out, contract};
+use super::{Out, contract, sha256};
 use crate::common::Unit;
 use crate::contract::{AlignTarget, CenterContainer, CenterTarget, Dimension, RuleKind};
 use crate::intent::{Choices, Constraint, ConstraintKind, ConventionSource, Intent, SpaceKind};
@@ -38,12 +38,6 @@ fn length_unit(u: Unit) -> bool {
 
 fn positive(v: f64) -> bool {
     v.is_finite() && v > 0.0
-}
-
-fn sha256(h: &str) -> bool {
-    h.len() == 64
-        && h.bytes()
-            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
 }
 
 impl Out {

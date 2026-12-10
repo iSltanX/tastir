@@ -39,6 +39,7 @@ fn run(intent: &Value, profile: &Value) -> PlanReport {
         &serde_json::from_value(intent.clone()).unwrap(),
         &serde_json::from_value(profile.clone()).unwrap(),
         &fonts,
+        None,
     )
     .expect("plans")
 }

@@ -483,8 +483,10 @@ impl<S: FontSource> Implementation<S> {
             };
             fonts.insert(f.id.clone(), font);
         }
+        // The intent arrives as a parsed object, with no original bytes: no digest (and the
+        // projection does not carry the contract's `intent`).
         let report =
-            lutea_core::plan::plan(&intent, &profile, &fonts).map_err(|e| e.to_string())?;
+            lutea_core::plan::plan(&intent, &profile, &fonts, None).map_err(|e| e.to_string())?;
         let value = serde_json::to_value(&report).map_err(|e| e.to_string())?;
         Ok(Reply::Output(plan_output(&value)))
     }

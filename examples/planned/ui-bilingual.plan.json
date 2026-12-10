@@ -21,7 +21,8 @@
       "version": "0"
     },
     "intent": {
-      "id": "ui-bilingual"
+      "id": "ui-bilingual",
+      "sha256": "f1c18de963a0d672c36ba283f2c5fa2b890a076660099e86a3b4a8c312738304"
     },
     "tokens": {
       "font.family.arabic": {

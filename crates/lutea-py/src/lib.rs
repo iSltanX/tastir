@@ -132,7 +132,9 @@ mod lutea {
     /// Returns the lutea.plan/0.1 report: the planned lutea.contract/0.4 with a derivation for
     /// every value, the feasibility of every constraint, and what was not planned and why. The
     /// intent's font files are read relative to `base` (a directory; the working directory when
-    /// it is None), and a declared SHA-256 must match. `max_bytes` cuts the answer explicitly; 0
+    /// it is None), and a declared SHA-256 must match. The contract's `intent` records the SHA-256
+    /// of the intent's text when it is given as a str, and omits it for an intent given as an
+    /// object (it has no original bytes). `max_bytes` cuts the answer explicitly; 0
     /// is none. Raises ValueError for documents that are not usable or a font that cannot be read.
     #[pyfunction]
     #[pyo3(signature = (intent, profile, *, base=None, max_bytes=0, as_object=false))]
@@ -145,6 +147,9 @@ mod lutea {
         as_object: bool,
     ) -> PyResult<Bound<'py, PyAny>> {
         let (intent_text, profile_text) = (text_of(intent)?, text_of(profile)?);
+        // An intent given as text keeps its bytes, and the contract records their SHA-256; one
+        // given as an object has only a re-serialization, and the digest is omitted.
+        let intent_original = intent.is_instance_of::<pyo3::types::PyString>();
         let base = base.unwrap_or_default();
         let (report, _notes) = lutea_surface::plan::plan_reading_fonts(
             Source {
@@ -159,6 +164,7 @@ mod lutea {
             },
             &base,
             false,
+            intent_original,
         )
         .map_err(fail)?;
         let out = budget::finish(lutea_surface::plan::render(&report), max_bytes);

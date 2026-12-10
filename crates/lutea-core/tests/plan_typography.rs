@@ -80,7 +80,7 @@ fn run(intent: &Value) -> PlanReport {
         }
         fonts.insert(f.id.clone(), font);
     }
-    plan(&i, &profile(), &fonts).expect("plans")
+    plan(&i, &profile(), &fonts, None).expect("plans")
 }
 
 fn size(r: &PlanReport, path: &str) -> Option<f64> {
@@ -278,6 +278,7 @@ fn no_clearance_no_planned_line_height_and_a_declared_one_below_the_safe_one_is_
         &serde_json::from_value(i).unwrap(),
         &serde_json::from_value(read_json("examples/profiles/editorial.profile.json")).unwrap(),
         &fonts,
+        None,
     )
     .unwrap();
     let c = item(&r, "body.no-collision", "body");
@@ -307,6 +308,7 @@ fn the_harmonization_matches_the_declared_measure_and_has_no_default_target() {
         &serde_json::from_value(ui.clone()).unwrap(),
         &profile(),
         &load(&ui),
+        None,
     )
     .unwrap();
     let h = &r.contract.system.harmonizations[0];
@@ -332,6 +334,7 @@ fn the_harmonization_matches_the_declared_measure_and_has_no_default_target() {
         &serde_json::from_value(none.clone()).unwrap(),
         &profile(),
         &load(&none),
+        None,
     )
     .unwrap();
     assert!(r.contract.system.harmonizations.is_empty());

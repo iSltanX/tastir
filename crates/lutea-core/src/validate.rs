@@ -32,6 +32,13 @@ impl std::fmt::Display for Issue {
     }
 }
 
+/// A SHA-256 fingerprint as the formats write it: 64 lowercase hex digits.
+fn sha256(h: &str) -> bool {
+    h.len() == 64
+        && h.bytes()
+            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+}
+
 struct Out(Vec<Issue>);
 
 impl Out {
@@ -305,6 +312,15 @@ fn contract_0_4(o: &mut Out, c: &Contract) {
             "/intent",
             "field-not-in-version",
             "`intent` is a field of contract 0.4; a 0.3 document does not hold it",
+        );
+    }
+    if let Some(h) = c.intent.as_ref().and_then(|i| i.sha256.as_deref())
+        && !sha256(h)
+    {
+        o.push(
+            "/intent/sha256",
+            "bad-sha256",
+            "a fingerprint is 64 lowercase hex digits",
         );
     }
     for (i, r) in c.rules.iter().enumerate() {

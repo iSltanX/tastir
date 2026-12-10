@@ -7,7 +7,8 @@
     "version": "0"
   },
   "intent": {
-    "id": "mp-gate-reading"
+    "id": "mp-gate-reading",
+    "sha256": "6f0423330a8dd308e368c070841e75f2d1f779fd021d93bf49207fe1796da01b"
   },
   "tokens": {
     "font.family.arabic": {

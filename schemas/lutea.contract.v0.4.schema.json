@@ -468,6 +468,13 @@
         "id": {
           "description": "The intent's `id`.",
           "type": "string"
+        },
+        "sha256": {
+          "description": "The SHA-256 of the exact bytes of the intent document the contract was planned from, as\n64 lowercase hex digits: it binds the `intent` sources of the derivations to one version\nof that document. Absent when the planner had no original bytes (an intent handed over as\nan already-parsed object), never computed from a re-serialization.",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [

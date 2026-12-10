@@ -87,13 +87,14 @@ pub fn confined(file: &str) -> Result<(), String> {
 }
 
 /// Plan documents given as text, reading the intent's fonts relative to `base` from the file
-/// system. With `confine`, every font path must pass [`confined`]. Returns the report and the
-/// notes of the font loading.
+/// system. With `confine`, every font path must pass [`confined`]. `intent_original` is as for
+/// [`plan`]. Returns the report and the notes of the font loading.
 pub fn plan_reading_fonts(
     intent: Source<'_>,
     profile: Source<'_>,
     base: &std::path::Path,
     confine: bool,
+    intent_original: bool,
 ) -> Result<(PlanReport, Vec<String>), String> {
     let i = read_intent(intent.label, intent.text)?;
     let (fonts, notes) = load_fonts(&i, |file| {
@@ -103,18 +104,27 @@ pub fn plan_reading_fonts(
         let p = base.join(file);
         std::fs::read(&p).map_err(|e| format!("{}: {e}", p.display()))
     })?;
-    Ok((plan(intent, profile, &fonts)?, notes))
+    Ok((plan(intent, profile, &fonts, intent_original)?, notes))
 }
 
 /// Plan an intent under a profile. The report records both documents by origin and SHA-256.
+///
+/// `intent_original` says that `intent.text` is the document's own text, read from a file or
+/// given as text: the contract's `intent` reference then records the SHA-256 of its bytes. An
+/// intent handed over as an already-parsed object (inline over MCP, a dict to the Python binding)
+/// has no original bytes, only a re-serialization: the reference then omits the digest rather
+/// than bind the derivations to bytes nobody wrote.
 pub fn plan(
     intent: Source<'_>,
     profile: Source<'_>,
     fonts: &FontSet,
+    intent_original: bool,
 ) -> Result<PlanReport, String> {
     let i = read_intent(intent.label, intent.text)?;
     let p = read_profile(profile.label, profile.text)?;
-    let mut report = lutea_core::plan::plan(&i, &p, fonts).map_err(|e| e.to_string())?;
+    let digest = intent_original.then(|| sha256_hex(intent.text.as_bytes()));
+    let mut report =
+        lutea_core::plan::plan(&i, &p, fonts, digest.as_deref()).map_err(|e| e.to_string())?;
     report.intent = doc_ref(intent.uri, intent.text);
     report.profile = doc_ref(profile.uri, profile.text);
     Ok(report)

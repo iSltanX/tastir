@@ -21,7 +21,8 @@
       "version": "0"
     },
     "intent": {
-      "id": "slides-infeasible"
+      "id": "slides-infeasible",
+      "sha256": "b961f9b72b794702e0c0213472cbd2c7322cb526893e098f4b1b14f37983b29c"
     },
     "tokens": {
       "font.family.arabic": {

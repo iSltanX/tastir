@@ -260,7 +260,7 @@ fn tools(conformance: bool) -> Vec<Value> {
         json!({
             "name": "plan",
             "title": "Plan a contract from an intent",
-            "description": "Plan the typographic and geometric system of a design from an intent under a domain profile (ADR-0016, ADR-0017): a lutea.contract/0.4 whose every value has a derivation (the inputs with where each was declared, the facts measured in the fonts, the named method), the feasibility of every constraint (feasible, infeasible with its reason, or an abstention with its reason), and what was not planned and why. Line heights come from the ink of the script's corpus, never from the declared metrics; a harmonization is computed only for the target the intent declares. Returns the lutea.plan/0.1 report, cut to max_bytes, then a summary. Give exactly one of `intent` and `intent_path`, and one of `profile` and `profile_path`. The intent's font files are read relative to the intent file, or, for an intent given inline, relative to the server's working directory (and must stay inside it).",
+            "description": "Plan the typographic and geometric system of a design from an intent under a domain profile (ADR-0016, ADR-0017): a lutea.contract/0.4 whose every value has a derivation (the inputs with where each was declared, the facts measured in the fonts, the named method), the feasibility of every constraint (feasible, infeasible with its reason, or an abstention with its reason), and what was not planned and why. Line heights come from the ink of the script's corpus, never from the declared metrics; a harmonization is computed only for the target the intent declares. Returns the lutea.plan/0.1 report, cut to max_bytes, then a summary. Give exactly one of `intent` and `intent_path`, and one of `profile` and `profile_path`. The intent's font files are read relative to the intent file, or, for an intent given inline, relative to the server's working directory (and must stay inside it). The contract's `intent` records the SHA-256 of the intent file's bytes; an intent given inline has no original bytes, and the digest is omitted.",
             "inputSchema": schema(vec![
                 ("intent", object("A lutea.intent/0.1 document.")),
                 ("intent_path", string("Path of an intent file; its font files are read relative to it.")),
@@ -503,6 +503,9 @@ fn plan_tool(a: &Args) -> Answer {
         ),
         None => (PathBuf::new(), true),
     };
+    // An intent read from `intent_path` keeps its bytes, and the contract records their SHA-256;
+    // one given inline arrives already parsed, with no original bytes, and the digest is omitted.
+    let intent_original = iu.is_some();
     let (report, notes) = lutea_surface::plan::plan_reading_fonts(
         Source {
             label: &il,
@@ -516,6 +519,7 @@ fn plan_tool(a: &Args) -> Answer {
         },
         &base,
         confine,
+        intent_original,
     )?;
     if let Some(p) = a.str("contract_out") {
         lutea_surface::plan::confined(p)?;
@@ -993,6 +997,12 @@ mod tests {
         // The same plan; only the documents' origins differ (the paths it was given).
         assert_eq!(report["contract"], committed["contract"]);
         assert_eq!(report["feasibility"], committed["feasibility"]);
+        // The intent read from its path is bound by the SHA-256 of the file's bytes.
+        let bytes = std::fs::read("../../examples/intent/ui-bilingual.intent.json").unwrap();
+        assert_eq!(
+            report["contract"]["intent"]["sha256"],
+            lutea_core::typeset::sha256_hex(&bytes)
+        );
         let summary = r["result"]["content"][1]["text"].as_str().unwrap();
         assert!(summary.starts_with("plan: 20 planned"), "{summary}");
         // An intent given inline may not name a font outside the working directory.
@@ -1028,6 +1038,12 @@ mod tests {
                 .unwrap()
                 .iter()
                 .any(|u| u["id"] == "harmonization" && u["reason"] == "input-missing")
+        );
+        // An intent given inline arrives parsed, with no original bytes: no digest is recorded.
+        assert_eq!(report["contract"]["intent"]["id"], "ui-bilingual");
+        assert!(
+            report["contract"]["intent"].get("sha256").is_none(),
+            "{report}"
         );
     }
 
