@@ -15,7 +15,9 @@
 # Needs: the Rust toolchain of rust-toolchain.toml, Node >= 24.16 with npm, Python 3, and for the
 # wheel a virtual environment with maturin ($LUTEA_PY_ENV, default .venv-py):
 #   python3.12 -m venv .venv-py && .venv-py/bin/pip install maturin==1.16.0
-# Builds are locked (cargo --locked, maturin --locked, npm ci).
+# Builds are locked (cargo --locked, maturin --locked, npm ci), and the same commit gives the same
+# bytes in whatever directory it is built with the same tools (LUTEA_VERIFY_REPRO=1 of
+# package-verify.sh checks it). Another Node compresses the npm tarballs differently.
 #
 # Publishing stays closed: `publish = false` in Cargo, `"private": true` in every package.json,
 # and no upload step here or anywhere (ADR-0009).
@@ -106,12 +108,11 @@ fi
 
 if want wheel; then
   step "the Python wheel lutea (abi3, Python >= 3.10) for $TARGET"
-  # maturin takes the license files from beside pyproject.toml; a staged copy of the sources
-  # gets them, so that the repository holds one copy of each.
+  # A staged copy of the sources: under one workspace root, so that the wheel does not depend on
+  # where it is built (tools/package/stage_wheel.py says why), and with the license files beside
+  # pyproject.toml, where maturin takes them, so that the repository holds one copy of each.
   SRC="$STAGE/py"
-  mkdir -p "$SRC"
-  cp Cargo.toml Cargo.lock rust-toolchain.toml "$SRC/"
-  tar -cf - --exclude target --exclude '*.so' --exclude __pycache__ crates | tar -xf - -C "$SRC"
+  "$PY" -I tools/package/stage_wheel.py "$SRC"
   P="$SRC/crates/lutea-py"
   licenses "$P"
   "$PY" -I tools/package/notices.py --manifest crates/lutea-py/Cargo.toml --package lutea-py \
