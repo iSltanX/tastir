@@ -62,7 +62,33 @@ const USAGE: &str = "usage:
               the MCP server (JSON-RPC on stdio); a tool call over the limit (120 s by
               default, 0 for none) is a `timeout:` tool error
        --max-bytes: a size budget for what is printed, in bytes (0: none), or `agent` (32768).
-       Over it the output is a lutea.truncated/0.1 envelope that says what it left out.";
+       Over it the output is a lutea.truncated/0.1 envelope that says what it left out.
+
+experimental (docs/capabilities.md): the mechanism is stable; the default or the judgement is not
+yet calibrated with people, and stays the user's to declare:
+  plan        the harmonization (no default target before R3; the factor is not a recommendation),
+              the aesthetic adequacy of the planned line heights (Arabic 2.0-2.25 of the size: VP)
+  check, plan the 0.5 px tolerance of the shipped profiles' rules (assumption A-2: V0)
+  repair      --target for Arabic text (no default before R1)";
+
+#[cfg(test)]
+mod tests {
+    /// The experimental capabilities of docs/capabilities.md are labelled in the help (MR, PR.1).
+    #[test]
+    fn the_help_labels_what_is_experimental() {
+        for needle in [
+            "experimental (docs/capabilities.md)",
+            "the harmonization (no default target before R3",
+            "aesthetic adequacy of the planned line heights",
+            "0.5 px tolerance",
+            "--target for Arabic text (no default before R1)",
+            "lutea plan <intent.json> --profile <profile.json> [--out plan.json] [--contract contract.json]",
+            "[--max-bytes n|agent]",
+        ] {
+            assert!(super::USAGE.contains(needle), "{needle}");
+        }
+    }
+}
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();

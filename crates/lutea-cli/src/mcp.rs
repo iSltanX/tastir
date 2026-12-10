@@ -72,7 +72,8 @@ const KILL_GRACE: Duration = Duration::from_secs(2);
 const INSTRUCTIONS: &str = "Lutea measures what a page really draws and checks it against a contract, instead of trusting the box. \
 The loop: `plan` the contract from an intent (or write it), build the page, `measure` it (a scene), `check` the scene against the contract (findings: violation, pass, abstain), \
 `repair` the page for the violations the contract settles (it re-measures and refuses an edit that moves a sibling, changes a wrap or adds a clip), then `verify` two scenes. \
-Never trust a repair without its re-measurement. Results are cut to `max_bytes` (default 32768); a `lutea.truncated/0.1` result says exactly what it left out, and `max_bytes: 0` returns the whole document.";
+Never trust a repair without its re-measurement. Results are cut to `max_bytes` (default 32768); a `lutea.truncated/0.1` result says exactly what it left out, and `max_bytes: 0` returns the whole document. \
+What is experimental (a default or a judgement not yet calibrated with people) says so in each tool's description; docs/capabilities.md lists it. A call over the server's time limit is a `timeout:` error.";
 
 // ------------------------------------------------------------------------------ the tools' schemas
 
@@ -185,7 +186,7 @@ fn tools(conformance: bool) -> Vec<Value> {
         (
             "target",
             string_enum(
-                "What is centred: the ink of the text, its box, or its baseline.",
+                "What is centred: the ink of the text, its box, or its baseline. No default: for Arabic text the target is experimental before experiment R1, and the user's choice.",
                 &["ink", "box", "baseline"],
             ),
         ),
@@ -258,7 +259,7 @@ fn tools(conformance: bool) -> Vec<Value> {
         json!({
             "name": "check",
             "title": "Check a scene against a contract",
-            "description": "Evaluate a contract on a scene: every finding is a violation, a pass or an abstention, with the geometry used, the measured and expected values, and the evidence. Returns the lutea.findings/0.2 document (or SARIF 2.1.0), cut to max_bytes with violations first. Give exactly one of `scene` and `scene_path`, and one of `contract` and `contract_path`.",
+            "description": "Evaluate a contract on a scene: every finding is a violation, a pass or an abstention, with the geometry used, the measured and expected values, and the evidence. Returns the lutea.findings/0.2 document (or SARIF 2.1.0), cut to max_bytes with violations first. Experimental (docs/capabilities.md): the 0.5 px tolerance of the rules of the shipped profiles is assumption A-2, not calibrated before experiment V0 (declare your own in the contract); the mechanism of the verdicts is stable, their precision on real templates is not yet measured. Give exactly one of `scene` and `scene_path`, and one of `contract` and `contract_path`.",
             "inputSchema": schema(vec![
                 ("scene", object("A lutea.scene/0.2 document.")),
                 ("scene_path", string("Path of a scene file (as `measure` wrote it).")),
@@ -274,7 +275,7 @@ fn tools(conformance: bool) -> Vec<Value> {
         json!({
             "name": "plan",
             "title": "Plan a contract from an intent",
-            "description": "Plan the typographic and geometric system of a design from an intent under a domain profile (ADR-0016, ADR-0017): a lutea.contract/0.4 whose every value has a derivation (the inputs with where each was declared, the facts measured in the fonts, the named method), the feasibility of every constraint (feasible, infeasible with its reason, or an abstention with its reason), and what was not planned and why. Line heights come from the ink of the script's corpus, never from the declared metrics; a harmonization is computed only for the target the intent declares. Returns the lutea.plan/0.1 report, cut to max_bytes, then a summary. Give exactly one of `intent` and `intent_path`, and one of `profile` and `profile_path`. The intent's font files are read relative to the intent file, or, for an intent given inline, relative to the server's working directory (and must stay inside it). The contract's `intent` records the SHA-256 of the intent file's bytes; an intent given inline has no original bytes, and the digest is omitted.",
+            "description": "Plan the typographic and geometric system of a design from an intent under a domain profile (ADR-0016, ADR-0017): a lutea.contract/0.4 whose every value has a derivation (the inputs with where each was declared, the facts measured in the fonts, the named method), the feasibility of every constraint (feasible, infeasible with its reason, or an abstention with its reason), and what was not planned and why. Line heights come from the ink of the script's corpus, never from the declared metrics; a harmonization is computed only for the target the intent declares. Experimental (docs/capabilities.md): the harmonization (no default target before experiment R3, and its factor is not a recommendation), the aesthetic adequacy of the planned line heights (the collision-free guarantee is computed; the Arabic ratios of about 2.0-2.25 of the size are untested before VP), and the 0.5 px tolerance of the shipped profiles' rules (assumption A-2, V0). A content sample over 4096 code points is not measured: what would measure it abstains with `sample-too-long`. Returns the lutea.plan/0.1 report, cut to max_bytes, then a summary. Give exactly one of `intent` and `intent_path`, and one of `profile` and `profile_path`. The intent's font files are read relative to the intent file, or, for an intent given inline, relative to the server's working directory (and must stay inside it). The contract's `intent` records the SHA-256 of the intent file's bytes; an intent given inline has no original bytes, and the digest is omitted.",
             "inputSchema": schema(vec![
                 ("intent", object("A lutea.intent/0.1 document.")),
                 ("intent_path", string("Path of an intent file; its font files are read relative to it.")),
@@ -311,7 +312,7 @@ fn tools(conformance: bool) -> Vec<Value> {
         json!({
             "name": "repair",
             "title": "Repair a page and prove it by re-measuring",
-            "description": "Apply an edit to a copy of an HTML page, measure the copy, compare the two scenes, and accept the edit or reject it with its reasons: no repair without re-measurement. Edits are explicit (`edits`), or computed to centre elements (`centers`), or both in a `request`. A rejected edit (a sibling moved, a wrap changed, a clip appeared, an objective not met) writes nothing. Returns the lutea.repair-report/0.1 document, cut to max_bytes. The page itself is overwritten only with `in_place: true`.",
+            "description": "Apply an edit to a copy of an HTML page, measure the copy, compare the two scenes, and accept the edit or reject it with its reasons: no repair without re-measurement. Edits are explicit (`edits`), or computed to centre elements (`centers`), or both in a `request`. A rejected edit (a sibling moved, a wrap changed, a clip appeared, an objective not met) never touches the page: the rejected copy is left at `out` (default `<page>.repaired.html`) for inspection, and the report says `output.is_a_repair: false`; with `in_place: true` nothing is written. Experimental (docs/capabilities.md): which target centres Arabic text (`ink`, `box` or `baseline`) is the user's choice, with no default before experiment R1. Returns the lutea.repair-report/0.1 document, cut to max_bytes. The page itself is overwritten only with `in_place: true`.",
             "inputSchema": schema(repair, &["page"]),
             "annotations": {"readOnlyHint": false, "idempotentHint": false, "openWorldHint": true}
         }),
@@ -1153,6 +1154,37 @@ mod tests {
         cmd.args(["-c", "echo note >&2; exit 3"]);
         let (code, err) = run_limited(cmd, "measure", Some(Duration::from_secs(10))).unwrap();
         assert_eq!((code, err.as_str()), (3, "note\n"));
+    }
+
+    /// The experimental capabilities of docs/capabilities.md are labelled where an agent reads
+    /// them (MR, PR.1): the descriptions of `check`, `plan` and `repair`, and the instructions.
+    #[test]
+    fn experimental_capabilities_are_labelled() {
+        let listed = tools(false);
+        let description = |name: &str| {
+            listed.iter().find(|t| t["name"] == name).unwrap()["description"]
+                .as_str()
+                .unwrap()
+                .to_owned()
+        };
+        for name in ["check", "plan", "repair"] {
+            let d = description(name);
+            assert!(
+                d.contains("Experimental (docs/capabilities.md)"),
+                "{name}: {d}"
+            );
+        }
+        let plan = description("plan");
+        assert!(
+            plan.contains("harmonization (no default target before experiment R3"),
+            "{plan}"
+        );
+        assert!(
+            plan.contains("aesthetic adequacy of the planned line heights"),
+            "{plan}"
+        );
+        assert!(description("check").contains("assumption A-2"));
+        assert!(INSTRUCTIONS.contains("docs/capabilities.md"));
     }
 
     /// The plan report is cut to `max_bytes` like every other document (MR, PR.1): before, the

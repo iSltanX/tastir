@@ -14,6 +14,11 @@
 //! - The finding itself (measured, expected, delta, tolerance, geometry, evidence) is kept whole
 //!   under `properties.lutea`, so nothing is lost in the conversion.
 //! - The check's notes (unresolved selectors…) are tool execution notifications.
+//! - The artifact's `uri` is the scene's source URI as a URI reference (RFC 3986, which the
+//!   schema's `uri-reference` format requires): every byte that is not allowed there (a space, a
+//!   backslash, a backtick, any non-ASCII byte) is percent-encoded, and nothing else changes. A
+//!   scene whose source is a description rather than a path (the conformance documents) stays
+//!   readable, and validates (MR, PR.1: found by the SARIF validators of `scripts/surface-verify.sh`).
 
 use serde_json::{Value, json};
 
@@ -98,6 +103,26 @@ pub fn message(f: &Finding) -> String {
     }
 }
 
+/// `uri` as an RFC 3986 URI reference: the bytes of unreserved and reserved characters, and `%`
+/// that begins a valid percent-encoding, are kept; every other byte is percent-encoded.
+pub fn uri_reference(uri: &str) -> String {
+    let b = uri.as_bytes();
+    let mut out = String::with_capacity(uri.len());
+    for (i, &c) in b.iter().enumerate() {
+        let keep = c.is_ascii_alphanumeric()
+            || b"-._~:/?#[]@!$&'()*+,;=".contains(&c)
+            || (c == b'%'
+                && b.get(i + 1).is_some_and(u8::is_ascii_hexdigit)
+                && b.get(i + 2).is_some_and(u8::is_ascii_hexdigit));
+        if keep {
+            out.push(char::from(c));
+        } else {
+            out.push_str(&format!("%{c:02X}"));
+        }
+    }
+    out
+}
+
 fn location(scene: &Scene, id: &crate::common::ElementId) -> Value {
     let anchor = scene
         .elements
@@ -114,7 +139,7 @@ fn location(scene: &Scene, id: &crate::common::ElementId) -> Value {
         "logicalLocations": [{"name": id.as_str(), "fullyQualifiedName": name, "kind": kind}]
     });
     if let Some(uri) = &scene.source.uri {
-        loc["physicalLocation"] = json!({"artifactLocation": {"uri": uri}});
+        loc["physicalLocation"] = json!({"artifactLocation": {"uri": uri_reference(uri)}});
     }
     loc
 }
@@ -195,11 +220,36 @@ pub fn sarif(findings: &Findings, scene: &Scene, contract: &Contract, notes: &[N
         "properties": {"lutea": {"scene": findings.scene, "contract": findings.contract, "summary": findings.summary}}
     });
     if let Some(uri) = &scene.source.uri {
-        let mut artifact = json!({"location": {"uri": uri}});
+        let mut artifact = json!({"location": {"uri": uri_reference(uri)}});
         if let Some(sha) = &scene.source.sha256 {
             artifact["hashes"] = json!({"sha-256": sha});
         }
         run["artifacts"] = json!([artifact]);
     }
     json!({"$schema": SARIF_SCHEMA, "version": "2.1.0", "runs": [run]})
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// MR, PR.1: a source that is a description, a path with a space, an Arabic name.
+    #[test]
+    fn artifact_uris_are_uri_references() {
+        assert_eq!(
+            uri_reference("file:///a/b.html?x=1#y"),
+            "file:///a/b.html?x=1#y"
+        );
+        assert_eq!(
+            uri_reference("examples/research/drift.html"),
+            "examples/research/drift.html"
+        );
+        assert_eq!(
+            uri_reference("conformance/generate.py: constructed page `asym-ar-clean`"),
+            "conformance/generate.py:%20constructed%20page%20%60asym-ar-clean%60"
+        );
+        assert_eq!(uri_reference("a\\b 100%.html"), "a%5Cb%20100%25.html");
+        assert_eq!(uri_reference("x%20y"), "x%20y");
+        assert_eq!(uri_reference("صفحة.html"), "%D8%B5%D9%81%D8%AD%D8%A9.html");
+    }
 }
