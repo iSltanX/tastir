@@ -1,0 +1,23 @@
+{
+ "X1": {
+  "fresh_sha256": "6aaa7f6ba9efcec6dd786a3e6fe316e1c1791920e60ae3a7967b3ef018a20afa",
+  "identical_json": true,
+  "original_sha256": "6aaa7f6ba9efcec6dd786a3e6fe316e1c1791920e60ae3a7967b3ef018a20afa",
+  "result": "archive/final-review/experiments/independent/results/x1_scale_realism.json",
+  "returncode": 0,
+  "script": "archive/final-review/experiments/independent/x1_scale_realism.py",
+  "seconds": 58.1,
+  "stderr_tail": ""
+ },
+ "X2": {
+  "fresh_sha256": "9f620dbf78388a79e5570240b006a0a678710560a3dda528c8976f5a09909927",
+  "identical_json": true,
+  "original_sha256": "9f620dbf78388a79e5570240b006a0a678710560a3dda528c8976f5a09909927",
+  "result": "archive/final-review/experiments/independent/results/x2_analysis.json",
+  "returncode": 0,
+  "script": "archive/final-review/experiments/independent/x2_analyze.py",
+  "seconds": 21.8,
+  "stderr_tail": ""
+ },
+ "python": "3.12.16"
+}

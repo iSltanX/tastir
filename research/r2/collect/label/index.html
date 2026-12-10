@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file:; style-src file:; img-src blob: data:; connect-src 'none'; font-src 'none'; frame-src 'none'; form-action 'none'">
+<title>أداة وسم المحاذاة (R2)</title>
+<link rel="stylesheet" href="label.css">
+</head>
+<body>
+<header>
+  <h1>أداة وسم المحاذاة</h1>
+  <label>معرّف المقيّم (مستعار): <input type="text" id="labeler" class="ltr labeler"></label>
+  <label>ملف المهمة: <input type="file" id="task-file" accept=".json,application/json"></label>
+  <label>اللقطة: <input type="file" id="shot-file" accept="image/png"></label>
+  <label>التكبير: <input type="range" id="zoom" min="0.25" max="2" step="0.05" value="0.75"></label>
+  <span id="elapsed" class="muted"></span>
+</header>
+<main>
+  <div id="stage"><div id="canvas"></div></div>
+  <div id="panel">
+    <section id="info"><p class="muted">حمّل ملف المهمة (.task.json) ثم اللقطة.</p></section>
+    <section><h2>المجموعات المرشّحة</h2><div id="groups"></div></section>
+    <section>
+      <h2>خط فائت (missed line)</h2>
+      <p class="muted">محاذاة مقصودة ليست بين المرشّحات: فعّل التحديد ثم انقر العناصر على اللقطة.</p>
+      <button type="button" id="pick-toggle">ابدأ التحديد</button>
+      <div class="chips" id="picked"></div>
+      <input type="text" id="missed-note" placeholder="ملاحظة">
+      <button type="button" id="missed-add">أضف الخط</button>
+      <div id="missed-list"></div>
+    </section>
+    <section id="scale-section">
+      <h2>السلّم والوحدة</h2>
+      <div id="sizes" class="muted"></div>
+      <p>هل في مصدر الصفحة سلّم أحجام معلن؟
+        <label><input type="radio" name="declared" value="yes"> نعم</label>
+        <label><input type="radio" name="declared" value="no"> لا</label>
+        <label><input type="radio" name="declared" value="unsure"> غير متأكد (unsure)</label></p>
+      <label>النوع:
+        <select id="kind"><option value="">—</option>
+          <option value="geometric">نسبة هندسية (geometric)</option>
+          <option value="linear">خطوة خطية (linear)</option>
+          <option value="explicit">قائمة صريحة بلا قاعدة (explicit)</option>
+          <option value="none">لا شيء</option></select></label>
+      <label>النسبة أو الخطوة: <input type="number" step="any" id="ratio"></label>
+      <label>الأساس (base): <input type="number" step="any" id="base"></label>
+      <div>الأحجام الداخلة في السلّم:</div><div id="sizes-in"></div>
+      <label>الدليل (مقتطف CSS أو رمز تصميم أو رابط توثيق):<textarea id="scale-evidence" class="ltr"></textarea></label>
+      <hr>
+      <label>وحدة المسافة (px، مثل 4 أو 8): <input type="number" step="any" id="spacing"></label>
+      <label>دليل وحدة المسافة: <textarea id="spacing-evidence" class="ltr"></textarea></label>
+      <label>أعمدة الشبكة: <input type="number" step="any" id="columns"></label>
+      <label>الفاصل (gutter، px): <input type="number" step="any" id="gutter"></label>
+      <label>دليل الشبكة: <textarea id="grid-evidence" class="ltr"></textarea></label>
+    </section>
+    <section>
+      <button type="button" id="export">تصدير الوسوم (JSON)</button>
+      <ul class="problems" id="problems"></ul>
+    </section>
+  </div>
+</main>
+<script src="label-core.js"></script>
+<script src="label.js"></script>
+</body>
+</html>
