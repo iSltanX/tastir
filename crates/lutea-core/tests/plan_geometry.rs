@@ -106,7 +106,7 @@ fn fonts(intent: &Intent) -> FontSet {
 
 fn run(v: &Value) -> PlanReport {
     let i: Intent = serde_json::from_value(v.clone()).unwrap();
-    let r = plan(&i, &profile(), &fonts(&i)).expect("plans");
+    let r = plan(&i, &profile(), &fonts(&i), None).expect("plans");
     assert!(audit(&r.contract).is_empty(), "{:?}", audit(&r.contract));
     r
 }

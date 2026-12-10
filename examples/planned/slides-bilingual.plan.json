@@ -21,7 +21,8 @@
       "version": "0"
     },
     "intent": {
-      "id": "slides-bilingual"
+      "id": "slides-bilingual",
+      "sha256": "ebbe13c7a13eae4caacdbd373e79320351b091b5791cf86fa34fb21e5d5eef08"
     },
     "tokens": {
       "font.family.arabic": {

@@ -104,6 +104,7 @@ pub fn run(args: &[String]) -> ExitCode {
             text: &profile_text,
         },
         &fonts,
+        true,
     ) {
         Ok(r) => r,
         Err(e) => return fail(e),

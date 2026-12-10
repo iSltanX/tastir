@@ -39,6 +39,7 @@ fn regenerate(name: &str) -> lutea_core::plan::PlanReport {
             text: &profile_text,
         },
         &fonts,
+        true,
     )
     .unwrap()
 }
@@ -65,6 +66,40 @@ fn committed_plan_reports_are_what_plan_writes() {
         std::fs::read_to_string(repo().join("examples/planned/ui-bilingual.contract.json"))
             .unwrap();
     assert_eq!(render_contract(&regenerate("ui-bilingual")), committed);
+}
+
+#[test]
+fn the_contract_binds_the_intent_by_the_sha256_of_its_bytes() {
+    let rel = "examples/intent/ui-bilingual.intent.json";
+    let report = regenerate("ui-bilingual");
+    let bytes = std::fs::read(repo().join(rel)).unwrap();
+    let digest = lutea_core::typeset::sha256_hex(&bytes);
+    let intent = report.contract.intent.as_ref().unwrap();
+    assert_eq!(intent.sha256.as_deref(), Some(digest.as_str()));
+    // The same bytes as the report's own record of the intent.
+    assert_eq!(report.intent.sha256.as_deref(), Some(digest.as_str()));
+
+    // Without the original bytes (an intent handed over as an object), no digest.
+    let text = std::fs::read_to_string(repo().join(rel)).unwrap();
+    let reserialized = serde_json::to_string(&read_intent(rel, &text).unwrap()).unwrap();
+    let profile_rel = "examples/profiles/ui.profile.json";
+    let profile_text = std::fs::read_to_string(repo().join(profile_rel)).unwrap();
+    let report = plan(
+        Source {
+            label: "intent",
+            uri: None,
+            text: &reserialized,
+        },
+        Source {
+            label: profile_rel,
+            uri: Some(profile_rel),
+            text: &profile_text,
+        },
+        &lutea_core::plan::FontSet::new(),
+        false,
+    )
+    .unwrap();
+    assert_eq!(report.contract.intent.unwrap().sha256, None);
 }
 
 #[test]

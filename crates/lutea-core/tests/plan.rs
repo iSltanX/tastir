@@ -76,7 +76,13 @@ fn fonts_of(intent: &Value) -> FontSet {
 }
 
 fn run(intent: &Value, profile: &Value) -> PlanReport {
-    plan(&intent_of(intent), &profile_of(profile), &fonts_of(intent)).expect("plans")
+    plan(
+        &intent_of(intent),
+        &profile_of(profile),
+        &fonts_of(intent),
+        None,
+    )
+    .expect("plans")
 }
 
 fn schema(name: &str) -> Value {
@@ -455,7 +461,13 @@ fn nothing_is_left_pending_and_nothing_is_invented() {
         [InputSource::Intent("/roles/2/select".into())]
     );
     // Without the fonts, what measures ink is not guessed: it names the files it lacks.
-    let blind = plan(&intent_of(&intent), &profile_of(&profile), &FontSet::new()).unwrap();
+    let blind = plan(
+        &intent_of(&intent),
+        &profile_of(&profile),
+        &FontSet::new(),
+        None,
+    )
+    .unwrap();
     let h = blind
         .unplanned
         .iter()
@@ -515,14 +527,20 @@ fn plan_refuses_another_profile_and_invalid_documents() {
         .unwrap();
     let slides = read_json("examples/profiles/slides.profile.json");
     assert!(matches!(
-        plan(&intent_of(&intent), &profile_of(&slides), &FontSet::new()),
+        plan(
+            &intent_of(&intent),
+            &profile_of(&slides),
+            &FontSet::new(),
+            None
+        ),
         Err(PlanError::ProfileMismatch { .. })
     ));
     let ui = read_json("examples/profiles/ui.profile.json");
     let mut bad = intent.clone();
     bad["space"]["entries"][0]["id"] = json!("type");
     bad["content"][0]["lang"] = json!("de");
-    let Err(PlanError::Invalid(issues)) = plan(&intent_of(&bad), &profile_of(&ui), &FontSet::new())
+    let Err(PlanError::Invalid(issues)) =
+        plan(&intent_of(&bad), &profile_of(&ui), &FontSet::new(), None)
     else {
         panic!("an invalid intent was planned");
     };
@@ -646,9 +664,12 @@ fn a_container_wider_than_its_preset_is_refused() {
     let profile = read_json("examples/profiles/slides.profile.json");
     let mut intent = read_json("examples/intent/slides-bilingual.intent.json");
     intent["space"]["entries"][0]["container_inline_size"] = json!(1400);
-    let Err(PlanError::Invalid(issues)) =
-        plan(&intent_of(&intent), &profile_of(&profile), &FontSet::new())
-    else {
+    let Err(PlanError::Invalid(issues)) = plan(
+        &intent_of(&intent),
+        &profile_of(&profile),
+        &FontSet::new(),
+        None,
+    ) else {
         panic!("a container wider than the slide was planned");
     };
     assert_eq!(issues[0].1.code, "out-of-range");
@@ -666,4 +687,74 @@ fn the_root_pointer_is_a_pointer() {
         .map(|i| i.code)
         .collect();
     assert!(!codes.contains(&"pointer-ill-formed"), "{codes:?}");
+}
+
+#[test]
+fn the_intent_digest_comes_from_the_caller_and_is_well_formed() {
+    let rel = "examples/intent/ui-bilingual.intent.json";
+    let intent = read_json(rel);
+    let profile = read_json("examples/profiles/ui.profile.json");
+    // The caller gives the digest of the bytes it read; `plan` does not compute one.
+    let digest = lutea_core::typeset::sha256_hex(&std::fs::read(repo().join(rel)).unwrap());
+    let r = plan(
+        &intent_of(&intent),
+        &profile_of(&profile),
+        &fonts_of(&intent),
+        Some(&digest),
+    )
+    .unwrap();
+    assert_eq!(r.contract.intent.as_ref().unwrap().sha256, Some(digest));
+    assert!(lutea_core::validate::plan(&r).is_empty());
+    let r = run(&intent, &profile);
+    assert_eq!(r.contract.intent.as_ref().unwrap().sha256, None);
+    let c = serde_json::to_value(&r.contract).unwrap();
+    assert!(c["intent"].get("sha256").is_none(), "absent, not null");
+
+    // A present digest is 64 lowercase hex digits, with the code of every fingerprint.
+    let codes = |h: &str| -> Vec<(String, &'static str)> {
+        let mut c = read_json("examples/planned/ui-bilingual.contract.json");
+        c["intent"]["sha256"] = json!(h);
+        Document::from_json(&c.to_string())
+            .unwrap()
+            .validate()
+            .into_iter()
+            .map(|i| (i.path, i.code))
+            .collect()
+    };
+    let good = "0123456789abcdef".repeat(4);
+    assert!(codes(&good).is_empty(), "{:?}", codes(&good));
+    for bad in [
+        "0123456789ABCDEF".repeat(4),
+        good[..63].to_owned(),
+        format!("{good}0"),
+        "g".repeat(64),
+        String::new(),
+    ] {
+        assert_eq!(
+            codes(&bad),
+            vec![("/intent/sha256".to_owned(), "bad-sha256")],
+            "{bad}"
+        );
+    }
+}
+
+#[test]
+fn contract_0_3_schema_is_unchanged_by_the_intent_digest() {
+    // The 0.3 schema has no `intent` at all, so the digest leaves it byte for byte as published.
+    let (_, schema) = lutea_core::schema::all()
+        .into_iter()
+        .find(|(name, _)| *name == "lutea.contract.v0.3.schema.json")
+        .unwrap();
+    let text = lutea_core::schema::to_file_text(&schema);
+    assert_eq!(
+        text,
+        std::fs::read_to_string(repo().join("schemas/lutea.contract.v0.3.schema.json")).unwrap()
+    );
+    assert!(!text.contains("IntentRef"));
+    let (_, v0_4) = lutea_core::schema::all()
+        .into_iter()
+        .find(|(name, _)| *name == "lutea.contract.v0.4.schema.json")
+        .unwrap();
+    assert!(v0_4["$defs"]["IntentRef"]["properties"]["sha256"].is_object());
+    assert_eq!(v0_4["$defs"]["IntentRef"]["required"], json!(["id"]));
 }

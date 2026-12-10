@@ -88,6 +88,12 @@ pub struct ProfileRef {
 pub struct IntentRef {
     /// The intent's `id`.
     pub id: String,
+    /// The SHA-256 of the exact bytes of the intent document the contract was planned from, as
+    /// 64 lowercase hex digits: it binds the `intent` sources of the derivations to one version
+    /// of that document. Absent when the planner had no original bytes (an intent handed over as
+    /// an already-parsed object), never computed from a re-serialization.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sha256: Option<String>,
 }
 
 /// DTCG token types supported in version 0.

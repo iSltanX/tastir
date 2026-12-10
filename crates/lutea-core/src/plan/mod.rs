@@ -419,8 +419,16 @@ impl std::error::Error for PlanError {}
 ///
 /// Deterministic: the same documents give the same report, byte for byte once serialized, on
 /// every surface. The documents in the report's `intent` and `profile` references are left for
-/// the surface to fill (it knows where they were read from).
-pub fn plan(intent: &Intent, profile: &Profile, fonts: &FontSet) -> Result<PlanReport, PlanError> {
+/// the surface to fill (it knows where they were read from). `intent_sha256` is the SHA-256 of the
+/// exact bytes the intent was read from, which the contract's `intent` reference records: the
+/// caller gives it, or `None` when it holds no original bytes (an intent handed over as an
+/// already-parsed object). It is never computed here from a re-serialization.
+pub fn plan(
+    intent: &Intent,
+    profile: &Profile,
+    fonts: &FontSet,
+    intent_sha256: Option<&str>,
+) -> Result<PlanReport, PlanError> {
     let mut problems: Vec<(&'static str, Issue)> = Vec::new();
     problems.extend(
         crate::validate::intent(intent)
@@ -470,6 +478,7 @@ pub fn plan(intent: &Intent, profile: &Profile, fonts: &FontSet) -> Result<PlanR
         profile: Some(given),
         intent: Some(IntentRef {
             id: intent.id.clone(),
+            sha256: intent_sha256.map(str::to_owned),
         }),
         tokens: out.tokens,
         system: out.system,

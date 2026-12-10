@@ -21,7 +21,8 @@
       "version": "0"
     },
     "intent": {
-      "id": "editorial-bilingual"
+      "id": "editorial-bilingual",
+      "sha256": "6ee8898c191b259c5536e6022ea5cdb89f6089ba4d8c0cd75b1cb262f3f07025"
     },
     "tokens": {
       "font.family.arabic": {
