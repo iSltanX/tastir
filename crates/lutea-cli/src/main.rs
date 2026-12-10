@@ -10,12 +10,13 @@
 //! lutea measure --fragment <fragment.json> [--fonts-dir <dir>] [--out scene.json]
 //! lutea check <scene.json> <contract.json> [--format json|sarif] [--annotate out.svg] [--background page.png] [--tokens t.json]...
 //! lutea plan <intent.json> --profile <profile.json> [--out plan.json] [--contract contract.json]
+//!            [--max-bytes n|agent]
 //! lutea verify <before.scene.json> <after.scene.json> [options]   (see verify.rs)
 //! lutea repair <page.html> <edit or objective>... [options]       (see repair.rs)
-//! lutea mcp [--conformance]    the MCP server on stdio (see mcp.rs)
+//! lutea mcp [--conformance] [--timeout <seconds>]   the MCP server on stdio (see mcp.rs)
 //! ```
 //!
-//! `measure`, `check`, `verify` and `repair` take `--max-bytes n|agent`: a size budget for what they
+//! `measure`, `check`, `plan`, `verify` and `repair` take `--max-bytes n|agent`: a size budget for what they
 //! print, with an explicit, deterministic truncation (`lutea_surface::budget`); 0 or none means the
 //! whole document.
 //!
@@ -46,6 +47,7 @@ const USAGE: &str = "usage:
   lutea check <scene.json> <contract.json> [--format json|sarif] [--annotate out.svg]
               [--background page.png] [--tokens tokens.json]... [--max-bytes n|agent]
   lutea plan <intent.json> --profile <profile.json> [--out plan.json] [--contract contract.json]
+             [--max-bytes n|agent]
   lutea verify <before.scene.json> <after.scene.json> [--target <id>]... [--objectives <file>]
                [--tolerance <css-px>] [--out report.json] [--max-bytes n|agent]
   lutea repair <page.html> --element <id> --property <p> --value <v> [--out new.html]
@@ -56,7 +58,9 @@ const USAGE: &str = "usage:
                        [--side-tolerance <css-px>] [--before-scene f] [--after-scene f]
                        [--screenshot-before f.png] [--screenshot-after f.png] [--max-bytes n|agent]
                        and the probe's options
-  lutea mcp [--conformance]   the MCP server (JSON-RPC on stdio)
+  lutea mcp [--conformance] [--timeout <seconds>]
+              the MCP server (JSON-RPC on stdio); a tool call over the limit (120 s by
+              default, 0 for none) is a `timeout:` tool error
        --max-bytes: a size budget for what is printed, in bytes (0: none), or `agent` (32768).
        Over it the output is a lutea.truncated/0.1 envelope that says what it left out.";
 

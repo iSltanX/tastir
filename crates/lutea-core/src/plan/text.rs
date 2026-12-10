@@ -95,8 +95,66 @@ pub(super) fn script_of_lang<'a>(ctx: &'a Ctx<'_>, lang: &str) -> Option<&'a str
         .map(|s| s.script.as_str())
 }
 
-/// The samples of a role, with their index in the intent's `content`.
-pub(super) fn samples<'a>(ctx: &'a Ctx<'_>, role: &str) -> Vec<(usize, Text<'a>)> {
+/// The most code points (Unicode scalar values) a content sample holds for planning to measure
+/// it: [`super::MAX_SAMPLE_CHARS`]. Code points, not [`CHAR_RULE`] characters, so that the limit
+/// bounds the work whatever the marks and controls in the text.
+pub(super) fn sample_chars(text: &str) -> usize {
+    text.chars().count()
+}
+
+/// A content sample longer than [`super::MAX_SAMPLE_CHARS`]: planning does not measure it, and
+/// every method that would abstains with [`super::FeasibilityReason::SampleTooLong`] (or leaves
+/// its value unplanned with [`super::UnplannedReason::SampleTooLong`]), naming it. A sample is an
+/// example of a role's text, not the text itself; the limit keeps a call bounded in time (the
+/// greedy line count grows with the square of a sample's length).
+#[derive(Debug, Clone)]
+pub(super) struct TooLong {
+    /// Its index in the intent's `content`.
+    pub index: usize,
+    /// Its length in code points.
+    pub chars: usize,
+}
+
+impl TooLong {
+    /// Where the sample is declared.
+    pub fn source(&self) -> InputSource {
+        InputSource::Intent(format!("/content/{}/text", self.index))
+    }
+
+    /// The explanation, the same words on every method.
+    pub fn detail(&self) -> String {
+        format!(
+            "the content sample /content/{}/text holds {} code points, over the limit of {} a sample may hold to be measured; it was not measured (shorten it, or split it into samples)",
+            self.index,
+            self.chars,
+            super::MAX_SAMPLE_CHARS
+        )
+    }
+}
+
+/// The first sample among `indices` (of the intent's `content`) that is over the limit.
+pub(super) fn first_too_long(
+    ctx: &Ctx<'_>,
+    indices: impl IntoIterator<Item = usize>,
+) -> Option<TooLong> {
+    indices.into_iter().find_map(|k| {
+        let chars = sample_chars(&ctx.intent.content[k].text);
+        (chars > super::MAX_SAMPLE_CHARS).then_some(TooLong { index: k, chars })
+    })
+}
+
+/// The samples of a role, with their index in the intent's `content`, or the first of them that
+/// is too long to measure.
+pub(super) fn samples<'a>(ctx: &'a Ctx<'_>, role: &str) -> Result<Vec<(usize, Text<'a>)>, TooLong> {
+    let all = any_samples(ctx, role);
+    match first_too_long(ctx, all.iter().map(|(k, _)| *k)) {
+        Some(t) => Err(t),
+        None => Ok(all),
+    }
+}
+
+/// The samples of a role whatever their length: for what reads their scripts, not their ink.
+fn any_samples<'a>(ctx: &'a Ctx<'_>, role: &str) -> Vec<(usize, Text<'a>)> {
     ctx.intent
         .content
         .iter()
@@ -121,7 +179,9 @@ pub(super) fn samples<'a>(ctx: &'a Ctx<'_>, role: &str) -> Vec<(usize, Text<'a>)
 /// declared scripts that runs of its samples resolve to, in the intent's order; every declared
 /// script when the role has no sample.
 pub(super) fn role_scripts(ctx: &Ctx<'_>, role: &str) -> Vec<String> {
-    let samples = samples(ctx, role);
+    // Itemising a text is linear in its length, so a sample over the limit still tells its
+    // scripts; the methods that measure it abstain on their own.
+    let samples = any_samples(ctx, role);
     let declared: Vec<&str> = ctx
         .intent
         .scripts
