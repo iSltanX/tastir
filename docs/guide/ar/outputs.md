@@ -80,4 +80,4 @@ tastir plan examples/intent/ui-bilingual.intent.json --profile examples/profiles
 
 يعود في 32604 بايتات والعقد فيه كامل، وتُحذف بنود إمكان التنفيذ الخمسة عشر كلها، ومنها البندان المتعذّران. و`omitted_by_class` يعدّهما، والخلاصة تقول `"infeasible": 2`.
 
-والصيغة كاملة في [صيغ البيانات](../../formats/README.md#ميزانية-الحجم-والمغلّف-المقطوع-p23).
+والصيغة كاملة في [صيغ البيانات](../../formats/README.md#سقف-الحجم-والمغلّف-المقطوع-p23).
