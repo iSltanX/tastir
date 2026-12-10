@@ -191,3 +191,6 @@ research/decisive/*
 
 # ── بيئة Python الافتراضية لبناء ربط PyO3 بـmaturin، تخص الجهاز؛ تُنشأ بالأمر المكتوب في رأس scripts/conformance.sh (P2.3) ──
 .venv-py/
+
+# ── اعتمادية المسبار رابطًا رمزيًّا في أشجار العمل (إلى probe/node_modules في النسخة الرئيسية): النمط `node_modules/` يطابق المجلدات وحدها لا الروابط ──
+/probe/node_modules
