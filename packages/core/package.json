@@ -1,0 +1,29 @@
+{
+  "name": "@lutea/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Check a page's typography and layout against a declared contract, and plan one from intent: the Lutea core (wasm32) for Node and the browser. Arabic is a first-class acceptance case.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24.16"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./lutea.wasm": "./lutea.wasm",
+    "./package.json": "./package.json"
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "lutea.wasm",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "sideEffects": false
+}
