@@ -20,7 +20,6 @@ was tested. Nothing here invents a response.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 import sys
@@ -207,7 +206,7 @@ def cell_posteriors(session: dict, cells: Cells) -> dict:
         out[cid] = {"trials": len(trials), "mu_mean": est["mu_mean"], "mu_sd": est["mu_sd"],
                     "sigma_mean": est["sigma_mean"], "lambda_mean": est["lambda_mean"],
                     "pse_e": cells.anchor[cid] + est["mu_mean"],
-                    "boundary": abs(est["mu_mean"]) > qp.MUS[-1] - P.BOUNDARY_MARGIN,
+                    "boundary": bool(abs(est["mu_mean"]) > float(qp.MUS[-1]) - P.BOUNDARY_MARGIN),
                     "app_mismatch": mismatch}
     return out
 
@@ -290,16 +289,28 @@ def analyse_sessions(paths, cells: Cells | None = None) -> dict:
     }
 
 
+def summary(res: dict) -> dict:
+    """The aggregates alone: no participant code, no per-participant row (RECRUITMENT-ETHICS.md §6)."""
+    excluded = {}
+    for p in res["participants"]:
+        for why in p["excluded"]:
+            excluded[why] = excluded.get(why, 0) + 1
+    return {k: res[k] for k in ("format", "simulation", "label", "stimuli_sha256", "protocol", "sessions",
+                                "included", "app_estimate_mismatches", "decision")} | {"exclusions": excluded}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="R1 pre-registered analysis")
     ap.add_argument("sessions", nargs="+", type=Path)
-    ap.add_argument("--out", type=Path, help="folder for results.json")
+    ap.add_argument("--out", type=Path, help="folder for results.json (per participant: never tracked) and "
+                                             "summary.json (aggregates only)")
     args = ap.parse_args(argv)
     res = analyse_sessions(args.sessions)
-    text = json.dumps(res, ensure_ascii=False, indent=1) + "\n"
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
-        (args.out / "results.json").write_text(text, encoding="utf-8")
+        (args.out / "results.json").write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        (args.out / "summary.json").write_text(json.dumps(summary(res), ensure_ascii=False, indent=1) + "\n",
+                                               encoding="utf-8")
     d = res["decision"]
     print(f"[{res['label']}] sessions {res['sessions']}, included {res['included']}, "
           f"app mismatches {res['app_estimate_mismatches']}: outcome {d['outcome']}")

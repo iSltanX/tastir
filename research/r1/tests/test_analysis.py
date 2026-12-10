@@ -122,6 +122,16 @@ class Sessions(unittest.TestCase):
         self.assertEqual(res["decision"]["best"], "ink")
         self.assertEqual(res["decision"]["outcome"], "ink-default")
 
+    def test_command_line_writes_full_and_summary(self):
+        out = Path(self.tmp.name) / "results"
+        self.assertEqual(A.main([str(p) for p in self.paths] + ["--out", str(out)]), 0)
+        full = json.loads((out / "results.json").read_text(encoding="utf-8"))
+        summary = (out / "summary.json").read_text(encoding="utf-8")
+        self.assertEqual(len(full["participants"]), len(self.paths))
+        self.assertTrue(json.loads(summary)["simulation"])
+        for p in full["participants"]:
+            self.assertNotIn(p["code"], summary)          # aggregates only: no participant code
+
     def test_refuses_to_mix_simulation_and_human(self):
         s = json.loads(self.paths[0].read_text(encoding="utf-8"))
         s["simulation"] = False

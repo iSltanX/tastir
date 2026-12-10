@@ -36,7 +36,6 @@ import hashlib
 import html
 import itertools
 import json
-import math
 import os
 import statistics as st
 import subprocess
@@ -374,8 +373,8 @@ td{{display:flex;gap:24px;padding:8px 0}} th{{text-align:start;font-weight:600;p
 figure{{margin:0}} figcaption{{direction:ltr;font-size:11px;color:#555}}
 </style></head><body>
 <h1>R1: أين يضع كل هدف التسمية في زرّها</h1>
-<p>كل زر ثلاث مرات: <code>box</code> (توسيط Chromium بالصندوق)، و<code>band</code> (نطاق الأسنان)، و<code>ink</code> (الحبر).
-الخط الأحمر منتصف الزر. و<code>e</code> بُعد مركز الحبر تحت المنتصف بالبكسل. مولَّدة من <code>stimuli.json</code>، لا بيانات بشرية فيها.</p>
+<p>كل زر ثلاث مرات: بالهدف <code>box</code> (توسيط Chromium بالصندوق)، ثم بالهدف <code>band</code> (نطاق الأسنان)، ثم بالهدف <code>ink</code> (الحبر).
+الخط الأحمر منتصف الزر. والقيمة <code>e</code> بُعد مركز الحبر تحت المنتصف بالبكسل. والصفحة مولَّدة من <code>stimuli.json</code>، ولا بيانات بشرية فيها.</p>
 <table>{''.join(rows)}</table></body></html>
 """
 
