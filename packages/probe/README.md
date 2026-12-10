@@ -28,13 +28,11 @@ npx lutea-probe page.html --out fragment.json --no-system-fonts
 
 `npx lutea-probe --help` lists the options. From code: `import { probe } from '@lutea/probe'`.
 
-To let the `lutea` command line measure pages through this package, point `LUTEA_PROBE` at its script:
+To let the `lutea` command line measure and repair pages through this package, point `LUTEA_PROBE` at its script:
 
 ```bash
 LUTEA_PROBE="$PWD/node_modules/@lutea/probe/dist/cli.js" lutea measure page.html --out scene.json
 ```
-
-`lutea repair` does not work with the installed package yet: it looks for `locate.ts` beside the script. Run it from a checkout of the repository.
 
 Documentation: `probe/README.md` and `docs/` in the Lutea repository.
 

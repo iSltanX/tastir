@@ -10,7 +10,7 @@
 #   the binary        unpacked from its archive; the conformance suite
 #   @lutea/probe      npm install <tgz>; its fragment of every page of conformance/probe-pages
 #                     equals the repository probe's (but for the time it took), and `lutea
-#                     measure` through it too
+#                     measure` and `lutea repair` through it too
 # Every conformance run is compared byte for byte (`cmp`) with the record of the CLI built from
 # the repository, as scripts/conformance.sh compares its surfaces.
 #
@@ -168,6 +168,21 @@ LUTEA_PROBE="$T/probe/node_modules/@lutea/probe/dist/cli.js" "$CLI" measure "$PA
 LUTEA_PROBE="$ROOT/probe/src/cli.ts" target/release/lutea measure "$PAGE" --out "$T/scene-repo.json" 2> /dev/null
 cmp "$T/scene-installed.json" "$T/scene-repo.json"
 echo "identical scenes, sha256 $(sha "$T/scene-installed.json")"
+
+step "the unpacked binary repairs a page through the installed probe, as the repository does"
+# Both run in the same directory, one after the other: the report records the page's full path.
+repair() { # <where to keep the results> <binary> <probe script>
+  mkdir "$T/repair"
+  cp tools/package/repair-page.html "$T/repair/page.html"
+  (cd "$T/repair" && LUTEA_PROBE="$3" "$2" repair page.html --center '#label' --in '#box' --axis block \
+    --target box --tolerance 0.5 --out repaired.html --report report.json 2> repair.log) || { cat "$T/repair/repair.log" >&2; fail "lutea repair failed ($1)"; }
+  mv "$T/repair" "$T/$1"
+}
+repair repair-installed "$CLI" "$T/probe/node_modules/@lutea/probe/dist/cli.js"
+repair repair-repo "$ROOT/target/release/lutea" "$ROOT/probe/src/cli.ts"
+cmp "$T/repair-installed/repaired.html" "$T/repair-repo/repaired.html"
+cmp "$T/repair-installed/report.json" "$T/repair-repo/report.json"
+echo "accepted by both, identical page and report, sha256 $(sha "$T/repair-installed/repaired.html")"
 
 step "@lutea/core in a browser: every conformance request in Chromium, as in Node"
 cp tools/package/browser.mjs "$T/probe/"
