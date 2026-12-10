@@ -7,7 +7,8 @@
 //! alloc(len) -> ptr                    reserve len bytes the host then fills
 //! dealloc(ptr, len)                    give them back
 //! add_font(path_ptr, path_len, data_ptr, data_len)
-//!                                      register the bytes of the font a case names by path
+//!                                      register the bytes of a font under a name (the path a
+//!                                      case or an intent uses); `measure` finds it by its SHA-256
 //! handle(line_ptr, line_len) -> len    answer one protocol line; read len bytes at out_ptr()
 //! call(request_ptr, request_len) -> len
 //!                                      run one tool ([`api`]); read len bytes at out_ptr()
@@ -26,16 +27,48 @@ use tastir_conformance::FontSource;
 
 pub mod api;
 
-/// Fonts the host has handed over, by the path the cases use.
+/// Fonts the host has handed over, by the name it gave each (the path the cases use), and by the
+/// SHA-256 of their bytes, the name a probe fragment gives a face (`measure`).
 #[derive(Default)]
-pub struct HostFonts(pub HashMap<String, Vec<u8>>);
+pub struct HostFonts {
+    by_name: HashMap<String, Vec<u8>>,
+    /// SHA-256 to the name of a font with those bytes.
+    by_sha256: HashMap<String, String>,
+}
+
+impl HostFonts {
+    /// Keep the bytes of a font under `name`, replacing what was there.
+    pub fn insert(&mut self, name: String, data: Vec<u8>) {
+        if let Some(old) = self.by_name.remove(&name) {
+            let sha = tastir_core::typeset::sha256_hex(&old);
+            if self.by_sha256.get(&sha) == Some(&name) {
+                self.by_sha256.remove(&sha);
+                // Another name may hold the same bytes.
+                if let Some((other, _)) = self.by_name.iter().find(|(_, d)| **d == old) {
+                    self.by_sha256.insert(sha, other.clone());
+                }
+            }
+        }
+        self.by_sha256
+            .entry(tastir_core::typeset::sha256_hex(&data))
+            .or_insert_with(|| name.clone());
+        self.by_name.insert(name, data);
+    }
+}
 
 impl FontSource for HostFonts {
     fn font_bytes(&mut self, path: &str) -> Result<Vec<u8>, String> {
-        self.0
+        self.by_name
             .get(path)
             .cloned()
             .ok_or_else(|| format!("font `{path}` was not provided by the host (add_font)"))
+    }
+}
+
+impl tastir_surface::measure::FontsBySha for HostFonts {
+    fn by_sha256(&self, sha256: &str) -> Option<&[u8]> {
+        let name = self.by_sha256.get(sha256)?;
+        self.by_name.get(name).map(Vec::as_slice)
     }
 }
 
@@ -99,7 +132,7 @@ mod abi {
         IMP.with(|imp| {
             let mut imp = imp.borrow_mut();
             imp.forget_font(&path);
-            imp.source_mut().0.insert(path, data);
+            imp.source_mut().insert(path, data);
         });
     }
 

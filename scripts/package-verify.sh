@@ -11,6 +11,11 @@
 #   @tastir/probe      npm install <tgz>; its fragment of every page of conformance/probe-pages
 #                     equals the repository probe's (but for the time it took), and `tastir
 #                     measure` and `tastir repair` through it too
+#   measure, then check, from the packages alone
+#                     an Arabic page and a Latin page: the installed probe writes the fragment,
+#                     @tastir/core (Node), the wheel and the unpacked binary each make the scene
+#                     and check it against a contract; every scene and every findings document
+#                     equals the repository CLI's, and the binary finds the installed probe itself
 # Every conformance run is compared byte for byte (`cmp`) with the record of the CLI built from
 # the repository, as scripts/conformance.sh compares its surfaces.
 #
@@ -112,9 +117,12 @@ const report: { valid: boolean; issues: string[] } = tastir.validate({}, { asObj
 const planned: Record<string, unknown> = tastir.plan('{}', '{}', { asObject: true });
 tastir.verify('{}', '{}', { targets: ['#a'], tolerance: 0.5 });
 tastir.measureText('f.ttf', 'ا', { variations: { wght: 700 } });
+const scene: string = tastir.measure('{}', { allowMissingFonts: true, maxBytes: 0 });
+const noted: { scene: Record<string, unknown>; notes: string[] } = tastir.measure({}, { withNotes: true, asObject: true });
+const either = tastir.measure({}, { withNotes: Math.random() > 0.5 });
 // @ts-expect-error a format that does not exist
 tastir.check('{}', '{}', { format: 'xml' });
-export { text, report, planned, TastirError };
+export { text, report, planned, scene, noted, either, TastirError };
 TS
 (cd "$T/core" && npm pkg set type=module && npm install --ignore-scripts --no-audit --no-fund --no-save "$DIST"/tastir-core-*.tgz "typescript@$TYPESCRIPT" > /dev/null \
   && npx tsc --noEmit --strict --target es2022 --module nodenext --lib es2022,dom usage.ts)
@@ -203,6 +211,147 @@ repair repair-repo "$ROOT/target/release/tastir" "$ROOT/probe/src/cli.ts"
 cmp "$T/repair-installed/repaired.html" "$T/repair-repo/repaired.html"
 cmp "$T/repair-installed/report.json" "$T/repair-repo/report.json"
 echo "accepted by both, identical page and report, sha256 $(sha "$T/repair-installed/repaired.html")"
+
+# ------------------------------------------------------------ measure, then check, from the packages
+step "measure, then check, from the installed packages alone: an Arabic page and a Latin page"
+# The installed @tastir/probe writes each page's fragment and saves its web fonts; @tastir/core in
+# Node, the installed wheel and the unpacked binary each turn the fragment into a scene and check it
+# against a contract. Each scene must be the repository CLI's, byte for byte, and so must each
+# findings document (the command line records the paths it was given: the two `uri` of its
+# findings are the only difference from the packages', which are given texts).
+M="$T/measure-check"
+mkdir -p "$M/fonts"
+cp conformance/fonts/IBMPlexSansArabic-Regular.otf conformance/fonts/NotoSansArabic.ttf \
+  conformance/fonts/IBMPlexSans-Regular.otf "$M/fonts/"
+cat > "$M/ar.html" <<'HTML'
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>أزرار عربية</title>
+<style>
+@font-face{font-family:plex_ar;src:url("fonts/IBMPlexSansArabic-Regular.otf")}
+@font-face{font-family:noto_ar;src:url("fonts/NotoSansArabic.ttf")}
+html,body{margin:0}
+body{font-family:plex_ar;font-size:16px}
+button{position:absolute;width:120px;height:40px;padding:0;border:0;background:#eee;font:inherit;font-family:plex_ar}
+#b1{right:20px;top:20px}#b2{right:160px;top:20px}#b3{right:300px;top:20px;font-family:noto_ar;font-weight:700}
+p{position:absolute;right:20px;top:90px;width:380px;margin:0;line-height:1.8}
+</style>
+<body>
+<button id="b1"><span id="l1">حفظ</span></button>
+<button id="b2"><span id="l2">إلغاء الأمر</span></button>
+<button id="b3"><span id="l3">تأكيد</span></button>
+<p id="body">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ، نصّ يلتفّ على أكثر من سطر ليُقاس حبره كما رُسم.</p>
+</body>
+HTML
+cat > "$M/la.html" <<'HTML'
+<!doctype html>
+<html lang="en" dir="ltr">
+<meta charset="utf-8">
+<title>Latin buttons</title>
+<style>
+@font-face{font-family:plex_la;src:url("fonts/IBMPlexSans-Regular.otf")}
+html,body{margin:0}
+body{font-family:plex_la;font-size:16px}
+button{position:absolute;width:120px;height:40px;padding:0;border:0;background:#eee;font:inherit}
+#b1{left:20px;top:20px}#b2{left:160px;top:20px}#b3{left:300px;top:20px;font-size:20px}
+p{position:absolute;left:20px;top:90px;width:380px;margin:0;line-height:1.5}
+</style>
+<body>
+<button id="b1"><span id="l1">Save</span></button>
+<button id="b2"><span id="l2">Cancel</span></button>
+<button id="b3"><span id="l3">Agree</span></button>
+<p id="body">The quick brown fox jumps over the lazy dog, wrapping over more than one line to be measured.</p>
+</body>
+HTML
+cat > "$M/contract.json" <<'JSON'
+{
+  "format": "tastir.contract/0.3",
+  "id": "buttons",
+  "description": "Button labels centred in their buttons, their ink inside them, drawn in the page's own fonts; the paragraph's ink inside the page.",
+  "profile": {"id": "ui", "version": "0"},
+  "roles": [
+    {"id": "label", "select": {"elements": ["#l1", "#l2", "#l3"]}},
+    {"id": "text", "select": {"elements": ["#l1", "#l2", "#l3", "#body"]}}
+  ],
+  "rules": [
+    {"id": "label.inline", "applies_to": ["label"], "kind": {"type": "center", "axis": "inline", "target": "box"},
+     "tolerance": {"value": 0.5, "unit": "css-px", "reason": "half a CSS pixel absorbs sub-pixel layout rounding"}},
+    {"id": "label.block.ink", "applies_to": ["label"], "kind": {"type": "center", "axis": "block", "target": "ink"},
+     "tolerance": {"value": 0.5, "unit": "css-px", "reason": "half a CSS pixel absorbs sub-pixel layout rounding"}},
+    {"id": "text.ink.inside", "applies_to": ["text"], "kind": {"type": "no-overflow", "geometry": "ink"},
+     "tolerance": {"value": 0.5, "unit": "css-px", "reason": "half a CSS pixel absorbs sub-pixel layout rounding"}},
+    {"id": "text.font", "applies_to": ["text"], "kind": {"type": "font-identity", "families": ["IBM Plex Sans Arabic", "IBM Plex Sans"]}}
+  ]
+}
+JSON
+cat > "$T/core/measure_check.mjs" <<'JS'
+// @tastir/core as a user would call it: every font the probe saved, then measure, then check.
+import fs from 'node:fs';
+import path from 'node:path';
+import { createTastir } from '@tastir/core';
+
+const [fragment, fontsDir, contract, sceneOut, findingsOut] = process.argv.slice(2);
+const tastir = await createTastir();
+for (const name of fs.readdirSync(fontsDir).sort()) tastir.addFont(name, fs.readFileSync(path.join(fontsDir, name)));
+const scene = tastir.measure(fs.readFileSync(fragment, 'utf8'));
+fs.writeFileSync(sceneOut, scene);
+fs.writeFileSync(findingsOut, tastir.check(scene, fs.readFileSync(contract, 'utf8')));
+JS
+cat > "$M/measure_check.py" <<'PY'
+# The wheel as a user would call it: the fonts the probe saved, by path; then measure, then check.
+import glob, os, sys
+import tastir
+fragment, fonts, contract, scene_out, findings_out = sys.argv[1:]
+scene = tastir.measure(open(fragment, encoding="utf-8").read(), sorted(glob.glob(os.path.join(fonts, "*"))))
+open(scene_out, "w", encoding="utf-8", newline="").write(scene)
+open(findings_out, "w", encoding="utf-8", newline="").write(tastir.check(scene, open(contract, encoding="utf-8").read()))
+PY
+without_uris() { # <findings> <out>: the findings without the paths the command line recorded
+  "$PY" -I -c 'import json,sys; d=json.load(open(sys.argv[1],encoding="utf-8")); [d[k].pop("uri",None) for k in ("scene","contract")]; open(sys.argv[2],"w",encoding="utf-8",newline="").write(json.dumps(d,indent=2,ensure_ascii=False)+"\n")' "$1" "$2"
+}
+for page in ar la; do
+  (cd "$M" && "$PROBE_BIN" "$page.html" --out "$page.fragment.json" --no-system-fonts 2> /dev/null)
+  FRAG="$M/$page.fragment.json"
+  FONTS="$M/$page.fragment.fonts"
+  # The repository's CLI: the reference scene and findings.
+  target/release/tastir measure --fragment "$FRAG" --out "$M/$page.repo.scene.json" 2> /dev/null
+  (cd "$M" && set +e; "$ROOT/target/release/tastir" check "$page.repo.scene.json" contract.json > "$page.repo.findings.json"; [ $? -le 1 ])
+  # The unpacked binary, from the fragment, then checking its own scene in the same directory.
+  "$CLI" measure --fragment "$FRAG" --out "$M/$page.binary.scene.json" 2> /dev/null
+  (cd "$M" && set +e; "$CLI" check "$page.binary.scene.json" contract.json > "$page.binary.findings.json"; [ $? -le 1 ])
+  # @tastir/core in Node, and the wheel.
+  (cd "$T/core" && node measure_check.mjs "$FRAG" "$FONTS" "$M/contract.json" "$M/$page.core.scene.json" "$M/$page.core.findings.json")
+  "$VPY" -I "$M/measure_check.py" "$FRAG" "$FONTS" "$M/contract.json" "$M/$page.wheel.scene.json" "$M/$page.wheel.findings.json"
+  for who in binary core wheel; do cmp "$M/$page.repo.scene.json" "$M/$page.$who.scene.json"; done
+  cmp "$M/$page.core.findings.json" "$M/$page.wheel.findings.json"
+  # The binary's findings name its scene file: give the repository's the same name to compare.
+  sed "s/\"$page.repo.scene.json\"/\"$page.binary.scene.json\"/" "$M/$page.repo.findings.json" > "$M/$page.repo-as-binary.findings.json"
+  cmp "$M/$page.repo-as-binary.findings.json" "$M/$page.binary.findings.json"
+  without_uris "$M/$page.repo.findings.json" "$M/$page.repo.no-uri.json"
+  without_uris "$M/$page.core.findings.json" "$M/$page.core.no-uri.json"
+  cmp "$M/$page.repo.no-uri.json" "$M/$page.core.no-uri.json"
+  summary="$("$PY" -I -c 'import json,sys; s=json.load(open(sys.argv[1],encoding="utf-8"))["summary"]; print("%d violation, %d pass, %d abstain" % (s["violation"], s["pass"], s["abstain"]))' "$M/$page.core.findings.json")"
+  echo "$page: one scene from the CLI, the binary, @tastir/core and the wheel, sha256 $(sha "$M/$page.repo.scene.json"); one verdict: $summary"
+done
+
+step "the unpacked binary finds the installed probe by itself: on PATH, in node_modules, or says how to install it"
+# No TASTIR_PROBE: the binary must find @tastir/probe as installed, and measure the page as the
+# fragment the probe wrote measures.
+# A PATH entry is written the shell's way (/c/... under Git Bash), or its drive's colon splits it.
+BIN_DIR="$T/probe/node_modules/.bin"
+if command -v cygpath > /dev/null; then BIN_DIR="$(cygpath -u "$BIN_DIR")"; fi
+# From $M, which has no node_modules above it: the probe can only come from PATH.
+(cd "$M" && env -u TASTIR_PROBE PATH="$BIN_DIR:$PATH" "$CLI" measure ar.html --out ar.path.scene.json 2> /dev/null)
+cmp "$M/ar.repo.scene.json" "$M/ar.path.scene.json"
+(cd "$T/probe" && env -u TASTIR_PROBE "$CLI" measure "$M/la.html" --out "$M/la.node-modules.scene.json" 2> /dev/null)
+cmp "$M/la.repo.scene.json" "$M/la.node-modules.scene.json"
+set +e
+(cd "$M" && env -u TASTIR_PROBE PATH="$(dirname "$(command -v node)")" "$CLI" measure ar.html > /dev/null 2> "$M/not-found.log")
+status=$?
+set -e
+[ "$status" -eq 2 ] && grep -q 'npm install @tastir/probe' "$M/not-found.log" || { cat "$M/not-found.log" >&2; fail "without a probe, the binary did not say how to install it (exit $status)"; }
+echo "found on PATH and in node_modules, the same scenes; without it: exit 2, and how to install it"
 
 step "@tastir/core in a browser: every conformance request in Chromium, as in Node"
 cp tools/package/browser.mjs "$T/probe/"

@@ -1,0 +1,144 @@
+{
+  "id": "fs-flex-direct-plex_ar",
+  "kind": "fragment-scene",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/probe-pages/pages/flex-direct.html",
+  "input": {
+    "fragment": {
+      "$ref": "conformance/corpus/fragments/flex-direct.json"
+    },
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf"
+  },
+  "expected": {
+    "faces": [
+      [
+        "font-0",
+        true
+      ],
+      [
+        "font-1",
+        false
+      ]
+    ],
+    "elements": [
+      [
+        "#b-ar",
+        [
+          35.0,
+          30.2,
+          70.86,
+          45.0
+        ],
+        [
+          35.0,
+          30.2,
+          70.86,
+          45.0
+        ],
+        [
+          [
+            0,
+            3,
+            "Arab",
+            "rtl",
+            "font-0",
+            0,
+            34.0,
+            45.0,
+            [
+              35.0,
+              30.2,
+              70.86,
+              45.0
+            ],
+            [
+              727,
+              794,
+              622
+            ]
+          ]
+        ]
+      ],
+      [
+        "#b-ar2",
+        [
+          123.825625,
+          32.14,
+          203.751625,
+          45.86
+        ],
+        [
+          123.825625,
+          32.14,
+          203.751625,
+          45.86
+        ],
+        [
+          [
+            0,
+            12,
+            "Arab",
+            "rtl",
+            "font-0",
+            0,
+            123.265625,
+            42.5,
+            [
+              123.825625,
+              32.14,
+              203.751625,
+              45.86
+            ],
+            [
+              484,
+              969,
+              634,
+              657,
+              475,
+              284,
+              1698,
+              492,
+              334,
+              605,
+              357,
+              392
+            ]
+          ]
+        ]
+      ],
+      [
+        "#b-la",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#g",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ]
+    ]
+  },
+  "tolerance": {
+    "elements": {
+      "value": 1e-06,
+      "unit": "css-px",
+      "reason": "the ink and control boxes are font-unit bounds (equal to 1e-6 font units between Rust and HarfBuzz+fontTools, as in measure-text) scaled by the font size over units per em and moved to the pen: 1e-6 CSS px leaves room for float noise and none for a misplaced glyph"
+    }
+  },
+  "annotations": {
+    "note": "the probe's fragment of conformance/probe-pages/pages/flex-direct.html (Chromium), with IBMPlexSansArabic-Regular.otf",
+    "cross_checked_against": "tastir conformance-impl (Rust)"
+  }
+}

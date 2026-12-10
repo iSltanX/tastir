@@ -4,13 +4,14 @@
 //! that the three answer alike. Documents come in as JSON text or as Python objects (anything
 //! `json.dumps` takes) and go out as the same JSON text the command line prints, or, with
 //! `as_object=True`, as the Python object `json.loads` makes of it. Nothing here reads a file
-//! except `measure_text` and `Conformance`, which are given the path of a font, and `plan`, which
-//! reads the font files its intent names.
+//! except `measure_text` and `Conformance`, which are given the path of a font, `plan`, which
+//! reads the font files its intent names, and `measure`, which reads the fonts given to it by path.
 //!
 //! ```python
 //! import tastir
 //! findings = tastir.check(scene, contract)               # str: the tastir.findings/0.2 document
 //! report = tastir.plan(intent, profile)                   # str: the tastir.plan/0.1 report
+//! scene = tastir.measure(fragment, fonts=["page.fonts/<sha256>.otf"])  # str: the scene
 //! findings = tastir.check(scene, contract, as_object=True)
 //! short = tastir.check(scene, contract, max_bytes=4000)  # cut explicitly, violations first
 //! ```
@@ -206,6 +207,66 @@ mod tastir {
             .map_err(fail)?;
         let out = budget::finish(tastir_surface::verify::render(&v) + "\n", max_bytes);
         answer(py, out, as_object)
+    }
+
+    /// Build the scene (tastir.scene/0.2) of a page from the fragment (tastir.probe-fragment/0.1)
+    /// that the probe (`@tastir/probe`) wrote of it: the scene `tastir measure` writes.
+    ///
+    /// The fragment names each font by the SHA-256 of its bytes. `fonts` gives them, in any order:
+    /// each item is the bytes of a font (`bytes` or `bytearray`), or the path of its file (the probe saves web fonts as
+    /// `<sha256>.<ext>`; a system font is at the fragment's `file.path`). A font the fragment
+    /// names and `fonts` does not give raises ValueError naming it, unless `allow_missing_fonts`,
+    /// which leaves the ink of its text unknown. With `with_notes=True` the answer is a pair
+    /// `(scene, notes)`, the notes saying what could not be computed and why.
+    #[pyfunction]
+    #[pyo3(signature = (fragment, fonts=None, *, allow_missing_fonts=false, with_notes=false, max_bytes=0, as_object=false))]
+    #[allow(clippy::too_many_arguments)]
+    fn measure<'py>(
+        py: Python<'py>,
+        fragment: &Bound<'py, PyAny>,
+        fonts: Option<&Bound<'py, PyAny>>,
+        allow_missing_fonts: bool,
+        with_notes: bool,
+        max_bytes: usize,
+        as_object: bool,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        use tastir_surface::measure::{self as m, GivenFonts, Missing};
+        let fragment = m::read_fragment("fragment", &text_of(fragment)?).map_err(fail)?;
+        let mut given = GivenFonts::new();
+        if let Some(fonts) = fonts.filter(|f| !f.is_none()) {
+            for (i, item) in fonts.try_iter()?.enumerate() {
+                let item = item?;
+                // `bytes` and `bytearray` are copied whole (not element by element); a str or an
+                // os.PathLike is the path of a file.
+                let bytes = if let Ok(b) = item.cast::<pyo3::types::PyBytes>() {
+                    b.as_bytes().to_vec()
+                } else if let Ok(b) = item.cast::<pyo3::types::PyByteArray>() {
+                    b.to_vec()
+                } else if let Ok(path) = item.extract::<std::path::PathBuf>() {
+                    std::fs::read(&path).map_err(|e| fail(format!("{}: {e}", path.display())))?
+                } else {
+                    return Err(fail(format!(
+                        "fonts[{i}] is neither the bytes of a font nor the path of its file"
+                    )));
+                };
+                given.add(bytes);
+            }
+        }
+        let missing = if allow_missing_fonts {
+            Missing::Abstain
+        } else {
+            Missing::Refuse
+        };
+        let converted = m::convert_with_fonts(&fragment, &given, missing)
+            .and_then(m::valid)
+            .map_err(fail)?;
+        let scene = answer(py, m::render(&converted.scene, max_bytes), as_object)?;
+        if with_notes {
+            let notes = pyo3::types::PyList::new(py, &converted.notes)?;
+            Ok(pyo3::types::PyTuple::new(py, [scene, notes.into_any()])?.into_any())
+        } else {
+            Ok(scene)
+        }
     }
 
     /// Shape a text in the font at the path `font`, as one buffer (script and direction guessed),

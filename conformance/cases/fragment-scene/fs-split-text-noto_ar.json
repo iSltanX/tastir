@@ -1,0 +1,113 @@
+{
+  "id": "fs-split-text-noto_ar",
+  "kind": "fragment-scene",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/probe-pages/pages/split-text.html",
+  "input": {
+    "fragment": {
+      "$ref": "conformance/corpus/fragments/split-text.json"
+    },
+    "font": "conformance/fonts/NotoSansArabic.ttf"
+  },
+  "expected": {
+    "faces": [
+      [
+        "font-0",
+        false
+      ],
+      [
+        "font-1",
+        false
+      ],
+      [
+        "font-2",
+        true
+      ]
+    ],
+    "elements": [
+      [
+        "#split",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#split > span",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#named",
+        [
+          1031.4394250782473,
+          100.7199937402191,
+          1238.4395565336463,
+          143.48
+        ],
+        [
+          1031.4394250782473,
+          100.7199937402191,
+          1238.4395565336463,
+          143.48
+        ],
+        [
+          [
+            0,
+            11,
+            "Arab",
+            "rtl",
+            "font-2",
+            0,
+            1030.359375,
+            134.0,
+            [
+              1031.4394250782473,
+              100.7199937402191,
+              1238.4395565336463,
+              143.48
+            ],
+            [
+              287,
+              85,
+              48,
+              318,
+              21,
+              31,
+              37,
+              3,
+              287,
+              92,
+              4,
+              8,
+              31,
+              287,
+              53
+            ]
+          ]
+        ]
+      ]
+    ]
+  },
+  "tolerance": {
+    "elements": {
+      "value": 0.0001,
+      "unit": "css-px",
+      "reason": "a face at a non-default variation location: the outline deltas are summed in f32 by the core and in f64 by fontTools, at most 3.4e-4 font units on measure-text (1e-3 font units there), i.e. 1.4e-5 CSS px at 40 px; 1e-4 CSS px leaves room for that and none for a misplaced glyph"
+    }
+  },
+  "annotations": {
+    "note": "the probe's fragment of conformance/probe-pages/pages/split-text.html (Chromium), with NotoSansArabic.ttf",
+    "cross_checked_against": "tastir conformance-impl (Rust)"
+  }
+}

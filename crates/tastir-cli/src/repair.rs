@@ -297,7 +297,7 @@ fn locate(
     selectors: &[String],
     probe: &ProbeOptions,
 ) -> Result<Vec<Location>, String> {
-    let script = locate_script(&measure::probe_script());
+    let script = locate_script(&measure::probe_script()?);
     let mut cmd = std::process::Command::new("node");
     cmd.arg(&script).arg(page).args(selectors);
     let mut pass = probe.passthrough.iter();

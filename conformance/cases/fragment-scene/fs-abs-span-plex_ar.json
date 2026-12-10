@@ -1,0 +1,172 @@
+{
+  "id": "fs-abs-span-plex_ar",
+  "kind": "fragment-scene",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/probe-pages/pages/abs-span.html",
+  "input": {
+    "fragment": {
+      "$ref": "conformance/corpus/fragments/abs-span.json"
+    },
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf"
+  },
+  "expected": {
+    "faces": [
+      [
+        "font-0",
+        true
+      ],
+      [
+        "font-1",
+        false
+      ]
+    ],
+    "elements": [
+      [
+        "#ar",
+        [
+          41.28,
+          30.36,
+          178.848,
+          62.68
+        ],
+        [
+          41.28,
+          30.36,
+          178.848,
+          62.68
+        ],
+        [
+          [
+            0,
+            11,
+            "Arab",
+            "rtl",
+            "font-0",
+            0,
+            40.0,
+            55.0,
+            [
+              41.28,
+              30.36,
+              178.848,
+              62.68
+            ],
+            [
+              672,
+              291,
+              334,
+              799,
+              475,
+              284,
+              1698,
+              1296,
+              806,
+              640
+            ]
+          ]
+        ]
+      ],
+      [
+        "#la",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#ar-marks",
+        [
+          40.64,
+          263.816,
+          70.304,
+          280.84
+        ],
+        [
+          40.64,
+          263.816,
+          70.304,
+          280.84
+        ],
+        [
+          [
+            0,
+            8,
+            "Arab",
+            "rtl",
+            "font-0",
+            0,
+            40.0,
+            277.0,
+            [
+              40.64,
+              263.816,
+              70.304,
+              280.84
+            ],
+            [
+              1667,
+              500,
+              284,
+              1595,
+              1313,
+              1596,
+              918
+            ]
+          ]
+        ]
+      ],
+      [
+        "#ar-one",
+        [
+          44.2,
+          372.96000000000004,
+          113.32,
+          486.48
+        ],
+        [
+          44.2,
+          372.96000000000004,
+          113.32,
+          486.48
+        ],
+        [
+          [
+            0,
+            1,
+            "Arab",
+            "rtl",
+            "font-0",
+            0,
+            40.0,
+            450.0,
+            [
+              44.2,
+              372.96000000000004,
+              113.32,
+              486.48
+            ],
+            [
+              575
+            ]
+          ]
+        ]
+      ]
+    ]
+  },
+  "tolerance": {
+    "elements": {
+      "value": 1e-06,
+      "unit": "css-px",
+      "reason": "the ink and control boxes are font-unit bounds (equal to 1e-6 font units between Rust and HarfBuzz+fontTools, as in measure-text) scaled by the font size over units per em and moved to the pen: 1e-6 CSS px leaves room for float noise and none for a misplaced glyph"
+    }
+  },
+  "annotations": {
+    "note": "the probe's fragment of conformance/probe-pages/pages/abs-span.html (Chromium), with IBMPlexSansArabic-Regular.otf",
+    "cross_checked_against": "tastir conformance-impl (Rust)"
+  }
+}
