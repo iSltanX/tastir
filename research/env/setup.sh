@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild every research environment of Tastir from public registries.
+# Rebuild every research environment of Lutea from public registries.
 # Run from anywhere:  bash research/env/setup.sh [--with-node] [--with-tools]
 #   (default)     Python 3.12 venv at research/.venv with the exact versions in requirements-research.txt
 #   --with-node   npm install of playwright-core 1.65.2 + pngjs 7.0.0 into research/env/node_modules,
@@ -20,7 +20,7 @@ for arg in "$@"; do
     --with-node)
       (cd "$ENV_DIR" && npm install --no-audit --no-fund --ignore-scripts)
       npx --yes --package=playwright@1.65.2 playwright install chromium --only-shell
-      echo "node env ok: export TASTIR_PLAYWRIGHT_CORE=$ENV_DIR/node_modules/playwright-core NODE_PATH=$ENV_DIR/node_modules"
+      echo "node env ok: export LUTEA_PLAYWRIGHT_CORE=$ENV_DIR/node_modules/playwright-core NODE_PATH=$ENV_DIR/node_modules"
       ;;
     --with-tools)
       TOOLS="$RESEARCH/archive/visual-geometry/tools"
