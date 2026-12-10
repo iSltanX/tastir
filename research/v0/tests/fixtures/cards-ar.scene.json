@@ -1,0 +1,763 @@
+{
+ "format": "lutea.scene/0.2",
+ "root_frame": "page",
+ "frames": [
+  {
+   "id": "page",
+   "unit": "css-px",
+   "y_axis": "down",
+   "direction": "rtl",
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "device_pixel_ratio": 2.0,
+   "extent": {
+    "x0": 0.0,
+    "y0": 0.0,
+    "x1": 1280.0,
+    "y1": 800.0
+   }
+  }
+ ],
+ "fonts": [
+  {
+   "id": "font-0",
+   "family": "IBM Plex Sans Arabic"
+  }
+ ],
+ "elements": [
+  {
+   "id": "html",
+   "direction": "rtl",
+   "tag": "html",
+   "kind": "box",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 0.0,
+      "y0": 0.0,
+      "x1": 1280.0,
+      "y1": 497.171875
+     }
+    }
+   }
+  },
+  {
+   "id": "html > body",
+   "parent": "html",
+   "direction": "rtl",
+   "tag": "body",
+   "kind": "box",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 0.0,
+      "y0": 0.0,
+      "x1": 1280.0,
+      "y1": 497.171875
+     }
+    }
+   }
+  },
+  {
+   "id": "html > body > div",
+   "parent": "html > body",
+   "direction": "rtl",
+   "tag": "div",
+   "kind": "box",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 0.0,
+      "y0": 0.0,
+      "x1": 1280.0,
+      "y1": 497.171875
+     }
+    }
+   }
+  },
+  {
+   "id": "html > body > div > header",
+   "parent": "html > body > div",
+   "direction": "rtl",
+   "tag": "header",
+   "kind": "box",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 64.0,
+      "y0": 48.0,
+      "x1": 1216.0,
+      "y1": 140.0
+     }
+    }
+   }
+  },
+  {
+   "id": "#title",
+   "parent": "html > body > div > header",
+   "direction": "rtl",
+   "tag": "h1",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 64.0,
+      "y0": 48.0,
+      "x1": 1216.0,
+      "y1": 100.0
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 917.6,
+      "y0": 50.839999999999996,
+      "x1": 1213.0,
+      "y1": 99.16
+     }
+    }
+   },
+   "text": {
+    "content": "اقرأ كل يوم، بلا عجلة",
+    "lines": [
+     {
+      "layout": {
+       "x0": 917.0,
+       "y0": 44.0,
+       "x1": 1216.0,
+       "y1": 104.0
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 40.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#lede",
+   "parent": "html > body > div > header",
+   "direction": "rtl",
+   "tag": "p",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 64.0,
+      "y0": 108.0,
+      "x1": 1216.0,
+      "y1": 140.0
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 672.4375,
+      "y0": 114.32,
+      "x1": 1215.8975,
+      "y1": 140.2
+     }
+    }
+   },
+   "text": {
+    "content": "تطبيق قراءة يقترح عليك وِردًا قصيرًا كل صباح، ويحفظ موضعك في كل كتاب.",
+    "lines": [
+     {
+      "layout": {
+       "x0": 670.9375,
+       "y0": 109.0,
+       "x1": 1216.0,
+       "y1": 139.0
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 20.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "html > body > div > main",
+   "parent": "html > body > div",
+   "direction": "rtl",
+   "tag": "main",
+   "kind": "box",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 64.0,
+      "y0": 180.0,
+      "x1": 1216.0,
+      "y1": 386.78125
+     }
+    }
+   }
+  },
+  {
+   "id": "#c1",
+   "parent": "html > body > div > main",
+   "direction": "rtl",
+   "tag": "article",
+   "kind": "box",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 848.0,
+      "y0": 180.0,
+      "x1": 1216.0,
+      "y1": 386.78125
+     }
+    }
+   }
+  },
+  {
+   "id": "#c1-title",
+   "parent": "#c1",
+   "direction": "rtl",
+   "tag": "h2",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 873.0,
+      "y0": 205.0,
+      "x1": 1191.0,
+      "y1": 238.59375
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 1112.8975,
+      "y0": 217.024,
+      "x1": 1189.9135,
+      "y1": 240.04
+     }
+    }
+   },
+   "text": {
+    "content": "وِرد يومي",
+    "lines": [
+     {
+      "layout": {
+       "x0": 1111.9375,
+       "y0": 203.0,
+       "x1": 1191.0,
+       "y1": 239.0
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 24.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#c1-text",
+   "parent": "#c1",
+   "direction": "rtl",
+   "tag": "p",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 873.0,
+      "y0": 246.59375,
+      "x1": 1191.0,
+      "y1": 297.78125
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 887.4335,
+      "y0": 251.27375,
+      "x1": 1194.4575,
+      "y1": 294.0515
+     }
+    }
+   },
+   "text": {
+    "content": "عشر صفحات مختارة على قدر وقتك، تصلك مع قهوة الصباح.",
+    "lines": [
+     {
+      "layout": {
+       "x0": 882.9375,
+       "y0": 246.59375,
+       "x1": 1191.0,
+       "y1": 270.59375
+      }
+     },
+     {
+      "layout": {
+       "x0": 1146.21875,
+       "y0": 272.1875,
+       "x1": 1191.0,
+       "y1": 296.1875
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 16.0
+     },
+     {
+      "font": "font-0",
+      "font_size": 16.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#c1-btn",
+   "parent": "#c1",
+   "direction": "rtl",
+   "tag": "span",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 989.0625,
+      "y0": 321.78125,
+      "x1": 1074.9375,
+      "y1": 361.78125
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 1009.7025,
+      "y0": 331.520375,
+      "x1": 1053.7345,
+      "y1": 349.200375
+     }
+    }
+   },
+   "text": {
+    "content": "ابدأ الآن",
+    "lines": [
+     {
+      "layout": {
+       "x0": 1009.0625,
+       "y0": 328.984375,
+       "x1": 1054.9375,
+       "y1": 352.984375
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 16.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#c2",
+   "parent": "html > body > div > main",
+   "direction": "rtl",
+   "tag": "article",
+   "kind": "box",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 456.0,
+      "y0": 180.0,
+      "x1": 824.0,
+      "y1": 386.78125
+     }
+    }
+   }
+  },
+  {
+   "id": "#c2-title",
+   "parent": "#c2",
+   "direction": "rtl",
+   "tag": "h2",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 481.0,
+      "y0": 205.0,
+      "x1": 799.0,
+      "y1": 238.59375
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 694.719375,
+      "y0": 210.976,
+      "x1": 797.919375,
+      "y1": 233.824
+     }
+    }
+   },
+   "text": {
+    "content": "مكتبة هادئة",
+    "lines": [
+     {
+      "layout": {
+       "x0": 694.359375,
+       "y0": 203.0,
+       "x1": 799.0,
+       "y1": 239.0
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 24.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#c2-text",
+   "parent": "#c2",
+   "direction": "rtl",
+   "tag": "p",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 481.0,
+      "y0": 246.59375,
+      "x1": 799.0,
+      "y1": 272.1875
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 489.809375,
+      "y0": 249.12975,
+      "x1": 800.753375,
+      "y1": 270.64975
+     }
+    }
+   },
+   "text": {
+    "content": "كتبك في رفوف تنظّمها بنفسك، بلا إعلانات ولا تشتيت.",
+    "lines": [
+     {
+      "layout": {
+       "x0": 488.609375,
+       "y0": 246.59375,
+       "x1": 799.0,
+       "y1": 270.59375
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 16.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#c2-btn",
+   "parent": "#c2",
+   "direction": "rtl",
+   "tag": "span",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 602.40625,
+      "y0": 296.1875,
+      "x1": 677.59375,
+      "y1": 336.1875
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 622.96625,
+      "y0": 304.822625,
+      "x1": 657.51025,
+      "y1": 325.254625
+     }
+    }
+   },
+   "text": {
+    "content": "تصفّح",
+    "lines": [
+     {
+      "layout": {
+       "x0": 622.40625,
+       "y0": 303.390625,
+       "x1": 657.59375,
+       "y1": 327.390625
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 16.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#c3",
+   "parent": "html > body > div > main",
+   "direction": "rtl",
+   "tag": "article",
+   "kind": "box",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 64.0,
+      "y0": 180.0,
+      "x1": 432.0,
+      "y1": 386.78125
+     }
+    }
+   }
+  },
+  {
+   "id": "#c3-title",
+   "parent": "#c3",
+   "direction": "rtl",
+   "tag": "h2",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 89.0,
+      "y0": 205.0,
+      "x1": 407.0,
+      "y1": 238.59375
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 248.585,
+      "y0": 211.24,
+      "x1": 405.905,
+      "y1": 235.48
+     }
+    }
+   },
+   "text": {
+    "content": "ملاحظات الهامش",
+    "lines": [
+     {
+      "layout": {
+       "x0": 247.625,
+       "y0": 203.0,
+       "x1": 407.0,
+       "y1": 239.0
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 24.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#c3-text",
+   "parent": "#c3",
+   "direction": "rtl",
+   "tag": "p",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 89.0,
+      "y0": 246.59375,
+      "x1": 407.0,
+      "y1": 272.1875
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 120.04375,
+      "y0": 251.57775,
+      "x1": 405.78775,
+      "y1": 268.45775
+     }
+    }
+   },
+   "text": {
+    "content": "اكتب تعليقك بجانب الفقرة، وارجع إليه متى شئت.",
+    "lines": [
+     {
+      "layout": {
+       "x0": 118.84375,
+       "y0": 246.59375,
+       "x1": 407.0,
+       "y1": 270.59375
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 16.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#c3-btn",
+   "parent": "#c3",
+   "direction": "rtl",
+   "tag": "span",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 196.265625,
+      "y0": 296.1875,
+      "x1": 299.75,
+      "y1": 336.1875
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 217.465625,
+      "y0": 305.302625,
+      "x1": 279.417625,
+      "y1": 324.230625
+     }
+    }
+   },
+   "text": {
+    "content": "جرّب مجانًا",
+    "lines": [
+     {
+      "layout": {
+       "x0": 216.265625,
+       "y0": 303.390625,
+       "x1": 279.75,
+       "y1": 327.390625
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 16.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#foot",
+   "parent": "html > body > div",
+   "direction": "rtl",
+   "tag": "footer",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 64.0,
+      "y0": 426.78125,
+      "x1": 1216.0,
+      "y1": 449.171875
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 1134.604875,
+      "y0": 431.00125,
+      "x1": 1215.230875,
+      "y1": 445.14125
+     }
+    }
+   },
+   "text": {
+    "content": "© ٢٠٢٦ قراءة — ",
+    "lines": [
+     {
+      "layout": {
+       "x0": 1130.796875,
+       "y0": 426.78125,
+       "x1": 1216.0,
+       "y1": 447.78125
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 14.0
+     },
+     {
+      "font": "font-0",
+      "font_size": 14.0
+     },
+     {
+      "font": "font-0",
+      "font_size": 14.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#foot > span",
+   "parent": "#foot",
+   "direction": "ltr",
+   "tag": "span",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 1094.171875,
+      "y0": 426.78125,
+      "x1": 1130.796875,
+      "y1": 447.78125
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 1094.983875,
+      "y0": 431.42125,
+      "x1": 1130.389875,
+      "y1": 444.07725
+     }
+    }
+   },
+   "text": {
+    "content": "Qira'a",
+    "lines": [
+     {
+      "layout": {
+       "x0": 1094.171875,
+       "y0": 426.78125,
+       "x1": 1130.796875,
+       "y1": 447.78125
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 14.0
+     }
+    ]
+   }
+  }
+ ],
+ "_note": "reduced for tests (research/v0/tests/make_fixtures.py); not a valid lutea.scene document"
+}

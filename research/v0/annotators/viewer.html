@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وسم V0</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1b; --muted: #5d5b55; --line: #d9d6cf;
+    --accent: #1f4fd1; --mark: #c2007a; --ok: #1d7a3a; --warn: #9a5b00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --panel: #20201e; --ink: #ecebe7; --muted: #a8a59d; --line: #3a3935;
+            --accent: #7fa2ff; --mark: #ff5cb8; --ok: #5fcf83; --warn: #f0b453; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.6 "IBM Plex Sans Arabic", "Noto Sans Arabic", "Geeza Pro", system-ui, sans-serif; }
+  header { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 12px 16px;
+           border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  header .spacer { flex: 1; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; padding: 16px; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .q { font-size: 19px; font-weight: 600; margin: 0 0 12px; }
+  .stage { overflow: auto; max-height: 72vh; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  canvas { display: block; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+  .choices label { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--line);
+                   border-radius: 8px; margin: 6px 0; cursor: pointer; }
+  .choices input { margin: 0; }
+  .choices label:has(input:checked) { border-color: var(--accent); outline: 2px solid var(--accent); }
+  fieldset { border: 0; padding: 0; margin: 0 0 12px; }
+  legend { font-weight: 600; margin-bottom: 4px; }
+  button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line);
+           background: var(--panel); color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  textarea { width: 100%; min-height: 64px; font: inherit; color: var(--ink); background: var(--bg);
+             border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .thumb { width: 100%; border: 1px solid var(--line); border-radius: 6px; }
+  .hidden { display: none; }
+  .badge { font-size: 13px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); }
+  .done { color: var(--ok); } .todo { color: var(--warn); }
+  .ltr { direction: ltr; unicode-bidi: isolate; }
+</style>
+</head>
+<body>
+<header>
+  <h1>وسم بوابة الصلاحية V0</h1>
+  <span class="badge" id="progress"></span>
+  <span class="badge" id="state"></span>
+  <span class="spacer"></span>
+  <label>رمز المقيّم: <input id="rater" size="8" aria-label="رمز المقيّم المستعار"></label>
+  <button id="export" class="primary">حفظ ملف الوسوم</button>
+</header>
+<main>
+  <section class="card">
+    <p class="q" id="question"></p>
+    <div class="row">
+      <span class="muted">التكبير:</span>
+      <button data-zoom="1">١×</button><button data-zoom="2">٢×</button><button data-zoom="4">٤×</button>
+      <label class="row"><input type="checkbox" id="outline" checked> إطار التحديد</label>
+      <span class="muted">(أخفِ الإطار لترى الحافة نفسها؛ ويظهر حين تعود)</span>
+    </div>
+    <div class="stage" id="stage"><canvas id="view"></canvas></div>
+    <p class="muted" id="where"></p>
+  </section>
+  <aside class="card">
+    <fieldset class="choices" id="answer">
+      <legend>الجواب</legend>
+      <label><input type="radio" name="answer" value="yes"> <span><b>نعم</b>: هذا العيب موجود هنا <span class="muted">[1]</span></span></label>
+      <label><input type="radio" name="answer" value="no"> <span><b>لا</b>: لا أرى هذا العيب هنا <span class="muted">[2]</span></span></label>
+      <label><input type="radio" name="answer" value="other"> <span><b>عيب آخر</b> هنا، غير المسؤول عنه <span class="muted">[3]</span></span></label>
+      <label><input type="radio" name="answer" value="cannot-judge"> <span><b>لا أستطيع الحكم</b> <span class="muted">[4]</span></span></label>
+    </fieldset>
+    <fieldset class="choices hidden" id="visibility">
+      <legend>هل يظهر العيب دون تكبير؟</legend>
+      <label><input type="radio" name="visibility" value="visible"> يظهر بالحجم الطبيعي (١×)</label>
+      <label><input type="radio" name="visibility" value="zoom-only"> لا يظهر إلا بالتكبير</label>
+    </fieldset>
+    <fieldset class="choices hidden" id="reason">
+      <legend>لماذا لا؟</legend>
+      <label><input type="radio" name="reason" value="deliberate"> اختلاف مقصود في التصميم</label>
+      <label><input type="radio" name="reason" value="no-deviation"> لا انحراف أراه</label>
+      <label><input type="radio" name="reason" value="not-applicable"> السؤال لا ينطبق على هذا الموضع</label>
+    </fieldset>
+    <fieldset class="choices">
+      <legend>ثقتك</legend>
+      <div class="row">
+        <label><input type="radio" name="confidence" value="1"> منخفضة</label>
+        <label><input type="radio" name="confidence" value="2"> متوسطة</label>
+        <label><input type="radio" name="confidence" value="3"> عالية</label>
+      </div>
+    </fieldset>
+    <label class="muted" for="note">ملاحظة (اختيارية)</label>
+    <textarea id="note"></textarea>
+    <div class="row">
+      <button id="prev">السابق</button>
+      <button id="next" class="primary">التالي ←</button>
+      <button id="skip">أول عنصر لم يُوسم</button>
+    </div>
+    <p class="muted" id="missing"></p>
+    <div id="thumbwrap"></div>
+  </aside>
+</main>
+<script src="packet.js"></script>
+<script>
+(() => {
+  const P = window.PACKET;
+  const KEY = "lutea-v0-labels:" + P.packet;
+  const store = (() => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } })();
+  store.labels = store.labels || {};
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} render.state(); };
+  let i = Math.max(0, P.items.findIndex(x => !store.labels[x.item]));
+  if (i < 0) i = 0;
+  let zoom = 2, shownAt = performance.now();
+  const $ = id => document.getElementById(id);
+  const img = new Image();
+  const thumb = new Image();
+  thumb.className = "thumb";
+  thumb.alt = "الصفحة كاملة";
+  const wrap = document.getElementById("thumbwrap");
+  wrap.style.position = "relative";
+  wrap.appendChild(thumb);
+  const spot = document.createElement("div");
+  spot.style.cssText = "position:absolute;border:2px solid var(--mark);pointer-events:none;border-radius:2px";
+  wrap.appendChild(spot);
+  thumb.addEventListener("load", () => {
+    const it = P.items[i], pg = P.pages[it.page], dpr = pg.dpr || 1, b = bbox(it.rects, 4);
+    const sx = thumb.clientWidth / (pg.width_px / dpr), sy = thumb.clientHeight / (pg.height_px / dpr);
+    spot.style.left = (b.x0 * sx - 2) + "px"; spot.style.top = (b.y0 * sy - 2) + "px";
+    spot.style.width = Math.max(6, (b.x1 - b.x0) * sx) + "px"; spot.style.height = Math.max(6, (b.y1 - b.y0) * sy) + "px";
+  });
+  const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+  $("rater").value = store.rater || "";
+  $("rater").addEventListener("input", e => { store.rater = e.target.value.trim(); save(); });
+
+  function bbox(rects, pad) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const r of rects) { x0 = Math.min(x0, r.x0); y0 = Math.min(y0, r.y0); x1 = Math.max(x1, r.x1); y1 = Math.max(y1, r.y1); }
+    return { x0: Math.max(0, x0 - pad), y0: Math.max(0, y0 - pad), x1: x1 + pad, y1: y1 + pad };
+  }
+  const render = {
+    state() {
+      const n = Object.keys(store.labels).length;
+      $("state").textContent = "موسوم " + AR(n) + " من " + AR(P.items.length);
+      $("state").className = "badge " + (n === P.items.length ? "done" : "todo");
+    },
+    item() {
+      const it = P.items[i], pg = P.pages[it.page];
+      $("progress").textContent = "السؤال " + AR(i + 1) + " / " + AR(P.items.length);
+      $("question").textContent = it.question;
+      const lab = store.labels[it.item] || {};
+      for (const name of ["answer", "visibility", "reason", "confidence"]) {
+        document.querySelectorAll(`input[name=${name}]`).forEach(inp => { inp.checked = String(lab[name]) === inp.value; });
+      }
+      $("note").value = lab.note || "";
+      render.sub();
+      shownAt = performance.now();
+      img.onload = () => render.canvas();
+      img.src = pg.file;
+      thumb.src = pg.file;
+    },
+    sub() {
+      const a = (document.querySelector("input[name=answer]:checked") || {}).value;
+      $("visibility").classList.toggle("hidden", a !== "yes");
+      $("reason").classList.toggle("hidden", a !== "no");
+    },
+    canvas() {
+      const it = P.items[i], pg = P.pages[it.page], dpr = pg.dpr || 1;
+      const b = bbox(it.rects, 48);
+      const w = Math.min(b.x1, pg.width_px / dpr) - b.x0, h = Math.min(b.y1, pg.height_px / dpr) - b.y0;
+      const c = $("view"), ctx = c.getContext("2d");
+      c.width = Math.round(w * zoom); c.height = Math.round(h * zoom);
+      ctx.imageSmoothingEnabled = zoom <= dpr;
+      ctx.drawImage(img, b.x0 * dpr, b.y0 * dpr, w * dpr, h * dpr, 0, 0, c.width, c.height);
+      if ($("outline").checked) {
+        for (const r of it.rects) {
+          ctx.save();
+          ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--mark").trim() || "#c2007a";
+          ctx.lineWidth = 2;
+          if (r.role !== "subject") ctx.setLineDash([6, 4]);
+          const o = 3;
+          ctx.strokeRect((r.x0 - b.x0) * zoom - o, (r.y0 - b.y0) * zoom - o, (r.x1 - r.x0) * zoom + 2 * o, (r.y1 - r.y0) * zoom + 2 * o);
+          ctx.restore();
+        }
+      }
+      $("where").textContent = it.rects.length > 1 ? "الإطار المتصل: العنصر المسؤول عنه. والمتقطع: ما يُقارن به." : "الإطار: العنصر المسؤول عنه.";
+    },
+  };
+  function record() {
+    const it = P.items[i];
+    const val = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value;
+    const answer = val("answer");
+    if (!answer) return false;
+    const prev = store.labels[it.item] || {};
+    store.labels[it.item] = {
+      item: it.item, answer,
+      visibility: answer === "yes" ? (val("visibility") || null) : null,
+      reason: answer === "no" ? (val("reason") || null) : null,
+      confidence: val("confidence") ? Number(val("confidence")) : null,
+      note: $("note").value.trim(),
+      time_ms: Math.round((prev.time_ms || 0) + performance.now() - shownAt),
+      answered_at: new Date().toISOString(),
+    };
+    save();
+    return true;
+  }
+  function missing() {
+    const it = P.items[i];
+    const val = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value;
+    const a = val("answer"), need = [];
+    if (!a) need.push("الجواب");
+    if (a === "yes" && !val("visibility")) need.push("الظهور");
+    if (a === "no" && !val("reason")) need.push("السبب");
+    if (!val("confidence")) need.push("الثقة");
+    $("missing").textContent = need.length ? "ينقص: " + need.join("، ") : "";
+    return need.length === 0;
+  }
+  function go(d) {
+    if (d > 0 && !missing()) return;
+    record();
+    i = Math.min(P.items.length - 1, Math.max(0, i + d));
+    $("missing").textContent = "";
+    render.item();
+  }
+  document.querySelectorAll("input[name=answer]").forEach(x => x.addEventListener("change", render.sub));
+  document.querySelectorAll("[data-zoom]").forEach(bt => bt.addEventListener("click", () => { zoom = Number(bt.dataset.zoom); render.canvas(); }));
+  $("outline").addEventListener("change", render.canvas);
+  $("next").addEventListener("click", () => go(1));
+  $("prev").addEventListener("click", () => go(-1));
+  $("skip").addEventListener("click", () => { record(); const k = P.items.findIndex(x => !store.labels[x.item]); if (k >= 0) { i = k; render.item(); } });
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT" && e.target.type === "text") return;
+    const map = { "1": "yes", "2": "no", "3": "other", "4": "cannot-judge" };
+    if (map[e.key]) { const inp = document.querySelector(`input[name=answer][value="${map[e.key]}"]`); inp.checked = true; render.sub(); }
+    if (e.key === "Enter") go(1);
+  });
+  $("export").addEventListener("click", () => {
+    record();
+    if (!store.rater) { alert("اكتب رمزك المستعار أولًا."); return; }
+    const doc = {
+      format: "lutea-v0.labels/0.1",
+      packet: { id: P.packet, key_sha256: P.key_sha256 },
+      rater: store.rater,
+      created_by: P.rater === "consensus" ? "consensus" : "human-rater",
+      synthetic: !!P.synthetic,
+      exported_at: new Date().toISOString(),
+      labels: P.items.map(x => store.labels[x.item]).filter(Boolean),
+    };
+    const blob = new Blob([JSON.stringify(doc, null, 1)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `labels-${P.packet}-${store.rater}.json`;
+    a.click();
+  });
+  render.state();
+  render.item();
+})();
+</script>
+</body>
+</html>

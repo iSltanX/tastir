@@ -1,0 +1,783 @@
+{
+ "format": "lutea.scene/0.2",
+ "root_frame": "page",
+ "frames": [
+  {
+   "id": "page",
+   "unit": "css-px",
+   "y_axis": "down",
+   "direction": "ltr",
+   "transform": [
+    1.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "device_pixel_ratio": 2.0,
+   "extent": {
+    "x0": 0.0,
+    "y0": 0.0,
+    "x1": 1280.0,
+    "y1": 800.0
+   }
+  }
+ ],
+ "fonts": [
+  {
+   "id": "font-0",
+   "family": "IBM Plex Sans"
+  },
+  {
+   "id": "font-1",
+   "family": "IBM Plex Sans Arabic"
+  }
+ ],
+ "elements": [
+  {
+   "id": "html",
+   "direction": "ltr",
+   "tag": "html",
+   "kind": "box",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 0.0,
+      "y0": 0.0,
+      "x1": 1280.0,
+      "y1": 497.171875
+     }
+    }
+   }
+  },
+  {
+   "id": "html > body",
+   "parent": "html",
+   "direction": "ltr",
+   "tag": "body",
+   "kind": "box",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 0.0,
+      "y0": 0.0,
+      "x1": 1280.0,
+      "y1": 497.171875
+     }
+    }
+   }
+  },
+  {
+   "id": "html > body > div",
+   "parent": "html > body",
+   "direction": "ltr",
+   "tag": "div",
+   "kind": "box",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 0.0,
+      "y0": 0.0,
+      "x1": 1280.0,
+      "y1": 497.171875
+     }
+    }
+   }
+  },
+  {
+   "id": "html > body > div > header",
+   "parent": "html > body > div",
+   "direction": "ltr",
+   "tag": "header",
+   "kind": "box",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 64.0,
+      "y0": 48.0,
+      "x1": 1216.0,
+      "y1": 140.0
+     }
+    }
+   }
+  },
+  {
+   "id": "#title",
+   "parent": "html > body > div > header",
+   "direction": "ltr",
+   "tag": "h1",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 64.0,
+      "y0": 48.0,
+      "x1": 1216.0,
+      "y1": 100.0
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 67.72,
+      "y0": 59.4,
+      "x1": 595.4,
+      "y1": 97.0
+     }
+    }
+   },
+   "text": {
+    "content": "Read every day, without hurry",
+    "lines": [
+     {
+      "layout": {
+       "x0": 64.0,
+       "y0": 48.0,
+       "x1": 596.09375,
+       "y1": 100.0
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 40.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#lede",
+   "parent": "html > body > div > header",
+   "direction": "ltr",
+   "tag": "p",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 64.0,
+      "y0": 108.0,
+      "x1": 1216.0,
+      "y1": 140.0
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 64.46,
+      "y0": 116.2,
+      "x1": 945.4,
+      "y1": 135.24
+     }
+    }
+   },
+   "text": {
+    "content": "A reading app that suggests a short daily portion each morning and keeps your place in every book.",
+    "lines": [
+     {
+      "layout": {
+       "x0": 64.0,
+       "y0": 110.0,
+       "x1": 946.90625,
+       "y1": 137.0
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 20.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "html > body > div > main",
+   "parent": "html > body > div",
+   "direction": "ltr",
+   "tag": "main",
+   "kind": "box",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 64.0,
+      "y0": 180.0,
+      "x1": 1216.0,
+      "y1": 386.78125
+     }
+    }
+   }
+  },
+  {
+   "id": "#c1",
+   "parent": "html > body > div > main",
+   "direction": "ltr",
+   "tag": "article",
+   "kind": "box",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 64.0,
+      "y0": 180.0,
+      "x1": 432.0,
+      "y1": 386.78125
+     }
+    }
+   }
+  },
+  {
+   "id": "#c1-title",
+   "parent": "#c1",
+   "direction": "ltr",
+   "tag": "h2",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 89.0,
+      "y0": 205.0,
+      "x1": 407.0,
+      "y1": 238.59375
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 91.232,
+      "y0": 212.24,
+      "x1": 223.68800000000002,
+      "y1": 234.8
+     }
+    }
+   },
+   "text": {
+    "content": "Daily portion",
+    "lines": [
+     {
+      "layout": {
+       "x0": 89.0,
+       "y0": 205.0,
+       "x1": 225.609375,
+       "y1": 237.0
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 24.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#c1-text",
+   "parent": "#c1",
+   "direction": "ltr",
+   "tag": "p",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 89.0,
+      "y0": 246.59375,
+      "x1": 407.0,
+      "y1": 297.78125
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 89.352,
+      "y0": 252.75375,
+      "x1": 350.808,
+      "y1": 293.5795
+     }
+    }
+   },
+   "text": {
+    "content": "Ten chosen pages sized to your time, delivered with your morning coffee.",
+    "lines": [
+     {
+      "layout": {
+       "x0": 89.0,
+       "y0": 248.59375,
+       "x1": 352.015625,
+       "y1": 268.59375
+      }
+     },
+     {
+      "layout": {
+       "x0": 89.0,
+       "y0": 274.1875,
+       "x1": 341.875,
+       "y1": 294.1875
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 16.0
+     },
+     {
+      "font": "font-0",
+      "font_size": 16.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#c1-btn",
+   "parent": "#c1",
+   "direction": "ltr",
+   "tag": "span",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 193.46875,
+      "y0": 321.78125,
+      "x1": 302.515625,
+      "y1": 361.78125
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 214.14075,
+      "y0": 335.624375,
+      "x1": 282.01275,
+      "y1": 347.176375
+     }
+    }
+   },
+   "text": {
+    "content": "Start now",
+    "lines": [
+     {
+      "layout": {
+       "x0": 213.46875,
+       "y0": 330.984375,
+       "x1": 282.515625,
+       "y1": 350.984375
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 16.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#c2",
+   "parent": "html > body > div > main",
+   "direction": "ltr",
+   "tag": "article",
+   "kind": "box",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 456.0,
+      "y0": 180.0,
+      "x1": 824.0,
+      "y1": 386.78125
+     }
+    }
+   }
+  },
+  {
+   "id": "#c2-title",
+   "parent": "#c2",
+   "direction": "ltr",
+   "tag": "h2",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 481.0,
+      "y0": 205.0,
+      "x1": 799.0,
+      "y1": 238.59375
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 481.552,
+      "y0": 212.24,
+      "x1": 631.456,
+      "y1": 234.8
+     }
+    }
+   },
+   "text": {
+    "content": "A quiet library",
+    "lines": [
+     {
+      "layout": {
+       "x0": 481.0,
+       "y0": 205.0,
+       "x1": 631.875,
+       "y1": 237.0
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 24.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#c2-text",
+   "parent": "#c2",
+   "direction": "ltr",
+   "tag": "p",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 481.0,
+      "y0": 246.59375,
+      "x1": 799.0,
+      "y1": 297.78125
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 481.208,
+      "y0": 252.75375,
+      "x1": 793.3040000000001,
+      "y1": 290.3795
+     }
+    }
+   },
+   "text": {
+    "content": "Your books on shelves you arrange yourself, with no ads and no distraction.",
+    "lines": [
+     {
+      "layout": {
+       "x0": 481.0,
+       "y0": 248.59375,
+       "x1": 794.515625,
+       "y1": 268.59375
+      }
+     },
+     {
+      "layout": {
+       "x0": 481.0,
+       "y0": 274.1875,
+       "x1": 700.5,
+       "y1": 294.1875
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 16.0
+     },
+     {
+      "font": "font-0",
+      "font_size": 16.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#c2-btn",
+   "parent": "#c2",
+   "direction": "ltr",
+   "tag": "span",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 593.015625,
+      "y0": 321.78125,
+      "x1": 686.96875,
+      "y1": 361.78125
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 614.503625,
+      "y0": 335.816375,
+      "x1": 666.215625,
+      "y1": 347.176375
+     }
+    }
+   },
+   "text": {
+    "content": "Browse",
+    "lines": [
+     {
+      "layout": {
+       "x0": 613.015625,
+       "y0": 330.984375,
+       "x1": 666.96875,
+       "y1": 350.984375
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 16.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#c3",
+   "parent": "html > body > div > main",
+   "direction": "ltr",
+   "tag": "article",
+   "kind": "box",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 848.0,
+      "y0": 180.0,
+      "x1": 1216.0,
+      "y1": 386.78125
+     }
+    }
+   }
+  },
+  {
+   "id": "#c3-title",
+   "parent": "#c3",
+   "direction": "ltr",
+   "tag": "h2",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 873.0,
+      "y0": 205.0,
+      "x1": 1191.0,
+      "y1": 238.59375
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 875.232,
+      "y0": 212.24,
+      "x1": 1010.448,
+      "y1": 235.088
+     }
+    }
+   },
+   "text": {
+    "content": "Margin notes",
+    "lines": [
+     {
+      "layout": {
+       "x0": 873.0,
+       "y0": 205.0,
+       "x1": 1011.796875,
+       "y1": 237.0
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 24.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#c3-text",
+   "parent": "#c3",
+   "direction": "ltr",
+   "tag": "p",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 873.0,
+      "y0": 246.59375,
+      "x1": 1191.0,
+      "y1": 297.78125
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 873.32,
+      "y0": 252.75375,
+      "x1": 1168.472,
+      "y1": 293.3875
+     }
+    }
+   },
+   "text": {
+    "content": "Write your note beside the paragraph and return to it whenever you like.",
+    "lines": [
+     {
+      "layout": {
+       "x0": 873.0,
+       "y0": 248.59375,
+       "x1": 1169.84375,
+       "y1": 268.59375
+      }
+     },
+     {
+      "layout": {
+       "x0": 873.0,
+       "y0": 274.1875,
+       "x1": 1085.84375,
+       "y1": 294.1875
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 16.0
+     },
+     {
+      "font": "font-0",
+      "font_size": 16.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#c3-btn",
+   "parent": "#c3",
+   "direction": "ltr",
+   "tag": "span",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 977.90625,
+      "y0": 321.78125,
+      "x1": 1086.078125,
+      "y1": 361.78125
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 998.25825,
+      "y0": 335.144375,
+      "x1": 1065.31425,
+      "y1": 350.184375
+     }
+    }
+   },
+   "text": {
+    "content": "Try it free",
+    "lines": [
+     {
+      "layout": {
+       "x0": 997.90625,
+       "y0": 330.984375,
+       "x1": 1066.078125,
+       "y1": 350.984375
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 16.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#foot",
+   "parent": "html > body > div",
+   "direction": "ltr",
+   "tag": "footer",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 64.0,
+      "y0": 426.78125,
+      "x1": 1216.0,
+      "y1": 449.171875
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 64.756,
+      "y0": 432.42125,
+      "x1": 165.416,
+      "y1": 445.07725
+     }
+    }
+   },
+   "text": {
+    "content": "© 2026 Qira'a — ",
+    "lines": [
+     {
+      "layout": {
+       "x0": 64.0,
+       "y0": 428.78125,
+       "x1": 169.234375,
+       "y1": 446.78125
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-0",
+      "font_size": 14.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "#foot > span",
+   "parent": "#foot",
+   "direction": "rtl",
+   "tag": "span",
+   "kind": "text",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 169.234375,
+      "y0": 428.78125,
+      "x1": 194.859375,
+      "y1": 446.78125
+     }
+    },
+    "ink": {
+     "rect": {
+      "x0": 169.864375,
+      "y0": 432.00125,
+      "x1": 194.224375,
+      "y1": 446.14125
+     }
+    }
+   },
+   "text": {
+    "content": "قراءة",
+    "lines": [
+     {
+      "layout": {
+       "x0": 169.234375,
+       "y0": 428.78125,
+       "x1": 194.859375,
+       "y1": 446.78125
+      }
+     }
+    ],
+    "runs": [
+     {
+      "font": "font-1",
+      "font_size": 14.0
+     }
+    ]
+   }
+  }
+ ],
+ "_note": "reduced for tests (research/v0/tests/make_fixtures.py); not a valid lutea.scene document"
+}
