@@ -1,11 +1,13 @@
 """A deliberately wrong implementation, to prove the runner rejects what it should.
 
-It is the oracle with five injected mistakes: `measure-text` and `glyph-bounds` return the control box
+It is the oracle with seven injected mistakes: `measure-text` and `glyph-bounds` return the control box
 as the ink box (the confusion ADR-0005 forbids; every `glyph-bounds` case is a glyph where the two
 differ), every `check` result has its first status flipped (pass <-> violation), `outline-moments`
 returns the centre of the control box as the centroid (the box centre is not the centre of mass), and
 `plan` sets every planned line height at 1.2 times the font size, the common default ADR-0017 measures
-against (a declared line height is left as declared).
+against (a declared line height is left as declared). Its geometry is wrong twice, as ADR-0018 forbids:
+a grid with no whole solution is reported feasible (a solver that rounds and says nothing), and the
+spacing scale taken from the base unit is a hand-picked list instead of every whole multiple.
 `ink-prediction`, `mark-split` and `script-ink` are left correct, so a partial failure is visible too.
 
     python3 conformance/run.py --impl "python3 -I conformance/impls/broken.py"
@@ -48,8 +50,17 @@ def broken_moments(inp):
     return out
 
 
+def broken_geometry(out):
+    for item in out["feasibility"]:
+        if item[0].startswith("grid.") and item[3] == "not-an-integer":
+            item[2], item[3] = "feasible", None
+    if out["spacing"] and out["spacing"][3] == "spacing.from-base-unit/1":
+        out["spacing"][2] = [1, 2, 3, 4, 6, 8]
+
+
 def broken_plan(inp):
     out = oracle.plan(inp)
+    broken_geometry(out)
     declared = {r["id"] for r in inp["intent"].get("roles", []) if "line_height" in r}
     for path, (value, unit) in list(out["tokens"].items()):
         role = path.removeprefix("font.size.")

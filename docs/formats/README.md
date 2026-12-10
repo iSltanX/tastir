@@ -102,6 +102,7 @@ lutea check examples/research/drift.scene.json examples/research/template.contra
 | العقد 0.3 | 2026-12-10 | `container: self` في قاعدة `center`، وتحقق `center-self-box` ([ADR-0015](../adr/0015-contract-0.3-center-in-own-box.md)) |
 | العقد 0.4، والنية 0.1، والملف التعريفي 0.1، وتقرير التخطيط 0.1 | 2026-12-10 (مقترح) | `intent` ومصادر مدخلات الاشتقاق `from` في العقد، إضافةً خالصة، ويُقرأ 0.3 كما هو؛ وصيغ التخطيط الثلاث ([ADR-0016](../adr/0016-intent-profile-derivation.md)) |
 | تقرير التخطيط 0.1 (تتمّة PP.2) | 2026-12-10 (مقترح) | سببا الجدوى `above-maximum` و`not-distinct`، قبل اعتماد الصيغة، إضافةً خالصة: كل تقرير سابق يُقرأ كما هو ([ADR-0017](../adr/0017-typographic-planning.md)) |
+| تقرير التخطيط 0.1 (تتمّة PP.3) | 2026-12-10 (مقترح) | لا تغيير في أي مخطط: طرق `grid.integer-solve/1` و`rhythm.from-base-unit/1` و`spacing.from-base-unit/1`، والبند الضمني `spacing.space`، ولم يعد `plan` يخرج `method-pending` ([ADR-0018](../adr/0018-geometric-planning.md)) |
 
 **دلالات تُقرأ مع الأنواع** (موثّقة فيها وفي المخطط المولَّد): `Element.clip` في إطار العنصر؛ و`TextLine.layout` مستطيل السطر كما يبلّغه المحوّل (في HTML صندوق محتوى الخط، لا صندوق السطر في CSS)؛ و`TextRun.origin` الطرف الأيسر البصري للمجرى أيًّا كان اتجاهه؛ و`ShapedGlyph.ink` بوحدات الخط نسبةً إلى أصل الحرف قبل الإزاحات. ولا وحدة مربعة: المساحات تشخيص في واجهة Rust لا في النتائج.
 
@@ -121,7 +122,7 @@ lutea check examples/research/drift.scene.json examples/research/template.contra
 
 وتُعاد عيّنات البحث بالأمر `python3 -I tools/research_samples.py`، وهو يحتاج الأرشيف البحثي المحلي، إلا `drift.findings.json` فيُعاد بالأمر `lutea check` المذكور في جدوله، وتقارير التخطيط بالأمر `lutea plan`.
 
-## التخطيط (`lutea plan`، PP.1 وPP.2)
+## التخطيط (`lutea plan`، PP.1 إلى PP.3)
 
 ```bash
 lutea plan examples/intent/ui-bilingual.intent.json --profile examples/profiles/ui.profile.json \
@@ -135,13 +136,19 @@ lutea plan examples/intent/ui-bilingual.intent.json --profile examples/profiles/
 **الدلالة** (التفصيل في [ADR-0016](../adr/0016-intent-profile-derivation.md) وتوثيق `crates/lutea-core/src/plan/mod.rs`):
 
 - **المجموعة كاملة من أول مستوى يعلنها:** النية ثم الملف التعريفي، وللشبكة: شبكة المدخل، ثم شبكة النية الافتراضية، ثم شبكة الملف. ولا قيم افتراضية في الشيفرة.
-- **ما يُعلن يمرّ، وما يُحسب يُحسب من الخطوط:** القيمة المعلنة كاملة تمرّ بطريقة `declared.passthrough/1`، وقواعد الملف تُربط بأدوار النية المربوطة بعناصر بطريقة `profile.rule-binding/1`. وتحسب PP.2 ([ADR-0017](../adr/0017-typographic-planning.md)) من الخطوط التي تسمّيها النية بـ`file`:
+- **ما يُعلن يمرّ، وما يُحسب يُحسب من الخطوط والمعلن:** القيمة المعلنة كاملة تمرّ بطريقة `declared.passthrough/1`، وقواعد الملف تُربط بأدوار النية المربوطة بعناصر بطريقة `profile.rule-binding/1`. وتحسب PP.2 ([ADR-0017](../adr/0017-typographic-planning.md)) من الخطوط التي تسمّيها النية بـ`file`:
   - **`type-scale.role-size/1`:** حجم الدور عند درجته، كما يحسب `check` السلّم ويقرّبه. والدرجة التي يساويها التقريب بجارتها لا تُخطَّط، ويقول البند الضمني `scale.type` السبب (`not-distinct`). وحقيقة `opsz.<font>` للخط المتغير.
   - **`line-height.ink-collision-free/1`:** أعلى حبر وأعمقه على مدوّنات `corpus-ink/v1` لكتابات الدور وعيّناته، بالهامش المعلن `choices.line_height.clearance` (ولا هامش افتراضيًّا)، مقرَّبًا صعودًا إلى خطوات الإيقاع. وحقائقه `ink_ascent.<font>` و`ink_descent.<font>` و`units_per_em.<font>` بوحدات الخط.
   - **`harmonization.ink-match/1`:** معامل يساوي المقياس المعلن في الكتابتين: `x-height-to-arabic-body` أو `ink-height` أو `ink-area`. ولا هدف افتراضيًّا.
   - **`line-length.estimate/1` و`line-count.estimate/1`:** التقدّم لكل محرف (`chars/v1`)، والملء الجشع عند فرص الكسر (`line-break/subset-1`)، بخطأ معلن سطرًا واحدًا.
   
-  وما يحتاج طرق PP.3 (الشبكة، والإيقاع والمسافة من الوحدة الأساسية) يُعلن في `unplanned` بالسبب `method-pending` والطريقة التي ستحسبه. والخط الذي لم يُقرأ لا يُخمَّن: ما يقيسه يُعلن غير مخطَّط بمؤشر ملفه (`/fonts/<i>/file`).
+  والخط الذي لم يُقرأ لا يُخمَّن: ما يقيسه يُعلن غير مخطَّط بمؤشر ملفه (`/fonts/<i>/file`).
+- **والهندسة** تحسبها PP.3 ([ADR-0018](../adr/0018-geometric-planning.md)):
+  - **`grid.integer-solve/1`:** شبكة تركت جزءًا واحدًا (الأعمدة، أو عرض العمود، أو الفاصل، أو أحد الهامشين) يُحل بأعداد صحيحة من معادلة `الهامشان + الأعمدة × العرض + (الأعمدة − 1) × الفاصل = الحاوية`. وبلا حل صحيح لا تُخطَّط، ويقول البند `grid.<entry>` السبب: `not-an-integer` أو `below-minimum` أو `does-not-add-up` أو `above-maximum`. وجزءان متروكان فأكثر `input-missing` بمؤشراتهما.
+  - **`rhythm.from-base-unit/1`:** بلا مجموعة `rhythm` ومع `base_unit`: الخطوة هي الوحدة، والأصل 0. ثم تُقرَّب ارتفاعات الأسطر إليها.
+  - **`spacing.from-base-unit/1`:** بلا مجموعة `spacing` ومع `base_unit`: كل مضاعف صحيح للوحدة يتسع في أوسع حاوية. ووحدة أعرض من كل حاوية، أو أصغر من أن يُكتب سلّمها (فوق 4096 مضاعفًا)، لا سلّم لها، ويقول البند `spacing.space` السبب.
+  
+  ومجموعة معلنة ناقصة لا تكمّلها الوحدة الأساسية.
 - **أسماء ما يُخرجه ثابتة:** السلّم `type`، والمسافة `space`، والإيقاع `rhythm`، والمواءمة `harmonization`، وشبكة لكل مدخل مساحة باسمه، والرموز `font.size.<role>` و`line-height.<role>` و`font.family.<font>`.
 - **الجدوى بثلاث حالات** لكل قيد على كل دور أو مدخل: `feasible`، أو `infeasible` بسببه، أو `abstain` بسببه. وتُحسم القيود على القيم المخطَّطة (المعلنة أو المحسوبة):
   - **الحد الأدنى للحجم، ومضاعف الإيقاع، والشبكة الصحيحة، ومجموع الشبكة.**
@@ -149,7 +156,7 @@ lutea plan examples/intent/ui-bilingual.intent.json --profile examples/profiles/
   - **`line-length`:** أضيق قياس متاح والقياس الذي يحمل `min_chars`، أو الأوسع الذي يُبقي `max_chars`.
   - **`max-lines`:** أسطر أسوأ عيّنة وحدّها بوحدة `ratio`، و`above-maximum` فوقه.
   
-  وما يحتاج حلًّا من PP.3 يمتنع بـ`method-pending`.
+  **و`integer-grid`** على الشبكة المخطَّطة، معلنةً أو محلولة، و`not-an-integer` حين لم يجد الحلّال حلًّا صحيحًا.
 
 ## ميزانية الحجم والمغلّف المقطوع (P2.3)
 

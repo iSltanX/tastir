@@ -318,6 +318,34 @@
     },
     "feasibility": [
       [
+        "grid.compact",
+        "compact",
+        "feasible",
+        null,
+        [
+          360,
+          "css-px"
+        ],
+        [
+          360,
+          "css-px"
+        ]
+      ],
+      [
+        "grid.wide",
+        "wide",
+        "feasible",
+        null,
+        [
+          1200,
+          "css-px"
+        ],
+        [
+          1200,
+          "css-px"
+        ]
+      ],
+      [
         "body.line-length",
         "body",
         "feasible",
@@ -325,6 +353,20 @@
         null,
         [
           336.69094527363177,
+          "css-px"
+        ]
+      ],
+      [
+        "body.rhythm",
+        "body",
+        "feasible",
+        null,
+        [
+          28,
+          "css-px"
+        ],
+        [
+          4,
           "css-px"
         ]
       ],
@@ -369,9 +411,73 @@
           1.0,
           "ratio"
         ]
+      ],
+      [
+        "grid.whole-pixels",
+        "compact",
+        "feasible",
+        null,
+        null,
+        null
+      ],
+      [
+        "grid.whole-pixels",
+        "wide",
+        "feasible",
+        null,
+        null,
+        null
       ]
     ],
-    "unplanned": []
+    "unplanned": [],
+    "grids": {
+      "compact": [
+        "css-px",
+        360,
+        4,
+        68,
+        16,
+        24,
+        16,
+        "declared.passthrough/1"
+      ],
+      "wide": [
+        "css-px",
+        1200,
+        12,
+        70,
+        24,
+        48,
+        48,
+        "declared.passthrough/1"
+      ]
+    },
+    "spacing": [
+      "css-px",
+      4,
+      [
+        0.5,
+        1,
+        2,
+        3,
+        4,
+        6,
+        8,
+        10,
+        12,
+        16,
+        20,
+        24,
+        40
+      ],
+      "declared.passthrough/1"
+    ],
+    "rhythm": [
+      "css-px",
+      4,
+      0,
+      "declared.passthrough/1"
+    ]
   },
   "tolerance": {
     "tokens": {
@@ -397,7 +503,7 @@
   },
   "annotations": {
     "direction": "ltr",
-    "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, line-length.estimate/1, line-count.estimate/1 (ADR-0017, crates/lutea-core/src/plan)",
+    "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, line-length.estimate/1, line-count.estimate/1 (ADR-0017); grid.integer-solve/1, rhythm.from-base-unit/1, spacing.from-base-unit/1 (ADR-0018); crates/lutea-core/src/plan",
     "cross_checked_against": "lutea conformance-impl (Rust)"
   }
 }

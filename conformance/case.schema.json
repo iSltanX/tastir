@@ -18,7 +18,7 @@
       "type": "object",
       "description": "Sent to the implementation. Any object of the form {\"$ref\": \"<repo-relative path>\"} is replaced by that JSON document before sending."
     },
-    "expected": { "type": "object", "description": "Per kind: measure-text {glyphs, advance, ink, control}; ink-prediction {ink}; glyph-bounds {ink, control}; mark-split {base_ink, marks_ink}; script-ink {ink_ascent, ink_descent, arabic_body, x_height, cap_height}; check {findings, rule_types}; outline-moments {area, centroid, covariance}; plan {tokens, harmonization, facts, feasibility, unplanned}." },
+    "expected": { "type": "object", "description": "Per kind: measure-text {glyphs, advance, ink, control}; ink-prediction {ink}; glyph-bounds {ink, control}; mark-split {base_ink, marks_ink}; script-ink {ink_ascent, ink_descent, arabic_body, x_height, cap_height}; check {findings, rule_types}; outline-moments {area, centroid, covariance}; plan {tokens, harmonization, facts, feasibility, unplanned, grids, spacing, rhythm}." },
     "tolerance": {
       "type": "object",
       "description": "Per expected field. A field without an entry is compared exactly.",
@@ -96,13 +96,16 @@
         "properties": {
           "input": { "type": "object", "additionalProperties": false, "required": ["intent", "profile"],
             "properties": { "intent": { "type": "object" }, "profile": { "type": "object" } } },
-          "expected": { "type": "object", "additionalProperties": false, "required": ["tokens", "harmonization", "facts", "feasibility", "unplanned"],
+          "expected": { "type": "object", "additionalProperties": false, "required": ["tokens", "harmonization", "facts", "feasibility", "unplanned", "grids", "spacing", "rhythm"],
             "properties": {
               "tokens": { "type": "object", "additionalProperties": { "type": "array", "prefixItems": [{ "type": "number" }, { "enum": ["px", "pt", "mm", "rem"] }], "items": false } },
               "harmonization": { "type": ["number", "null"] },
               "facts": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": { "type": "number" } } },
               "feasibility": { "type": "array", "items": { "type": "array", "minItems": 6, "maxItems": 6 } },
-              "unplanned": { "type": "array", "items": { "type": "array", "minItems": 4, "maxItems": 4 } }
+              "unplanned": { "type": "array", "items": { "type": "array", "minItems": 4, "maxItems": 4 } },
+              "grids": { "type": "object", "additionalProperties": { "type": "array", "minItems": 8, "maxItems": 8 } },
+              "spacing": { "type": ["array", "null"], "minItems": 4, "maxItems": 4 },
+              "rhythm": { "type": ["array", "null"], "minItems": 4, "maxItems": 4 }
             } } } }
     }
   ]

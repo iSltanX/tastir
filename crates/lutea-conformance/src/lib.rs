@@ -26,24 +26,41 @@ pub const KINDS: &[&str] = &[
     "script-ink",
 ];
 
-/// The methods whose results a `plan` case compares: the typographic methods of phase PP.2
-/// (ADR-0017). Feasibility items decided by another method are left out of the projection.
+/// The methods whose verdicts a `plan` case compares: the typographic methods of phase PP.2
+/// (ADR-0017), and the geometric ones of phase PP.3 with the checks that read their grid and
+/// rhythm (ADR-0018). Feasibility items decided by another method are left out of the projection.
 pub const PLAN_METHODS: &[&str] = &[
     lutea_core::plan::TYPE_SCALE_ROLE_SIZE,
     lutea_core::plan::LINE_HEIGHT_SAFE,
     lutea_core::plan::HARMONIZATION_INK,
     lutea_core::plan::LINE_LENGTH,
     lutea_core::plan::LINE_COUNT,
+    lutea_core::plan::GRID_SOLVE,
+    lutea_core::plan::GRID_ADDS_UP,
+    lutea_core::plan::INTEGER_GRID_DECLARED,
+    lutea_core::plan::SPACING_FROM_BASE,
+    lutea_core::plan::RHYTHM_MULTIPLE_DECLARED,
 ];
 
-/// The kinds of unplanned values a `plan` case compares: the typographic ones.
-pub const PLAN_UNPLANNED_KINDS: &[&str] = &["token", "scale", "harmonization"];
+/// The kinds of unplanned values a `plan` case compares: everything but the rules.
+pub const PLAN_UNPLANNED_KINDS: &[&str] = &[
+    "token",
+    "scale",
+    "harmonization",
+    "spacing",
+    "rhythm",
+    "grid",
+];
 
 /// The output of a `plan` case, projected from a plan report (as JSON): the font size and line
 /// height tokens (`[value, unit]`), the harmonization factor, the facts of every derivation that
-/// has some, the feasibility items of the PP.2 methods and the typographic unplanned values (each
-/// `[constraint, subject, status, reason, value, limit]` and `[kind, id, reason, method]`). The
-/// numbers are the report's own, so a surface that projects the same report writes the same bytes.
+/// has some, the feasibility items of [`PLAN_METHODS`] and the unplanned values of
+/// [`PLAN_UNPLANNED_KINDS`] (each `[constraint, subject, status, reason, value, limit]` and
+/// `[kind, id, reason, method]`), then the geometry: each grid by its id (`[unit, container,
+/// columns, column width, gutter, margin-start, margin-end, method]`), the spacing scale
+/// (`[unit, base, multiples, method]`) and the rhythm (`[unit, step, origin, method]`), `method`
+/// being that of the value's derivation. The numbers are the report's own, so a surface that
+/// projects the same report writes the same bytes.
 pub fn plan_output(report: &Value) -> Value {
     let null = Value::Null;
     let contract = &report["contract"];
@@ -117,12 +134,50 @@ pub fn plan_output(report: &Value) -> Value {
             ])
         })
         .collect();
+    let method = |primitive: &Value| {
+        let id = &primitive["provenance"]["derivation"];
+        contract["derivations"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|d| &d["id"] == id)
+            .map_or(Value::Null, |d| d["method"].clone())
+    };
+    let mut grids = Map::new();
+    for g in contract["system"]["grids"].as_array().into_iter().flatten() {
+        grids.insert(
+            g["id"].as_str().unwrap_or("").to_owned(),
+            json!([
+                g["unit"],
+                g["container_inline_size"],
+                g["columns"],
+                g["column_width"],
+                g["gutter"],
+                g["margin_inline_start"],
+                g["margin_inline_end"],
+                method(g),
+            ]),
+        );
+    }
+    let spacing = contract["system"]["spacing"]
+        .get(0)
+        .map_or(Value::Null, |s| {
+            json!([s["unit"], s["base"], s["multiples"], method(s)])
+        });
+    let rhythm = contract["system"]["rhythms"]
+        .get(0)
+        .map_or(Value::Null, |r| {
+            json!([r["unit"], r["step"], r["origin"], method(r)])
+        });
     json!({
         "tokens": tokens,
         "harmonization": harmonization,
         "facts": facts,
         "feasibility": feasibility,
         "unplanned": unplanned,
+        "grids": grids,
+        "spacing": spacing,
+        "rhythm": rhythm,
     })
 }
 

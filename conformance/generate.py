@@ -506,7 +506,7 @@ def gen_script_ink(w, rust):
     print(f"script-ink: {n} cases")
 
 
-# ---------------------------------------------------------------- plan (PP.2, ADR-0017)
+# ---------------------------------------------------------------- plan (PP.2, ADR-0017; PP.3, ADR-0018)
 
 PLAN_CORPUS = ROOT / "conformance/corpus/plan.json"
 TOL_PLAN = {
@@ -635,7 +635,83 @@ def plan_cases(absolute, direction):
          {"id": "body.two-lines", "kind": {"type": "max-lines", "roles": ["body"], "lines": 2,
                                            "inline_size": {"value": 240, "unit": "px"}}}],
         absolute)))
+    for name, key, grids, choices in PLAN_GEOMETRY:
+        intent = plan_geometry_intent(name, key, grids, choices, absolute, direction)
+        scripts = [intent["scripts"][0]["script"]]
+        out.append((name, scripts, "conformance/generate.py (PLAN_GEOMETRY)", intent))
     return out
+
+
+# The geometry cases (PP.3, ADR-0018): per case, the grid of each breakpoint (320 and 1024 px) with
+# the parts it leaves out, and the choices beside the base unit it starts from. `None` removes it.
+PLAN_GEOMETRY = [
+    # (name, font instance, grids {entry: parts}, other choices)
+    # The column width left out; the rhythm and the spacing scale from the base unit.
+    ("grid-width", "plex_ar", {"narrow": {"columns": 4, "gutter": 16, "margin_inline_start": 16, "margin_inline_end": 16},
+                               "wide": {"columns": 12, "gutter": 24, "margin_inline_start": 44, "margin_inline_end": 44}}, {}),
+    # A margin left out, each side in turn, so the margins differ.
+    ("grid-margins", "noto_ar", {"narrow": {"columns": 4, "column_width": 60, "gutter": 16, "margin_inline_start": 24},
+                                 "wide": {"columns": 12, "column_width": 60, "gutter": 20, "margin_inline_end": 40}}, {}),
+    # The number of columns left out, and the gutter.
+    ("grid-columns-gutter", "amiri", {"narrow": {"column_width": 60, "gutter": 16, "margin_inline_start": 16, "margin_inline_end": 16},
+                                      "wide": {"columns": 12, "column_width": 56, "margin_inline_start": 44, "margin_inline_end": 44}},
+     {"base_unit": {"value": 8, "unit": "css-px"}}),
+    # No whole number of pixels, and no whole number of columns.
+    ("grid-not-integer", "plex_ar", {"narrow": {"columns": 5, "gutter": 16, "margin_inline_start": 16, "margin_inline_end": 16},
+                                     "wide": {"column_width": 70, "gutter": 24, "margin_inline_start": 48, "margin_inline_end": 48}}, {}),
+    # The declared parts do not fit: gutters wider than the page, and a negative margin.
+    ("grid-no-fit", "noto_ar", {"narrow": {"columns": 12, "gutter": 40, "margin_inline_start": 16, "margin_inline_end": 16},
+                                "wide": {"columns": 4, "column_width": 300, "gutter": 24, "margin_inline_start": 48}}, {}),
+    # Two parts left out, the gutter of one column, and a rhythm and spacing declared in part,
+    # which the base unit does not complete.
+    ("grid-missing", "amiri", {"narrow": {"columns": 4, "gutter": 16},
+                               "wide": {"columns": 1, "column_width": 928, "margin_inline_start": 48, "margin_inline_end": 48}},
+     {"rhythm": {"unit": "css-px", "origin": 0}, "spacing": {"unit": "css-px", "multiples": [1, 2]}}),
+    # A declared fraction in a grid to solve, and in a grid that adds up.
+    ("grid-fraction", "plex_ar", {"narrow": {"columns": 4, "gutter": 6.5, "margin_inline_start": 16, "margin_inline_end": 16},
+                                  "wide": {"columns": 2, "column_width": 460.5, "gutter": 7, "margin_inline_start": 48,
+                                           "margin_inline_end": 48}}, {}),
+    # An entry's own grid counts even when it declares nothing (the default grid does not fill it
+    # in), and a part written `null` is a part left out.
+    ("grid-empty-and-null", "amiri", {}, {
+        "grid": {"unit": "css-px", "columns": 4, "gutter": 16, "margin_inline_start": 16, "margin_inline_end": 16},
+        "grids": {"narrow": {},
+                  "wide": {"unit": "css-px", "columns": 12, "column_width": None, "gutter": 24,
+                           "margin_inline_start": 44, "margin_inline_end": 44}}}),
+    # A base unit wider than every container: no spacing scale.
+    ("base-too-wide", "noto_ar", {}, {"base_unit": {"value": 1100, "unit": "css-px"}}),
+    ("grid-width-la", "plex_la", {"narrow": {"columns": 4, "gutter": 16, "margin_inline_start": 16, "margin_inline_end": 16},
+                                  "wide": {"columns": 12, "gutter": 24, "margin_inline_start": 44, "margin_inline_end": 44}}, {}),
+    ("grid-columns-gutter-la", "noto_sans", {"narrow": {"column_width": 60, "gutter": 16, "margin_inline_start": 16, "margin_inline_end": 16},
+                                             "wide": {"columns": 12, "column_width": 56, "margin_inline_start": 44, "margin_inline_end": 44}}, {}),
+    ("grid-not-integer-la", "noto_serif", {"narrow": {"columns": 5, "gutter": 16, "margin_inline_start": 16, "margin_inline_end": 16},
+                                           "wide": {"columns": 4, "column_width": 300, "gutter": 24, "margin_inline_start": 48}}, {}),
+    # A base unit so small the scale would hold more values than the method writes.
+    ("base-too-small-la", "plex_la", {}, {"base_unit": {"value": 0.2, "unit": "css-px"}}),
+]
+
+
+def plan_geometry_intent(name, key, grids, choices, absolute, direction):
+    corpus = json.loads(PLAN_CORPUS.read_text(encoding="utf-8"))
+    latin = key in ("plex_la", "noto_sans", "noto_serif", "roboto_flex")
+    script, lang, of = ("Latn", "en", "la") if latin else ("Arab", "ar", "ar")
+    paras = [p for p in corpus["paragraphs"] if p["lang"] == of]
+    all_choices = {"type_scale": PLAN_SCALE, "base_unit": {"value": 4, "unit": "css-px"},
+                   "line_height": {"clearance": {"value": 1, "unit": "css-px"}},
+                   "grids": {e: {"unit": "css-px", **g} for e, g in grids.items()}, **choices}
+    return plan_intent(
+        f"plan-{name}", direction, [{"script": script, "languages": [lang]}], [("text", key, [script])],
+        [{"id": "body", "select": {"css": ["#body"]}, "type_step": 0},
+         {"id": "heading", "select": {"css": ["#heading"]}, "type_step": 2}],
+        [{"role": "body", "lang": lang, "text": p["text"]} for p in paras[:2]]
+        + [{"role": "heading", "lang": lang, "text": corpus["lines"][of][0]}],
+        all_choices,
+        [{"id": "grid.whole", "kind": {"type": "integer-grid"}},
+         {"id": "text.rhythm", "kind": {"type": "rhythm-multiple", "roles": ["body", "heading"]}},
+         {"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body", "heading"]}},
+         {"id": "body.line-length", "kind": {"type": "line-length", "roles": ["body"], "min_chars": 30, "max_chars": 75}}],
+        # The slides profile declares no spacing scale, so it comes from the base unit.
+        absolute, profile="slides")
 
 
 def gen_plan(w, rust):
@@ -659,7 +735,8 @@ def gen_plan(w, rust):
             annotations = {
                 "direction": direction,
                 "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, "
-                           "line-length.estimate/1, line-count.estimate/1 (ADR-0017, crates/lutea-core/src/plan)",
+                           "line-length.estimate/1, line-count.estimate/1 (ADR-0017); grid.integer-solve/1, "
+                           "rhythm.from-base-unit/1, spacing.from-base-unit/1 (ADR-0018); crates/lutea-core/src/plan",
                 "cross_checked_against": "lutea conformance-impl (Rust)",
             }
             if direction == "rtl":

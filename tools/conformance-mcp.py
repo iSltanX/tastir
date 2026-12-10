@@ -101,8 +101,9 @@ def check_response(mcp, request):
 # ---------------------------------------------------------------- plan: the report projected as Rust projects it
 
 PLAN_METHODS = ("type-scale.role-size/1", "line-height.ink-collision-free/1", "harmonization.ink-match/1",
-                "line-length.estimate/1", "line-count.estimate/1")
-PLAN_UNPLANNED_KINDS = ("token", "scale", "harmonization")
+                "line-length.estimate/1", "line-count.estimate/1", "grid.integer-solve/1", "grid.adds-up/1",
+                "integer-grid.declared/1", "spacing.from-base-unit/1", "rhythm-multiple.declared/1")
+PLAN_UNPLANNED_KINDS = ("token", "scale", "harmonization", "spacing", "rhythm", "grid")
 
 
 class Num(str):
@@ -141,6 +142,13 @@ def plan_output(report):
         if named:
             facts[d["id"]] = named
     q = lambda x: None if x is None else [x["value"], x["unit"]]  # noqa: E731
+    methods = {d["id"]: d["method"] for d in contract.get("derivations", [])}
+    method = lambda p: methods.get(p.get("provenance", {}).get("derivation"))  # noqa: E731
+    system = contract.get("system", {})
+    grids = {g["id"]: [g["unit"], g["container_inline_size"], g["columns"], g["column_width"], g["gutter"],
+                       g["margin_inline_start"], g["margin_inline_end"], method(g)] for g in system.get("grids", [])}
+    spacing = [[s["unit"], s["base"], s["multiples"], method(s)] for s in system.get("spacing", [])]
+    rhythm = [[r["unit"], r["step"], r["origin"], method(r)] for r in system.get("rhythms", [])]
     return {
         "tokens": tokens,
         "harmonization": harms[0]["factor"] if harms else None,
@@ -149,6 +157,9 @@ def plan_output(report):
                         for f in report.get("feasibility", []) if f["method"] in PLAN_METHODS],
         "unplanned": [[u["kind"], u["id"], u["reason"], u.get("method")]
                       for u in report.get("unplanned", []) if u["kind"] in PLAN_UNPLANNED_KINDS],
+        "grids": grids,
+        "spacing": spacing[0] if spacing else None,
+        "rhythm": rhythm[0] if rhythm else None,
     }
 
 

@@ -10,7 +10,7 @@
     "intent": {
       "format": "lutea.intent/0.1",
       "id": "editorial-bilingual",
-      "description": "An A4 article in Arabic and Persian with English passages, set in Amiri and Noto Serif, in points on a page in millimetres. The grid is declared in part, so its solving is left to the grid method (PP.3). The harmonization factor is measured on the declared ink-area target. The body's declared leading of 15 pt is below the least that keeps the ink of two Amiri lines apart over the Arabic stacking corpus, so `body.no-collision` is infeasible and `lutea plan` exits with 1: the comparison a common leading needs.",
+      "description": "An A4 article in Arabic and Persian with English passages, set in Amiri and Noto Serif, in points on a page in millimetres. The grid is declared without its column width, which the grid method solves in whole millimetres (PP.3). The harmonization factor is measured on the declared ink-area target. The body's declared leading of 15 pt is below the least that keeps the ink of two Amiri lines apart over the Arabic stacking corpus, so `body.no-collision` is infeasible and `lutea plan` exits with 1: the comparison a common leading needs.",
       "profile": {
         "id": "editorial",
         "version": "0"
@@ -271,8 +271,8 @@
     },
     "feasibility": [
       [
-        "body.line-length",
-        "body",
+        "grid.page",
+        "page",
         "feasible",
         null,
         [
@@ -280,8 +280,36 @@
           "mm"
         ],
         [
+          210,
+          "mm"
+        ]
+      ],
+      [
+        "body.line-length",
+        "body",
+        "feasible",
+        null,
+        [
+          166,
+          "mm"
+        ],
+        [
           62.878590901692704,
           "mm"
+        ]
+      ],
+      [
+        "body.rhythm",
+        "body",
+        "feasible",
+        null,
+        [
+          15,
+          "pt"
+        ],
+        [
+          15,
+          "pt"
         ]
       ],
       [
@@ -299,7 +327,26 @@
         ]
       ]
     ],
-    "unplanned": []
+    "unplanned": [],
+    "grids": {
+      "page": [
+        "mm",
+        210,
+        2,
+        80,
+        6,
+        24,
+        20,
+        "grid.integer-solve/1"
+      ]
+    },
+    "spacing": null,
+    "rhythm": [
+      "pt",
+      15,
+      0,
+      "declared.passthrough/1"
+    ]
   },
   "tolerance": {
     "tokens": {
@@ -325,7 +372,7 @@
   },
   "annotations": {
     "direction": "rtl",
-    "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, line-length.estimate/1, line-count.estimate/1 (ADR-0017, crates/lutea-core/src/plan)",
+    "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, line-length.estimate/1, line-count.estimate/1 (ADR-0017); grid.integer-solve/1, rhythm.from-base-unit/1, spacing.from-base-unit/1 (ADR-0018); crates/lutea-core/src/plan",
     "cross_checked_against": "lutea conformance-impl (Rust)",
     "mirror_of": "pl-editorial-bilingual-ltr"
   }

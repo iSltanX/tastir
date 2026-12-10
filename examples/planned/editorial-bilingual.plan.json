@@ -2,7 +2,7 @@
   "format": "lutea.plan/0.1",
   "intent": {
     "uri": "examples/intent/editorial-bilingual.intent.json",
-    "sha256": "856fe208640b1f240860a2785a9ab66ae7ce308c183f56d20224fef8ee41b1fb"
+    "sha256": "6ee8898c191b259c5536e6022ea5cdb89f6089ba4d8c0cd75b1cb262f3f07025"
   },
   "profile": {
     "uri": "examples/profiles/editorial.profile.json",
@@ -15,7 +15,7 @@
   "contract": {
     "format": "lutea.contract/0.4",
     "id": "editorial-bilingual",
-    "description": "An A4 article in Arabic and Persian with English passages, set in Amiri and Noto Serif, in points on a page in millimetres. The grid is declared in part, so its solving is left to the grid method (PP.3). The harmonization factor is measured on the declared ink-area target. The body's declared leading of 15 pt is below the least that keeps the ink of two Amiri lines apart over the Arabic stacking corpus, so `body.no-collision` is infeasible and `lutea plan` exits with 1: the comparison a common leading needs.",
+    "description": "An A4 article in Arabic and Persian with English passages, set in Amiri and Noto Serif, in points on a page in millimetres. The grid is declared without its column width, which the grid method solves in whole millimetres (PP.3). The harmonization factor is measured on the declared ink-area target. The body's declared leading of 15 pt is below the least that keeps the ink of two Amiri lines apart over the Arabic stacking corpus, so `body.no-collision` is infeasible and `lutea plan` exits with 1: the comparison a common leading needs.",
     "profile": {
       "id": "editorial",
       "version": "0"
@@ -167,7 +167,22 @@
           }
         }
       ],
-      "grids": [],
+      "grids": [
+        {
+          "id": "page",
+          "unit": "mm",
+          "container_inline_size": 210.0,
+          "columns": 2,
+          "column_width": 80.0,
+          "gutter": 6.0,
+          "margin_inline_start": 24.0,
+          "margin_inline_end": 20.0,
+          "provenance": {
+            "origin": "planned",
+            "derivation": "grid.page"
+          }
+        }
+      ],
       "rhythms": [
         {
           "id": "rhythm",
@@ -460,6 +475,40 @@
         }
       },
       {
+        "id": "grid.page",
+        "method": "grid.integer-solve/1",
+        "inputs": {
+          "columns": 2,
+          "container_inline_size": 210.0,
+          "gutter": 6.0,
+          "margin_inline_end": 20.0,
+          "margin_inline_start": 24.0,
+          "unit": "mm"
+        },
+        "facts": [],
+        "note": "column_width = 80: margins 24 + 20, columns 2 × 80, gutters 1 × 6, in all 210",
+        "from": {
+          "columns": {
+            "intent": "/choices/grid/columns"
+          },
+          "container_inline_size": {
+            "profile": "/planning/sizes/0/inline_size"
+          },
+          "gutter": {
+            "intent": "/choices/grid/gutter"
+          },
+          "margin_inline_end": {
+            "intent": "/choices/grid/margin_inline_end"
+          },
+          "margin_inline_start": {
+            "intent": "/choices/grid/margin_inline_start"
+          },
+          "unit": {
+            "intent": "/choices/grid/unit"
+          }
+        }
+      },
+      {
         "id": "token.line-height.body",
         "method": "declared.passthrough/1",
         "inputs": {
@@ -654,6 +703,24 @@
   },
   "feasibility": [
     {
+      "constraint": "grid.page",
+      "subject": "page",
+      "status": "feasible",
+      "method": "grid.integer-solve/1",
+      "about": {
+        "intent": "/choices/grid"
+      },
+      "value": {
+        "value": 210.0,
+        "unit": "mm"
+      },
+      "limit": {
+        "value": 210.0,
+        "unit": "mm"
+      },
+      "detail": "column_width = 80: margins 24 + 20, columns 2 × 80, gutters 1 × 6, in all 210"
+    },
+    {
       "constraint": "body.line-length",
       "subject": "body",
       "status": "feasible",
@@ -662,14 +729,14 @@
         "profile": "/planning/constraints/0"
       },
       "value": {
-        "value": 210.0,
+        "value": 166.0,
         "unit": "mm"
       },
       "limit": {
         "value": 62.878590901692704,
         "unit": "mm"
       },
-      "detail": "the advance per character (chars/v1: code points not of General Category Mn, Me, Cf or Cc (Unicode 16.0)) of each sample is ar 1.3219770951704546 mm, fa 1.3973020200376156 mm, en 1.3068831033197332 mm; lines hold the declared characters in a measure between 62.878590901692704 and 98.01623274897999 mm; the narrowest measure of the space is 210 mm"
+      "detail": "the advance per character (chars/v1: code points not of General Category Mn, Me, Cf or Cc (Unicode 16.0)) of each sample is ar 1.3219770951704546 mm, fa 1.3973020200376156 mm, en 1.3068831033197332 mm; lines hold the declared characters in a measure between 62.878590901692704 and 98.01623274897999 mm; the narrowest measure of the space is 166 mm"
     },
     {
       "constraint": "caption.legible",
@@ -729,18 +796,6 @@
   ],
   "unplanned": [
     {
-      "kind": "grid",
-      "id": "page",
-      "reason": "method-pending",
-      "method": "grid.integer-solve/1",
-      "missing": [
-        {
-          "intent": "/choices/grid/column_width"
-        }
-      ],
-      "detail": "the grid is declared in part; solving the rest in whole numbers is a method this version does not implement"
-    },
-    {
       "kind": "rule",
       "id": "text.size",
       "reason": "input-missing",
@@ -753,9 +808,9 @@
     }
   ],
   "summary": {
-    "planned": 12,
-    "unplanned": 2,
-    "feasible": 3,
+    "planned": 13,
+    "unplanned": 1,
+    "feasible": 4,
     "infeasible": 1,
     "abstain": 0
   }
