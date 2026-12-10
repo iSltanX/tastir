@@ -8,8 +8,8 @@
 #   2. measure the agent's page (page.html) at 1280 and at 390 css px, check it against the planned contract:
 #      no violation and no abstention. The gap this demo first found (2026-12-10) is closed (ADR-0017 §8): the
 #      contract holds the secondary script's size as a token of each role (font.harmonized-size.<role>, body
-#      Latin 18 x 0.8402 = 15.124 px), and the profile's `text.size` judges the Latin runs against those
-#      tokens, the Latin set in an inner element of an Arabic role (the English heading line, «Lutea») included
+#      Latin 18 x 0.8403 = 15.125 px), and the profile's `text.size` judges the Latin runs against those
+#      tokens, the Latin set in an inner element of an Arabic role (the English heading line, «Tastir») included
 #   3. two defects on purpose, each in a copy of the page, that the check must name and nothing else: the English
 #      paragraph #note at 18 px (a step of the scale, not its harmonized size), and the English heading line in
 #      #title at 35 px (the Arabic heading's size, in an inner element)

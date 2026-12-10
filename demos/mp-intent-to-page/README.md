@@ -44,8 +44,10 @@ bash scripts/mp-gate.sh
 | ارتفاع سطر العنوان | 76px | الطريقة نفسها |
 | الشبكة العريضة | 12 عمودًا × **70px** | حُلّت بأعداد صحيحة: 1200 − 48 − 48 − 11 × 24 = 840 = 12 × 70 |
 | الإيقاع والمسافة | 4px ومضاعفاته | من الوحدة الأساسية المعلنة |
-| معامل المواءمة | 0.8402 | بالهدف المعلن `ink-area` |
-| حجم اللاتيني | المتن والتسمية 15.124px، والعنوان 29.408px | حجم الدور × المعامل، بلا تقريب |
+| معامل المواءمة | 0.8403 | بالهدف المعلن `ink-area` |
+| حجم اللاتيني | المتن والتسمية 15.125px، والعنوان 29.410px | حجم الدور × المعامل، بلا تقريب |
+
+والصفحة تطبّق المعامل الذي خُطِّط قبل تغيير الاسم (0.8402)، لأن عيّنتها كانت تحمل الاسم الأول ([ADR-0021](../../docs/adr/0021-rename-to-tastir.md)). فهي ترسم اللاتيني بـ15.124px، والفرق عن المخطَّط أقل من 0.001px، داخل التسامح.
 
 > **تجريبي:** المواءمة اختيار معلن لا توصية. فالأهداف الثلاثة تعطي على Amiri معاملات متباعدة: 0.38 و0.84 و1.64. وكفاية الارتفاع 40px جماليًّا لم تُختبر على قرّاء.
 
@@ -57,7 +59,7 @@ bash scripts/mp-gate.sh
 |---|---|---|
 | `intent.json` | النية: صفحة قراءة، العربية فيها أولًا، بخطَّي Amiri وNoto Serif، ونصها عربي مشكول. تعلن السلّم، والشبكتين (وتترك عرض العمود في العريضة)، والوحدة الأساسية، وهامش الحبر، وهدف المواءمة | مؤلف العرض |
 | `plan.json` و`contract.json` | ناتج `tastir plan` بملف الواجهات: 20 قيمة مخطَّطة، و15 بند جدوى كلها ممكنة. والسكربت يعيد توليدهما ويطابقهما بايتًا ببايت | `tastir plan` |
-| `page.html` | الصفحة | وكيل فرعي أُعطي النية والعقد والخطين وحدها. ولم تُعدَّل بعده |
+| `page.html` | الصفحة | وكيل فرعي أُعطي النية والعقد والخطين وحدها. ولم يُعدَّل فيها بعده إلا اسم المشروع في نصّين (ADR-0021) |
 
 ### ما كشفه العرض، وأين صار
 
@@ -110,8 +112,10 @@ With `normal`, the check measures 31px on `#lead`, 31px on `#verse` and 20px on 
 | Title line height | 76px | Same method |
 | Wide grid | 12 columns × **70px** | Solved in whole numbers: 1200 − 48 − 48 − 11 × 24 = 840 = 12 × 70 |
 | Rhythm and spacing | 4px and its multiples | From the declared base unit |
-| Harmonization factor | 0.8402 | For the declared target, `ink-area` |
-| Latin size | 15.124px for body and labels, 29.408px for titles | Role size × factor, not rounded |
+| Harmonization factor | 0.8403 | For the declared target, `ink-area` |
+| Latin size | 15.125px for body and labels, 29.410px for titles | Role size × factor, not rounded |
+
+The page applies the factor planned before the rename (0.8402), when its sample still carried the old name ([ADR-0021](../../docs/adr/0021-rename-to-tastir.md)). It draws Latin at 15.124px, less than 0.001px from the plan and within the tolerance.
 
 > **Experimental:** the harmonization target is a declared choice, not a recommendation: on Amiri the three targets give factors far apart (0.38, 0.84, 1.64). Whether 40px looks right has not been tested with readers.
 
@@ -123,6 +127,6 @@ With `normal`, the check measures 31px on `#lead`, 31px on `#verse` and 20px on 
 |---|---|---|
 | `intent.json` | The intent: an Arabic-first reading page in Amiri and Noto Serif, with fully vowelled Arabic text. It declares the scale, two grids (leaving the wide column width open), the base unit, the ink clearance and the harmonization target | The demo's author |
 | `plan.json`, `contract.json` | `tastir plan` output with the UI profile: 20 planned values, 15 feasibility items, all feasible. The script regenerates them and compares them byte for byte | `tastir plan` |
-| `page.html` | The page | A subagent given only the intent, the contract and the two fonts. Not edited since |
+| `page.html` | The page | A subagent given only the intent, the contract and the two fonts. Not edited since, except for the project's name in two texts (ADR-0021) |
 
 One question the demo raised is still open: Latin text inherits the Arabic role's line height (40px on a 15.124px size) and looks loose, because there is one line-height token per role, not per script.

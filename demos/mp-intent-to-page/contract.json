@@ -8,7 +8,7 @@
   },
   "intent": {
     "id": "mp-gate-reading",
-    "sha256": "d9c618494b0053b03fb9b0b3711e0130fe900fa0793bb8108f9ca75ad3fff25a"
+    "sha256": "3925db6c77435943446af11e6e855c428c8f87394315cbec2df93b7c56750ae8"
   },
   "tokens": {
     "font.family.arabic": {
@@ -44,7 +44,7 @@
     "font.harmonized-size.body": {
       "$type": "dimension",
       "$value": {
-        "value": 15.124009274547204,
+        "value": 15.124957188853836,
         "unit": "px"
       },
       "$extensions": {
@@ -59,7 +59,7 @@
     "font.harmonized-size.heading": {
       "$type": "dimension",
       "$value": {
-        "value": 29.407795811619565,
+        "value": 29.409638978326903,
         "unit": "px"
       },
       "$extensions": {
@@ -74,7 +74,7 @@
     "font.harmonized-size.label": {
       "$type": "dimension",
       "$value": {
-        "value": 15.124009274547204,
+        "value": 15.124957188853836,
         "unit": "px"
       },
       "$extensions": {
@@ -273,7 +273,7 @@
         "primary_script": "Arab",
         "secondary_script": "Latn",
         "target": "ink-area",
-        "factor": 0.8402227374748447,
+        "factor": 0.8402753993807687,
         "provenance": {
           "origin": "planned",
           "derivation": "harmonization.harmonization"
@@ -475,9 +475,9 @@
         "primary_script": "Arab",
         "sample.0": "مِنَ النِّيَّةِ إلى الصَّفْحَةِ",
         "sample.1": "From intent to page",
-        "sample.2": "يُخَطِّطُ Lutea النِّظامَ الطِّباعِيَّ قَبْلَ التَّصْمِيمِ: يَحْسِبُ ارْتِفاعَ السَّطْرِ مِنْ حِبْرِ الحُرُوفِ، فَلا تَتَصادَمُ الشَّدَّةُ وَالحَرَكاتُ وَالتَّنْوِينُ بَيْنَ سَطْرَيْنِ.",
+        "sample.2": "يُخَطِّطُ Tastir النِّظامَ الطِّباعِيَّ قَبْلَ التَّصْمِيمِ: يَحْسِبُ ارْتِفاعَ السَّطْرِ مِنْ حِبْرِ الحُرُوفِ، فَلا تَتَصادَمُ الشَّدَّةُ وَالحَرَكاتُ وَالتَّنْوِينُ بَيْنَ سَطْرَيْنِ.",
         "sample.3": "قِفَا نَبْكِ مِنْ ذِكْرَى حَبِيبٍ وَمَنْزِلِ ۝ بِسِقْطِ اللِّوَى بَيْنَ الدَّخُولِ فَحَوْمَلِ",
-        "sample.4": "Lutea plans the typographic system before the design: it takes the line height from the ink of the letters, so stacked Arabic marks never collide between two lines.",
+        "sample.4": "Tastir plans the typographic system before the design: it takes the line height from the ink of the letters, so stacked Arabic marks never collide between two lines.",
         "sample.5": "اقْرَأْ",
         "sample.6": "احْفَظْ",
         "sample.7": "Read",
@@ -488,7 +488,7 @@
       "facts": [
         {
           "name": "ink_area_per_advance.Arab",
-          "value": 347.9865856771176,
+          "value": 348.1988216922203,
           "unit": "font-unit",
           "source": "sha256:f3615b08cc3d78409474c28ed7c9e0fb5cc42435e12080a385e1a4163ab46708; ink-area/v1 (the absolute outline area of every shaped glyph over the summed advance) over ar-stacking and 5 sample(s) of the intent"
         },
@@ -500,7 +500,7 @@
         },
         {
           "name": "ink_area_per_advance.Latn",
-          "value": 202.22652572853298,
+          "value": 202.33718139278855,
           "unit": "font-unit",
           "source": "sha256:0fa6d56e4d826f72c1bc6c287b43fa1ae85b4369339f989cfa5bdf1595f22673; ink-area/v1 (the absolute outline area of every shaped glyph over the summed advance) over la and 4 sample(s) of the intent"
         },
@@ -511,7 +511,7 @@
           "source": "sha256:0fa6d56e4d826f72c1bc6c287b43fa1ae85b4369339f989cfa5bdf1595f22673; head.unitsPerEm"
         }
       ],
-      "note": "the Latn size that gives the declared measure the value it has in Arab: 0.16991532503765508 em against 0.20222652572853297 em at one em; the target is the user's choice and the factor is not a recommendation (R3)",
+      "note": "the Latn size that gives the declared measure the value it has in Arab: 0.17001895590440444 em against 0.20233718139278856 em at one em; the target is the user's choice and the factor is not a recommendation (R3)",
       "from": {
         "primary_script": {
           "intent": "/choices/harmonization/primary_script"
@@ -609,7 +609,7 @@
       "id": "token.font.harmonized-size.heading",
       "method": "harmonization.secondary-size/1",
       "inputs": {
-        "factor": 0.8402227374748447,
+        "factor": 0.8402753993807687,
         "font_size": {
           "unit": "px",
           "value": 35.0
@@ -617,7 +617,7 @@
         "secondary_script": "Latn"
       },
       "facts": [],
-      "note": "the size of `Latn` text in the role: 35 px × 0.8402227374748447 = 29.407795811619565 px; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
+      "note": "the size of `Latn` text in the role: 35 px × 0.8402753993807687 = 29.409638978326903 px; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
       "from": {
         "factor": {
           "derivation": "harmonization.harmonization"
@@ -634,7 +634,7 @@
       "id": "token.font.harmonized-size.body",
       "method": "harmonization.secondary-size/1",
       "inputs": {
-        "factor": 0.8402227374748447,
+        "factor": 0.8402753993807687,
         "font_size": {
           "unit": "px",
           "value": 18.0
@@ -642,7 +642,7 @@
         "secondary_script": "Latn"
       },
       "facts": [],
-      "note": "the size of `Latn` text in the role: 18 px × 0.8402227374748447 = 15.124009274547204 px; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
+      "note": "the size of `Latn` text in the role: 18 px × 0.8402753993807687 = 15.124957188853836 px; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
       "from": {
         "factor": {
           "derivation": "harmonization.harmonization"
@@ -659,7 +659,7 @@
       "id": "token.font.harmonized-size.label",
       "method": "harmonization.secondary-size/1",
       "inputs": {
-        "factor": 0.8402227374748447,
+        "factor": 0.8402753993807687,
         "font_size": {
           "unit": "px",
           "value": 18.0
@@ -667,7 +667,7 @@
         "secondary_script": "Latn"
       },
       "facts": [],
-      "note": "the size of `Latn` text in the role: 18 px × 0.8402227374748447 = 15.124009274547204 px; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
+      "note": "the size of `Latn` text in the role: 18 px × 0.8402753993807687 = 15.124957188853836 px; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
       "from": {
         "factor": {
           "derivation": "harmonization.harmonization"
@@ -892,9 +892,9 @@
         },
         "harmonization": "harmonization",
         "rhythm": "rhythm",
-        "sample.2": "يُخَطِّطُ Lutea النِّظامَ الطِّباعِيَّ قَبْلَ التَّصْمِيمِ: يَحْسِبُ ارْتِفاعَ السَّطْرِ مِنْ حِبْرِ الحُرُوفِ، فَلا تَتَصادَمُ الشَّدَّةُ وَالحَرَكاتُ وَالتَّنْوِينُ بَيْنَ سَطْرَيْنِ.",
+        "sample.2": "يُخَطِّطُ Tastir النِّظامَ الطِّباعِيَّ قَبْلَ التَّصْمِيمِ: يَحْسِبُ ارْتِفاعَ السَّطْرِ مِنْ حِبْرِ الحُرُوفِ، فَلا تَتَصادَمُ الشَّدَّةُ وَالحَرَكاتُ وَالتَّنْوِينُ بَيْنَ سَطْرَيْنِ.",
         "sample.3": "قِفَا نَبْكِ مِنْ ذِكْرَى حَبِيبٍ وَمَنْزِلِ ۝ بِسِقْطِ اللِّوَى بَيْنَ الدَّخُولِ فَحَوْمَلِ",
-        "sample.4": "Lutea plans the typographic system before the design: it takes the line height from the ink of the letters, so stacked Arabic marks never collide between two lines."
+        "sample.4": "Tastir plans the typographic system before the design: it takes the line height from the ink of the letters, so stacked Arabic marks never collide between two lines."
       },
       "facts": [
         {

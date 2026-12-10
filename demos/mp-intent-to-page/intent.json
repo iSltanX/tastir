@@ -43,9 +43,9 @@
   "content": [
     { "role": "heading", "lang": "ar", "text": "مِنَ النِّيَّةِ إلى الصَّفْحَةِ" },
     { "role": "heading", "lang": "en", "text": "From intent to page" },
-    { "role": "body", "lang": "ar", "text": "يُخَطِّطُ Lutea النِّظامَ الطِّباعِيَّ قَبْلَ التَّصْمِيمِ: يَحْسِبُ ارْتِفاعَ السَّطْرِ مِنْ حِبْرِ الحُرُوفِ، فَلا تَتَصادَمُ الشَّدَّةُ وَالحَرَكاتُ وَالتَّنْوِينُ بَيْنَ سَطْرَيْنِ." },
+    { "role": "body", "lang": "ar", "text": "يُخَطِّطُ Tastir النِّظامَ الطِّباعِيَّ قَبْلَ التَّصْمِيمِ: يَحْسِبُ ارْتِفاعَ السَّطْرِ مِنْ حِبْرِ الحُرُوفِ، فَلا تَتَصادَمُ الشَّدَّةُ وَالحَرَكاتُ وَالتَّنْوِينُ بَيْنَ سَطْرَيْنِ." },
     { "role": "body", "lang": "ar", "text": "قِفَا نَبْكِ مِنْ ذِكْرَى حَبِيبٍ وَمَنْزِلِ ۝ بِسِقْطِ اللِّوَى بَيْنَ الدَّخُولِ فَحَوْمَلِ" },
-    { "role": "body", "lang": "en", "text": "Lutea plans the typographic system before the design: it takes the line height from the ink of the letters, so stacked Arabic marks never collide between two lines." },
+    { "role": "body", "lang": "en", "text": "Tastir plans the typographic system before the design: it takes the line height from the ink of the letters, so stacked Arabic marks never collide between two lines." },
     { "role": "label", "lang": "ar", "text": "اقْرَأْ" },
     { "role": "label", "lang": "ar", "text": "احْفَظْ" },
     { "role": "label", "lang": "en", "text": "Read" },

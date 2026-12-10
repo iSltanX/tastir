@@ -2,7 +2,7 @@
   "format": "tastir.plan/0.1",
   "intent": {
     "uri": "examples/intent/ui-bilingual.intent.json",
-    "sha256": "bce5295337242bbbb71f03a68d38e444758fad0890ed8854f5fe6b92a5dc5efc"
+    "sha256": "3c6f9f4eed7d72c5ab8cfffc0826a2381a236af177883df31a283f85df73f6c6"
   },
   "profile": {
     "uri": "examples/profiles/ui.profile.json",
@@ -22,7 +22,7 @@
     },
     "intent": {
       "id": "ui-bilingual",
-      "sha256": "bce5295337242bbbb71f03a68d38e444758fad0890ed8854f5fe6b92a5dc5efc"
+      "sha256": "3c6f9f4eed7d72c5ab8cfffc0826a2381a236af177883df31a283f85df73f6c6"
     },
     "tokens": {
       "font.family.arabic": {
@@ -1094,10 +1094,10 @@
         "profile": "/planning/constraints/0"
       },
       "limit": {
-        "value": 336.69094527363177,
+        "value": 334.16928395061734,
         "unit": "css-px"
       },
-      "detail": "the advance per character (chars/v1: code points not of General Category Mn, Me, Cf or Cc (Unicode 16.0)) of each sample is ar 5.986011494252874 css-px, en 4.208636815920397 css-px; lines hold the declared characters in a measure of at most 336.69094527363177 css-px"
+      "detail": "the advance per character (chars/v1: code points not of General Category Mn, Me, Cf or Cc (Unicode 16.0)) of each sample is ar 5.934450142450142 css-px, en 4.177116049382716 css-px; lines hold the declared characters in a measure of at most 334.16928395061734 css-px"
     },
     {
       "constraint": "text.min-size",

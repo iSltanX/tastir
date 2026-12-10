@@ -115,12 +115,12 @@
         {
           "role": "body",
           "lang": "ar",
-          "text": "يُخطِّط Lutea النظامَ الطباعيَّ قبل التصميم، فلا تتصادمُ الحركاتُ بين سطرين، ولا يتفاوتُ الحجمُ المرئيُّ بين العربية واللاتينية."
+          "text": "يُخطِّط Tastir النظامَ الطباعيَّ قبل التصميم، فلا تتصادمُ الحركاتُ بين سطرين، ولا يتفاوتُ الحجمُ المرئيُّ بين العربية واللاتينية."
         },
         {
           "role": "body",
           "lang": "en",
-          "text": "Lutea plans the typographic system before the design, so marks never collide between two lines and the two scripts look the same size."
+          "text": "Tastir plans the typographic system before the design, so marks never collide between two lines and the two scripts look the same size."
         },
         {
           "role": "label",
@@ -364,7 +364,7 @@
         null,
         null,
         [
-          336.69094527363177,
+          334.16928395061734,
           "css-px"
         ]
       ],
