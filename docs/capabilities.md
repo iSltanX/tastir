@@ -61,7 +61,7 @@
 | القدرة | الحالة | الدليل | حدودها |
 |---|---|---|---|
 | النية، والملف التعريفي، واشتقاق كل قيمة، ونتائج الجدوى | **مستقرة** | [ADR-0016](adr/0016-intent-profile-derivation.md). المطابقة: `plan` (74، منها 58 فيها عربية و46 فيها لاتينية). و`scripts/mp-gate.sh` | — |
-| حد طول العيّنة (4096 نقطة رمزية) بامتناع `sample-too-long` | **مستقرة** | `crates/lutea-surface/tests/plan_limits.rs`، و12 حالة مطابقة `pl-sample-*`. و[ADR-0020](adr/0020-sample-limit-and-tool-timeout.md) (مقترح) | الحد على العيّنة الواحدة، لا على عدد العيّنات |
+| حد طول العيّنة (4096 نقطة رمزية) بامتناع `sample-too-long` | **مستقرة** | `crates/lutea-surface/tests/plan_limits.rs`، و12 حالة مطابقة `pl-sample-*`. و[ADR-0020](adr/0020-sample-limit-and-tool-timeout.md) | الحد على العيّنة الواحدة، لا على عدد العيّنات |
 | السلّم بتقريب واعٍ إلى البكسل، ومحور `opsz` | **مستقرة** | [ADR-0017](adr/0017-typographic-planning.md) §1، والمطابقة `plan` | — |
 | ارتفاع السطر الخالي من تصادم الحبر | **مستقرة** في نطاق ما قيس | `scripts/pp2-gate.sh`: لا زوج أسطر يتصادم في الارتفاع المخطَّط على مدوّنة الاختبار عند 16px، فيما يغطيه الخط من حروف | زوج واحد في نسخة مقتطعة من Roboto Flex يتصادم في كل ارتفاع، لأن حروفه ليست في الخط فيرسمها المتصفح بخط النظام |
 | كفاية ارتفاع السطر المخطَّط جماليًّا | **تجريبية** | لم تُختبر على قرّاء. تحسمها VP | نسبه للعربية في ملفات الاختبار نحو 2.0–2.25 من الحجم |
@@ -76,7 +76,7 @@
 |---|---|---|---|
 | سطر الأوامر `lutea` ([الدليل](guide/ar/cli.md)) | **مستقرة** | المطابقة (النواة الأصلية)، وبوابتا M2 وMP | macOS وحده |
 | خادم MCP `lutea mcp` ([الدليل](guide/ar/mcp.md)) | **مستقرة** | المطابقة بايتًا ببايت. و`scripts/surface-verify.sh`: عميلا MCP الرسميان (`@modelcontextprotocol/sdk` 1.32.2 و`@modelcontextprotocol/client` 2.5.0) بأدواته الست وبنسخ البروتوكول الثلاث | — |
-| مهلة أدوات MCP (`--timeout`) | **مستقرة** | اختبارات `a_call_over_the_limit_…` و`a_subprocess_over_the_limit_is_killed` و`abandoned_workers_are_bounded` في `crates/lutea-cli/src/mcp.rs`. و[ADR-0020](adr/0020-sample-limit-and-tool-timeout.md) (مقترح) | على Windows يُقتل الابن المباشر وحده، ولم يُختبر |
+| مهلة أدوات MCP (`--timeout`) | **مستقرة** | اختبارات `a_call_over_the_limit_…` و`a_subprocess_over_the_limit_is_killed` و`abandoned_workers_are_bounded` في `crates/lutea-cli/src/mcp.rs`. و[ADR-0020](adr/0020-sample-limit-and-tool-timeout.md) | على Windows يُقتل الابن المباشر وحده، ولم يُختبر |
 | ربط Python ([الدليل](guide/ar/python.md)) | **مستقرة** | المطابقة بايتًا ببايت | لا يقيس الصفحات. جُرِّب على Python 3.12 وحده، مع أنه يعلن 3.10 فأحدث |
 | النواة على wasm32، وحزمتها `@lutea/core` ([الدليل](guide/ar/npm-core.md)) | **مستقرة** | المطابقة بايتًا ببايت. و`scripts/package-verify.sh`: الحزمة المثبَّتة تجتاز الـ953 متطابقةً مع سطر الأوامر في Node 24.16 و26.14، وأجوبتها في Chromium 159 متطابقة مع Node | لا تقيس الصفحات |
 | SARIF 2.1.0 ([الدليل](guide/ar/outputs.md#sarif)) | **مستقرة** | `scripts/surface-verify.sh`: الكامل والمقصَّر يجتازان مخطط OASIS 2.1.0 وMicrosoft SARIF Multitool 5.10.0 | تحذيران إرشاديان: `SARIF2005` و`SARIF2017` |

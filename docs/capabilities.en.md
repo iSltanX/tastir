@@ -61,7 +61,7 @@ On 2026-12-10 the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptance and the
 | Capability | Status | Evidence | Limits |
 |---|---|---|---|
 | Intent, profile, a derivation for every value, feasibility findings | **Stable** | [ADR-0016](adr/0016-intent-profile-derivation.md). Conformance: `plan` (74, of which 58 contain Arabic and 46 Latin). `scripts/mp-gate.sh` | — |
-| Sample length limit (4096 code points), abstaining with `sample-too-long` | **Stable** | `crates/lutea-surface/tests/plan_limits.rs` and 12 `pl-sample-*` conformance cases. [ADR-0020](adr/0020-sample-limit-and-tool-timeout.md) (proposed) | The limit is per sample, not on the number of samples |
+| Sample length limit (4096 code points), abstaining with `sample-too-long` | **Stable** | `crates/lutea-surface/tests/plan_limits.rs` and 12 `pl-sample-*` conformance cases. [ADR-0020](adr/0020-sample-limit-and-tool-timeout.md) | The limit is per sample, not on the number of samples |
 | Type scale with pixel-aware rounding, and the `opsz` axis | **Stable** | [ADR-0017](adr/0017-typographic-planning.md) §1, `plan` conformance | — |
 | Line height free of ink collisions | **Stable** within what was measured | `scripts/pp2-gate.sh`: no pair of lines collides at the planned height on the test corpus at 16px, for the characters the font covers | One pair in a subset build of Roboto Flex collides at every height: its characters are not in the font, so the browser draws them with a system font |
 | Whether the planned line heights look right | **Experimental** | Not tested with readers. VP settles it | For Arabic they come to about 2.0–2.25 of the font size in the test fonts |
@@ -76,7 +76,7 @@ On 2026-12-10 the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptance and the
 |---|---|---|---|
 | `lutea` command line ([guide](guide/en/cli.md)) | **Stable** | Conformance (native core), the M2 and MP gates | macOS only |
 | `lutea mcp` server ([guide](guide/en/mcp.md)) | **Stable** | Byte-identical conformance. `scripts/surface-verify.sh`: both official MCP clients (`@modelcontextprotocol/sdk` 1.32.2, `@modelcontextprotocol/client` 2.5.0), all six tools, all three protocol versions | — |
-| MCP tool timeout (`--timeout`) | **Stable** | Tests `a_call_over_the_limit_…`, `a_subprocess_over_the_limit_is_killed` and `abandoned_workers_are_bounded` in `crates/lutea-cli/src/mcp.rs`. [ADR-0020](adr/0020-sample-limit-and-tool-timeout.md) (proposed) | On Windows only the direct child is killed; untested |
+| MCP tool timeout (`--timeout`) | **Stable** | Tests `a_call_over_the_limit_…`, `a_subprocess_over_the_limit_is_killed` and `abandoned_workers_are_bounded` in `crates/lutea-cli/src/mcp.rs`. [ADR-0020](adr/0020-sample-limit-and-tool-timeout.md) | On Windows only the direct child is killed; untested |
 | Python binding ([guide](guide/en/python.md)) | **Stable** | Byte-identical conformance | Does not measure pages. Tested on Python 3.12 only, though it declares 3.10 and later |
 | The core on wasm32, and its package `@lutea/core` ([guide](guide/en/npm-core.md)) | **Stable** | Byte-identical conformance. `scripts/package-verify.sh`: the installed package passes all 953 cases identically to the command line in Node 24.16 and 26.14, and answers in Chromium 159 exactly as in Node | Does not measure pages |
 | SARIF 2.1.0 ([guide](guide/en/outputs.md#sarif)) | **Stable** | `scripts/surface-verify.sh`: whole and truncated output pass the OASIS 2.1.0 schema and Microsoft SARIF Multitool 5.10.0 | Two advisory warnings: `SARIF2005`, `SARIF2017` |
