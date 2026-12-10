@@ -1,28 +1,28 @@
-# الأسطح والتكاملات
+# طرق الاستعمال والتكاملات
 
 [العربية](#العربية) · [English](#english)
 
 ## العربية
 
-أسطح تسطير (Tastir) تستدعي الشيفرة المشتركة نفسها (`crates/tastir-surface`، [ADR-0014](../docs/adr/0014-gateway-surfaces.md))، فتعطي الجواب نفسه. وحزمة المطابقة (953 حالة) تقارن أجوبة النواة وwasm32 وMCP وPython بايتًا ببايت:
+طرق استعمال تسطير (Tastir) كلها تستدعي الشيفرة المشتركة نفسها (`crates/tastir-surface`، [ADR-0014](../docs/adr/0014-gateway-surfaces.md))، فتعطي الجواب نفسه. واختبارات المطابقة (953 حالة) تقارن أجوبة النواة وwasm32 وMCP وPython بايتًا ببايت:
 
 ```bash
 bash scripts/conformance.sh
 ```
 
-يحتاج Python فيه `oracle/requirements.txt` (يُسمّى في `PYTHON`)، وNode، وبيئة maturin في `.venv-py`. وبلا هذه البيئة تُتخطّى مقارنة Python ويقول السكربت ذلك.
+ويحتاج Python فيه `oracle/requirements.txt` (يُسمّى في `PYTHON`)، وNode، وبيئة maturin في `.venv-py`. وبلا هذه البيئة تُتخطّى مقارنة Python، ويذكر السكربت ذلك.
 
-| السطح | ما هو | دليله |
+| الطريقة | ما هي | دليلها |
 |---|---|---|
 | سطر الأوامر | `tastir validate` و`plan` و`measure` و`check` و`repair` و`verify` | [cli.md](../docs/guide/ar/cli.md) |
-| خادم MCP | `tastir mcp`، بأدوات الأوامر الستة نفسها | [mcp.md](../docs/guide/ar/mcp.md) |
+| خادم MCP | `tastir mcp`، والأوامر الستة نفسها أدواتٍ فيه | [mcp.md](../docs/guide/ar/mcp.md) |
 | Python | `validate` و`plan` و`check` و`verify` و`measure_text` و`truncate` | [python.md](../docs/guide/ar/python.md) |
 | `@tastir/core` | النواة لـJavaScript (wasm32) | [npm-core.md](../docs/guide/ar/npm-core.md) |
-| **مهارة الوكيل** | تعلّم الوكيل الحلقة: خطّط ← ابنِ ← قِس ← افحص ← أصلِح ← تحقّق | [`agent-skill/tastir/SKILL.md`](agent-skill/tastir/SKILL.md) |
+| **مهارة الوكيل** | تعلّم الوكيل الحلقة: خطّط ← ابنِ ← قِس ← افحص ← أصلِح ← تثبّت | [`agent-skill/tastir/SKILL.md`](agent-skill/tastir/SKILL.md) |
 
 ### مهارة الوكيل
 
-ملف تعليمات بالإنجليزية يقرؤه الوكيل: متى يستعمل تسطير، وكيف يقرأ الحالات الثلاث، وما الذي لا يجوز له أن يدّعيه، وما التجريبي. وللوكيل الذي يقرأ المهارات من مجلد، انسخ المجلد `agent-skill/tastir/` إلى مجلد مهاراته، ثم اربط [خادم MCP](../docs/guide/ar/mcp.md#الإعداد) أو ضع `tastir` في `PATH`.
+ملف تعليمات بالإنجليزية يقرؤه الوكيل: متى يستعمل تسطير، وكيف يقرأ الحالات الثلاث، وما لا يجوز له أن يدّعيه، وما التجريبي. وإن كان وكيلك يقرأ المهارات من مجلد، فانسخ المجلد `agent-skill/tastir/` إلى مجلد مهاراته، ثم اربط [خادم MCP](../docs/guide/ar/mcp.md#الإعداد) أو ضع `tastir` في `PATH`.
 
 ---
 
