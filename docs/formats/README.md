@@ -1,7 +1,7 @@
 # صيغ Lutea v0
 
 > الحالة: **v0.1 معتمدة** · 2026-12-09 (اعتمدها سلطان عند نقطة توقف M0). **والمشهد 0.2 والعقد 0.3** · 2026-12-10 بقرار [ADR-0012](../adr/0012-format-0.2-before-the-check-loop.md) و[ADR-0015](../adr/0015-contract-0.3-center-in-own-box.md)، **والنتائج 0.2** بقرار [ADR-0013](../adr/0013-findings-0.2-diagnostics-and-abstain-reasons.md). ولا تتغير إلا بقرار معماري موثّق ([ADR-0004](../adr/0004-scene-format-and-conformance-suite.md)).
-> **ومقترح في PP.1** ([ADR-0016](../adr/0016-intent-profile-derivation.md)، ينتظر اعتماد سلطان): صيغ التخطيط الثلاث (النية، والملف التعريفي، وتقرير التخطيط)، والعقد 0.4 إضافةً خالصة تُبقي قراءة 0.3 كما هي.
+> **ومقترح في PP.1** ([ADR-0016](../adr/0016-intent-profile-derivation.md)، ينتظر اعتماد سلطان): صيغ التخطيط الثلاث (النية، والملف التعريفي، وتقرير التخطيط)، والعقد 0.4 إضافةً خالصة تُبقي قراءة 0.3 كما هي. **وفي PP.2** ([ADR-0017](../adr/0017-typographic-planning.md)، مقترح): سببا الجدوى `above-maximum` و`not-distinct` والبند الضمني `scale.type` في تقرير التخطيط، إضافةً خالصة.
 
 صيغ JSON، ومخططاتها مولَّدة من أنواع Rust في `crates/lutea-core`، فلا مصدرين للحقيقة:
 
@@ -101,6 +101,7 @@ lutea check examples/research/drift.scene.json examples/research/template.contra
 | النتائج 0.2 | 2026-12-10 | `diagnostics`، وسببا الامتناع `not-applicable` و`unit-not-convertible` ([ADR-0013](../adr/0013-findings-0.2-diagnostics-and-abstain-reasons.md)) |
 | العقد 0.3 | 2026-12-10 | `container: self` في قاعدة `center`، وتحقق `center-self-box` ([ADR-0015](../adr/0015-contract-0.3-center-in-own-box.md)) |
 | العقد 0.4، والنية 0.1، والملف التعريفي 0.1، وتقرير التخطيط 0.1 | 2026-12-10 (مقترح) | `intent` ومصادر مدخلات الاشتقاق `from` في العقد، إضافةً خالصة، ويُقرأ 0.3 كما هو؛ وصيغ التخطيط الثلاث ([ADR-0016](../adr/0016-intent-profile-derivation.md)) |
+| تقرير التخطيط 0.1 (تتمّة PP.2) | 2026-12-10 (مقترح) | سببا الجدوى `above-maximum` و`not-distinct`، قبل اعتماد الصيغة، إضافةً خالصة: كل تقرير سابق يُقرأ كما هو ([ADR-0017](../adr/0017-typographic-planning.md)) |
 
 **دلالات تُقرأ مع الأنواع** (موثّقة فيها وفي المخطط المولَّد): `Element.clip` في إطار العنصر؛ و`TextLine.layout` مستطيل السطر كما يبلّغه المحوّل (في HTML صندوق محتوى الخط، لا صندوق السطر في CSS)؛ و`TextRun.origin` الطرف الأيسر البصري للمجرى أيًّا كان اتجاهه؛ و`ShapedGlyph.ink` بوحدات الخط نسبةً إلى أصل الحرف قبل الإزاحات. ولا وحدة مربعة: المساحات تشخيص في واجهة Rust لا في النتائج.
 
@@ -120,7 +121,7 @@ lutea check examples/research/drift.scene.json examples/research/template.contra
 
 وتُعاد عيّنات البحث بالأمر `python3 -I tools/research_samples.py`، وهو يحتاج الأرشيف البحثي المحلي، إلا `drift.findings.json` فيُعاد بالأمر `lutea check` المذكور في جدوله، وتقارير التخطيط بالأمر `lutea plan`.
 
-## التخطيط (`lutea plan`، PP.1)
+## التخطيط (`lutea plan`، PP.1 وPP.2)
 
 ```bash
 lutea plan examples/intent/ui-bilingual.intent.json --profile examples/profiles/ui.profile.json \
@@ -129,12 +130,26 @@ lutea plan examples/intent/ui-bilingual.intent.json --profile examples/profiles/
 
 يخطّط عقدًا من نية تحت ملف تعريفي (`lutea-core::plan`، دوال خالصة تُبنى إلى wasm32، عبر `lutea-surface::plan`)، ويكتب تقرير التخطيط في المخرج القياسي أو `--out`، والعقد وحده في `--contract` جاهزًا لـ`lutea check`. والخطوط التي تسمّيها النية بـ`file` تُقرأ نسبةً إلى ملف النية، وبصمتها المعلنة يجب أن تطابق. الخروج: 0 بلا قيد متعذّر، و1 بقيد متعذّر، و2 لخطأ في الاستعمال أو القراءة أو مستند غير صالح.
 
+والسطحان الآخران يعيدان التقرير نفسه: أداة `plan` في `lutea mcp`، ودالة `lutea.plan(intent, profile, base=None)` في ربط Python. والنية المعطاة كائنًا عبر MCP تقرأ خطوطها نسبةً إلى مجلد عمل الخادم، ولا تخرج منه (مسار نسبي بلا `..`).
+
 **الدلالة** (التفصيل في [ADR-0016](../adr/0016-intent-profile-derivation.md) وتوثيق `crates/lutea-core/src/plan/mod.rs`):
 
 - **المجموعة كاملة من أول مستوى يعلنها:** النية ثم الملف التعريفي، وللشبكة: شبكة المدخل، ثم شبكة النية الافتراضية، ثم شبكة الملف. ولا قيم افتراضية في الشيفرة.
-- **في PP.1 لا يُحسب شيء:** القيمة المعلنة كاملة تمرّ بطريقة `declared.passthrough/1`، وقواعد الملف تُربط بأدوار النية المربوطة بعناصر بطريقة `profile.rule-binding/1`، وما يحتاج حسابًا يُعلن في `unplanned` بالسبب `method-pending` والطريقة التي ستحسبه (PP.2 وPP.3).
+- **ما يُعلن يمرّ، وما يُحسب يُحسب من الخطوط:** القيمة المعلنة كاملة تمرّ بطريقة `declared.passthrough/1`، وقواعد الملف تُربط بأدوار النية المربوطة بعناصر بطريقة `profile.rule-binding/1`. وتحسب PP.2 ([ADR-0017](../adr/0017-typographic-planning.md)) من الخطوط التي تسمّيها النية بـ`file`:
+  - **`type-scale.role-size/1`:** حجم الدور عند درجته، كما يحسب `check` السلّم ويقرّبه. والدرجة التي يساويها التقريب بجارتها لا تُخطَّط، ويقول البند الضمني `scale.type` السبب (`not-distinct`). وحقيقة `opsz.<font>` للخط المتغير.
+  - **`line-height.ink-collision-free/1`:** أعلى حبر وأعمقه على مدوّنات `corpus-ink/v1` لكتابات الدور وعيّناته، بالهامش المعلن `choices.line_height.clearance` (ولا هامش افتراضيًّا)، مقرَّبًا صعودًا إلى خطوات الإيقاع. وحقائقه `ink_ascent.<font>` و`ink_descent.<font>` و`units_per_em.<font>` بوحدات الخط.
+  - **`harmonization.ink-match/1`:** معامل يساوي المقياس المعلن في الكتابتين: `x-height-to-arabic-body` أو `ink-height` أو `ink-area`. ولا هدف افتراضيًّا.
+  - **`line-length.estimate/1` و`line-count.estimate/1`:** التقدّم لكل محرف (`chars/v1`)، والملء الجشع عند فرص الكسر (`line-break/subset-1`)، بخطأ معلن سطرًا واحدًا.
+  
+  وما يحتاج طرق PP.3 (الشبكة، والإيقاع والمسافة من الوحدة الأساسية) يُعلن في `unplanned` بالسبب `method-pending` والطريقة التي ستحسبه. والخط الذي لم يُقرأ لا يُخمَّن: ما يقيسه يُعلن غير مخطَّط بمؤشر ملفه (`/fonts/<i>/file`).
 - **أسماء ما يُخرجه ثابتة:** السلّم `type`، والمسافة `space`، والإيقاع `rhythm`، والمواءمة `harmonization`، وشبكة لكل مدخل مساحة باسمه، والرموز `font.size.<role>` و`line-height.<role>` و`font.family.<font>`.
-- **الجدوى بثلاث حالات** لكل قيد على كل دور أو مدخل: `feasible`، أو `infeasible` بسببه، أو `abstain` بسببه. والقيود التي تقارن قيمًا معلنة تُحسم (الحد الأدنى للحجم، ومضاعف الإيقاع، والشبكة الصحيحة، ومجموع الشبكة)، وما يحتاج قياس الخط أو حلًّا يمتنع بـ`method-pending`.
+- **الجدوى بثلاث حالات** لكل قيد على كل دور أو مدخل: `feasible`، أو `infeasible` بسببه، أو `abstain` بسببه. وتُحسم القيود على القيم المخطَّطة (المعلنة أو المحسوبة):
+  - **الحد الأدنى للحجم، ومضاعف الإيقاع، والشبكة الصحيحة، ومجموع الشبكة.**
+  - **`no-ink-collision`:** الارتفاع والحد الأدنى الآمن، و`below-minimum` لارتفاع معلن دونه.
+  - **`line-length`:** أضيق قياس متاح والقياس الذي يحمل `min_chars`، أو الأوسع الذي يُبقي `max_chars`.
+  - **`max-lines`:** أسطر أسوأ عيّنة وحدّها بوحدة `ratio`، و`above-maximum` فوقه.
+  
+  وما يحتاج حلًّا من PP.3 يمتنع بـ`method-pending`.
 
 ## ميزانية الحجم والمغلّف المقطوع (P2.3)
 
