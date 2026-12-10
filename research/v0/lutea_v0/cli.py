@@ -70,6 +70,8 @@ def main(argv: list[str], argparse) -> int:
     an.add_argument("--out", required=True)
     an.add_argument("--markdown")
     an.add_argument("--seed", default="lutea-v0-analysis")
+    an.add_argument("--exploratory", action="store_true",
+                    help="allow a run that is not the frozen evaluation run (results marked exploratory)")
 
     sy = sub.add_parser("synthetic", help="a SYNTHETIC run, key and labels with known parameters")
     sy.add_argument("--out", required=True)
@@ -124,7 +126,7 @@ def main(argv: list[str], argparse) -> int:
         from . import analyze
 
         res = analyze.analyze(a.run, a.key, a.labels, consensus=a.consensus, contract_meta=a.contract_meta,
-                              seed=a.seed)
+                              seed=a.seed, exploratory=a.exploratory)
         write_json(a.out, res)
         if a.markdown:
             Path(a.markdown).write_text(analyze.markdown(res), encoding="utf-8")

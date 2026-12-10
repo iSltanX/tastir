@@ -44,8 +44,12 @@ def fake_run(root: Path) -> Path:
         ctx = context(k, tid)
         contexts[tid] = ctx
         for p in all_plants(ctx)[:6]:
-            p.update(state="valid", manipulation_check=True, scene=originals[tid]["scene"],
-                     screenshot=originals[tid]["screenshot"], detection={"outcome": "detected"})
+            # each plant on a screenshot of its own, as in a real run (the mutant's)
+            m = run / "mutants" / tid
+            m.mkdir(parents=True, exist_ok=True)
+            png(m / f"{p['id']}.png", 64, 40)
+            p.update(id=f"{tid}-{p['id']}", state="valid", manipulation_check=True, scene=originals[tid]["scene"],
+                     screenshot=f"mutants/{tid}/{p['id']}.png", detection={"outcome": "detected"})
             plants.append(p)
     natural, passes = evaluate._natural(contexts, {t: {"family": "test", "script": t[-2:]} for t in contexts})
     write_json(run / "run.json", {"format": "lutea-v0.run/0.1", "label": "test", "originals": originals,
@@ -90,6 +94,27 @@ class Kit(unittest.TestCase):
         for item in self.a["items"]:
             self.assertEqual(set(item), {"item", "page", "class", "question", "rects"})
         self.assertTrue(all(f.startswith("pages/p") for f in (p["file"] for p in self.a["pages"].values())))
+
+    def test_structure_does_not_reveal_the_source(self):
+        """One page per item, pages in hash order, and decoys outlined like their class: a plant is
+        not the only item on its page, and its page is not listed after the originals'."""
+        pages = [x["page"] for x in self.a["items"]]
+        self.assertEqual(len(pages), len(set(pages)))
+        self.assertEqual(list(self.a["pages"]), sorted(self.a["pages"]))
+        natural_outlines = {}
+        for x in self.a["items"]:
+            src = self.key["items"][x["item"]]["source"]
+            if src.startswith("natural"):
+                natural_outlines.setdefault(x["class"], set()).add(len(x["rects"]))
+        for x in self.a["items"]:
+            if self.key["items"][x["item"]]["source"] == "decoy" and x["class"] in natural_outlines:
+                self.assertIn(len(x["rects"]), natural_outlines[x["class"]], x["class"])
+
+    def test_plant_question_names_the_rule_edge(self):
+        for x in self.a["items"]:
+            k = self.key["items"][x["item"]]
+            if k["source"] == "plant" and k["rule_type"] == "align-edge":
+                self.assertIn("البداية", x["question"])  # the fixtures' rules are on inline-start
 
     def test_key_is_sealed_and_pinned(self):
         self.assertFalse((self.out / "rater-A" / "sealed").exists())

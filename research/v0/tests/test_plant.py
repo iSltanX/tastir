@@ -144,7 +144,60 @@ class Build(unittest.TestCase):
                 self.assertAlmostEqual(sum(vals), pa + pb)
 
 
+class BreaksByConstruction(unittest.TestCase):
+    """Review findings: a plant must break its rule by construction, or the site is ineligible."""
+
+    def test_spacing_plants_land_off_every_allowed_gap(self):
+        for k in PAGES:
+            ctx = context(k)
+            for p in all_plants(ctx):
+                if p["operator"] != "margin":
+                    continue
+                gap = p["site"]["measured"]["value"]
+                allowed = P._allowed_values(p["site"]["expected"])
+                tol = P.tolerance_px(ctx.rules[p["rule"]])
+                self.assertTrue(all(abs(gap + p["delta_px"] - a) > tol for a in allowed), (p["id"], gap, p["delta_px"]))
+
+    def test_spacing_plant_that_would_land_on_an_allowed_gap_is_refused(self):
+        ctx = context("la")
+        site = next(s for s in P.sites(ctx, "spacing") if s["finding"]["axis"] == "block")
+        site = copy.deepcopy(site)
+        gap = site["finding"]["measured"]["value"]
+        # allow every gap a plant of any level could produce
+        site["finding"]["expected"] = {"kind": "one-of", "values": [gap + d for d in
+                                       (-8, -4, -2, -1, 0, 1, 2, 4, 8)], "unit": "css-px"}
+        for level in P.LEVELS:
+            self.assertIsNone(P.build(ctx, site, level, "t", "x"))
+
+    def test_align_plants_are_off_every_line_both_ways(self):
+        for k in PAGES:
+            ctx = context(k)
+            for p in all_plants(ctx):
+                if p["rule_type"] == "align-edge" and p["site"]["expected"].get("kind") == "one-of":
+                    m = p["site"]["measured"]["value"]
+                    allowed = P._allowed_values(p["site"]["expected"])
+                    tol = P.tolerance_px(ctx.rules[p["rule"]])
+                    for v in (m + p["magnitude_px"], m - p["magnitude_px"]):
+                        self.assertTrue(all(abs(v - a) > tol for a in allowed))
+
+    def test_shared_edge_needs_three_measured_members(self):
+        ctx = context("ar")
+        self.assertTrue([s for s in P.sites(ctx, "align-edge") if s["rule"] == "align.head"])
+        fewer = copy.deepcopy(ctx.findings)
+        fewer["findings"] = [f for f in fewer["findings"] if not (f["rule"] == "align.head" and f["elements"][0] == "#c1")]
+        ctx2 = P.Context(template="cards", html=ctx.html, scene=ctx.scene, fragment=ctx.fragment, findings=fewer,
+                         contract=ctx.contract, contract_path=ctx.contract_path)
+        self.assertFalse([s for s in P.sites(ctx2, "align-edge") if s["rule"] == "align.head"])
+
+
 class Mutant(unittest.TestCase):
+    def test_base_goes_after_the_charset(self):
+        path = HERE / "pages" / "cards-ar.html"
+        src = '<html><head><title>t</title><meta charset="utf-8"><link href="a.css"></head><body></body></html>'
+        out = P.mutant_html(src, path, "p{}", "x")
+        self.assertLess(out.index("charset"), out.index("<base"))
+        self.assertLess(out.index("<base"), out.index("<link"))
+
     def test_body_untouched_and_base_added(self):
         for k in PAGES:
             path = HERE / "pages" / f"cards-{k}.html"

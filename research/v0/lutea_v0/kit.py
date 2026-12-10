@@ -12,6 +12,7 @@ which is not given to raters; its SHA-256 is in each packet so the analysis can 
 
 from __future__ import annotations
 
+import os
 import shutil
 import struct
 from collections import defaultdict
@@ -80,35 +81,40 @@ def build(run_dir: str, out_dir: str, *, seed: str, raters: int = 2, decoy_rate:
             scenes[path_rel] = SceneIndex(read_json(run / path_rel))
         return scenes[path_rel]
 
+    # One opaque page per item (§6.3): items never reveal which of them share a screenshot (a plant
+    # is the only item on its mutant's screenshot; natural items share their template's). Files are
+    # hard links to one copy where the file system allows it.
     pages: dict[str, dict] = {}  # opaque page id -> {"src": screenshot path, "dpr": n}
-
-    def page_id(screenshot_rel: str, dpr: float) -> str:
-        pid = "p" + h(seed, "page", screenshot_rel)[:10]
-        pages.setdefault(pid, {"src": screenshot_rel, "dpr": dpr})
-        return pid
-
-    items, key = [], {}
+    items, key, dropped = [], {}, []
 
     def add(source: str, ref: dict, rule_type: str, axis, edge, elements: list[str], scene_rel: str,
-            shot_rel: str, extra: dict):
+            shot_rel: str, extra: dict) -> bool:
         idx = scene_of(scene_rel)
-        dpr = (idx.scene["frames"][0].get("device_pixel_ratio") or 1.0)
+        root = next(f for f in idx.scene["frames"] if f["id"] == idx.scene["root_frame"])
+        dpr = root.get("device_pixel_ratio") or 1.0
         rects = []
         for i, el in enumerate(elements):
             r = idx.layout(el)
             if r is None:
-                return
+                dropped.append({"source": source, "rule_type": rule_type, "reason": f"no layout box for {el}",
+                                **extra})
+                return False
             rects.append({"x0": r["x0"], "y0": r["y0"], "x1": r["x1"], "y1": r["y1"],
                           "role": "subject" if i == 0 else "reference"})
         item_id = "i" + h(seed, "item", source, ref.get("uid") or ref.get("id"))[:12]
+        if item_id in key:
+            raise SystemExit(f"kit: duplicate item id {item_id} ({source} {ref.get('uid') or ref.get('id')})")
+        pid = "p" + h(seed, "page", item_id)[:10]
+        pages[pid] = {"src": shot_rel, "dpr": dpr}
         items.append({
             "item": item_id,
-            "page": page_id(shot_rel, dpr),
+            "page": pid,
             "class": rule_type,
             "question": question(rule_type, axis, edge),
             "rects": rects,
         })
         key[item_id] = {"source": source, "rule_type": rule_type, **extra}
+        return True
 
     originals = run_doc["originals"]
 
@@ -125,15 +131,24 @@ def build(run_dir: str, out_dir: str, *, seed: str, raters: int = 2, decoy_rate:
             chosen_alarms = al[:alarm_cap]
             n_pass = max(pass_min, len(chosen_alarms))
             ps = seeded_order(by[(rt, sc)]["passes"], f"{seed}:passes:{rt}:{sc}", key=lambda x: x["uid"])[:n_pass]
-            counts[f"{rt}/{sc}"] = {"alarms_total": len(al), "alarms_in_packet": len(chosen_alarms),
-                                    "passes_in_packet": len(ps)}
+            shown = {"natural-alarm": [], "natural-pass": []}
             for src, recs in (("natural-alarm", chosen_alarms), ("natural-pass", ps)):
                 for rec in recs:
                     o = originals[rec["template"]]
-                    add(src, rec, rt, rec.get("axis"), _edge(rec), rec["elements"], o["scene"], o["screenshot"],
-                        {"uid": rec["uid"], "template": rec["template"], "family": rec.get("family"),
-                         "script": rec["script"], "rule": rec["rule"], "sampled_from": len(al) if src == "natural-alarm"
-                         else len(by[(rt, sc)]["passes"])})
+                    extra = {"uid": rec["uid"], "template": rec["template"], "family": rec.get("family"),
+                             "script": rec["script"], "rule": rec["rule"],
+                             "sampled_from": len(al) if src == "natural-alarm" else len(by[(rt, sc)]["passes"])}
+                    if add(src, rec, rt, rec.get("axis"), _edge(rec), rec["elements"], o["scene"],
+                           o["screenshot"], extra):
+                        shown[src].append(rec)
+            # inverse sampling fraction of the stratum (§7.2): 1 when every alarm is in the packet
+            weight = (len(al) / len(chosen_alarms)) if chosen_alarms else 1.0
+            for rec in shown["natural-alarm"]:
+                iid = "i" + h(seed, "item", "natural-alarm", rec["uid"])[:12]
+                key[iid]["weight"] = weight
+            counts[f"{rt}/{sc}"] = {"alarms_total": len(al), "alarms_sampled": len(chosen_alarms),
+                                    "alarms_in_packet": len(shown["natural-alarm"]),
+                                    "passes_in_packet": len(shown["natural-pass"]), "alarm_weight": weight}
 
     # manipulation-check plants -------------------------------------------------------------
     n_plants = 0
@@ -141,10 +156,10 @@ def build(run_dir: str, out_dir: str, *, seed: str, raters: int = 2, decoy_rate:
         if p.get("state") != "valid" or not p.get("manipulation_check") or not p.get("screenshot"):
             continue
         els = [p["subject"]] + ([p["other"]] if p.get("other") else [])
-        add("plant", p, p["rule_type"], p.get("axis") or p["site"].get("axis"), None, els, p["scene"],
-            p["screenshot"], {"plant": p["id"], "template": p["template"], "script": p["script"],
-                              "rule": p["rule"], "level": p["level"]})
-        n_plants += 1
+        if add("plant", p, p["rule_type"], p.get("axis") or p["site"].get("axis"), p["site"].get("edge"), els,
+               p["scene"], p["screenshot"], {"plant": p["id"], "template": p["template"], "script": p["script"],
+                                             "rule": p["rule"], "level": p["level"]}):
+            n_plants += 1
 
     # decoys --------------------------------------------------------------------------------
     n_natural = sum(1 for v in key.values() if v["source"].startswith("natural"))
@@ -166,20 +181,27 @@ def build(run_dir: str, out_dir: str, *, seed: str, raters: int = 2, decoy_rate:
         el = els[int(h_unit(seed, "decoy-e", attempt) * len(els))]
         rt = decoy_classes[int(h_unit(seed, "decoy-c", attempt) * len(decoy_classes))]
         axis = "inline" if h_unit(seed, "decoy-a", attempt) < 0.5 else "block"
-        add("decoy", {"id": f"decoy-{attempt}"}, rt, axis if rt == "center" else None, None, [el], o["scene"],
-            o["screenshot"], {"template": tid, "script": idx.script(el), "element": el})
-        made += 1
+        # as many outlines as the class has on natural items: no-overflow and centring in the
+        # parent outline the container too; centring in its own box does not
+        parent = (idx.get(el) or {}).get("parent")
+        with_parent = rt == "no-overflow" or (rt == "center" and h_unit(seed, "decoy-p", attempt) < 0.5)
+        if with_parent and (parent is None or idx.layout(parent) is None):
+            continue
+        if add("decoy", {"id": f"decoy-{attempt}"}, rt, axis if rt == "center" else None, None,
+               [el] + ([parent] if with_parent else []), o["scene"], o["screenshot"],
+               {"template": tid, "script": idx.script(el), "element": el}):
+            made += 1
 
     # write ---------------------------------------------------------------------------------
     sealed = out / "sealed"
     key_doc = {"format": KEY_FORMAT, "seed": seed, "synthetic": synthetic,
                "run": {"path": str(run.resolve()), "run_json_sha256": sha256_file(run / "run.json")},
-               "items": key}
+               "items": key, "dropped": dropped}
     write_json(sealed / "key.json", key_doc)
     key_sha = sha256_file(sealed / "key.json")
     viewer = (V0_ROOT / "annotators" / "viewer.html").read_text(encoding="utf-8")
     info = {"items": len(items), "by_source": {}, "counts": counts, "plants": n_plants, "decoys": made,
-            "key_sha256": key_sha, "packets": []}
+            "dropped": len(dropped), "key_sha256": key_sha, "packets": []}
     for v in key.values():
         info["by_source"][v["source"]] = info["by_source"].get(v["source"], 0) + 1
     for r in range(raters):
@@ -187,11 +209,19 @@ def build(run_dir: str, out_dir: str, *, seed: str, raters: int = 2, decoy_rate:
         d = out / f"rater-{name}"
         (d / "pages").mkdir(parents=True, exist_ok=True)
         page_meta = {}
-        for pid, pg in pages.items():
-            src = run / pg["src"]
+        first: dict[str, Path] = {}
+        for pid in sorted(pages):
+            pg = pages[pid]
             dst = d / "pages" / f"{pid}.png"
             if not dst.exists():
-                shutil.copyfile(src, dst)
+                if pg["src"] in first:
+                    try:
+                        os.link(first[pg["src"]], dst)
+                    except OSError:
+                        shutil.copyfile(first[pg["src"]], dst)
+                else:
+                    shutil.copyfile(run / pg["src"], dst)
+                    first[pg["src"]] = dst
             w, hh = png_size(dst)
             page_meta[pid] = {"file": f"pages/{pid}.png", "dpr": pg["dpr"], "width_px": w, "height_px": hh}
         order = seeded_order(items, f"{seed}:order:{name}", key=lambda x: x["item"])

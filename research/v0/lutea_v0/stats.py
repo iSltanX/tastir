@@ -16,11 +16,16 @@ are the textbook ones, written out so that the analysis does not depend on a lib
 
 from __future__ import annotations
 
+import hashlib
 import math
-import random
 from typing import Callable, Hashable, Iterable, Sequence
 
 Z95 = 1.959963984540054
+
+
+def _h_int(*parts) -> int:
+    # Version-independent draws (SHA-256), as everywhere in the V0 tooling (common.h_int).
+    return int(hashlib.sha256("\x1f".join(str(x) for x in parts).encode()).hexdigest()[:16], 16)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -68,36 +73,80 @@ def icc_anova(groups: Sequence[Sequence[float]]) -> float | None:
     return min(1.0, max(0.0, (msb - msw) / denom))
 
 
-def design_effect(groups: Sequence[Sequence[float]]) -> tuple[float, float | None]:
-    """Kish design effect (floored at 1) and the ICC it used (None when undefined → DEFF = 1)."""
+ICC_FLOOR = 0.05  # PREREGISTRATION §7.2: the smallest within-template correlation assumed
+
+
+def linearization_deff(groups: Sequence[Sequence[float]]) -> float | None:
+    """Design effect of a clustered proportion from the linearised (ratio-estimator) variance:
+    v = g/(g-1) · Σ(k_i − p·n_i)² / N², over the simple-random-sampling variance p(1−p)/N.
+    None when it is not defined (fewer than two clusters, or p in {0, 1})."""
+    groups = [list(x) for x in groups if len(x) > 0]
+    g = len(groups)
+    n_total = sum(len(x) for x in groups)
+    if g < 2 or n_total == 0:
+        return None
+    p = sum(sum(x) for x in groups) / n_total
+    if p <= 0.0 or p >= 1.0:
+        return None
+    v = g / (g - 1) * sum((sum(x) - p * len(x)) ** 2 for x in groups) / n_total**2
+    return v / (p * (1.0 - p) / n_total)
+
+
+def design_effect(groups: Sequence[Sequence[float]], icc_floor: float = ICC_FLOOR) -> dict:
+    """The design effect used by the gate (PREREGISTRATION §7.2):
+    DEFF = max(1, linearised DEFF, 1 + (m − 1)·icc_floor), m = Σn_i²/Σn_i.
+
+    The ANOVA ICC is reported but does not decide: near p = 1 it swings with which template holds a
+    single error, and it is undefined when every alarm is true or there is one template, which is
+    exactly when one bad contract can dominate. The floor keeps a template that holds most alarms
+    from counting as independent evidence; the linearised term grows when outcomes really differ
+    between templates."""
     sizes = [len(x) for x in groups if len(x) > 0]
     n_total = sum(sizes)
     if n_total == 0:
-        return (1.0, None)
-    icc = icc_anova(groups)
-    if icc is None:
-        return (1.0, None)
+        return {"deff": 1.0, "linearized": None, "floor": 1.0, "icc_anova": None, "m": 0.0}
     m = sum(s * s for s in sizes) / n_total
-    return (max(1.0, 1.0 + (m - 1.0) * icc), icc)
+    lin = linearization_deff(groups)
+    floor = 1.0 + (m - 1.0) * icc_floor
+    return {"deff": max(1.0, floor, lin or 1.0), "linearized": lin, "floor": floor,
+            "icc_anova": icc_anova(groups), "m": m}
 
 
-def clustered_proportion(groups: Sequence[Sequence[int]], z: float = Z95) -> dict:
+def clustered_proportion(groups: Sequence[Sequence[int]], z: float = Z95, weights: Sequence[Sequence[float]] | None = None) -> dict:
     """A proportion of 0/1 outcomes grouped by cluster, with plain and design-effect-adjusted Wilson
-    intervals. `groups` holds one list of outcomes per cluster (template)."""
+    intervals. `groups` holds one list of outcomes per cluster (template).
+
+    With `weights` (same shape: the inverse sampling fraction of each outcome's stratum, when some
+    strata were subsampled), p is the weighted mean, and the effective size is further divided by
+    the weighting design effect n·Σw²/(Σw)² (Kish)."""
     k = sum(sum(x) for x in groups)
     n = sum(len(x) for x in groups)
-    deff, icc = design_effect(groups)
-    lo, hi = wilson(k, n, z)
-    elo, ehi = wilson(k / deff, n / deff, z) if n else (0.0, 1.0)
+    de = design_effect(groups)
+    deff = de["deff"]
+    p = (k / n) if n else None
+    w_deff = 1.0
+    if weights is not None and n:
+        flat_w = [w for ws in weights for w in ws]
+        flat_y = [y for ys in groups for y in ys]
+        sw = sum(flat_w)
+        p = sum(w * y for w, y in zip(flat_w, flat_y)) / sw
+        w_deff = n * sum(w * w for w in flat_w) / (sw * sw)
+    lo, hi = wilson(p * n, n, z) if n else (0.0, 1.0)
+    total = deff * w_deff
+    n_eff = n / total if n else 0.0
+    elo, ehi = wilson(p * n_eff, n_eff, z) if n else (0.0, 1.0)
     return {
         "k": k,
         "n": n,
-        "p": (k / n) if n else None,
+        "p": p,
         "wilson": [lo, hi],
         "clusters": sum(1 for x in groups if len(x) > 0),
-        "icc": icc,
-        "deff": deff,
-        "n_eff": n / deff,
+        "icc": de["icc_anova"],
+        "deff_linearized": de["linearized"],
+        "deff_floor": de["floor"],
+        "deff_weights": w_deff,
+        "deff": total,
+        "n_eff": n_eff,
         "wilson_eff": [elo, ehi],
     }
 
@@ -206,17 +255,16 @@ def cluster_bootstrap(
     """Percentile interval of `statistic` over `resamples` resamples of whole clusters (with
     replacement). `clusters` maps a cluster id to its list of units; `statistic` receives the
     concatenated units of one resample. Resamples where the statistic is undefined are counted and
-    left out. Deterministic for a given seed and cluster order (sorted by id)."""
+    left out. Draws are SHA-256 of (seed, resample, slot): deterministic across Python versions."""
     keys = sorted(clusters)
     if not keys:
         return {"resamples": 0, "undefined": 0, "interval": None}
-    rng = random.Random(seed)
     values = []
     undefined = 0
-    for _ in range(resamples):
+    for r in range(resamples):
         units: list = []
-        for _k in keys:
-            units.extend(clusters[keys[rng.randrange(len(keys))]])
+        for j in range(len(keys)):
+            units.extend(clusters[keys[_h_int(seed, r, j) % len(keys)]])
         v = statistic(units)
         if v is None:
             undefined += 1

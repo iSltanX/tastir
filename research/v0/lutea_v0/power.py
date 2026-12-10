@@ -18,7 +18,7 @@ def tables() -> dict:
     return {
         "n_min_zero_errors_lb_090": stats.min_n_zero_errors(0.90),
         "max_errors_for_lb_090": {n: stats.max_errors_for_lb(n, 0.90) for n in PREC_NS},
-        "wilson_lb_at_point_090": {n: stats.wilson(round(0.9 * n), n)[0] for n in PREC_NS},
+        "wilson_lb_at_point_090": {n: stats.wilson(0.9 * n, n)[0] for n in PREC_NS},
         "power_precision_lb": {p: {n: stats.power(n, p, lb) for n in PREC_NS} for p in PREC_TRUE},
         "power_precision_point": {p: {n: stats.power(n, p, pt) for n in PREC_NS} for p in PREC_TRUE},
         "power_recall_point": {p: {n: stats.power(n, p, rc) for n in REC_NS} for p in REC_TRUE},

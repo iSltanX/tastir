@@ -135,7 +135,10 @@ def check(scene: str | os.PathLike, contract: str | os.PathLike, out: str | os.P
         return Checked(False, None, None, "check: " + (p.stderr.strip() or p.stdout.strip())[-2000:])
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     Path(out).write_text(p.stdout, encoding="utf-8")
-    doc = json.loads(p.stdout)
+    try:
+        doc = json.loads(p.stdout)
+    except ValueError as exc:
+        return Checked(False, None, None, f"check: output is not JSON ({exc})")
     return Checked(True, str(out), doc.get("summary"), None, p.stderr.strip()[-4000:] or None)
 
 

@@ -38,15 +38,37 @@ class Wilson(unittest.TestCase):
 
 
 class Clustering(unittest.TestCase):
-    def test_no_variance_is_undefined(self):
+    def test_icc_undefined_without_variance(self):
         self.assertIsNone(stats.icc_anova([[1, 1], [1, 1, 1]]))
-        self.assertEqual(stats.design_effect([[1, 1], [1, 1, 1]]), (1.0, None))
 
     def test_perfect_clustering(self):
-        icc = stats.icc_anova([[1, 1, 1, 1], [0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0]])
-        self.assertAlmostEqual(icc, 1.0)
-        deff, _ = stats.design_effect([[1, 1, 1, 1], [0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0]])
-        self.assertAlmostEqual(deff, 4.0)
+        groups = [[1, 1, 1, 1], [0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0]]
+        self.assertAlmostEqual(stats.icc_anova(groups), 1.0)
+        # linearised: every cluster deviates by 2 from p*n = 2 -> v = 4/3*16/256, srs 0.25/16
+        self.assertAlmostEqual(stats.linearization_deff(groups), 4.0 / 3.0 * 16 / 256 / (0.25 / 16))
+        self.assertGreaterEqual(stats.design_effect(groups)["deff"], 4.0)
+
+    def test_floor_when_everything_is_true(self):
+        # 35/35 from one template: no variance, so only the floor speaks: 1 + 34*0.05 = 2.7.
+        de = stats.design_effect([[1] * 35])
+        self.assertAlmostEqual(de["deff"], 2.7)
+        p = stats.clustered_proportion([[1] * 35])
+        self.assertLess(p["wilson_eff"][0], 0.90)
+        # 35/35 spread over 35 templates: no clustering, no penalty.
+        q = stats.clustered_proportion([[1]] * 35)
+        self.assertAlmostEqual(q["deff"], 1.0)
+        self.assertGreaterEqual(q["wilson_eff"][0], 0.90)
+
+    def test_one_error_does_not_swing_the_verdict(self):
+        """Review finding: with the ANOVA ICC, 99/100 passed or failed depending on which template
+        held the single error. The gate's design effect must not swing like that."""
+        big_has_error = [[1] * 79 + [0]] + [[1] * 4 for _ in range(5)]
+        small_has_error = [[1] * 80] + [[1] * 3 + [0]] + [[1] * 4 for _ in range(4)]
+        a = stats.clustered_proportion(big_has_error)
+        b = stats.clustered_proportion(small_has_error)
+        self.assertAlmostEqual(a["p"], b["p"])
+        self.assertLess(abs(a["deff"] - b["deff"]) / a["deff"], 0.25)
+        self.assertEqual(a["wilson_eff"][0] >= 0.90, b["wilson_eff"][0] >= 0.90)
 
     def test_effective_interval_is_wider(self):
         groups = [[1] * 9 + [0], [1] * 10, [1] * 6 + [0] * 4, [1] * 10]
@@ -54,6 +76,14 @@ class Clustering(unittest.TestCase):
         self.assertEqual((p["k"], p["n"]), (35, 40))
         self.assertGreaterEqual(p["deff"], 1.0)
         self.assertLessEqual(p["wilson_eff"][0], p["wilson"][0] + 1e-12)
+
+    def test_weights(self):
+        # two strata, the first subsampled 1 in 4: the weighted p moves toward it
+        groups = [[1, 1, 0, 0], [1, 1, 1, 1]]
+        weights = [[4.0] * 4, [1.0] * 4]
+        p = stats.clustered_proportion(groups, weights=weights)
+        self.assertAlmostEqual(p["p"], (2 * 4 + 4) / (16 + 4))
+        self.assertGreater(p["deff_weights"], 1.0)
 
 
 class Kappa(unittest.TestCase):

@@ -149,6 +149,7 @@ def sites(ctx: Context, rule_type: str) -> list[dict]:
             "finding": {
                 "key": [f["rule"], list(f["elements"])],
                 "axis": f.get("axis"),
+                "edge": f.get("edge"),
                 "geometry": f.get("geometry"),
                 "measured": f["outcome"].get("measured"),
                 "expected": f["outcome"].get("expected"),
@@ -168,6 +169,10 @@ def _eligible(ctx: Context, site: dict, rule: dict) -> bool:
     if t in ("align-edge", "center", "spacing", "no-overflow") and tolerance_px(rule) is None:
         return False
     if t == "align-edge":
+        if kind["target"]["kind"] == "shared" and _measured_members(ctx, site["rule"]) < 3:
+            # with two members, moving one makes two groups of one: the rule abstains
+            # (insufficient-members) by design, so the plant could never be detected
+            return False
         return ctx.positionable(s) and site["finding"]["axis"] in ("inline", "block")
     if t == "center":
         if kind.get("container") == "self":
@@ -215,6 +220,8 @@ def build(ctx: Context, site: dict, level: str, seed: str, plant_id: str) -> dic
     if t == "align-edge" or (t == "center" and rule["kind"].get("container") != "self"):
         axis = site["finding"]["axis"] or rule["kind"].get("axis")
         delta = sign * mag
+        if t == "align-edge" and not _breaks(site, mag, tolerance_px(rule)):
+            return None
         decl = _shift_decl(axis, delta)
         return {
             **base,
@@ -284,8 +291,9 @@ def build(ctx: Context, site: dict, level: str, seed: str, plant_id: str) -> dic
         return _push_out(ctx, site, base, mag, seed, plant_id)
     if t == "font-identity":
         allowed = {_norm_family(x) for x in rule["kind"].get("families", [])}
+        allowed_sha = {x.lower() for x in rule["kind"].get("sha256", [])}
         for fam, path in SUBSTITUTES[site["script"]]:
-            if _norm_family(fam) not in allowed:
+            if _norm_family(fam) not in allowed and sha256_file(REPO_ROOT / path) not in allowed_sha:
                 alias = "lutea-v0-substitute"
                 url = (REPO_ROOT / path).resolve().as_uri()
                 face = f'@font-face {{ font-family: "{alias}"; src: url("{url}"); }}'
@@ -339,6 +347,28 @@ def _off_token_size(s: float, allowed: list[float], tol: float, factor: float, s
     return None
 
 
+def _measured_members(ctx: Context, rule_id: str) -> int:
+    return len({f["elements"][0] for f in ctx.findings.get("findings", [])
+                if f["rule"] == rule_id and status(f) in ("pass", "violation")})
+
+
+def _off_allowed(value: float, site: dict, tol: float) -> bool:
+    """The plant breaks the rule by construction: `value` is farther than the tolerance from every
+    allowed value of the site's finding (PREREGISTRATION §5.2)."""
+    allowed = _allowed_values(site["finding"]["expected"])
+    return all(abs(value - a) > tol for a in allowed)
+
+
+def _breaks(site: dict, mag: float, tol: float) -> bool:
+    """An align-edge move breaks its rule whichever way the physical move maps to the logical
+    coordinate (left is inline-start in LTR and inline-end in RTL): both measured ± mag must be off
+    every allowed line."""
+    m = (site["finding"].get("measured") or {}).get("value")
+    if m is None:
+        return False
+    return _off_allowed(float(m) + mag, site, tol) and _off_allowed(float(m) - mag, site, tol)
+
+
 def _norm_family(f: str) -> str:
     return f.strip().strip("\"'").lower()
 
@@ -364,12 +394,19 @@ def _spacing(ctx: Context, site: dict, base: dict, mag: float, sign: int) -> dic
         opposite = {"top": "margin-bottom", "bottom": "margin-top"}[side]
         m_earlier = px(ctx.computed(earlier, opposite)) or 0.0
         delta = mag
+        gap = float(site["finding"]["measured"]["value"])
+        if not _off_allowed(gap + delta, site, tolerance_px(ctx.rules[site["rule"]])):
+            return None
         new = max(m_later, m_earlier) + delta
     else:
-        delta = sign * mag
         gap = float(site["finding"]["measured"]["value"])
-        if gap + delta < 1.0:
-            delta = mag
+        delta = None
+        for s_ in (sign, -sign):
+            if gap + s_ * mag >= 1.0 and _off_allowed(gap + s_ * mag, site, tolerance_px(ctx.rules[site["rule"]])):
+                delta = s_ * mag
+                break
+        if delta is None:
+            return None
         new = m_later + delta
     return {
         **base,
@@ -436,6 +473,7 @@ _HEAD = re.compile(r"<head\b[^>]*>", re.I)
 _HTML = re.compile(r"<html\b[^>]*>", re.I)
 _BASE = re.compile(r"<base\b[^>]*\bhref\s*=\s*([\"'])(.*?)\1[^>]*>", re.I | re.S)
 _HEAD_END = re.compile(r"</head\s*>", re.I)
+_CHARSET = re.compile(r"<meta\b[^>]*charset[^>]*>", re.I)
 
 
 def mutant_html(original_html: str, original_path: Path, plant_css: str, plant_id: str) -> str:
@@ -456,11 +494,16 @@ def mutant_html(original_html: str, original_path: Path, plant_css: str, plant_i
     style = f'<style data-lutea-v0-plant="{plant_id}">\n{plant_css}\n</style>'
     hm = _HEAD.search(text)
     if hm:
-        text = text[: hm.end()] + base_tag + text[hm.end() :]
-        he = _HEAD_END.search(text)
+        # after a <meta charset> in the head, if any, so that it stays within the first 1024 bytes
+        he0 = _HEAD_END.search(text, hm.end())
+        cm = _CHARSET.search(text, hm.end(), he0.start() if he0 else len(text))
+        at = cm.end() if cm else hm.end()
+        text = text[:at] + base_tag + text[at:]
+        he = _HEAD_END.search(text, at)
         if he:
             return text[: he.start()] + style + text[he.start() :]
-        return text[: hm.end() + len(base_tag)] + style + text[hm.end() + len(base_tag) :]
+        at += len(base_tag)
+        return text[:at] + style + text[at:]
     mm = _HTML.search(text)
     if mm:
         return text[: mm.end()] + "<head>" + base_tag + style + "</head>" + text[mm.end() :]
@@ -577,12 +620,6 @@ def detection(plant: dict, mutant_findings: dict) -> dict:
     names the subject (secondary)."""
     key = tuple([plant["site"]["key"][0], tuple(plant["site"]["key"][1])])
     same = [f for f in mutant_findings.get("findings", []) if finding_key(f) == key]
-    if not same:
-        same = [
-            f
-            for f in mutant_findings.get("findings", [])
-            if f["rule"] == plant["rule"] and f["elements"] and f["elements"][0] == plant["subject"]
-        ]
     any_type = any(
         status(f) == "violation" and f["rule_type"] == plant["rule_type"] and plant["subject"] in f["elements"]
         for f in mutant_findings.get("findings", [])

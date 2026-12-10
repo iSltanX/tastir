@@ -96,7 +96,10 @@ def run(
     for t in templates:
         d = out / "originals" / t["id"]
         vp = tuple(t.get("viewport") or tools.viewport)
-        m = pipeline.measure(t["entry_path"], d, "page", tools, viewport=vp, screenshot=True)
+        try:
+            m = pipeline.measure(t["entry_path"], d, "page", tools, viewport=vp, screenshot=True)
+        except Exception as exc:  # recorded as a failed template (§2.3), never a crash of the run
+            m = pipeline.Measured(False, None, None, None, 0.0, f"exception: {exc!r}")
         rec = {"template": t["id"], "measure_seconds": round(m.seconds, 3), "ok": m.ok, "error": m.error}
         if m.ok:
             c = pipeline.check(m.scene, t["contract_path"], d / "page.findings.json", tools)
@@ -135,8 +138,13 @@ def run(
 
     def do(job):
         rule_type, script, tid, k, level, mine = job
-        return _fill_slot(contexts[tid], rule_type, script, k, level, mine, out, tools, seed,
-                          max_attempts, manipulation_rate)
+        try:
+            return _fill_slot(contexts[tid], rule_type, script, k, level, mine, out, tools, seed,
+                              max_attempts, manipulation_rate)
+        except Exception as exc:  # §5.5: a failure is not detected, and is recorded
+            return {"attempts": [{"id": f"{tid}-{rule_type}-{script[:2]}-{k:03d}-x", "template": tid,
+                                  "rule_type": rule_type, "script": script, "slot": k, "level": level,
+                                  "state": "measure-failed", "error": f"exception: {exc!r}"}]}
 
     results = []
     with cf.ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
@@ -153,7 +161,10 @@ def run(
         "abstention": _abstention(contexts),
         "plants": _plant_tables(plants, target),
         "coverage": _coverage(contexts),
+        "covered_elements": {tid: len({f["elements"][0] for f in ctx.findings.get("findings", [])})
+                             for tid, ctx in contexts.items()},
     }
+    summary["abstention"]["failed_templates"] = sorted(set(t_by_id) - set(contexts))
     run_doc = {
         "format": RUN_FORMAT,
         "label": label,

@@ -24,14 +24,17 @@ RECALL_MIN = 0.70  # «استرجاع ≥ 70% للعيوب المزروعة»: p
 KAPPA_MIN = 0.60  # «اتفاق المقيّمَين κ ≥ 0.6 على الطبيعية»: Cohen's kappa, point estimate
 REDESIGN_BELOW = 0.75  # «دقة < 75%»: point estimate below 0.75 and adjusted Wilson UB below 0.90
 N_MIN = stats.min_n_zero_errors(PRECISION_LB)  # 35
-RECALL_N_MIN = 40  # valid primary-level plants per rule and script for a recall verdict
+RECALL_N_MIN = 40  # valid primary-level plants per rule and script (80 for both) for a recall verdict
+SPREAD_TEMPLATES = 5  # a precision verdict needs alarms from at least 5 templates...
+SPREAD_FAMILIES = 3  # ...of at least 3 families (one contract must not carry the estimate)
 GEOMETRIC = ("align-edge", "spacing", "center", "no-overflow")
 SWEEP = (0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0)
 VARIANTS = ("primary", "conservative", "liberal")
 
 
 def analyze(run_dir: str, key_path: str, label_paths: list[str], *, consensus: str | None = None,
-            contract_meta: str | None = None, seed: str = "lutea-v0-analysis") -> dict:
+            contract_meta: str | None = None, seed: str = "lutea-v0-analysis",
+            exploratory: bool = False) -> dict:
     run = Path(run_dir)
     run_doc = read_json(run / "run.json")
     plants = read_json(run / "plants.json")["plants"]
@@ -42,20 +45,33 @@ def analyze(run_dir: str, key_path: str, label_paths: list[str], *, consensus: s
     cons_doc = read_json(consensus) if consensus else None
 
     problems = []
+    if run_doc.get("split") != "eval" and not exploratory:
+        problems.append(f"the run is on split {run_doc.get('split')!r}: the gate is computed on the evaluation "
+                        "templates only (PREREGISTRATION §3); pass exploratory=True for anything else")
+    pseudo_packet = {"key_sha256": key_sha, "items": [{"item": i} for i in key]}
     for d, path in zip(docs, label_paths):
-        problems += [f"{path}: {x}" for x in L.validate(d)]
-        if (d.get("packet") or {}).get("key_sha256") != key_sha:
-            problems.append(f"{path}: made on a packet whose key is not {key_path}")
+        problems += [f"{path}: {x}" for x in L.validate(d, pseudo_packet)]
     if docs[0].get("rater") == docs[1].get("rater"):
         problems.append("the two label files have the same rater")
-    flags = [bool(run_doc.get("synthetic")), bool(key_doc.get("synthetic"))] + [bool(d.get("synthetic")) for d in docs]
+    la, lb = L.by_item(docs[0]), L.by_item(docs[1])
+    disputed = {i for i in key if L.binary(la.get(i)) is None or L.binary(lb.get(i)) is None
+                or L.binary(la.get(i)) != L.binary(lb.get(i))}
+    if cons_doc is not None:
+        problems += [f"{consensus}: {x}" for x in L.validate(cons_doc)]
+        if cons_doc.get("created_by") not in ("consensus", "synthetic"):
+            problems.append(f"{consensus}: created_by must be consensus")
+        if (cons_doc.get("packet") or {}).get("key_sha256") != key_sha:
+            problems.append(f"{consensus}: made on a packet whose key is not {key_path}")
+        extra = {x["item"] for x in cons_doc.get("labels", [])} - disputed
+        if extra:
+            problems.append(f"{consensus}: {len(extra)} label(s) on items the raters did not disagree on")
+    flags = [bool(run_doc.get("synthetic")), bool(key_doc.get("synthetic"))] + \
+        [bool(d.get("synthetic")) for d in docs] + ([bool(cons_doc.get("synthetic"))] if cons_doc else [])
     if any(flags) and not all(flags):
         problems.append("synthetic and real inputs are mixed")
     if problems:
         raise SystemExit("analysis refused:\n  " + "\n  ".join(problems))
     synthetic = all(flags)
-
-    la, lb = L.by_item(docs[0]), L.by_item(docs[1])
     lc = L.by_item(cons_doc) if cons_doc else {}
 
     def final(item: str, variant: str) -> bool:
@@ -77,29 +93,60 @@ def analyze(run_dir: str, key_path: str, label_paths: list[str], *, consensus: s
         ra, rb = la.get(item) or {}, lb.get(item) or {}
         return all(x.get("answer") == "no" and x.get("reason") == "deliberate" for x in (ra, rb))
 
-    # precision and harm on natural alarms ----------------------------------------------------
-    alarms = {i: k for i, k in key.items() if k["source"] == "natural-alarm"}
-    precision, harm = {}, {}
+    def zoom_only(item: str) -> bool:
+        if item in lc and lc[item].get("answer") == "yes":
+            return lc[item].get("visibility") == "zoom-only"
+        yes = [x for x in (la.get(item), lb.get(item)) if x and x.get("answer") == "yes"]
+        return bool(yes) and all(x.get("visibility") == "zoom-only" for x in yes)
+
+    # natural alarms: shown items, and the ones the kit could not show (not true, §7.1) ---------------
+    units = []
+    weight_of = {}
+    for i, k in key.items():
+        if k["source"] == "natural-alarm":
+            w = float(k.get("weight", 1.0))
+            weight_of[(k["rule_type"], k["script"])] = w
+            units.append({"item": i, "template": k["template"], "family": k.get("family") or k["template"],
+                          "script": k["script"], "rule_type": k["rule_type"], "weight": w, "uid": k.get("uid")})
+    for d in key_doc.get("dropped", []):
+        if d.get("source") == "natural-alarm":
+            units.append({"item": None, "template": d["template"], "family": d.get("family") or d["template"],
+                          "script": d["script"], "rule_type": d["rule_type"],
+                          "weight": weight_of.get((d["rule_type"], d["script"]), 1.0), "uid": d.get("uid")})
+
+    def y(u: dict, v: str) -> int:
+        return 1 if (u["item"] is not None and final(u["item"], v)) else 0
+
+    def prop(sel: list, fn) -> dict:
+        g, w = defaultdict(list), defaultdict(list)
+        for u in sel:
+            g[u["template"]].append(fn(u))
+            w[u["template"]].append(u["weight"])
+        weighted = any(abs(x - 1.0) > 1e-12 for ws in w.values() for x in ws)
+        out = stats.clustered_proportion(list(g.values()), weights=list(w.values()) if weighted else None)
+        out["templates"] = len(g)
+        out["families"] = len({u["family"] for u in sel})
+        out["weighted"] = weighted
+        return out
+
+    precision, harm, zoom = {}, {}, {}
     for rt in RULE_TYPES:
-        precision[rt], harm[rt] = {}, {}
+        precision[rt], harm[rt], zoom[rt] = {}, {}, {}
         for sc in SCRIPTS + ("all",):
-            sel = [i for i, k in alarms.items() if k["rule_type"] == rt and (sc == "all" or k["script"] == sc)]
-            row = {}
-            for v in VARIANTS:
-                g = defaultdict(list)
-                for i in sel:
-                    g[key[i]["template"]].append(1 if final(i, v) else 0)
-                row[v] = stats.clustered_proportion(list(g.values()))
+            sel = [u for u in units if u["rule_type"] == rt and (sc == "all" or u["script"] == sc)]
+            row = {v: prop(sel, lambda u, v=v: y(u, v)) for v in VARIANTS}
             fam = defaultdict(list)
-            for i in sel:
-                fam[key[i].get("family") or key[i]["template"]].append(1 if final(i, "primary") else 0)
+            for u in sel:
+                fam[u["family"]].append(y(u, "primary"))
             row["family_bootstrap"] = stats.cluster_bootstrap(
                 fam, lambda xs: (sum(xs) / len(xs)) if xs else None, resamples=2000, seed=_seed(seed, rt, sc, "f"))
             precision[rt][sc] = row
-            g = defaultdict(list)
-            for i in sel:
-                g[key[i]["template"]].append(1 if harmful(i) else 0)
-            harm[rt][sc] = stats.clustered_proportion(list(g.values()))
+            harm[rt][sc] = prop(sel, lambda u: 1 if (u["item"] is not None and harmful(u["item"])) else 0)
+            true_ones = [u for u in sel if y(u, "primary")]
+            zoom[rt][sc] = {"true_alarms": len(true_ones),
+                            "zoom_only": sum(1 for u in true_ones if zoom_only(u["item"])),
+                            "share": (sum(1 for u in true_ones if zoom_only(u["item"])) / len(true_ones))
+                            if true_ones else None}
 
     # agreement on natural items --------------------------------------------------------------
     natural_items = {i: k for i, k in key.items() if k["source"] in ("natural-alarm", "natural-pass", "decoy")}
@@ -127,12 +174,13 @@ def analyze(run_dir: str, key_path: str, label_paths: list[str], *, consensus: s
 
     # recall (label-free) and the manipulation check -----------------------------------------------
     valid = [p for p in plants if p.get("state") in COUNTED]
+    primary_level = lambda p: p["level"] in ("L2", "L3", "single")  # noqa: E731
     recall, manipulation, boundary = {}, {}, {}
     for rt in RULE_TYPES:
         recall[rt], manipulation[rt], boundary[rt] = {}, {}, {}
         for sc in SCRIPTS + ("all",):
             sel = [p for p in valid if p["rule_type"] == rt and (sc == "all" or p["script"] == sc)]
-            recall[rt][sc] = recall_table([p for p in sel if p["level"] in ("L2", "L3", "single")])
+            recall[rt][sc] = recall_table([p for p in sel if primary_level(p)])
             boundary[rt][sc] = recall_table([p for p in sel if p["level"] == "L1"])
             items = [i for i, k in key.items() if k["source"] == "plant" and k["rule_type"] == rt
                      and (sc == "all" or k["script"] == sc)]
@@ -153,65 +201,83 @@ def analyze(run_dir: str, key_path: str, label_paths: list[str], *, consensus: s
                 g[key[i]["template"]].append(1 if final(i, "primary") else 0)
             natural_miss[rt][sc] = stats.clustered_proportion(list(g.values()))
 
-    # tolerance sweep (assumption ا-2) ---------------------------------------------------------
+    # pooled natural and planted precision (secondary, §7.2: it follows how many plants there are) --
+    pooled_with_plants = {}
+    for rt in RULE_TYPES:
+        nat = [u for u in units if u["rule_type"] == rt]
+        det = [p for p in valid if p["rule_type"] == rt and primary_level(p) and outcome(p) == "detected"]
+        k_ = sum(y(u, "primary") for u in nat) + len(det)
+        n_ = len(nat) + len(det)
+        pooled_with_plants[rt] = {"k": k_, "n": n_, "p": (k_ / n_) if n_ else None,
+                                  "wilson": list(stats.wilson(k_, n_))}
+
+    # tolerance sweep (assumption ا-2, exploratory) ---------------------------------------------
     natural = read_json(run / "natural.json")
     delta_of = {a["uid"]: a.get("delta") for a in natural["alarms"]}
     sweep = {}
     for rt in GEOMETRIC:
-        rows = []
-        for t in SWEEP:
-            sel = [i for i, k in alarms.items() if k["rule_type"] == rt
-                   and delta_of.get(k.get("uid")) is not None and abs(delta_of[k["uid"]]) > t]
-            tp = sum(1 for i in sel if final(i, "primary"))
-            pl = [p for p in valid if p["rule_type"] == rt]
-            det = [p for p in pl if outcome(p) == "detected"
-                   and p["detection"].get("delta") is not None and abs(p["detection"]["delta"]) > t]
-            rows.append({"tolerance_px": t, "alarms": len(sel), "true_alarms": tp,
-                         "precision": (tp / len(sel)) if sel else None,
-                         "wilson": list(stats.wilson(tp, len(sel))),
-                         "plants": len(pl), "recall": (len(det) / len(pl)) if pl else None})
-        sweep[rt] = {"note": "only tolerances at or above each rule's own are meaningful: alarms "
-                             "under a larger tolerance are a subset of the labelled ones", "rows": rows}
+        sweep[rt] = {"note": "exploratory; only tolerances at or above each rule's own are meaningful (alarms "
+                             "under a larger tolerance are a subset of the labelled ones); recall on "
+                             "primary-level plants", "rows": {}}
+        for sc in SCRIPTS + ("all",):
+            rows = []
+            for t in SWEEP:
+                sel = [u for u in units if u["rule_type"] == rt and (sc == "all" or u["script"] == sc)
+                       and delta_of.get(u["uid"]) is not None and abs(delta_of[u["uid"]]) > t]
+                pl = [p for p in valid if p["rule_type"] == rt and primary_level(p)
+                      and (sc == "all" or p["script"] == sc)]
+                det = [p for p in pl if outcome(p) == "detected"
+                       and p["detection"].get("delta") is not None and abs(p["detection"]["delta"]) > t]
+                pr = prop(sel, lambda u: y(u, "primary"))
+                rows.append({"tolerance_px": t, "alarms": pr["n"], "precision": pr["p"],
+                             "wilson_eff": pr["wilson_eff"], "plants": len(pl),
+                             "recall": (len(det) / len(pl)) if pl else None})
+            sweep[rt]["rows"][sc] = rows
+        sweep[rt]["a2"] = _a2_reading(sweep[rt]["rows"]["all"])
 
     # contract-writing time ------------------------------------------------------------------
-    timing = _contract_time(contract_meta, run_doc)
+    summary = read_json(run / "summary.json")
+    timing = _contract_time(contract_meta, run_doc, summary.get("covered_elements") or {})
 
     # verdicts -------------------------------------------------------------------------------------
     rules = {}
     for rt in RULE_TYPES:
-        rules[rt] = _verdict(rt, precision[rt], recall[rt], agreement[rt]["all"]["natural"], synthetic)
-    pooled = {}
-    for v in VARIANTS:
-        g = defaultdict(list)
-        for i, k in alarms.items():
-            g[k["template"]].append(1 if final(i, v) else 0)
-        pooled[v] = stats.clustered_proportion(list(g.values()))
+        rules[rt] = _verdict(rt, precision[rt], recall[rt], agreement[rt]["all"]["natural"], synthetic, "primary")
+        others = {v: _verdict(rt, precision[rt], recall[rt], agreement[rt]["all"]["natural"], synthetic, v)["verdict"]
+                  for v in ("conservative", "liberal")}
+        rules[rt]["verdict_under"] = others
+        rules[rt]["robust"] = others["conservative"] == rules[rt]["verdict"]
+    pooled = {v: prop(units, lambda u, v=v: y(u, v)) for v in VARIANTS}
     p0 = pooled["primary"]
     format_redesign = p0["p"] is not None and p0["p"] < REDESIGN_BELOW and p0["wilson_eff"][1] < PRECISION_LB
 
-    summary = read_json(run / "summary.json")
     return {
         "format": RESULTS_FORMAT,
         "synthetic": synthetic,
+        "exploratory": exploratory or run_doc.get("split") != "eval",
         "notice": ("SYNTHETIC — بيانات اصطناعية لاختبار الأدوات، ليست نتائج" if synthetic else None),
         "inputs": {
             "run": str(run.resolve()),
             "run_label": run_doc.get("label"),
+            "split": run_doc.get("split"),
             "key_sha256": key_sha,
             "labels": [{"path": str(Path(p).resolve()), "sha256": sha256_file(p), "rater": d.get("rater"),
                         "created_by": d.get("created_by")} for p, d in zip(label_paths, docs)],
             "consensus": ({"path": str(Path(consensus).resolve()), "sha256": sha256_file(consensus),
                            "items": len(lc)} if consensus else None),
-            "disagreements": sum(1 for i in key if L.binary(la.get(i)) is not None
-                                 and L.binary(lb.get(i)) is not None and L.binary(la.get(i)) != L.binary(lb.get(i))),
+            "disagreements": len(disputed),
+            "dropped_by_kit": len(key_doc.get("dropped", [])),
         },
         "thresholds": {"precision_wilson_lb": PRECISION_LB, "recall": RECALL_MIN, "kappa": KAPPA_MIN,
                        "redesign_below": REDESIGN_BELOW, "n_min_effective": N_MIN,
-                       "recall_n_min": RECALL_N_MIN},
+                       "recall_n_min": RECALL_N_MIN, "spread_templates": SPREAD_TEMPLATES,
+                       "spread_families": SPREAD_FAMILIES, "icc_floor": stats.ICC_FLOOR},
         "rules": rules,
         "format_level": {"pooled_precision": pooled, "contract_redesign": format_redesign},
         "precision": precision,
+        "precision_with_plants": pooled_with_plants,
         "harm": harm,
+        "zoom_only_true_alarms": zoom,
         "agreement": agreement,
         "recall": recall,
         "recall_boundary_L1": boundary,
@@ -227,29 +293,50 @@ def analyze(run_dir: str, key_path: str, label_paths: list[str], *, consensus: s
     }
 
 
+def _a2_reading(rows: list) -> str:
+    """The pre-registered reading of assumption ا-2 for one rule (§1), on all scripts: supported when
+    the rule meets the precision criterion at 0.5 px; contradicted when it does not, but does at 1.0
+    or 1.5 px with recall still at least 0.70; undetermined otherwise."""
+    at = {r["tolerance_px"]: r for r in rows}
+
+    def ok(r):
+        return r and r["alarms"] and r["wilson_eff"][0] >= PRECISION_LB
+
+    if ok(at.get(0.5)):
+        return "supported"
+    for t in (1.0, 1.5):
+        r = at.get(t)
+        if ok(r) and r["recall"] is not None and r["recall"] >= RECALL_MIN:
+            return "contradicted"
+    return "undetermined"
+
+
 def _seed(seed: str, *parts) -> int:
     from .common import h_int
 
     return h_int(seed, *parts)
 
 
-def _verdict(rt: str, prec: dict, rec: dict, kappa: dict, synthetic: bool) -> dict:
-    p_all, p_ar, p_la = prec["all"]["primary"], prec["arabic"]["primary"], prec["latin"]["primary"]
+def _verdict(rt: str, prec: dict, rec: dict, kappa: dict, synthetic: bool, variant: str = "primary") -> dict:
+    p_all, p_ar, p_la = prec["all"][variant], prec["arabic"][variant], prec["latin"][variant]
     r_all, r_ar, r_la = rec["all"], rec["arabic"], rec["latin"]
     k = kappa.get("kappa")
     reasons = []
 
-    def lb_ok(p):
-        return p["n"] > 0 and p["wilson_eff"][0] >= PRECISION_LB
+    def spread_ok(p):
+        return p.get("templates", 0) >= SPREAD_TEMPLATES and p.get("families", 0) >= SPREAD_FAMILIES
 
-    def rec_ok(r):
-        return r["n"] > 0 and r["p"] >= RECALL_MIN
+    def lb_ok(p):
+        return p["n"] > 0 and p["wilson_eff"][0] >= PRECISION_LB and spread_ok(p)
+
+    def rec_ok(r, n_min):
+        return r["n"] >= n_min and r["p"] is not None and r["p"] >= RECALL_MIN
 
     criteria = {
         "precision_all": lb_ok(p_all),
         "precision_arabic": lb_ok(p_ar),
-        "recall_all": rec_ok(r_all),
-        "recall_arabic": rec_ok(r_ar),
+        "recall_all": rec_ok(r_all, 2 * RECALL_N_MIN),
+        "recall_arabic": rec_ok(r_ar, RECALL_N_MIN),
         "kappa": k is not None and k >= KAPPA_MIN,
     }
     redesign = p_all["p"] is not None and p_all["p"] < REDESIGN_BELOW and p_all["wilson_eff"][1] < PRECISION_LB
@@ -257,9 +344,12 @@ def _verdict(rt: str, prec: dict, rec: dict, kappa: dict, synthetic: bool) -> di
     for name, p in (("precision_all", p_all), ("precision_arabic", p_ar)):
         if p["n_eff"] < N_MIN:
             insufficient.append(f"{name}: n_eff {p['n_eff']:.1f} < {N_MIN}")
-    for name, r in (("recall_all", r_all), ("recall_arabic", r_ar)):
-        if r["n"] < (RECALL_N_MIN * (2 if name == "recall_all" else 1)):
-            insufficient.append(f"{name}: {r['n']} plants < {RECALL_N_MIN * (2 if name == 'recall_all' else 1)}")
+        if not spread_ok(p):
+            insufficient.append(f"{name}: alarms from {p.get('templates', 0)} template(s) and "
+                                f"{p.get('families', 0)} famil(ies) < {SPREAD_TEMPLATES} and {SPREAD_FAMILIES}")
+    for name, r, n_min in (("recall_all", r_all, 2 * RECALL_N_MIN), ("recall_arabic", r_ar, RECALL_N_MIN)):
+        if r["n"] < n_min:
+            insufficient.append(f"{name}: {r['n']} plants < {n_min}")
     if redesign:
         verdict = "redesign"
         reasons.append("precision below 0.75 and its adjusted Wilson upper bound below 0.90")
@@ -271,9 +361,11 @@ def _verdict(rt: str, prec: dict, rec: dict, kappa: dict, synthetic: bool) -> di
     else:
         verdict = "review"
     reasons += [f"{n} not met" for n, ok in criteria.items() if not ok]
-    latin_only = (not (criteria["precision_arabic"] and criteria["recall_arabic"])) and lb_ok(p_la) and rec_ok(r_la)
+    latin_only = (not (criteria["precision_arabic"] and criteria["recall_arabic"])) and lb_ok(p_la) \
+        and rec_ok(r_la, RECALL_N_MIN)
     return {
         "verdict": verdict,
+        "variant": variant,
         "synthetic": synthetic,
         "criteria": criteria,
         "latin_only": latin_only,
@@ -281,20 +373,15 @@ def _verdict(rt: str, prec: dict, rec: dict, kappa: dict, synthetic: bool) -> di
         "precision": {"all": _short(p_all), "arabic": _short(p_ar), "latin": _short(p_la)},
         "recall": {"all": _short(r_all), "arabic": _short(r_ar), "latin": _short(r_la)},
         "kappa": k,
-        "robust": {v: _robust(prec, v) for v in ("conservative", "liberal")},
     }
 
 
-def _robust(prec: dict, variant: str) -> bool:
-    a, r = prec["all"][variant], prec["arabic"][variant]
-    return a["n"] > 0 and r["n"] > 0 and a["wilson_eff"][0] >= PRECISION_LB and r["wilson_eff"][0] >= PRECISION_LB
-
-
 def _short(p: dict) -> dict:
-    return {k: p[k] for k in ("k", "n", "p", "wilson", "deff", "n_eff", "wilson_eff", "clusters")}
+    return {k: p.get(k) for k in ("k", "n", "p", "wilson", "deff", "n_eff", "wilson_eff", "clusters",
+                                  "templates", "families")}
 
 
-def _contract_time(meta_dir: str | None, run_doc: dict) -> dict:
+def _contract_time(meta_dir: str | None, run_doc: dict, covered: dict) -> dict:
     if not meta_dir:
         return {"available": False}
     rows = []
@@ -303,8 +390,11 @@ def _contract_time(meta_dir: str | None, run_doc: dict) -> dict:
         m = read_json(p)
         if m.get("format") != "lutea-v0.contract-meta/0.1":
             continue
-        rows.append({"template": m.get("template"), "role": m.get("author_role"),
-                     "minutes": m.get("minutes_active"), "script": scripts.get(m.get("template"))})
+        mins = m.get("minutes_active")
+        n_el = covered.get(m.get("template"))
+        rows.append({"template": m.get("template"), "role": m.get("author_role"), "minutes": mins,
+                     "script": scripts.get(m.get("template")), "covered_elements": n_el,
+                     "minutes_per_element": (mins / n_el) if isinstance(mins, (int, float)) and n_el else None})
     mins = sorted(r["minutes"] for r in rows if isinstance(r["minutes"], (int, float)))
 
     def q(xs, f):
@@ -318,7 +408,9 @@ def _contract_time(meta_dir: str | None, run_doc: dict) -> dict:
     for r in rows:
         if isinstance(r["minutes"], (int, float)):
             by[f"{r['role']}/{r['script']}"].append(r["minutes"])
+    per_el = sorted(r["minutes_per_element"] for r in rows if r["minutes_per_element"] is not None)
     return {"available": True, "templates": len(rows), "median_minutes": q(mins, 0.5),
+            "median_minutes_per_element": q(per_el, 0.5), "rows": rows,
             "iqr_minutes": [q(mins, 0.25), q(mins, 0.75)],
             "by_role_and_script": {k: {"n": len(v), "median": q(sorted(v), 0.5)} for k, v in sorted(by.items())}}
 
@@ -342,19 +434,21 @@ def markdown(res: dict) -> str:
     out = []
     if res.get("synthetic"):
         out += ["> **SYNTHETIC — بيانات اصطناعية لاختبار الأدوات، ليست نتائج.** لا يُستشهد بأي رقم هنا.", ""]
+    if res.get("exploratory"):
+        out += ["> **استكشافي:** ليس التشغيل المجمَّد على قوالب التقييم، فلا حكم بوابة فيه.", ""]
     out += ["# نتائج بوابة الصلاحية V0", "",
             f"المدخلات: `{res['inputs']['run']}` (الوسم: {res['inputs'].get('run_label')})، "
             f"والمفتاح `{res['inputs']['key_sha256'][:12]}…`، والخلافات بين المقيّمَين: {res['inputs']['disagreements']}.", "",
             "## الحكم لكل قاعدة", "",
-            "| القاعدة | الحكم | الدقة (الكل) [حد Wilson الأدنى الفعّال] | الدقة (العربية) | الاسترجاع (الكل / العربية) | κ | لاتينية وحدها |",
-            "|---|---|---|---|---|---|---|"]
+            "| القاعدة | الحكم | الدقة (الكل) [حد Wilson الأدنى الفعّال] | الدقة (العربية) | الاسترجاع (الكل / العربية) | κ | لاتينية وحدها | متين |",
+            "|---|---|---|---|---|---|---|---|"]
     for rt, v in res["rules"].items():
         pa, pr = v["precision"]["all"], v["precision"]["arabic"]
         ra, rr = v["recall"]["all"], v["recall"]["arabic"]
         out.append(
             f"| `{rt}` | {VERDICT_AR[v['verdict']]} | {pa['k']}/{pa['n']} = {_f(pa['p'])} [{_f(pa['wilson_eff'][0])}] | "
             f"{pr['k']}/{pr['n']} = {_f(pr['p'])} [{_f(pr['wilson_eff'][0])}] | {_f(ra['p'])} / {_f(rr['p'])} | "
-            f"{_f(v['kappa'])} | {'نعم' if v['latin_only'] else 'لا'} |")
+            f"{_f(v['kappa'])} | {'نعم' if v['latin_only'] else 'لا'} | {'نعم' if v['robust'] else 'غير متين'} |")
     fl = res["format_level"]
     pp = fl["pooled_precision"]["primary"]
     out += ["", f"**على مستوى الصيغة:** الدقة المجمّعة {pp['k']}/{pp['n']} = {_f(pp['p'])} "
