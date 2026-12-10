@@ -1,4 +1,4 @@
-"""Unit tests for the local-density a contrario detector (lutea_r2.nfa) and the edge helpers."""
+"""Unit tests for the local-density a contrario detector (tastir_r2.nfa) and the edge helpers."""
 import random
 import sys
 import unittest
@@ -8,8 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np  # noqa: E402
 from scipy.stats import binom  # noqa: E402
 
-from lutea_r2 import edges, nfa  # noqa: E402
-from lutea_r2 import lattice_b as B  # noqa: E402
+from tastir_r2 import edges, nfa  # noqa: E402
+from tastir_r2 import lattice_b as B  # noqa: E402
 
 W = 1280.0
 

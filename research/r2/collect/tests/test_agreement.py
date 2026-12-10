@@ -14,7 +14,7 @@ AGREE = COLLECT / "agreement.py"
 
 
 def mk_task(i, ngroups):
-    t = {"format": "lutea.r2.label-task/0.1", "capture_id": "cap%d" % i, "task_sha256": "t%d" % i,
+    t = {"format": "tastir.r2.label-task/0.1", "capture_id": "cap%d" % i, "task_sha256": "t%d" % i,
          "groups": [{"group_id": "g%03d" % k, "edge": 1.0, "members": ["a", "b"], "near": ["n"]} for k in range(ngroups)],
          "elements": [], "font_sizes": []}
     return t
@@ -23,7 +23,7 @@ def mk_task(i, ngroups):
 def labels(lid, task, verdicts, scale=None, spacing=None, grid=None, missed=None, drifted=None, simulated=True):
     groups = {g["group_id"]: {"verdict": v, "note": "", "drifted": (drifted or {}).get(g["group_id"], [])}
               for g, v in zip(task["groups"], verdicts)}
-    d = {"format": "lutea.r2.labels/0.1", "labeler_id": lid, "task_sha256": task["task_sha256"],
+    d = {"format": "tastir.r2.labels/0.1", "labeler_id": lid, "task_sha256": task["task_sha256"],
          "capture_id": task["capture_id"], "tool_version": "test", "started_at": "x", "finished_at": "y",
          "decisions": {"groups": groups, "missed_lines": missed or [],
                        "scale": scale or {"declared": "no", "kind": None, "ratio_or_step": None, "base": None, "sizes_in": [], "evidence": ""},

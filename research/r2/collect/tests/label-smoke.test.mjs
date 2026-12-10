@@ -20,7 +20,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
 function task() {
   const el = (id, x0, y0, x1, y1) => ({ id, selector: id, kind: 'text', tag: 'p', rect: { x0, y0, x1, y1 }, start_edge: x0, direction: 'ltr', text: id, font_size: 16 });
   return {
-    format: 'lutea.r2.label-task/0.1', capture_id: 'smoke', scene_sha256: 'x', screenshot: null,
+    format: 'tastir.r2.label-task/0.1', capture_id: 'smoke', scene_sha256: 'x', screenshot: null,
     viewport: { width: 400, height: 300, device_pixel_ratio: 1 }, page_direction: 'ltr', parameters: { tol: 0.5, near: 3 },
     elements: [el('#a', 20, 20, 200, 40), el('#b', 20, 60, 200, 80), el('#n', 22, 100, 200, 120), el('#p', 200, 140, 300, 160), el('#q', 150, 180, 300, 200)],
     groups: [{ group_id: 'g000', edge: 20, members: ['#a', '#b'], near: ['#n'] }],
@@ -71,7 +71,7 @@ test('label page: load task + screenshot, decide, export', { skip: !chromium && 
     await page.fill('#spacing-evidence', 'padding: 8px');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#export')]);
     const out = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
-    assert.equal(out.format, 'lutea.r2.labels/0.1');
+    assert.equal(out.format, 'tastir.r2.labels/0.1');
     assert.equal(out.labeler_id, 'smoke-rater');
     assert.equal(out.task_sha256, 'smoke-task');
     assert.deepEqual(out.decisions.groups.g000, { verdict: 'intended', note: '', drifted: ['#n'] });

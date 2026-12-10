@@ -1,7 +1,7 @@
 {
-  "format": "lutea.intent/0.1",
+  "format": "tastir.intent/0.1",
   "id": "ui-bilingual-ltr",
-  "description": "The LTR mirror of `ui-bilingual`: the same intent with the inline base direction flipped. Planning is logical, so it plans the same contract (crates/lutea-core/tests/plan.rs).",
+  "description": "The LTR mirror of `ui-bilingual`: the same intent with the inline base direction flipped. Planning is logical, so it plans the same contract (crates/tastir-core/tests/plan.rs).",
   "profile": {
     "id": "ui",
     "version": "0"
@@ -106,12 +106,12 @@
     {
       "role": "body",
       "lang": "ar",
-      "text": "يُخطِّط Lutea النظامَ الطباعيَّ قبل التصميم، فلا تتصادمُ الحركاتُ بين سطرين، ولا يتفاوتُ الحجمُ المرئيُّ بين العربية واللاتينية."
+      "text": "يُخطِّط Tastir النظامَ الطباعيَّ قبل التصميم، فلا تتصادمُ الحركاتُ بين سطرين، ولا يتفاوتُ الحجمُ المرئيُّ بين العربية واللاتينية."
     },
     {
       "role": "body",
       "lang": "en",
-      "text": "Lutea plans the typographic system before the design, so marks never collide between two lines and the two scripts look the same size."
+      "text": "Tastir plans the typographic system before the design, so marks never collide between two lines and the two scripts look the same size."
     },
     {
       "role": "label",

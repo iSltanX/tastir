@@ -1,4 +1,4 @@
-"""Statistics against hand-checked values (research/v0/lutea_v0/stats.py)."""
+"""Statistics against hand-checked values (research/v0/tastir_v0/stats.py)."""
 
 import os
 import sys
@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from lutea_v0 import stats  # noqa: E402
+from tastir_v0 import stats  # noqa: E402
 
 
 class Wilson(unittest.TestCase):

@@ -1,5 +1,5 @@
 {
- "format": "lutea.r1.questplus-golden/0.1",
+ "format": "tastir.r1.questplus-golden/0.1",
  "generator": "research/r1/r1/golden.py",
  "note": "Synthetic observers: test fixtures for the port, not data.",
  "grid": {

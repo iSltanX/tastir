@@ -1,4 +1,4 @@
-"""Every tool of the installed wheel `lutea` on the cases of tools/package/parity.json, one file per
+"""Every tool of the installed wheel `tastir` on the cases of tools/package/parity.json, one file per
 answer: the Python side of tools/package/parity.mjs. Run with the Python the wheel was installed in:
 
     <venv>/bin/python -I tools/package/parity.py <repo-root> <out-dir>
@@ -7,7 +7,7 @@ import json
 import os
 import sys
 
-import lutea
+import tastir
 
 
 def main():
@@ -26,20 +26,20 @@ def main():
         op, budget = c["op"], c.get("max_bytes", 0)
         try:
             if op == "validate":
-                result = lutea.validate(read(c["document"]))
+                result = tastir.validate(read(c["document"]))
             elif op == "check":
                 tokens = [read(t) for t in c.get("tokens", [])]
-                result = lutea.check(read(c["scene"]), read(c["contract"]), tokens, format=c.get("format", "json"), max_bytes=budget)
+                result = tastir.check(read(c["scene"]), read(c["contract"]), tokens, format=c.get("format", "json"), max_bytes=budget)
             elif op == "verify":
                 objectives = read(c["objectives"]) if "objectives" in c else None
-                result = lutea.verify(read(c["before"]), read(c["after"]), c.get("targets"), objectives,
+                result = tastir.verify(read(c["before"]), read(c["after"]), c.get("targets"), objectives,
                                       c.get("tolerance"), max_bytes=budget)
             elif op == "plan":
-                result = lutea.plan(read(c["intent"]), read(c["profile"]), base=os.path.dirname(c["intent"]), max_bytes=budget)
+                result = tastir.plan(read(c["intent"]), read(c["profile"]), base=os.path.dirname(c["intent"]), max_bytes=budget)
             elif op == "measure-text":
-                result = lutea.measure_text(c["font"], c["text"], c.get("variations"))
+                result = tastir.measure_text(c["font"], c["text"], c.get("variations"))
             elif op == "truncate":
-                result = lutea.truncate(read(c["document"]), budget)
+                result = tastir.truncate(read(c["document"]), budget)
             else:
                 raise SystemExit(f"unknown op {op}")
             answered += 1
@@ -49,7 +49,7 @@ def main():
             result = f"ERROR: {e}\n"
         with open(os.path.join(out, c["name"]), "w", encoding="utf-8", newline="") as f:
             f.write(result)
-    print(f"lutea {lutea.__version__} (wheel): {len(cases)} cases, {answered} answered, {len(cases) - answered} refused")
+    print(f"tastir {tastir.__version__} (wheel): {len(cases)} cases, {answered} answered, {len(cases) - answered} refused")
 
 
 if __name__ == "__main__":

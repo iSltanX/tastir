@@ -1,26 +1,26 @@
-"""R1 stimulus generator: the geometry of every label, from the Lutea core, and its drawable outline.
+"""R1 stimulus generator: the geometry of every label, from the Tastir core, and its drawable outline.
 
     research/.venv/bin/python -I research/r1/r1/stimuli.py            # writes research/r1/stimuli/
     research/.venv/bin/python -I research/r1/r1/stimuli.py --check    # fails if a fresh run differs
 
 Run from anywhere; the repository root is found from this file. Needs the release build of the
-command line (`cargo build --release --locked -p lutea-cli`, or LUTEA_BIN) and the browser probe
-(`probe/node_modules`, Chromium headless shell build 1255), exactly as `lutea measure` needs them.
+command line (`cargo build --release --locked -p tastir-cli`, or TASTIR_BIN) and the browser probe
+(`probe/node_modules`, Chromium headless shell build 1255), exactly as `tastir measure` needs them.
 
 What it does, in order:
  1. writes `stimuli/measure-page.html`: one real button per (font, label), the D2 button with its
     label directly inside it (contract 0.3, `container: self`): inline-flex, align-items:center,
     height 44px, padding 0 18px, line-height normal, font-size 16px;
- 2. runs `lutea measure` on it (the product path: the Chromium probe, then the Lutea core);
+ 2. runs `tastir measure` on it (the product path: the Chromium probe, then the Tastir core);
  3. reads, per button, from the scene: the layout box; Chromium's baseline, which is where the
     browser's own flex centring puts the text (the `box` target); the analytic ink of the run (the
     `ink` target); the font's measured teeth band (`arabic_body`, method arabic-body/v1: the
     `band` target, centring the band of the letter body on the box's centre line, i.e. the
     contract target `baseline` with an offset); and the shaped glyphs;
- 4. draws each label as one SVG path: positions from Lutea's shaping (glyph ids, advances,
+ 4. draws each label as one SVG path: positions from Tastir's shaping (glyph ids, advances,
     offsets), outlines from the font file through fontTools, and checks that the path's bounds
-    equal Lutea's ink to 1e-6 px;
- 5. asks the Lutea core (`lutea conformance-impl`, kind `outline-moments`) for the area centroid
+    equal Tastir's ink to 1e-6 px;
+ 5. asks the Tastir core (`tastir conformance-impl`, kind `outline-moments`) for the area centroid
     of the label's outline: an exploratory predictor (`mass`), not one of the contract targets;
  6. writes `stimuli/stimuli.json` and `stimuli/preview.html`, both deterministic.
 
@@ -69,8 +69,8 @@ PROBE_ARGS = ["--dpr", "2", "--viewport", "1600x1000"]
 BAR = {"width": 48, "height": 6, "radius": 3}
 
 
-def lutea_bin() -> Path:
-    return Path(os.environ.get("LUTEA_BIN", ROOT / "target" / "release" / "lutea"))
+def tastir_bin() -> Path:
+    return Path(os.environ.get("TASTIR_BIN", ROOT / "target" / "release" / "tastir"))
 
 
 def r4(v: float) -> float:
@@ -109,7 +109,7 @@ button{{all:unset;display:inline-flex;align-items:center;justify-content:center;
 # ----------------------------------------------------------------------------- 2. measure
 
 def run_measure(page: Path, scene_out: Path) -> dict:
-    cmd = [str(lutea_bin()), "measure", str(page), "--out", str(scene_out), *PROBE_ARGS]
+    cmd = [str(tastir_bin()), "measure", str(page), "--out", str(scene_out), *PROBE_ARGS]
     subprocess.run(cmd, cwd=ROOT, check=True)
     return json.loads(scene_out.read_text(encoding="utf-8"))
 
@@ -130,7 +130,7 @@ def rect(r) -> list[float]:
 # ----------------------------------------------------------------------------- 3-5. geometry
 
 class Outline:
-    """Glyph outlines of one font file (fontTools), placed at Lutea's shaped positions."""
+    """Glyph outlines of one font file (fontTools), placed at Tastir's shaped positions."""
 
     def __init__(self, path: Path):
         from fontTools.ttLib import TTFont
@@ -163,7 +163,7 @@ class Outline:
         return "".join(parts)
 
     def bounds(self, glyphs):
-        """Outline bounds in font units, y up (cross-check of Lutea's ink)."""
+        """Outline bounds in font units, y up (cross-check of Tastir's ink)."""
         from fontTools.pens.boundsPen import BoundsPen
         from fontTools.pens.transformPen import TransformPen
         bp = BoundsPen(self.gs)
@@ -173,7 +173,7 @@ class Outline:
 
     def segments(self, glyphs):
         """The label's outline as explicit segments (M L Q C Z), font units, y up: the input of
-        Lutea's `outline-moments`."""
+        Tastir's `outline-moments`."""
         from fontTools.pens.basePen import decomposeQuadraticSegment, decomposeSuperBezierSegment
         from fontTools.pens.recordingPen import DecomposingRecordingPen
         from fontTools.pens.transformPen import TransformPen
@@ -207,9 +207,9 @@ class Outline:
 
 
 def moments(requests):
-    """Area centroids from the Lutea core, `outline-moments` (em units, y up)."""
+    """Area centroids from the Tastir core, `outline-moments` (em units, y up)."""
     lines = "\n".join(json.dumps({"id": i, "kind": "outline-moments", "input": inp}) for i, inp in requests) + "\n"
-    proc = subprocess.run([str(lutea_bin()), "conformance-impl"], input=lines, cwd=ROOT,
+    proc = subprocess.run([str(tastir_bin()), "conformance-impl"], input=lines, cwd=ROOT,
                           capture_output=True, text=True, check=True)
     answers = {}
     for line in proc.stdout.splitlines():
@@ -251,7 +251,7 @@ def cells_from_scene(scene: dict) -> list[dict]:
             assert known(face["sha256"]) == hashlib.sha256(
                 (ROOT / "conformance" / "fonts" / fname).read_bytes()).hexdigest(), k
 
-            # cross-check: the outline the stimulus draws has exactly Lutea's ink
+            # cross-check: the outline the stimulus draws has exactly Tastir's ink
             ol = outlines[k]
             assert ol.upem == upem
             bx0, by0, bx1, by1 = ol.bounds(glyphs)
@@ -323,9 +323,9 @@ def build(scene: dict) -> dict:
         c["in_experiment"] = c["label_index"] in chosen
     adapter = scene.get("adapter", {})
     return {
-        "format": "lutea.r1.stimuli/0.1",
+        "format": "tastir.r1.stimuli/0.1",
         "generator": "research/r1/r1/stimuli.py",
-        "lutea": subprocess.run([str(lutea_bin()), "--version"], capture_output=True, text=True,
+        "tastir": subprocess.run([str(tastir_bin()), "--version"], capture_output=True, text=True,
                                 check=True).stdout.strip(),
         "engine": adapter.get("engine"),
         "units": "CSS px, y down; b = baseline below the button's centre line; e = ink centre below it (e = b - b_ink)",

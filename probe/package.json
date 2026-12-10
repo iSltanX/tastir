@@ -1,15 +1,15 @@
 {
-  "name": "@lutea/probe",
+  "name": "@tastir/probe",
   "version": "0.1.0",
   "private": true,
-  "description": "Lutea browser probe: what Chromium knows about a page's boxes, text lines and fonts, as a probe fragment. Needs Chromium.",
+  "description": "Tastir browser probe: what Chromium knows about a page's boxes, text lines and fonts, as a probe fragment. Needs Chromium.",
   "type": "module",
   "engines": {
     "node": ">=24.16"
   },
   "license": "MIT OR Apache-2.0",
   "bin": {
-    "lutea-probe": "dist/cli.js"
+    "tastir-probe": "dist/cli.js"
   },
   "exports": {
     ".": "./dist/probe.js",

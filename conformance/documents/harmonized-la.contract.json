@@ -1,5 +1,5 @@
 {
-  "format": "lutea.contract/0.4",
+  "format": "tastir.contract/0.4",
   "id": "harmonized-la",
   "description": "Sizes on a scale, and the Arab text of a Latn-first page at its harmonized sizes (contract 0.4: the harmonized values and the descendants of a size rule).",
   "profile": {

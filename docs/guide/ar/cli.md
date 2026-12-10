@@ -1,4 +1,4 @@
-# سطر الأوامر `lutea`
+# سطر الأوامر `tastir`
 
 [English](../en/cli.md) · العربية · [فهرس الدليل](README.md)
 
@@ -21,7 +21,7 @@ mkdir -p build
 | [`mcp`](mcp.md) | خادم MCP على الدخل والخرج القياسيين | لأداتَي `measure` و`repair` |
 | `schema` | يكتب مخططات JSON (`--out`) أو يتحقق منها (`--check`) | لا |
 
-وتشغيل `lutea` بلا معطيات يطبع المساعدة، وفيها قسم يسمّي ما هو تجريبي.
+وتشغيل `tastir` بلا معطيات يطبع المساعدة، وفيها قسم يسمّي ما هو تجريبي.
 
 **رموز الخروج:**
 
@@ -35,15 +35,15 @@ mkdir -p build
 
 ## validate
 
-يقرأ مستند Lutea ويتحقق من صيغته.
+يقرأ مستند تسطير (Tastir) ويتحقق من صيغته.
 
 ```bash
-lutea validate examples/research/drift.scene.json examples/research/template.contract.json
+tastir validate examples/research/drift.scene.json examples/research/template.contract.json
 ```
 
 ```text
-ok examples/research/drift.scene.json (lutea.scene/0.2)
-ok examples/research/template.contract.json (lutea.contract/0.3)
+ok examples/research/drift.scene.json (tastir.scene/0.2)
+ok examples/research/template.contract.json (tastir.contract/0.3)
 ```
 
 ## check
@@ -53,7 +53,7 @@ ok examples/research/template.contract.json (lutea.contract/0.3)
 المثال مشهد فيه ثلاثة انحرافات زُرعت عمدًا:
 
 ```bash
-lutea check examples/research/drift.scene.json examples/research/template.contract.json > build/findings.json
+tastir check examples/research/drift.scene.json examples/research/template.contract.json > build/findings.json
 ```
 
 على مخرج الأخطاء، ورمز الخروج 1:
@@ -97,10 +97,10 @@ check: 3 violation, 17 pass, 0 abstain
 
 ## plan
 
-يخطّط من النية (`lutea.intent/0.1`) تحت ملف تعريفي للمجال (`lutea.profile/0.1`): السلّم، والشبكة، والإيقاع، والمسافة، وارتفاع السطر، والمواءمة بين الكتابات إن أعلنت النية هدفها. والمخرج تقرير تخطيط فيه عقد، ولكل قيمة في العقد **اشتقاق**: مدخلاتها، وما قيس في الخط، والطريقة.
+يخطّط من النية (`tastir.intent/0.1`) تحت ملف تعريفي للمجال (`tastir.profile/0.1`): السلّم، والشبكة، والإيقاع، والمسافة، وارتفاع السطر، والمواءمة بين الكتابات إن أعلنت النية هدفها. والمخرج تقرير تخطيط فيه عقد، ولكل قيمة في العقد **اشتقاق**: مدخلاتها، وما قيس في الخط، والطريقة.
 
 ```bash
-lutea plan demos/mp-intent-to-page/intent.json --profile examples/profiles/ui.profile.json \
+tastir plan demos/mp-intent-to-page/intent.json --profile examples/profiles/ui.profile.json \
   --out build/plan.json --contract build/contract.json
 ```
 
@@ -115,7 +115,7 @@ plan: 20 planned, 0 unplanned; feasibility: 15 feasible, 0 infeasible, 0 abstain
 ### حين يتعذّر قيد
 
 ```bash
-lutea plan examples/intent/ui-bilingual.intent.json --profile examples/profiles/ui.profile.json > build/plan-ui.json
+tastir plan examples/intent/ui-bilingual.intent.json --profile examples/profiles/ui.profile.json > build/plan-ui.json
 ```
 
 ```text
@@ -148,17 +148,17 @@ plan: 12 planned, 8 unplanned; feasibility: 7 feasible, 0 infeasible, 8 abstain
 
 ## measure
 
-يرسم الصفحة في Chromium عبر [المسبار](probe.md)، ثم تضيف النواة ما لا يعرفه المتصفح: حبر كل حرف من ملف الخط بعد التشكيل. والمخرج **المشهد** (`lutea.scene/0.2`).
+يرسم الصفحة في Chromium عبر [المسبار](probe.md)، ثم تضيف النواة ما لا يعرفه المتصفح: حبر كل حرف من ملف الخط بعد التشكيل. والمخرج **المشهد** (`tastir.scene/0.2`).
 
 ```bash
-lutea measure demos/mp-intent-to-page/page.html --viewport 1280x1100 --dpr 2 \
+tastir measure demos/mp-intent-to-page/page.html --viewport 1280x1100 --dpr 2 \
   --screenshot "build/page@2x.png" --out build/scene.json
 ```
 
 ثم افحصه بالعقد الذي خُطِّط قبل قليل:
 
 ```bash
-lutea check build/scene.json build/contract.json \
+tastir check build/scene.json build/contract.json \
   --annotate build/page.svg --background "build/page@2x.png" > build/page.findings.json
 ```
 
@@ -179,7 +179,7 @@ check: 0 violation, 11 pass, 0 abstain
 **من خارج المستودع:** يبحث الأمر عن المسبار في `probe/src/cli.ts` من مجلد العمل. فدلّه عليه:
 
 ```bash
-export LUTEA_PROBE=/path/to/lutea/probe/src/cli.ts
+export TASTIR_PROBE=/path/to/tastir/probe/src/cli.ts
 ```
 
 ## repair
@@ -192,7 +192,7 @@ export LUTEA_PROBE=/path/to/lutea/probe/src/cli.ts
 mkdir -p build/repair/pages build/fonts
 cp conformance/repair/pages/buttons-ar.html build/repair/pages/
 cp conformance/fonts/IBMPlexSansArabic-Regular.otf build/fonts/
-lutea measure build/repair/pages/buttons-ar.html --out build/before.scene.json
+tastir measure build/repair/pages/buttons-ar.html --out build/before.scene.json
 ```
 
 ### تعديل يُرفض
@@ -200,7 +200,7 @@ lutea measure build/repair/pages/buttons-ar.html --out build/before.scene.json
 تكبير تسمية الزر الأول يوسّعه، فيدفع الزر الثاني:
 
 ```bash
-lutea repair build/repair/pages/buttons-ar.html \
+tastir repair build/repair/pages/buttons-ar.html \
   --element "#save > span" --property font-size --value 24px --report build/refused.json
 ```
 
@@ -215,7 +215,7 @@ repair: REJECTED -> …/build/repair/pages/buttons-ar.repaired.html (not a repai
 حبر كلمة «حفظ» ليس في منتصف زرّها رأسيًّا، مع أن المتصفح وسّط صندوقها. اطلب توسيط **الحبر**:
 
 ```bash
-lutea repair build/repair/pages/buttons-ar.html \
+tastir repair build/repair/pages/buttons-ar.html \
   --center "#save > span" --in "#save" --axis block --target ink --tolerance 0.25 \
   --report build/accepted.json --after-scene build/after.scene.json
 ```
@@ -234,7 +234,7 @@ repair: accepted -> …/build/repair/pages/buttons-ar.repaired.html
 |---|---|
 | تعديل صريح | `--element <id> --property <p> --value <v>` |
 | توسيط | `--center <id> [--in <container>] --axis block\|inline --target ink\|box\|baseline --tolerance <px>` |
-| ملف طلب | `--request request.json` (`lutea.repair-request/0.1`)، ومثاله `demos/m2-slides/badges.request.json` |
+| ملف طلب | `--request request.json` (`tastir.repair-request/0.1`)، ومثاله `demos/m2-slides/badges.request.json` |
 
 **التوسيط في صندوق العنصر نفسه** (`--in` يسمّي العنصر نفسه، أو `container` في ملف الطلب) يُرفض قبل أي قياس. فتحريك العنصر يحرّك صندوقه مع نصه، فلا يتغير الانحراف داخله. وبدلًا منه أعطِ تعديلًا صريحًا يحرّك النص داخل الصندوق (`padding` مثلًا)، فيُفحص على الهدف. ومثاله طلب الشارات `demos/m2-slides/badges.request.json`.
 
@@ -249,7 +249,7 @@ repair: accepted -> …/build/repair/pages/buttons-ar.repaired.html
 يقارن مشهدين لمستند واحد: ما تحرّك، وما تحسّن، وما أصابه أثر جانبي. سمِّ بـ`--target` ما قصدت تحريكه، وإلا عُدَّت حركته أثرًا جانبيًّا.
 
 ```bash
-lutea verify build/before.scene.json build/after.scene.json --target "#save > span" > build/verify.json
+tastir verify build/before.scene.json build/after.scene.json --target "#save > span" > build/verify.json
 ```
 
 ```text

@@ -8,11 +8,11 @@ measurement), so run it with the research environment:
     research/.venv/bin/python conformance/generate.py --check   # generate to a temp dir and diff
 
 The research archive is read from `research/` (`archive/` and `decisive/`), or from the directory
-named by the environment variable `LUTEA_RESEARCH_ROOT` (a git worktree has no archive of its own).
+named by the environment variable `TASTIR_RESEARCH_ROOT` (a git worktree has no archive of its own).
 
 The expected values of the text kinds (measure-text, glyph-bounds, mark-split, script-ink) come from
-the oracle, and every one is compared with the Rust implementation (`lutea conformance-impl`, built
-with cargo, or the command in `LUTEA_RUST_IMPL`): the generator fails on any difference above the
+the oracle, and every one is compared with the Rust implementation (`tastir conformance-impl`, built
+with cargo, or the command in `TASTIR_RUST_IMPL`): the generator fails on any difference above the
 case's tolerance, and on glyphs or advances that are not identical. The D1 cases are also compared
 with D1's own Rust output. The expected values of `ink-prediction` are measured on the Chromium
 raster. The expected statuses of `check` come from the research labels, never from the oracle.
@@ -45,12 +45,12 @@ from fontTools.pens.basePen import BasePen  # noqa: E402
 from fontTools.pens.recordingPen import DecomposingRecordingPen  # noqa: E402
 from fontTools.pens.transformPen import TransformPen  # noqa: E402
 
-from lutea_oracle.moments import DEGENERATE_AREA, outline_moments  # noqa: E402
-from lutea_oracle.plan import plan as oracle_plan  # noqa: E402
-from lutea_oracle.text import glyph_bounds, load_font, mark_split, measure_text, script_ink  # noqa: E402
+from tastir_oracle.moments import DEGENERATE_AREA, outline_moments  # noqa: E402
+from tastir_oracle.plan import plan as oracle_plan  # noqa: E402
+from tastir_oracle.text import glyph_bounds, load_font, mark_split, measure_text, script_ink  # noqa: E402
 from run import Impl  # noqa: E402
 
-RESEARCH = Path(os.environ.get("LUTEA_RESEARCH_ROOT") or ROOT / "research").resolve()
+RESEARCH = Path(os.environ.get("TASTIR_RESEARCH_ROOT") or ROOT / "research").resolve()
 VG = RESEARCH / "archive/visual-geometry"
 D1 = RESEARCH / "decisive/d1-kernel-parity"
 D2 = RESEARCH / "decisive/d2-arabic-ink-in-browser"
@@ -228,10 +228,10 @@ class RustCheck:
     """The Rust implementation over the protocol, and the worst difference seen per tolerance class."""
 
     def __init__(self):
-        cmd = os.environ.get("LUTEA_RUST_IMPL")
+        cmd = os.environ.get("TASTIR_RUST_IMPL")
         if not cmd:
-            subprocess.run(["cargo", "build", "-q", "--release", "--locked", "-p", "lutea-cli"], cwd=ROOT, check=True)
-            cmd = str(ROOT / "target/release/lutea") + " conformance-impl"
+            subprocess.run(["cargo", "build", "-q", "--release", "--locked", "-p", "tastir-cli"], cwd=ROOT, check=True)
+            cmd = str(ROOT / "target/release/tastir") + " conformance-impl"
         self.impl = Impl(cmd)
         self.worst = {}
         self.problems = []
@@ -259,7 +259,7 @@ class RustCheck:
         if self.problems:
             sys.exit(f"Rust cross-check FAILED for {len(self.problems)} comparisons, first: {self.problems[:5]}")
         rows = ", ".join(f"{k} (tolerance {t:g}): {d:.3g}" for (k, t), d in sorted(self.worst.items()))
-        print(f"oracle vs Rust (lutea conformance-impl): {self.n} cases agree; worst difference per kind and tolerance: {rows}")
+        print(f"oracle vs Rust (tastir conformance-impl): {self.n} cases agree; worst difference per kind and tolerance: {rows}")
 
 
 def maxdiff(a, b):
@@ -366,7 +366,7 @@ def gen_measure_text(w, rust):
                 "input": text_input(key, t["text"]),
                 "expected": out,
                 "tolerance": tolerance,
-                "annotations": {"note": t["note"], "cross_checked_against": "lutea conformance-impl (Rust)"},
+                "annotations": {"note": t["note"], "cross_checked_against": "tastir conformance-impl (Rust)"},
             })
             n += 1
     print(f"measure-text (extended corpus): {n} cases over {len(INSTANCES)} font instances")
@@ -418,7 +418,7 @@ def gen_glyph_bounds(w, rust):
                     "glyph_name": gname,
                     "codepoints": [f"U+{c:04X}" for c in sorted(cps)],
                     "control_exceeds_ink_by": round(max(abs(a - b) for a, b in zip(out["ink"], out["control"])), 6),
-                    "cross_checked_against": "D1 native.json glyph_bounds and lutea conformance-impl (Rust)",
+                    "cross_checked_against": "D1 native.json glyph_bounds and tastir conformance-impl (Rust)",
                 },
             })
     if counts != {"plex_ar": 27, "noto_ar": 52}:
@@ -455,7 +455,7 @@ def gen_mark_split(w, rust):
                 "input": text_input(key, text),
                 "expected": out,
                 "tolerance": tol,
-                "annotations": {"cross_checked_against": "lutea conformance-impl (Rust)"},
+                "annotations": {"cross_checked_against": "tastir conformance-impl (Rust)"},
             })
             n += 1
     print(f"mark-split: {n} cases")
@@ -498,8 +498,8 @@ def gen_script_ink(w, rust):
                 "tolerance": tol,
                 "annotations": {
                     "methods": "corpus-ink/v1, arabic-body/v1, x-height/v1, cap-height/v1 "
-                               "(crates/lutea-core/src/typeset/metrics.rs)",
-                    "cross_checked_against": "lutea conformance-impl (Rust)",
+                               "(crates/tastir-core/src/typeset/metrics.rs)",
+                    "cross_checked_against": "tastir conformance-impl (Rust)",
                 },
             })
             n += 1
@@ -554,7 +554,7 @@ def plan_font(fid, key, scripts, absolute):
 
 def plan_intent(name, direction, scripts, fonts, roles, content, choices, constraints, absolute, profile="ui"):
     return {
-        "format": "lutea.intent/0.1", "id": name, "profile": {"id": profile, "version": "0"}, "medium": "html",
+        "format": "tastir.intent/0.1", "id": name, "profile": {"id": profile, "version": "0"}, "medium": "html",
         "direction": direction,
         "space": {"kind": "breakpoints", "unit": "css-px",
                   "entries": [{"id": "narrow", "inline_size": 320}, {"id": "wide", "inline_size": 1024}]},
@@ -659,7 +659,7 @@ def plan_cases(absolute, direction):
     return out
 
 
-PLAN_SAMPLE_LIMIT = 4096  # lutea_core::plan::MAX_SAMPLE_CHARS, in code points
+PLAN_SAMPLE_LIMIT = 4096  # tastir_core::plan::MAX_SAMPLE_CHARS, in code points
 
 
 def plan_sample_limit_intent(name, lang, chars, harmonize, corpus, absolute, direction):
@@ -833,8 +833,8 @@ def gen_plan(w, rust):
                 "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, "
                            "line-length.estimate/1, line-count.estimate/1 (ADR-0017); harmonization.secondary-size/1, "
                            "min-font-size.harmonized/1 (ADR-0017 §8); grid.integer-solve/1, "
-                           "rhythm.from-base-unit/1, spacing.from-base-unit/1 (ADR-0018); crates/lutea-core/src/plan",
-                "cross_checked_against": "lutea conformance-impl (Rust)",
+                           "rhythm.from-base-unit/1, spacing.from-base-unit/1 (ADR-0018); crates/tastir-core/src/plan",
+                "cross_checked_against": "tastir conformance-impl (Rust)",
             }
             if direction == "rtl":
                 annotations["mirror_of"] = f"pl-{name}-ltr"
@@ -1324,7 +1324,7 @@ def gen_check(w):
     width, height = browser["viewport"]
     grid = contract["system"]["grids"][0]
     challenge_contract = {
-        "format": "lutea.contract/0.3",
+        "format": "tastir.contract/0.3",
         "id": "challenge-template",
         "description": "The research template reduced to what the challenge scenes measure: the four panels and "
         "the grid rule. The challenge scenes carry layout boxes only, no text.",
@@ -1364,7 +1364,7 @@ def gen_check(w):
         by_id = {b["id"]: b for b in boxes}
         assert by_id["panel-1"]["x"] == 208 + ch["delta"] and [by_id[f"panel-{k}"]["x"] for k in (0, 2, 3)] == [48, 368, 528]
         scene = {
-            "format": "lutea.scene/0.2",
+            "format": "tastir.scene/0.2",
             "source": {"media": "html",
                        "uri": f"research/archive/visual-geometry/fixtures/{c['source']}.html "
                               f"(panel-1 left += {ch['delta']}px in the browser, case {c['case']})"},
@@ -1457,7 +1457,7 @@ def element(eid, kind, rect, order, *, anchor=None, parent=None, tag="div", dire
 
 def page(name, width, height, elements, fonts=(UNKNOWN_FACE,), adapter=None):
     return {
-        "format": "lutea.scene/0.2",
+        "format": "tastir.scene/0.2",
         "source": {"media": "html", "uri": f"conformance/generate.py: constructed page `{name}`"},
         "adapter": adapter or {"name": "conformance/generate.py (geometry constructed, not measured)", "version": "P2.1"},
         "root_frame": "page",
@@ -1480,7 +1480,7 @@ def mirror_page(scene):
 
 
 def contract_doc(cid, description, roles, rules, **extra):
-    doc = {"format": "lutea.contract/0.3", "id": cid, "description": description, "profile": {"id": "ui", "version": "0"}}
+    doc = {"format": "tastir.contract/0.3", "id": cid, "description": description, "profile": {"id": "ui", "version": "0"}}
     doc.update({k: v for k, v in extra.items() if k in ("tokens", "system")})
     doc["roles"] = roles
     doc["rules"] = rules
@@ -1622,7 +1622,7 @@ def gen_check_size(w):
     tokens = {
         "font.size.body": {"$type": "dimension", "$value": {"value": 16, "unit": "px"}},
         "font.size.caption": {"$type": "dimension", "$value": {"value": 13, "unit": "px"},
-                              "$extensions": {"org.lutea": {"provenance": {"origin": "proposed"}}}},
+                              "$extensions": {"org.tastir": {"provenance": {"origin": "proposed"}}}},
         "line.height.body": {"$type": "dimension", "$value": {"value": 24, "unit": "px"}},
         "line.ratio": {"$type": "number", "$value": 1.5},
     }
@@ -2047,7 +2047,7 @@ def gen_check_harmonized(w):
             system={"scales": [scale], "harmonizations": [
                 {"id": "harmonization", "primary_script": p["script"], "secondary_script": q["script"],
                  "target": "ink-area", "factor": 0.84}]})
-        contract["format"] = "lutea.contract/0.4"
+        contract["format"] = "tastir.contract/0.4"
         def own(eid, y, runs, order, parent=None, content=None):
             content = content or "".join(t for t, _ in runs)
             spans, at = [], 0
@@ -2153,7 +2153,7 @@ def gen_check_inner_frame(w):
             system={"scales": [scale], "harmonizations": [
                 {"id": "harmonization", "primary_script": p["script"], "secondary_script": q["script"],
                  "target": "ink-area", "factor": 0.84}]})
-        contract["format"] = "lutea.contract/0.4"
+        contract["format"] = "tastir.contract/0.4"
         els, order = [], 0
         for i, (eid, own, (wd, inner)) in enumerate((("card", 16, (q, 10.08)), ("card-big", 16, (q, 13.44)),
                                                        ("card-step", 20, (p, 15)), ("card-off", 16, (p, 16)))):

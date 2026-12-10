@@ -1,4 +1,4 @@
-"""P2.2 acceptance on the D2 buttons: after `lutea repair --center … --target ink`, the ink of every
+"""P2.2 acceptance on the D2 buttons: after `tastir repair --center … --target ink`, the ink of every
 label is centred on the block axis of its button **on the new Chromium raster**, not only in the
 re-measured scene.
 
@@ -7,7 +7,7 @@ as tools/m1_gate.py measures D2 (luminance < 128, pixel i covers [i, i+1), 4 px 
 button box) on the screenshot the probe took of the repaired copy, and compared with the declared
 tolerance of the contract rule `label.block.ink` (examples/buttons/labels.contract.json).
 
-Inputs: the scenes and screenshots `lutea repair` wrote before and after (viewport 2440x900,
+Inputs: the scenes and screenshots `tastir repair` wrote before and after (viewport 2440x900,
 DPR 4, as D2), and the research archive (only to confirm the screenshot before is D2's raster).
 Nothing in the research archive is written.
 

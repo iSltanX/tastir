@@ -1,5 +1,5 @@
 {
-  "format": "lutea.contract/0.3",
+  "format": "tastir.contract/0.3",
   "id": "d2-own-box",
   "description": "D2 buttons whose label is the button's own text: the ink centred in the button's own box on the block axis (contract 0.3, `container: self`). No default target for Arabic (ADR-0005).",
   "profile": {

@@ -6,7 +6,7 @@
   "use strict";
 
   var APP_VERSION = "r1-app/0.1";
-  var FORMAT = "lutea.r1.session/0.1";
+  var FORMAT = "tastir.r1.session/0.1";
   var CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
   function mulberry32(seed) {

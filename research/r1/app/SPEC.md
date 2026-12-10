@@ -71,15 +71,15 @@
 - **الحفظ المؤقت:** بعد كل محاولة تُكتب الجلسة كلها في `localStorage` (`r1-session`) داخل `try/catch`. ويُمحى المفتاح عند الرفض أو المحو.
 - **`dpr`:** يُسجَّل مع كل محاولة؛ وإن تغيّر أثناء الجلسة (تكبير) يُسجَّل في `device.dpr_changes` بالصيغة `{after: <عدد المحاولات المجابة>, dpr}`.
 
-## 7. ملف التصدير `lutea.r1.session/0.1`
+## 7. ملف التصدير `tastir.r1.session/0.1`
 
 JSON بمسافة بادئة 1، والأعداد كما حُسبت:
 
 ```json
 {
-  "format": "lutea.r1.session/0.1",
+  "format": "tastir.r1.session/0.1",
   "simulation": false,
-  "app": {"version": "r1-app/0.1", "protocol": "r1-protocol/0.1", "data_format": "lutea.r1.app-data/0.1",
+  "app": {"version": "r1-app/0.1", "protocol": "r1-protocol/0.1", "data_format": "tastir.r1.app-data/0.1",
           "stimuli_sha256": "<R1_DATA.stimuli_sha256>", "consent_version": "r1-consent/0.1"},
   "collection": {"approved": true, "preregistration": "<R1_COLLECTION.preregistration>"},
   "participant": {"code": "K7Q2M9XD", "age_band": "25-34", "arabic": "first", "design": "none",
@@ -108,4 +108,4 @@ JSON بمسافة بادئة 1، والأعداد كما حُسبت:
 
 1. `questplus.test.cjs`: §4.
 2. `session.test.cjs`: لـ1000 بذرة: عدد البنود لكل خلية ونوع، وتوازن إشارات الانتباه (الفرق ≤ 1)، ولا خلية متكررة متتالية، والأجزاء تغطي القائمة بلا تداخل، والبذرة نفسها تعطي القائمة نفسها، وفحص الجهاز (`dpr` 1 و1.5 و2 و2.2 و3، ونوافذ صغيرة).
-3. `e2e.test.cjs` (يُتخطى برسالة صريحة إن غاب `playwright-core` أو المتصفح): يفتح `index.html?simulation=1&seed=7&trials=3&iti=0` في Chromium headless shell بناء 1255 (`LUTEA_PLAYWRIGHT_CORE`، وإلا `../../../../probe/node_modules/playwright-core`)، ويمرّ بالشاشات كلها، ويجيب بمراقب اصطناعي يقرأ `data-e` (`down` إن `e > predictions_e.ink + 0.3` من الخلية، وإلا `up`)، ثم ينزّل الملف ويتحقق من: الحقول كلها في §7، و`simulation: true`، وعدد المحاولات، و**أن الصفحة لم تطلب أي عنوان غير `file:`**، وألا أخطاء في وحدة التحكم. ويتحقق أن الصفحة بلا `?simulation=1` تُظهر `closed` ما دام `approved` false. ويحفظ ملف الجلسة الناتج ولقطتين للمثير (تسمية وشريط) في مجلد مؤقت يطبع مساره. ومع `R1_UPDATE_FIXTURE=1` وحده يكتب الجلسة في `research/r1/tests/fixtures/app-simulated-session.json` (موسومة محاكاة)، وهو الملف الذي يقرؤه اختبار التحليل ليتحقق أن إعادة حساب QUEST+ من المحاولات الخام تطابق تقديرات التطبيق.
+3. `e2e.test.cjs` (يُتخطى برسالة صريحة إن غاب `playwright-core` أو المتصفح): يفتح `index.html?simulation=1&seed=7&trials=3&iti=0` في Chromium headless shell بناء 1255 (`TASTIR_PLAYWRIGHT_CORE`، وإلا `../../../../probe/node_modules/playwright-core`)، ويمرّ بالشاشات كلها، ويجيب بمراقب اصطناعي يقرأ `data-e` (`down` إن `e > predictions_e.ink + 0.3` من الخلية، وإلا `up`)، ثم ينزّل الملف ويتحقق من: الحقول كلها في §7، و`simulation: true`، وعدد المحاولات، و**أن الصفحة لم تطلب أي عنوان غير `file:`**، وألا أخطاء في وحدة التحكم. ويتحقق أن الصفحة بلا `?simulation=1` تُظهر `closed` ما دام `approved` false. ويحفظ ملف الجلسة الناتج ولقطتين للمثير (تسمية وشريط) في مجلد مؤقت يطبع مساره. ومع `R1_UPDATE_FIXTURE=1` وحده يكتب الجلسة في `research/r1/tests/fixtures/app-simulated-session.json` (موسومة محاكاة)، وهو الملف الذي يقرؤه اختبار التحليل ليتحقق أن إعادة حساب QUEST+ من المحاولات الخام تطابق تقديرات التطبيق.

@@ -14,10 +14,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 D=demos/m2-slides
 OUT=$D/out
-PY="${PYTHON:-${LUTEA_RESEARCH_ROOT:-research}/.venv/bin/python}"
+PY="${PYTHON:-${TASTIR_RESEARCH_ROOT:-research}/.venv/bin/python}"
 mkdir -p "$OUT"
-cargo build -q --locked -p lutea-cli
-L=./target/debug/lutea
+cargo build -q --locked -p tastir-cli
+L=./target/debug/tastir
 VIEW=(--viewport 1280x2880 --dpr 2)
 step() { printf '\n== %s\n' "$*"; }
 

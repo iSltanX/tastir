@@ -9,15 +9,15 @@ PAGES = REPO_ROOT / "conformance" / "probe-pages" / "pages"
 MIRROR = REPO_ROOT / "examples" / "mirror"
 
 
-def find_lutea():
-    env = os.environ.get("LUTEA_BIN")
+def find_tastir():
+    env = os.environ.get("TASTIR_BIN")
     if env and Path(env).is_file():
         return Path(env)
     for base in [REPO_ROOT, *REPO_ROOT.parents]:
-        p = base / "target" / "release" / "lutea"
+        p = base / "target" / "release" / "tastir"
         if p.is_file():
             return p
     return None
 
 
-LUTEA = find_lutea()
+TASTIR = find_tastir()

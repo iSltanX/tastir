@@ -180,6 +180,6 @@
   },
   "annotations": {
     "note": "the Urdu letters isolated",
-    "cross_checked_against": "lutea conformance-impl (Rust)"
+    "cross_checked_against": "tastir conformance-impl (Rust)"
   }
 }

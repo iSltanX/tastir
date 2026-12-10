@@ -144,6 +144,6 @@
   },
   "annotations": {
     "note": "stacked accents over capitals (outside the Roboto Flex subset: .notdef)",
-    "cross_checked_against": "lutea conformance-impl (Rust)"
+    "cross_checked_against": "tastir conformance-impl (Rust)"
   }
 }

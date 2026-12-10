@@ -1,5 +1,5 @@
 {
-  "description": "P2.2 repair cases (roadmap §M2): edits that must be rejected for their side effect, and repairs that must be accepted, each in Arabic and Latin. Run by tools/m2_repair_cases.py through scripts/m2-repair.sh. `args` follow the page in `lutea repair <page> …`; `expect.reasons` is the exact list of rejection reasons.",
+  "description": "P2.2 repair cases (roadmap §M2): edits that must be rejected for their side effect, and repairs that must be accepted, each in Arabic and Latin. Run by tools/m2_repair_cases.py through scripts/m2-repair.sh. `args` follow the page in `tastir repair <page> …`; `expect.reasons` is the exact list of rejection reasons.",
   "cases": [
     {"id": "sibling-ar", "script": "Arab", "page": "pages/buttons-ar.html",
      "args": ["--element", "#save > span", "--property", "font-size", "--value", "24px"],

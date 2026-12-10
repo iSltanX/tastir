@@ -1,5 +1,5 @@
 {
- "format": "lutea.contract/0.3",
+ "format": "tastir.contract/0.3",
  "id": "v0-test-cards-ar",
  "description": "V0 pipeline-test contract for tests/pages/cards-ar.html. WRITTEN BY AN AGENT to exercise the tooling: it is not a template owner's or an independent designer's contract and is never counted in V0.",
  "profile": {

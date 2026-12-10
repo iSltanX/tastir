@@ -18,7 +18,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 CAPTURE_PY_VERSION = "0.1.0"
-FORMAT = "lutea.r2.capture/0.1"
+FORMAT = "tastir.r2.capture/0.1"
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 # Fields of fragment.json that change between two runs on identical input.
@@ -124,7 +124,7 @@ def git_head():
         return None
 
 
-def build_capture_json(args, cap_id, input_arg, kind, fragment, files, lutea_version):
+def build_capture_json(args, cap_id, input_arg, kind, fragment, files, tastir_version):
     return {
         "format": FORMAT,
         "capture_id": cap_id,
@@ -135,7 +135,7 @@ def build_capture_json(args, cap_id, input_arg, kind, fragment, files, lutea_ver
         "captured_at": utc_now(),
         "tools": {
             "adapter": fragment.get("adapter"),
-            "lutea": lutea_version,
+            "tastir": tastir_version,
             "capture_py": CAPTURE_PY_VERSION,
             "repo_commit": git_head(),
         },
@@ -158,7 +158,7 @@ def dump_capture_json(obj):
     return json.dumps(obj, sort_keys=True, ensure_ascii=False, indent=1) + "\n"
 
 
-def capture_one(args, input_arg, lutea, probe):
+def capture_one(args, input_arg, tastir, probe):
     """Returns (status, capture_id, dirname). Raises RuntimeError on failure."""
     kind, value = classify_input(input_arg)
     if kind == "local":
@@ -178,13 +178,13 @@ def capture_one(args, input_arg, lutea, probe):
         r = subprocess.run(cmd, cwd=tmp, capture_output=True, text=True, timeout=600)
         if r.returncode != 0:
             raise RuntimeError("probe failed (rc %d): %s" % (r.returncode, (r.stderr or r.stdout).strip()[-500:]))
-        r = subprocess.run([str(lutea), "measure", "--fragment", "fragment.json", "--fonts-dir", "fonts",
+        r = subprocess.run([str(tastir), "measure", "--fragment", "fragment.json", "--fonts-dir", "fonts",
                             "--out", "scene.json"], cwd=tmp, capture_output=True, text=True, timeout=300)
         if r.returncode != 0:
-            raise RuntimeError("lutea measure failed (rc %d): %s" % (r.returncode, (r.stderr or r.stdout).strip()[-500:]))
-        r = subprocess.run([str(lutea), "validate", "scene.json"], cwd=tmp, capture_output=True, text=True, timeout=300)
+            raise RuntimeError("tastir measure failed (rc %d): %s" % (r.returncode, (r.stderr or r.stdout).strip()[-500:]))
+        r = subprocess.run([str(tastir), "validate", "scene.json"], cwd=tmp, capture_output=True, text=True, timeout=300)
         if r.returncode != 0:
-            raise RuntimeError("lutea validate failed (rc %d): %s" % (r.returncode, (r.stderr or r.stdout).strip()[-500:]))
+            raise RuntimeError("tastir validate failed (rc %d): %s" % (r.returncode, (r.stderr or r.stdout).strip()[-500:]))
         (tmp / "fonts").mkdir(exist_ok=True)
 
         names = content_files(tmp)
@@ -202,7 +202,7 @@ def capture_one(args, input_arg, lutea, probe):
         files = {n: {"sha256": sha256_file(tmp / n), "bytes": (tmp / n).stat().st_size} for n in names}
         with open(tmp / "fragment.json", "rb") as f:
             fragment = json.loads(f.read().decode("utf-8"))
-        lv = run([str(lutea), "--version"], 30).stdout.strip()
+        lv = run([str(tastir), "--version"], 30).stdout.strip()
         cj = build_capture_json(args, cap_id, input_arg, kind, fragment, files, lv)
         (tmp / "capture.json").write_text(dump_capture_json(cj), encoding="utf-8")
         Path(args.out).mkdir(parents=True, exist_ok=True)
@@ -277,7 +277,7 @@ def parse_args(argv):
     ap = argparse.ArgumentParser(prog="capture.py", description=__doc__)
     ap.add_argument("inputs", nargs="*", help="local HTML path or file:// URL")
     ap.add_argument("--out", help="corpus directory")
-    ap.add_argument("--lutea")
+    ap.add_argument("--tastir")
     ap.add_argument("--probe")
     ap.add_argument("--viewport", default="1280x900")
     ap.add_argument("--dpr", type=float, default=1.0)
@@ -315,9 +315,9 @@ def main(argv=None):
     if any(k == "live" for k, _ in classified) and not args.allow_live:
         print("refused: live http(s) input needs --allow-live (this round captures local pages only)", file=sys.stderr)
         return EXIT_USAGE
-    lutea = Path(args.lutea or os.environ.get("LUTEA_BIN") or REPO_ROOT / "target" / "release" / "lutea")
+    tastir = Path(args.tastir or os.environ.get("TASTIR_BIN") or REPO_ROOT / "target" / "release" / "tastir")
     probe = Path(args.probe or REPO_ROOT / "probe" / "src" / "cli.ts")
-    for label, p in (("lutea", lutea), ("probe", probe)):
+    for label, p in (("tastir", tastir), ("probe", probe)):
         if not p.is_file():
             print("%s not found: %s" % (label, p), file=sys.stderr)
             return EXIT_USAGE
@@ -328,7 +328,7 @@ def main(argv=None):
     for inp in args.inputs:
         entry = {"input": inp, "time": utc_now()}
         try:
-            status, cid, dirname = capture_one(args, inp, lutea, probe)
+            status, cid, dirname = capture_one(args, inp, tastir, probe)
             entry.update(id=cid, status=status, dir=dirname)
             print("%s %s %s" % (status, cid, dirname))
         except Exception as e:  # any failure is recorded, the next input still runs

@@ -1,4 +1,4 @@
-"""Unit tests for the rounding-aware Bayes factor (lutea_r2.bayes)."""
+"""Unit tests for the rounding-aware Bayes factor (tastir_r2.bayes)."""
 import math
 import sys
 import unittest
@@ -8,8 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np  # noqa: E402
 from scipy.special import ndtr  # noqa: E402
 
-from lutea_r2 import bayes  # noqa: E402
-from lutea_r2 import lattice_b as B  # noqa: E402
+from tastir_r2 import bayes  # noqa: E402
+from tastir_r2 import lattice_b as B  # noqa: E402
 
 GEOMETRIC_INT = [round(16 * 1.25 ** k) for k in range(-2, 6)]        # 10 13 16 20 25 31 39 49
 GEOMETRIC_EXACT = [16 * 1.25 ** k for k in range(-2, 6)]

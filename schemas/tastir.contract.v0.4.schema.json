@@ -1,0 +1,1503 @@
+{
+  "$defs": {
+    "AlignTarget": {
+      "description": "What an alignment is measured against.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "All members share one coordinate on the edge.",
+          "properties": {
+            "kind": {
+              "const": "shared",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Each member's edge sits on a column line of a grid.",
+          "properties": {
+            "grid": {
+              "$ref": "#/$defs/SystemId",
+              "description": "The grid."
+            },
+            "kind": {
+              "const": "grid",
+              "type": "string"
+            },
+            "lines": {
+              "$ref": "#/$defs/GridLines",
+              "description": "Which column lines count."
+            }
+          },
+          "required": [
+            "kind",
+            "grid",
+            "lines"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "AllowedValues": {
+      "additionalProperties": false,
+      "description": "A set of allowed values: tokens, or the values of a scale.",
+      "properties": {
+        "scales": {
+          "description": "Scales whose values are allowed: type scales (`system.scales`) or spacing scales\n(`system.spacing`, whose values are `base · m`).",
+          "items": {
+            "$ref": "#/$defs/SystemId"
+          },
+          "type": "array"
+        },
+        "tokens": {
+          "description": "Token paths whose values are allowed.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "Axis": {
+      "description": "Logical axis. Version 0 supports horizontal writing (`horizontal-tb`) only.",
+      "oneOf": [
+        {
+          "const": "inline",
+          "description": "The direction text advances in.",
+          "type": "string"
+        },
+        {
+          "const": "block",
+          "description": "The direction lines stack in.",
+          "type": "string"
+        }
+      ]
+    },
+    "CenterContainer": {
+      "description": "What a centring rule centres the member in (contract 0.3, ADR-0015).",
+      "oneOf": [
+        {
+          "const": "parent",
+          "description": "The member's parent element's layout box (or the root frame's extent without a parent).",
+          "type": "string"
+        },
+        {
+          "const": "self",
+          "description": "The member's own layout box: its own text (`ink` or `baseline`) centred in its own box, the\ncommonest pattern of buttons, badges and chips whose label is direct text. Not with `box`,\nwhich is always centred in itself.",
+          "type": "string"
+        }
+      ]
+    },
+    "CenterTarget": {
+      "description": "The object a centring rule centres by (ADR-0005). No default for Arabic before R1.",
+      "oneOf": [
+        {
+          "const": "box",
+          "description": "The layout box.",
+          "type": "string"
+        },
+        {
+          "const": "ink",
+          "description": "The analytic ink.",
+          "type": "string"
+        },
+        {
+          "const": "baseline",
+          "description": "The baseline of a single-line text element, on the block axis: the baseline sits on the\ncontainer's centre line, shifted by the rule's declared `offset`.",
+          "type": "string"
+        }
+      ]
+    },
+    "ContractFormat": {
+      "description": "Format tag of a contract document.",
+      "oneOf": [
+        {
+          "const": "tastir.contract/0.3",
+          "description": "Contract format, major version 0, minor version 3 (ADR-0015).",
+          "type": "string"
+        },
+        {
+          "const": "tastir.contract/0.4",
+          "description": "Contract format 0.4 (ADR-0016): adds the intent a contract was planned from and, in each\nderivation, where every input was declared. A 0.3 document reads unchanged.",
+          "type": "string"
+        }
+      ]
+    },
+    "Derivation": {
+      "additionalProperties": false,
+      "description": "The recorded reasoning behind planned values: inputs, facts and a named method.",
+      "properties": {
+        "facts": {
+          "default": [],
+          "description": "Facts used.",
+          "items": {
+            "$ref": "#/$defs/Fact"
+          },
+          "type": "array"
+        },
+        "from": {
+          "additionalProperties": {
+            "$ref": "#/$defs/InputSource"
+          },
+          "description": "Where each input was declared (0.4, ADR-0016), keyed by input name: in the intent, in the\nprofile, or as the output of another derivation. A taste choice thus shows whether the user\nor the domain profile made it.",
+          "type": "object"
+        },
+        "id": {
+          "$ref": "#/$defs/DerivationId",
+          "description": "Identifier."
+        },
+        "inputs": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Declared inputs (the designer's choices), verbatim.",
+          "type": "object"
+        },
+        "method": {
+          "description": "Named method (for example `line-height.ink-collision-free/1`).",
+          "type": "string"
+        },
+        "note": {
+          "description": "Human explanation.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "method"
+      ],
+      "type": "object"
+    },
+    "DerivationId": {
+      "description": "Identifier of a derivation: the recorded reasoning behind a planned value.",
+      "type": "string"
+    },
+    "Dimension": {
+      "additionalProperties": false,
+      "description": "A dimension value `{value, unit}` (DTCG 2025.10).",
+      "properties": {
+        "unit": {
+          "$ref": "#/$defs/TokenUnit",
+          "description": "Its unit."
+        },
+        "value": {
+          "description": "The number.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "ElementId": {
+      "description": "Stable identifier of a scene element, unique within its scene.",
+      "type": "string"
+    },
+    "Exception": {
+      "additionalProperties": false,
+      "description": "A declared exception: the rule does not apply to these elements, for this reason.",
+      "properties": {
+        "reason": {
+          "description": "Why.",
+          "type": "string"
+        },
+        "rule": {
+          "$ref": "#/$defs/RuleId",
+          "description": "The rule."
+        },
+        "select": {
+          "$ref": "#/$defs/Selector",
+          "description": "The elements excepted."
+        }
+      },
+      "required": [
+        "rule",
+        "select",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "Fact": {
+      "additionalProperties": false,
+      "description": "A measured or declared fact a derivation relies on.",
+      "properties": {
+        "name": {
+          "description": "Name of the fact (for example `ink_descent.marks`).",
+          "type": "string"
+        },
+        "source": {
+          "description": "Where it comes from (font fingerprint, corpus, measurement run).",
+          "type": "string"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "Its unit."
+        },
+        "value": {
+          "description": "The value.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "unit",
+        "source"
+      ],
+      "type": "object"
+    },
+    "GeometryKind": {
+      "description": "The named geometries of an element (ADR-0005). A comparison never mixes two of them implicitly.",
+      "oneOf": [
+        {
+          "const": "layout",
+          "description": "The box computed by the layout engine.",
+          "type": "string"
+        },
+        {
+          "const": "ink",
+          "description": "Analytic outline bounds after shaping.",
+          "type": "string"
+        },
+        {
+          "const": "control",
+          "description": "Bounds of all outline control points (what font extents report); diagnostic only.",
+          "type": "string"
+        },
+        {
+          "const": "visible",
+          "description": "Presence after compositing (Porter–Duff weight); on demand.",
+          "type": "string"
+        }
+      ]
+    },
+    "Grid": {
+      "additionalProperties": false,
+      "description": "A layout grid for one container size or breakpoint. Margins are logical.",
+      "properties": {
+        "column_width": {
+          "description": "Column width.",
+          "format": "double",
+          "type": "number"
+        },
+        "columns": {
+          "description": "Number of columns.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "container_inline_size": {
+          "description": "Inline size of the container the grid applies to.",
+          "format": "double",
+          "type": "number"
+        },
+        "gutter": {
+          "description": "Gutter between columns.",
+          "format": "double",
+          "type": "number"
+        },
+        "id": {
+          "$ref": "#/$defs/SystemId",
+          "description": "Identifier."
+        },
+        "margin_inline_end": {
+          "description": "Margin at the inline-end side.",
+          "format": "double",
+          "type": "number"
+        },
+        "margin_inline_start": {
+          "description": "Margin at the inline-start side.",
+          "format": "double",
+          "type": "number"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance",
+          "description": "Provenance (declared when absent)."
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "Unit of every length below."
+        }
+      },
+      "required": [
+        "id",
+        "unit",
+        "container_inline_size",
+        "columns",
+        "column_width",
+        "gutter",
+        "margin_inline_start",
+        "margin_inline_end"
+      ],
+      "type": "object"
+    },
+    "GridLines": {
+      "description": "Column lines of a grid.",
+      "oneOf": [
+        {
+          "const": "column-start",
+          "description": "Inline-start lines of columns.",
+          "type": "string"
+        },
+        {
+          "const": "column-end",
+          "description": "Inline-end lines of columns.",
+          "type": "string"
+        }
+      ]
+    },
+    "Harmonization": {
+      "additionalProperties": false,
+      "description": "Size harmonization between a primary and a secondary script.",
+      "properties": {
+        "factor": {
+          "description": "Secondary font size per unit of primary font size that achieves the match.",
+          "format": "double",
+          "type": "number"
+        },
+        "id": {
+          "$ref": "#/$defs/SystemId",
+          "description": "Identifier."
+        },
+        "primary_script": {
+          "description": "Primary script (ISO 15924).",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance",
+          "description": "Provenance (declared when absent)."
+        },
+        "secondary_script": {
+          "description": "Secondary script (ISO 15924).",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/HarmonizationTarget",
+          "description": "What is matched."
+        }
+      },
+      "required": [
+        "id",
+        "primary_script",
+        "secondary_script",
+        "target",
+        "factor"
+      ],
+      "type": "object"
+    },
+    "HarmonizationTarget": {
+      "description": "The measured quantity two scripts are matched on (ADR-0010). No default before R3.",
+      "oneOf": [
+        {
+          "const": "x-height-to-arabic-body",
+          "description": "Latin x-height against the Arabic letter-body band.",
+          "type": "string"
+        },
+        {
+          "const": "ink-height",
+          "description": "Total ink height over a corpus.",
+          "type": "string"
+        },
+        {
+          "const": "ink-area",
+          "description": "Ink area over a corpus.",
+          "type": "string"
+        }
+      ]
+    },
+    "InputSource": {
+      "description": "Where a derivation input (or anything else a plan reports on) was declared (0.4).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "A JSON pointer into the intent the contract was planned from (`/choices/type_scale/ratio`).",
+          "properties": {
+            "intent": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "intent"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A JSON pointer into the domain profile the contract builds on.",
+          "properties": {
+            "profile": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "profile"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The value planned by another derivation of the same contract.",
+          "properties": {
+            "derivation": {
+              "$ref": "#/$defs/DerivationId"
+            }
+          },
+          "required": [
+            "derivation"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "IntentRef": {
+      "additionalProperties": false,
+      "description": "Reference to the intent a contract was planned from (0.4).",
+      "properties": {
+        "id": {
+          "description": "The intent's `id`.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "The SHA-256 of the exact bytes of the intent document the contract was planned from, as\n64 lowercase hex digits: it binds the `intent` sources of the derivations to one version\nof that document. Absent when the planner had no original bytes (an intent handed over as\nan already-parsed object), never computed from a re-serialization.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "LogicalEdge": {
+      "description": "Logical edge of a box (ADR-0006). Contracts and findings use logical edges only.",
+      "oneOf": [
+        {
+          "const": "inline-start",
+          "description": "Where a line starts: left in LTR, right in RTL.",
+          "type": "string"
+        },
+        {
+          "const": "inline-end",
+          "description": "Where a line ends: right in LTR, left in RTL.",
+          "type": "string"
+        },
+        {
+          "const": "block-start",
+          "description": "Where the first line is: top in horizontal writing.",
+          "type": "string"
+        },
+        {
+          "const": "block-end",
+          "description": "Where the last line is: bottom in horizontal writing.",
+          "type": "string"
+        }
+      ]
+    },
+    "Origin": {
+      "description": "Where a contract value came from (ADR-0002, ADR-0010).",
+      "oneOf": [
+        {
+          "const": "declared",
+          "description": "Written by the designer. The default when no provenance is given.",
+          "type": "string"
+        },
+        {
+          "const": "planned",
+          "description": "Computed by `plan` from a declared intent and adopted by the designer.",
+          "type": "string"
+        },
+        {
+          "const": "proposed",
+          "description": "Suggested by `propose`. Never checked until adopted.",
+          "type": "string"
+        }
+      ]
+    },
+    "ProfileRef": {
+      "additionalProperties": false,
+      "description": "Reference to a domain profile.",
+      "properties": {
+        "id": {
+          "description": "Profile identifier (for example `ui`, `editorial`, `slides`).",
+          "type": "string"
+        },
+        "version": {
+          "description": "Profile version.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "description": "Provenance of a contract value: its origin and, for planned values, its derivation.",
+      "properties": {
+        "derivation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DerivationId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The derivation that justifies a planned value. Required when `origin` is `planned`."
+        },
+        "origin": {
+          "$ref": "#/$defs/Origin",
+          "description": "Who or what produced the value."
+        }
+      },
+      "required": [
+        "origin"
+      ],
+      "type": "object"
+    },
+    "Quantity": {
+      "additionalProperties": false,
+      "description": "A number with its unit.",
+      "properties": {
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "Its unit."
+        },
+        "value": {
+          "description": "The value.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "Rhythm": {
+      "additionalProperties": false,
+      "description": "A vertical rhythm: block positions snap to multiples of `step` from `origin`.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/SystemId",
+          "description": "Identifier."
+        },
+        "origin": {
+          "description": "Block offset of the first rhythm line from the container's block-start edge.",
+          "format": "double",
+          "type": "number"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance",
+          "description": "Provenance (declared when absent)."
+        },
+        "step": {
+          "description": "Rhythm step (the baseline unit).",
+          "format": "double",
+          "type": "number"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "Unit of the lengths."
+        }
+      },
+      "required": [
+        "id",
+        "unit",
+        "step",
+        "origin"
+      ],
+      "type": "object"
+    },
+    "Role": {
+      "additionalProperties": false,
+      "description": "A role: elements that play the same part (peers).",
+      "properties": {
+        "description": {
+          "description": "Human description.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/RoleId",
+          "description": "Identifier."
+        },
+        "select": {
+          "$ref": "#/$defs/Selector",
+          "description": "Members."
+        }
+      },
+      "required": [
+        "id",
+        "select"
+      ],
+      "type": "object"
+    },
+    "RoleId": {
+      "description": "Identifier of a role (a named group of elements that play the same part).",
+      "type": "string"
+    },
+    "Rounding": {
+      "additionalProperties": false,
+      "description": "How scale values are rounded when rendered (X1: real systems round to whole pixels).",
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/RoundingMode",
+          "description": "Rounding mode."
+        },
+        "step": {
+          "description": "Rounding step (for example 1 for whole pixels, 0.5 for half pixels).",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "step",
+        "mode"
+      ],
+      "type": "object"
+    },
+    "RoundingMode": {
+      "description": "Rounding mode.",
+      "oneOf": [
+        {
+          "const": "nearest",
+          "description": "To the nearest multiple of the step.",
+          "type": "string"
+        },
+        {
+          "const": "floor",
+          "description": "Down.",
+          "type": "string"
+        },
+        {
+          "const": "ceil",
+          "description": "Up.",
+          "type": "string"
+        }
+      ]
+    },
+    "Rule": {
+      "additionalProperties": false,
+      "description": "A rule of the contract.",
+      "properties": {
+        "applies_to": {
+          "description": "The roles it applies to.",
+          "items": {
+            "$ref": "#/$defs/RoleId"
+          },
+          "type": "array"
+        },
+        "description": {
+          "description": "Human description.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/RuleId",
+          "description": "Stable identifier."
+        },
+        "kind": {
+          "$ref": "#/$defs/RuleKind",
+          "description": "What it requires."
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance",
+          "description": "Provenance (declared when absent)."
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity",
+          "default": "error",
+          "description": "Severity."
+        },
+        "tolerance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Tolerance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Accepted deviation. Required for measured rules; absent for exact ones (font identity)."
+        }
+      },
+      "required": [
+        "id",
+        "applies_to",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "RuleId": {
+      "description": "Stable identifier of a contract rule. Findings refer to rules by this id.",
+      "type": "string"
+    },
+    "RuleKind": {
+      "description": "The rule types of version 0 (the six rules of P2.1).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Members of the role align on a logical edge.",
+          "properties": {
+            "edge": {
+              "$ref": "#/$defs/LogicalEdge",
+              "description": "The edge."
+            },
+            "geometry": {
+              "$ref": "#/$defs/GeometryKind",
+              "description": "The geometry measured."
+            },
+            "target": {
+              "$ref": "#/$defs/AlignTarget",
+              "description": "What they align to."
+            },
+            "type": {
+              "const": "align-edge",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "edge",
+            "geometry",
+            "target"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A typographic property takes only allowed values.",
+          "properties": {
+            "allowed": {
+              "$ref": "#/$defs/AllowedValues",
+              "description": "The allowed values."
+            },
+            "descendants": {
+              "description": "`font-size` only, contract 0.4: the text of the member's descendant elements in the\nscene is judged with the member's own, so that a run set in an inner element (a Latin\nline in a `<span>` of an Arabic heading) is not left unchecked. Absent: false, the\nmember's own text only, as in 0.3 (ADR-0017 §8).",
+              "type": "boolean"
+            },
+            "harmonized": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/AllowedValues"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`font-size` only, contract 0.4: the values allowed for the text runs in the secondary\nscript of a harmonization of the contract (`system.harmonizations`). Those runs are\njudged against these, every other run against `allowed`. Absent: every run is judged\nagainst `allowed`, as in 0.3 (ADR-0017 §8)."
+            },
+            "property": {
+              "$ref": "#/$defs/TypeProperty",
+              "description": "The property."
+            },
+            "type": {
+              "const": "size-in-tokens",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "property",
+            "allowed"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Consecutive members of the role are separated by a declared spacing.",
+          "properties": {
+            "allowed": {
+              "$ref": "#/$defs/AllowedValues",
+              "description": "The allowed gaps."
+            },
+            "axis": {
+              "$ref": "#/$defs/Axis",
+              "description": "Axis along which the gap is measured."
+            },
+            "geometry": {
+              "$ref": "#/$defs/GeometryKind",
+              "description": "The geometry measured."
+            },
+            "type": {
+              "const": "spacing",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "axis",
+            "geometry",
+            "allowed"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Members are centred in their parent along an axis, by a named target.",
+          "properties": {
+            "axis": {
+              "$ref": "#/$defs/Axis",
+              "description": "Axis."
+            },
+            "container": {
+              "$ref": "#/$defs/CenterContainer",
+              "description": "What the member is centred in: its parent (default) or its own box (`self`, 0.3)."
+            },
+            "offset": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Quantity"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Declared offset of the target from the container's centre line, along the axis and\ntoward its end (`inline-end` or `block-end`). Absent means 0: the target sits on the\ncentre line. For `baseline` this is where the design puts the baseline relative to\nthe centre line (a baseline below the centre of a button is a positive block offset).\nThe measured value compared with the tolerance is `measured − offset`."
+            },
+            "target": {
+              "$ref": "#/$defs/CenterTarget",
+              "description": "What is centred."
+            },
+            "type": {
+              "const": "center",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "axis",
+            "target"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Members' geometry stays inside their parent's layout box and is not clipped.",
+          "properties": {
+            "geometry": {
+              "$ref": "#/$defs/GeometryKind",
+              "description": "The geometry that must stay inside."
+            },
+            "type": {
+              "const": "no-overflow",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "geometry"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Members are set in one of the declared fonts.",
+          "properties": {
+            "families": {
+              "default": [],
+              "description": "Allowed family names.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "sha256": {
+              "description": "Allowed font fingerprints (SHA-256), when the exact files matter.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "font-identity",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Scale": {
+      "additionalProperties": false,
+      "description": "A scale of sizes.",
+      "properties": {
+        "definition": {
+          "$ref": "#/$defs/ScaleDefinition",
+          "description": "Definition."
+        },
+        "id": {
+          "$ref": "#/$defs/SystemId",
+          "description": "Identifier."
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance",
+          "description": "Provenance (declared when absent)."
+        },
+        "rounding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rounding"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Rounding applied to the values, if any."
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "Unit of the values."
+        }
+      },
+      "required": [
+        "id",
+        "unit",
+        "definition"
+      ],
+      "type": "object"
+    },
+    "ScaleDefinition": {
+      "description": "How a scale's values are defined.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "An explicit list of values.",
+          "properties": {
+            "method": {
+              "const": "explicit",
+              "type": "string"
+            },
+            "values": {
+              "description": "The values, ascending.",
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "method",
+            "values"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "`base · ratio^k` for every integer `k` in `[min_step, max_step]`.",
+          "properties": {
+            "base": {
+              "description": "Value at step 0.",
+              "format": "double",
+              "type": "number"
+            },
+            "max_step": {
+              "description": "Highest step.",
+              "format": "int32",
+              "type": "integer"
+            },
+            "method": {
+              "const": "modular",
+              "type": "string"
+            },
+            "min_step": {
+              "description": "Lowest step.",
+              "format": "int32",
+              "type": "integer"
+            },
+            "ratio": {
+              "description": "Ratio between consecutive steps (> 1).",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "method",
+            "base",
+            "ratio",
+            "min_step",
+            "max_step"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Selector": {
+      "additionalProperties": false,
+      "description": "Which elements a role covers. The union of all listed selectors; at least one must be given.",
+      "properties": {
+        "css": {
+          "description": "CSS selectors (resolved by the HTML adapter into element ids).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "elements": {
+          "description": "Explicit element ids.",
+          "items": {
+            "$ref": "#/$defs/ElementId"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "Severity": {
+      "description": "Severity of a violation.",
+      "oneOf": [
+        {
+          "const": "error",
+          "description": "A defect.",
+          "type": "string"
+        },
+        {
+          "const": "warning",
+          "description": "Worth a look.",
+          "type": "string"
+        },
+        {
+          "const": "review",
+          "description": "Reported for review only (rules that did not pass the validity gate).",
+          "type": "string"
+        }
+      ]
+    },
+    "SpacingScale": {
+      "additionalProperties": false,
+      "description": "A spacing scale: allowed spacings are `base · m` for each multiple `m`.",
+      "properties": {
+        "base": {
+          "description": "Base spacing unit.",
+          "format": "double",
+          "type": "number"
+        },
+        "id": {
+          "$ref": "#/$defs/SystemId",
+          "description": "Identifier."
+        },
+        "multiples": {
+          "description": "Allowed multiples of the base.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance",
+          "description": "Provenance (declared when absent)."
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "Unit of the base."
+        }
+      },
+      "required": [
+        "id",
+        "unit",
+        "base",
+        "multiples"
+      ],
+      "type": "object"
+    },
+    "System": {
+      "additionalProperties": false,
+      "description": "System primitives carried by the contract.",
+      "properties": {
+        "grids": {
+          "default": [],
+          "description": "Layout grids.",
+          "items": {
+            "$ref": "#/$defs/Grid"
+          },
+          "type": "array"
+        },
+        "harmonizations": {
+          "default": [],
+          "description": "Harmonizations between scripts.",
+          "items": {
+            "$ref": "#/$defs/Harmonization"
+          },
+          "type": "array"
+        },
+        "rhythms": {
+          "default": [],
+          "description": "Vertical rhythms (baseline grids).",
+          "items": {
+            "$ref": "#/$defs/Rhythm"
+          },
+          "type": "array"
+        },
+        "scales": {
+          "default": [],
+          "description": "Type and size scales.",
+          "items": {
+            "$ref": "#/$defs/Scale"
+          },
+          "type": "array"
+        },
+        "spacing": {
+          "default": [],
+          "description": "Spacing scales.",
+          "items": {
+            "$ref": "#/$defs/SpacingScale"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "SystemId": {
+      "description": "Identifier of a system primitive (scale, grid, rhythm, spacing scale, harmonization).",
+      "type": "string"
+    },
+    "TastirTokenExtension": {
+      "additionalProperties": false,
+      "description": "Tastir's data on a token.",
+      "properties": {
+        "provenance": {
+          "$ref": "#/$defs/Provenance",
+          "description": "Provenance of the token value."
+        }
+      },
+      "required": [
+        "provenance"
+      ],
+      "type": "object"
+    },
+    "Token": {
+      "additionalProperties": false,
+      "description": "A DTCG token.",
+      "properties": {
+        "$description": {
+          "description": "DTCG `$description`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "$extensions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenExtensions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "DTCG `$extensions`. Tastir keeps provenance under `org.tastir`."
+        },
+        "$type": {
+          "$ref": "#/$defs/TokenType",
+          "description": "DTCG `$type`."
+        },
+        "$value": {
+          "$ref": "#/$defs/TokenValue",
+          "description": "DTCG `$value`."
+        }
+      },
+      "required": [
+        "$type",
+        "$value"
+      ],
+      "type": "object"
+    },
+    "TokenExtensions": {
+      "additionalProperties": true,
+      "description": "DTCG `$extensions` of a token.",
+      "properties": {
+        "org.tastir": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TastirTokenExtension"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Tastir's extension."
+        }
+      },
+      "type": "object"
+    },
+    "TokenType": {
+      "description": "DTCG token types supported in version 0.",
+      "oneOf": [
+        {
+          "const": "dimension",
+          "description": "A length.",
+          "type": "string"
+        },
+        {
+          "const": "number",
+          "description": "A plain number (ratios, unitless line heights).",
+          "type": "string"
+        },
+        {
+          "const": "fontFamily",
+          "description": "One or more font family names.",
+          "type": "string"
+        },
+        {
+          "const": "fontWeight",
+          "description": "A font weight.",
+          "type": "string"
+        }
+      ]
+    },
+    "TokenUnit": {
+      "description": "Units allowed in a dimension token. `px` and `rem` are DTCG; `pt` and `mm` are a Tastir\nextension for print, converted on DTCG export.",
+      "oneOf": [
+        {
+          "const": "px",
+          "description": "CSS pixel.",
+          "type": "string"
+        },
+        {
+          "const": "rem",
+          "description": "Root em.",
+          "type": "string"
+        },
+        {
+          "const": "pt",
+          "description": "Point (Tastir extension).",
+          "type": "string"
+        },
+        {
+          "const": "mm",
+          "description": "Millimetre (Tastir extension).",
+          "type": "string"
+        }
+      ]
+    },
+    "TokenValue": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Dimension",
+          "description": "For `dimension`."
+        },
+        {
+          "description": "For `number` and `fontWeight`.",
+          "format": "double",
+          "type": "number"
+        },
+        {
+          "description": "For `fontFamily` (one family).",
+          "type": "string"
+        },
+        {
+          "description": "For `fontFamily` (a stack).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      ],
+      "description": "The value of a token. Must agree with the token's `$type` (checked by validation)."
+    },
+    "Tolerance": {
+      "additionalProperties": false,
+      "description": "A tolerance, with its unit and the reason it has this value. No magic numbers in code.",
+      "properties": {
+        "reason": {
+          "description": "Why this value.",
+          "type": "string"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "Its unit."
+        },
+        "value": {
+          "description": "Largest accepted deviation.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "unit",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "TypeProperty": {
+      "description": "Typographic properties a size rule can govern.",
+      "oneOf": [
+        {
+          "const": "font-size",
+          "description": "Font size.",
+          "type": "string"
+        },
+        {
+          "const": "line-height",
+          "description": "Line height.",
+          "type": "string"
+        }
+      ]
+    },
+    "Unit": {
+      "description": "Unit of a length or coordinate. Every number in a Tastir document is in a declared unit.",
+      "oneOf": [
+        {
+          "const": "css-px",
+          "description": "CSS reference pixel (1/96 in).",
+          "type": "string"
+        },
+        {
+          "const": "device-px",
+          "description": "Device pixel: CSS px multiplied by the frame's device pixel ratio.",
+          "type": "string"
+        },
+        {
+          "const": "pt",
+          "description": "PostScript point (1/72 in), as in PDF.",
+          "type": "string"
+        },
+        {
+          "const": "mm",
+          "description": "Millimetre.",
+          "type": "string"
+        },
+        {
+          "const": "font-unit",
+          "description": "Font design unit of the font in context (see `units_per_em`).",
+          "type": "string"
+        },
+        {
+          "const": "ratio",
+          "description": "Dimensionless ratio.",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$id": "urn:tastir:schema:contract:0.4",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A design contract.",
+  "properties": {
+    "derivations": {
+      "default": [],
+      "description": "Derivations that justify planned values.",
+      "items": {
+        "$ref": "#/$defs/Derivation"
+      },
+      "type": "array"
+    },
+    "description": {
+      "description": "Human description.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "exceptions": {
+      "default": [],
+      "description": "Declared exceptions to rules.",
+      "items": {
+        "$ref": "#/$defs/Exception"
+      },
+      "type": "array"
+    },
+    "format": {
+      "$ref": "#/$defs/ContractFormat",
+      "description": "Format tag."
+    },
+    "id": {
+      "description": "Identifier of the contract (for example the template it governs).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "intent": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IntentRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The intent the contract was planned from (0.4, ADR-0016). The `intent` sources of its\nderivations point into that document."
+    },
+    "profile": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProfileRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The domain profile the contract builds on (ADR-0011)."
+    },
+    "roles": {
+      "default": [],
+      "description": "Roles: named groups of elements.",
+      "items": {
+        "$ref": "#/$defs/Role"
+      },
+      "type": "array"
+    },
+    "rules": {
+      "default": [],
+      "description": "Rules. No finding is ever produced without a rule here.",
+      "items": {
+        "$ref": "#/$defs/Rule"
+      },
+      "type": "array"
+    },
+    "system": {
+      "$ref": "#/$defs/System",
+      "default": {
+        "grids": [],
+        "harmonizations": [],
+        "rhythms": [],
+        "scales": [],
+        "spacing": []
+      },
+      "description": "System primitives: scales, grids, rhythms, spacing scales, harmonizations."
+    },
+    "tokens": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Token"
+      },
+      "default": {},
+      "description": "Design tokens, keyed by their dotted path (`font.size.body`). DTCG 2025.10 token objects.",
+      "type": "object"
+    }
+  },
+  "required": [
+    "format"
+  ],
+  "title": "Contract",
+  "type": "object"
+}

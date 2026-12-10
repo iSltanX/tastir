@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The PP.3 acceptance, "plan → draw → check" (docs/roadmap.md §MP, ADR-0018), runnable locally:
-# pages generated from contracts `lutea plan` wrote, for each domain profile in Arabic and in
+# pages generated from contracts `tastir plan` wrote, for each domain profile in Arabic and in
 # Arabic with Latin, right-to-left and mirrored, are measured in Chromium and checked with zero
 # violations and zero abstentions; and each of the defects drawn on purpose is caught. Needs
 # the probe's dependency (npm --prefix probe ci), Chromium headless shell build 1255 and Python 3.
@@ -10,5 +10,5 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${PYTHON:-python3}"
 work="${1:-$(mktemp -d)}"
-cargo build -q --release --locked -p lutea-cli
-"$PY" -I tools/pp3_gate.py "$work" --lutea target/release/lutea ${2:+--out "$2"}
+cargo build -q --release --locked -p tastir-cli
+"$PY" -I tools/pp3_gate.py "$work" --tastir target/release/tastir ${2:+--out "$2"}

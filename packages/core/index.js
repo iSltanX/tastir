@@ -1,7 +1,7 @@
-// @lutea/core: the Lutea core (wasm32) for JavaScript, in Node and in the browser.
+// @tastir/core: the Tastir core (wasm32) for JavaScript, in Node and in the browser.
 //
-// A thin face over the raw memory ABI of `crates/lutea-wasm` (no wasm-bindgen). The engine is
-// that of the `lutea` command line; given the same document texts, a tool answers with the text
+// A thin face over the raw memory ABI of `crates/tastir-wasm` (no wasm-bindgen). The engine is
+// that of the `tastir` command line; given the same document texts, a tool answers with the text
 // the Python binding returns, byte for byte (the command line also records the file paths it was
 // given). `asObject: true` parses it. The module reads no file: fonts come through `addFont`.
 
@@ -9,10 +9,10 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { ignoreBOM: true });
 
 /** What a tool could not do: an unusable document, a missing font, or a trapped engine. */
-export class LuteaError extends Error {
+export class TastirError extends Error {
   constructor(message) {
     super(message);
-    this.name = 'LuteaError';
+    this.name = 'TastirError';
   }
 }
 
@@ -22,19 +22,19 @@ const textOf = (document) => (typeof document === 'string' ? document : JSON.str
 // silently mean "the default".
 function budget(maxBytes) {
   if (Number.isSafeInteger(maxBytes) && maxBytes >= 0) return maxBytes;
-  throw new LuteaError('maxBytes is a whole number of bytes, 0 for none');
+  throw new TastirError('maxBytes is a whole number of bytes, 0 for none');
 }
 function list(value, name) {
   if (Array.isArray(value)) return value;
-  throw new LuteaError(`${name} is a list`);
+  throw new TastirError(`${name} is a list`);
 }
 function tolerancePx(value) {
   if (value === undefined || value === null) return null;
   if (typeof value === 'number' && Number.isFinite(value)) return value;
-  throw new LuteaError(`tolerance is a finite number of CSS px, not ${String(value)}`);
+  throw new TastirError(`tolerance is a finite number of CSS px, not ${String(value)}`);
 }
 
-class Lutea {
+class Tastir {
   #wasm;
   #dead = false;
 
@@ -50,16 +50,16 @@ class Lutea {
     return [ptr, bytes.length];
   }
 
-  // Run `f` and turn a trap (a bug in the engine, or memory exhausted) into a LuteaError. A
+  // Run `f` and turn a trap (a bug in the engine, or memory exhausted) into a TastirError. A
   // trapped instance may hold a half-written state, so it refuses every later call.
   #guard(f) {
-    if (this.#dead) throw new LuteaError('this instance trapped earlier: create a new one');
+    if (this.#dead) throw new TastirError('this instance trapped earlier: create a new one');
     try {
       return f();
     } catch (e) {
       if (e instanceof WebAssembly.RuntimeError || e instanceof RangeError) {
         this.#dead = true;
-        throw new LuteaError(`the engine trapped: ${e.message}`);
+        throw new TastirError(`the engine trapped: ${e.message}`);
       }
       throw e;
     }
@@ -77,7 +77,7 @@ class Lutea {
 
   #call(request, asObject = false) {
     const answer = this.#send('call', JSON.stringify(request));
-    if (this.#wasm.failed()) throw new LuteaError(answer);
+    if (this.#wasm.failed()) throw new TastirError(answer);
     return asObject ? JSON.parse(answer) : answer;
   }
 
@@ -132,7 +132,7 @@ class Lutea {
     return this.#call({ op: 'measure-text', font, text, variations: variations ?? null }, asObject);
   }
 
-  /** Cut a document to a size budget, explicitly (a lutea.truncated/0.1 envelope). */
+  /** Cut a document to a size budget, explicitly (a tastir.truncated/0.1 envelope). */
   truncate(document, maxBytes, { asObject = false } = {}) {
     return this.#call({ op: 'truncate', document: textOf(document), max_bytes: budget(maxBytes) }, asObject);
   }
@@ -145,7 +145,7 @@ class Lutea {
 
 async function wasmSource(source) {
   if (source !== undefined) return source;
-  const url = new URL('./lutea.wasm', import.meta.url);
+  const url = new URL('./tastir.wasm', import.meta.url);
   // Node (and runtimes like it) cannot fetch a file: URL; reading it goes through
   // `getBuiltinModule`, so that a browser bundler sees no Node import here.
   if (url.protocol === 'file:' && globalThis.process?.getBuiltinModule) {
@@ -155,15 +155,15 @@ async function wasmSource(source) {
 }
 
 /**
- * A new instance of the core. `source` defaults to the `lutea.wasm` beside this file; give bytes,
+ * A new instance of the core. `source` defaults to the `tastir.wasm` beside this file; give bytes,
  * a `WebAssembly.Module`, a `Response` or a promise of one when the file lives elsewhere.
  */
-export async function createLutea(source) {
+export async function createTastir(source) {
   let input = await wasmSource(source);
   if (typeof Response !== 'undefined' && input instanceof Response) {
-    if (!input.ok) throw new LuteaError(`cannot load lutea.wasm: HTTP ${input.status}`);
+    if (!input.ok) throw new TastirError(`cannot load tastir.wasm: HTTP ${input.status}`);
     input = await input.arrayBuffer();
   }
   const made = await WebAssembly.instantiate(input, {});
-  return new Lutea(made instanceof WebAssembly.Instance ? made : made.instance);
+  return new Tastir(made instanceof WebAssembly.Instance ? made : made.instance);
 }

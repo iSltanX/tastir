@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """The conformance suite's protocol, spoken through the MCP server (roadmap P2.3).
 
-    python3 tools/conformance-mcp.py target/release/lutea
+    python3 tools/conformance-mcp.py target/release/tastir
 
-An adapter for conformance/run.py (`--impl "python3 tools/conformance-mcp.py <lutea>"`): it reads the
-runner's JSON Lines requests on stdin, turns each into an MCP `tools/call` on `lutea mcp
+An adapter for conformance/run.py (`--impl "python3 tools/conformance-mcp.py <tastir>"`): it reads the
+runner's JSON Lines requests on stdin, turns each into an MCP `tools/call` on `tastir mcp
 --conformance` (a child process, JSON-RPC over its stdin and stdout), and writes the runner's JSON
 Lines responses on stdout. Standard library only.
 
@@ -14,13 +14,13 @@ Lines responses on stdout. Standard library only.
     projected from it here, from strings alone, so no number is formatted by this adapter.
   * `plan` cases go through the public `plan` tool, with the case's intent and profile inline (the
     intent's fonts are read relative to the server's working directory, the repository root). The
-    tool answers with the lutea.plan/0.1 report; the protocol's output is projected from it here as
-    `lutea_conformance::plan_output` does, the report's numbers kept as the literals the engine wrote.
+    tool answers with the tastir.plan/0.1 report; the protocol's output is projected from it here as
+    `tastir_conformance::plan_output` does, the report's numbers kept as the literals the engine wrote.
   * Every other kind, and `capabilities`, has no public tool (they measure fonts and outlines, not
     pages): they go through the `conformance` tool, which the server offers only under
     `--conformance`, and its answer line is passed through verbatim.
 
-So the bytes this adapter writes equal the bytes `lutea conformance-impl` writes, which
+So the bytes this adapter writes equal the bytes `tastir conformance-impl` writes, which
 `scripts/conformance.sh` checks with `cmp` on the runner's `--record` files.
 """
 import json
@@ -39,7 +39,7 @@ class Mcp:
         self.next_id = 0
         init = self.request("initialize", {
             "protocolVersion": "2025-11-25", "capabilities": {},
-            "clientInfo": {"name": "lutea-conformance-mcp", "version": "0"}})
+            "clientInfo": {"name": "tastir-conformance-mcp", "version": "0"}})
         if init.get("protocolVersion") != "2025-11-25":
             sys.exit(f"the MCP server answered with protocol version {init.get('protocolVersion')!r}")
         self.send({"jsonrpc": "2.0", "method": "notifications/initialized"})
@@ -131,7 +131,7 @@ def raw_dumps(v):
 
 
 def plan_output(report):
-    """The `plan` case output of a plan report (lutea_conformance::plan_output, written again here from
+    """The `plan` case output of a plan report (tastir_conformance::plan_output, written again here from
     its documentation: the same selection, the report's own numbers)."""
     contract = report["contract"]
     tokens = {path: [t["$value"]["value"], t["$value"]["unit"]] for path, t in contract.get("tokens", {}).items()
@@ -180,7 +180,7 @@ def plan_response(mcp, request):
 
 def main():
     if len(sys.argv) != 2:
-        sys.exit("usage: conformance-mcp.py <path of the lutea executable>")
+        sys.exit("usage: conformance-mcp.py <path of the tastir executable>")
     sys.stdin.reconfigure(encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")
     mcp = Mcp([sys.argv[1], "mcp", "--conformance"])

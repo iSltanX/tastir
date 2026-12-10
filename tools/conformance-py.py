@@ -1,30 +1,30 @@
 #!/usr/bin/env python3
 """The conformance suite's protocol, answered by the Python binding (roadmap P2.3).
 
-    <python with `lutea` installed> -I tools/conformance-py.py
+    <python with `tastir` installed> -I tools/conformance-py.py
 
 An adapter for conformance/run.py (`--impl "<python> -I tools/conformance-py.py"`): it reads the
 runner's JSON Lines requests on stdin and writes its responses on stdout, calling the built binding
-(`maturin develop`, crates/lutea-py).
+(`maturin develop`, crates/tastir-py).
 
-  * `check` cases call `lutea.check(scene, contract)` and project `{findings: [{rule, element,
+  * `check` cases call `tastir.check(scene, contract)` and project `{findings: [{rule, element,
     status}]}` from the Findings document (strings only, so no number is formatted here).
-  * `measure-text` cases call `lutea.measure_text(font, text, variations)`, whose compact JSON text
+  * `measure-text` cases call `tastir.measure_text(font, text, variations)`, whose compact JSON text
     is spliced into the response unchanged.
-  * `plan` cases call `lutea.plan(intent, profile)` (the intent's fonts read from the working
-    directory, the repository root) and project the protocol's output from the lutea.plan/0.1 report
-    as `lutea_conformance::plan_output` does; the report's numbers are kept as the literals the engine
+  * `plan` cases call `tastir.plan(intent, profile)` (the intent's fonts read from the working
+    directory, the repository root) and project the protocol's output from the tastir.plan/0.1 report
+    as `tastir_conformance::plan_output` does; the report's numbers are kept as the literals the engine
     wrote, so no number is formatted here either.
-  * every other kind, and `capabilities`, goes to `lutea.Conformance().handle_line`, the same code
-    `lutea conformance-impl` runs, and its line is passed through verbatim.
+  * every other kind, and `capabilities`, goes to `tastir.Conformance().handle_line`, the same code
+    `tastir conformance-impl` runs, and its line is passed through verbatim.
 
-So the bytes written equal the bytes `lutea conformance-impl` writes, which `scripts/conformance.sh`
-checks with `cmp` on the runner's `--record` files. Standard library and `lutea` only.
+So the bytes written equal the bytes `tastir conformance-impl` writes, which `scripts/conformance.sh`
+checks with `cmp` on the runner's `--record` files. Standard library and `tastir` only.
 """
 import json
 import sys
 
-import lutea
+import tastir
 
 STATUSES = ("violation", "pass", "abstain")
 
@@ -40,7 +40,7 @@ def check_response(request):
         if name not in inp:
             return dump({"id": rid, "error": f"input has no `{name}`"})
     try:
-        doc = json.loads(lutea.check(inp["scene"], inp["contract"]))
+        doc = json.loads(tastir.check(inp["scene"], inp["contract"]))
     except ValueError as e:
         return dump({"id": rid, "error": str(e)})
     findings = []
@@ -85,7 +85,7 @@ def raw_dumps(v):
 
 
 def plan_output(report):
-    """The `plan` case output of a plan report (lutea_conformance::plan_output, written again here from
+    """The `plan` case output of a plan report (tastir_conformance::plan_output, written again here from
     its documentation: the same selection, the report's own numbers)."""
     contract = report["contract"]
     tokens = {path: [t["$value"]["value"], t["$value"]["unit"]] for path, t in contract.get("tokens", {}).items()
@@ -125,7 +125,7 @@ def plan_response(request):
         if name not in inp:
             return dump({"id": rid, "error": f"input has no `{name}`"})
     try:
-        report = raw_loads(lutea.plan(inp["intent"], inp["profile"]))
+        report = raw_loads(tastir.plan(inp["intent"], inp["profile"]))
     except ValueError as e:
         return dump({"id": rid, "error": str(e)})
     return '{"id":' + json.dumps(rid, ensure_ascii=False) + ',"output":' + raw_dumps(plan_output(report)) + "}"
@@ -135,7 +135,7 @@ def measure_text_response(request):
     inp = request["input"]
     rid = request.get("id")
     try:
-        output = lutea.measure_text(inp["font"], inp["text"], inp.get("variations"))
+        output = tastir.measure_text(inp["font"], inp["text"], inp.get("variations"))
     except (ValueError, KeyError, TypeError) as e:
         return dump({"id": rid, "error": str(e)})
     # The output is compact JSON text from the engine: spliced in, not parsed and written again.
@@ -145,7 +145,7 @@ def measure_text_response(request):
 def main():
     sys.stdin.reconfigure(encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")
-    imp = lutea.Conformance()
+    imp = tastir.Conformance()
     for line in sys.stdin:
         if not line.strip():
             continue

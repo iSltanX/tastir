@@ -50,7 +50,7 @@
     }
   },
   "annotations": {
-    "methods": "corpus-ink/v1, arabic-body/v1, x-height/v1, cap-height/v1 (crates/lutea-core/src/typeset/metrics.rs)",
-    "cross_checked_against": "lutea conformance-impl (Rust)"
+    "methods": "corpus-ink/v1, arabic-body/v1, x-height/v1, cap-height/v1 (crates/tastir-core/src/typeset/metrics.rs)",
+    "cross_checked_against": "tastir conformance-impl (Rust)"
   }
 }

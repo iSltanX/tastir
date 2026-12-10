@@ -1,8 +1,8 @@
-# خادم MCP: `lutea mcp`
+# خادم MCP: `tastir mcp`
 
 [English](../en/mcp.md) · العربية · [فهرس الدليل](README.md)
 
-خادم [Model Context Protocol](https://modelcontextprotocol.io) على الدخل والخرج القياسيين، يعطي الوكيل أفعال Lutea أدواتٍ.
+خادم [Model Context Protocol](https://modelcontextprotocol.io) على الدخل والخرج القياسيين، يعطي الوكيل أفعال تسطير (Tastir) أدواتٍ.
 
 ## الإعداد
 
@@ -11,20 +11,20 @@
 ```json
 {
   "mcpServers": {
-    "lutea": {
-      "command": "/path/to/lutea/target/release/lutea",
+    "tastir": {
+      "command": "/path/to/tastir/target/release/tastir",
       "args": ["mcp"],
-      "env": {"LUTEA_PROBE": "/path/to/lutea/probe/src/cli.ts"}
+      "env": {"TASTIR_PROBE": "/path/to/tastir/probe/src/cli.ts"}
     }
   }
 }
 ```
 
 - `validate` و`plan` و`check` و`verify` لا تحتاج غير الملف التنفيذي.
-- `measure` و`repair` تشغّلان [المسبار](probe.md)، فتحتاجان Node وChromium، ومعهما `LUTEA_PROBE`.
+- `measure` و`repair` تشغّلان [المسبار](probe.md)، فتحتاجان Node وChromium، ومعهما `TASTIR_PROBE`.
 - المسارات النسبية تُحلّ من مجلد عمل الخادم، فالأَوْلى المطلقة. **إلا موضعين** لا يقبلان غير مسار نسبي داخل مجلد عمل الخادم، بلا `..`: `contract_out`، وخطوط النية المعطاة كائنًا في `intent`.
 
-وللوكيل الذي يقرأ المهارات: [مهارة Lutea](../../../integrations/agent-skill/lutea/SKILL.md).
+وللوكيل الذي يقرأ المهارات: [مهارة تسطير](../../../integrations/agent-skill/tastir/SKILL.md).
 
 ## الأدوات
 
@@ -57,7 +57,7 @@
 
 ```json
 {
-  "format": "lutea.truncated/0.1",
+  "format": "tastir.truncated/0.1",
   "budget": {
     "complete": false,
     "full_bytes": 20456,
@@ -78,13 +78,13 @@
 لكل استدعاء أداة مهلة: **120 ثانية** افتراضًا، وتغيّرها بـ`--timeout`، والصفر بلا حد:
 
 ```json
-{"command": "/path/to/lutea/target/release/lutea", "args": ["mcp", "--timeout", "300"]}
+{"command": "/path/to/tastir/target/release/tastir", "args": ["mcp", "--timeout", "300"]}
 ```
 
 الاستدعاء الذي يتجاوزها يعود بخطأ أداة (`isError: true`) يبدأ نصّه بـ`timeout:`، والخادم يجيب الطلب التالي. وهذا ما أعاده خادم شُغّل بـ`--timeout 2` على `measure` مع انتظار 20 ثانية:
 
 ```text
-timeout: the `measure` tool did not finish in 2 s, the server's limit (`lutea mcp --timeout <seconds>`, 0 for none); the process it ran was stopped, with the browser it drove
+timeout: the `measure` tool did not finish in 2 s, the server's limit (`tastir mcp --timeout <seconds>`, 0 for none); the process it ran was stopped, with the browser it drove
 ```
 
 - **`measure` و`repair`:** تُوقَف عمليتهما ومعها المتصفح. والقتل في منتصف كتابة `repair` قد يترك نسخته ناقصة.

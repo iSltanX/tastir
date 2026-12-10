@@ -1,10 +1,10 @@
-# Lutea من Python
+# تسطير (Tastir) من Python
 
 [English](../en/python.md) · العربية · [فهرس الدليل](README.md)
 
-الوحدة `lutea` تستدعي الشيفرة التي يستدعيها سطر الأوامر وخادم MCP. تعطيها المستندات نصوص JSON أو كائنات Python، وتعيد المستند الذي يطبعه سطر الأوامر، إلا أن سطر الأوامر يسجّل معه مسارات الملفات التي قرأها (`uri`).
+الوحدة `tastir` تستدعي الشيفرة التي يستدعيها سطر الأوامر وخادم MCP. تعطيها المستندات نصوص JSON أو كائنات Python، وتعيد المستند الذي يطبعه سطر الأوامر، إلا أن سطر الأوامر يسجّل معه مسارات الملفات التي قرأها (`uri`).
 
-**ولا تقيس الصفحات:** القياس يحتاج متصفحًا، فقِس بـ[`lutea measure`](cli.md#measure) ثم افحص المشهد من Python.
+**ولا تقيس الصفحات:** القياس يحتاج متصفحًا، فقِس بـ[`tastir measure`](cli.md#measure) ثم افحص المشهد من Python.
 
 ## التثبيت من المصدر
 
@@ -14,7 +14,7 @@
 python3.12 -m venv .venv-py
 .venv-py/bin/pip install maturin==1.16.0
 VIRTUAL_ENV=$PWD/.venv-py PATH=$PWD/.venv-py/bin:$PATH \
-  maturin develop --release --locked -m crates/lutea-py/Cargo.toml
+  maturin develop --release --locked -m crates/tastir-py/Cargo.toml
 ```
 
 البناء بواجهة `abi3` يعلن 3.10 فأحدث، والتجربة على Python 3.12 وmacOS وحدهما.
@@ -28,32 +28,32 @@ VIRTUAL_ENV=$PWD/.venv-py PATH=$PWD/.venv-py/bin:$PATH \
 ```python
 from pathlib import Path
 
-import lutea
+import tastir
 
 scene = Path("examples/research/drift.scene.json").read_text(encoding="utf-8")
 contract = Path("examples/research/template.contract.json").read_text(encoding="utf-8")
 
-findings = lutea.check(scene, contract, as_object=True)
+findings = tastir.check(scene, contract, as_object=True)
 print(findings["summary"])
 for f in findings["findings"]:
     if f["outcome"]["status"] == "violation":
         delta = f["outcome"]["delta"]
         print(f["rule"], f["elements"][0], delta["value"], delta["unit"])
 
-short = lutea.check(scene, contract, max_bytes=3000, as_object=True)
+short = tastir.check(scene, contract, max_bytes=3000, as_object=True)
 print(short["format"], short["budget"]["omitted"][0]["omitted"], "omitted")
 
-sarif = lutea.check(scene, contract, format="sarif", as_object=True)
+sarif = tastir.check(scene, contract, format="sarif", as_object=True)
 print("SARIF", sarif["version"], len(sarif["runs"][0]["results"]), "results")
 
 intent_path = Path("demos/mp-intent-to-page/intent.json")
 profile = Path("examples/profiles/ui.profile.json").read_text(encoding="utf-8")
-report = lutea.plan(intent_path.read_text(encoding="utf-8"), profile,
+report = tastir.plan(intent_path.read_text(encoding="utf-8"), profile,
                     base=intent_path.parent, as_object=True)
 print(report["summary"])
 print(report["contract"]["tokens"]["line-height.body"]["$value"])
 
-word = lutea.measure_text("conformance/fonts/IBMPlexSansArabic-Regular.otf", "حفظ", as_object=True)
+word = tastir.measure_text("conformance/fonts/IBMPlexSansArabic-Regular.otf", "حفظ", as_object=True)
 print(word["advance"], word["ink"])
 ```
 
@@ -64,7 +64,7 @@ print(word["advance"], word["ink"])
 grid.panels panel-1 4.0 css-px
 grid.masthead title 8.0 css-px
 type.sizes label-2 2.0 css-px
-lutea.truncated/0.1 19 omitted
+tastir.truncated/0.1 19 omitted
 SARIF 2.1.0 20 results
 {'planned': 20, 'unplanned': 0, 'feasible': 15, 'infeasible': 0, 'abstain': 0}
 {'value': 40.0, 'unit': 'px'}
@@ -83,15 +83,15 @@ SARIF 2.1.0 20 results
 | `truncate(document, max_bytes)` | المستند مقصَّرًا إلى الميزانية |
 
 - **كلها تقبل `as_object=True`** فتعيد كائن Python بدل نص JSON.
-- **`max_bytes=0`** (الافتراضي) بلا حد. و`lutea.AGENT_MAX_BYTES` هو حد الوكلاء المعلن: 32768.
-- **المستند غير الصالح** يرفع `ValueError` برسالة تقول السبب. مثلًا `lutea.check("{}", contract)`:
+- **`max_bytes=0`** (الافتراضي) بلا حد. و`tastir.AGENT_MAX_BYTES` هو حد الوكلاء المعلن: 32768.
+- **المستند غير الصالح** يرفع `ValueError` برسالة تقول السبب. مثلًا `tastir.check("{}", contract)`:
 
   ```text
-  ValueError: scene: not a Lutea document: no `format` string
+  ValueError: scene: not a Tastir document: no `format` string
   ```
 
-- **`lutea.__version__`** نسخة النواة.
+- **`tastir.__version__`** نسخة النواة.
 
 > **تجريبي:** كما في سائر الأسطح، المواءمة بين الكتابات في `plan`، وكفاية ارتفاع السطر المخطَّط جماليًّا، والتسامح 0.5px في الملفات التعريفية المرفقة. [المصفوفة](../../capabilities.md).
 
-ووصف كل دالة في `help(lutea)`.
+ووصف كل دالة في `help(tastir)`.

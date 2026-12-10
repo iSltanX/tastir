@@ -1,6 +1,6 @@
-# @lutea/probe
+# @tastir/probe
 
-The Lutea browser probe: it opens an HTML page in Chromium and writes a *probe fragment* (`lutea.probe-fragment/0.1`), what the browser knows about boxes, text lines, baselines and the fonts that really drew them. `lutea measure` turns the fragment into a scene that `lutea check` can judge.
+The Tastir browser probe: it opens an HTML page in Chromium and writes a *probe fragment* (`tastir.probe-fragment/0.1`), what the browser knows about boxes, text lines, baselines and the fonts that really drew them. `tastir measure` turns the fragment into a scene that `tastir check` can judge.
 
 ## It needs Chromium
 
@@ -17,28 +17,28 @@ Another Chromium can be named with `--chrome <path>`; results are only tested wi
 Needs Node ≥ 24.16. Not published to npm yet; install the tarball built by `scripts/package.sh`:
 
 ```bash
-npm install ./lutea-probe-0.1.0.tgz
+npm install ./tastir-probe-0.1.0.tgz
 ```
 
 ## Example
 
 ```bash
-npx lutea-probe page.html --out fragment.json --no-system-fonts
+npx tastir-probe page.html --out fragment.json --no-system-fonts
 ```
 
-`npx lutea-probe --help` lists the options. From code: `import { probe } from '@lutea/probe'`.
+`npx tastir-probe --help` lists the options. From code: `import { probe } from '@tastir/probe'`.
 
-To let the `lutea` command line measure and repair pages through this package, point `LUTEA_PROBE` at its script:
+To let the `tastir` command line measure and repair pages through this package, point `TASTIR_PROBE` at its script:
 
 ```bash
-LUTEA_PROBE="$PWD/node_modules/@lutea/probe/dist/cli.js" lutea measure page.html --out scene.json
+TASTIR_PROBE="$PWD/node_modules/@tastir/probe/dist/cli.js" tastir measure page.html --out scene.json
 ```
 
-Documentation: `probe/README.md` and `docs/` in the Lutea repository.
+Documentation: `probe/README.md` and `docs/` in the Tastir repository.
 
 ## بالعربية
 
-مسبار Lutea: يفتح صفحة HTML في Chromium ويكتب ما يعرفه المتصفح عن الصناديق وأسطر النص وخطوط الأساس والخطوط التي رُسم بها النص فعلًا. **يحتاج Chromium** (headless shell بناء 1255)، ولا يحمله ولا ينزّله عند التثبيت. لم يُنشر بعد في npm.
+مسبار تسطير (Tastir): يفتح صفحة HTML في Chromium ويكتب ما يعرفه المتصفح عن الصناديق وأسطر النص وخطوط الأساس والخطوط التي رُسم بها النص فعلًا. **يحتاج Chromium** (headless shell بناء 1255)، ولا يحمله ولا ينزّله عند التثبيت. لم يُنشر بعد في npm.
 
 ## License
 

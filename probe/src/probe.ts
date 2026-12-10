@@ -20,7 +20,7 @@ import { dataUrlFonts, loadSystemFontIndex, readFontFile, sniffSfntExtension, we
 import type { FontInfo } from './fonts.ts';
 import type { SystemFontIndex, WebFont } from './fonts.ts';
 
-export const FRAGMENT_FORMAT = 'lutea.probe-fragment/0.1';
+export const FRAGMENT_FORMAT = 'tastir.probe-fragment/0.1';
 const XHTML = 'http://www.w3.org/1999/xhtml';
 const PKG = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { name: string; version: string; dependencies: Record<string, string> };
 
@@ -226,9 +226,9 @@ export async function probe(opts: ProbeOptions): Promise<{ fragment: Record<stri
           const kids2 = new Map<number, CdpNode[]>();
           for (const n of flat2.nodes as (CdpNode & { attributes?: string[] })[]) if (n.parentId !== undefined) { if (!kids2.has(n.parentId)) kids2.set(n.parentId, []); kids2.get(n.parentId)!.push(n); }
           const perId = new Map<number, PlatformFont[] | null>();
-          await Promise.all((flat2.nodes as (CdpNode & { attributes?: string[] })[]).filter((n) => n.nodeType === 1 && n.localName === 'lutea-seg').map(async (n) => {
+          await Promise.all((flat2.nodes as (CdpNode & { attributes?: string[] })[]).filter((n) => n.nodeType === 1 && n.localName === 'tastir-seg').map(async (n) => {
             const at = n.attributes ?? [];
-            const id = Number(at[at.indexOf('data-lutea-seg') + 1]);
+            const id = Number(at[at.indexOf('data-tastir-seg') + 1]);
             const child = (kids2.get(n.nodeId) ?? []).find((k) => k.nodeType === 3);
             if (!child) { perId.set(id, null); return; }
             try { perId.set(id, ((await cdp.send('CSS.getPlatformFontsForNode', { nodeId: child.nodeId })) as { fonts: PlatformFont[] }).fonts); } catch { perId.set(id, null); }
