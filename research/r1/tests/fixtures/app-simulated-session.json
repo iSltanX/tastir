@@ -1,0 +1,2036 @@
+{
+ "format": "lutea.r1.session/0.1",
+ "simulation": true,
+ "app": {
+  "version": "r1-app/0.1",
+  "protocol": "r1-protocol/0.1",
+  "data_format": "lutea.r1.app-data/0.1",
+  "stimuli_sha256": "5af083ae37624acb04abd6d4a9db1a7f15b2783f6e34667a60603c02591d9252",
+  "consent_version": "r1-consent/0.1"
+ },
+ "collection": {
+  "approved": false,
+  "preregistration": null
+ },
+ "participant": {
+  "code": "D45CXTJ8",
+  "age_band": "25-34",
+  "arabic": "first",
+  "design": "none",
+  "vision": "normal",
+  "distance": "40-60"
+ },
+ "consent": {
+  "adult": true,
+  "participate": true,
+  "publish": false
+ },
+ "device": {
+  "dpr": 2,
+  "screen": [
+   1280,
+   800
+  ],
+  "viewport": [
+   1280,
+   800
+  ],
+  "browser": "HeadlessChrome 159",
+  "os": "macOS",
+  "fullscreen": false,
+  "dpr_changes": []
+ },
+ "session": {
+  "seed": 7,
+  "date": "2026-12-10",
+  "completed": true,
+  "resumed": 0,
+  "duration_s": 10,
+  "blocks": 4,
+  "trials_planned": 100,
+  "overrides": {
+   "seed": 7,
+   "trials": 3,
+   "iti": 0
+  }
+ },
+ "practice": [
+  {
+   "cell": "plex_ar-02",
+   "sign": -1,
+   "e": -8.4,
+   "response": "up",
+   "correct": true,
+   "rt_ms": 20
+  },
+  {
+   "cell": "noto_ar-10",
+   "sign": 1,
+   "e": 8.3184,
+   "response": "down",
+   "correct": true,
+   "rt_ms": 22
+  },
+  {
+   "cell": "amiri-13",
+   "sign": 1,
+   "e": 7.5646,
+   "response": "down",
+   "correct": true,
+   "rt_ms": 90
+  },
+  {
+   "cell": "plex_ar-02",
+   "sign": 1,
+   "e": 8.4,
+   "response": "down",
+   "correct": true,
+   "rt_ms": 12
+  },
+  {
+   "cell": "noto_ar-10",
+   "sign": -1,
+   "e": -8.3184,
+   "response": "up",
+   "correct": true,
+   "rt_ms": 20
+  },
+  {
+   "cell": "bar",
+   "sign": -1,
+   "e": -11.4,
+   "response": "up",
+   "correct": true,
+   "rt_ms": 9
+  }
+ ],
+ "trials": [
+  {
+   "i": 0,
+   "block": 0,
+   "cell": "amiri-05",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": 0.3766,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 43,
+   "pos": [
+    608,
+    356
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 1,
+   "block": 0,
+   "cell": "noto_ar-05",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": 1.0107,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 3,
+   "pos": [
+    619,
+    402
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 2,
+   "block": 0,
+   "cell": "amiri-08",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": -1.953,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 16,
+   "pos": [
+    663,
+    353
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 3,
+   "block": 0,
+   "cell": "plex_ar-15",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": 0.8,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 11,
+   "pos": [
+    616,
+    376
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 4,
+   "block": 0,
+   "cell": "amiri-04",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": -0.0211,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 6,
+   "pos": [
+    614,
+    352
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 5,
+   "block": 0,
+   "cell": "plex_ar-12",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": 0.848,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 20,
+   "pos": [
+    575,
+    373
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 6,
+   "block": 0,
+   "cell": "amiri-04",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": 8.9995,
+   "sign": 1,
+   "response": "down",
+   "rt_ms": 8,
+   "pos": [
+    606,
+    351
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 7,
+   "block": 0,
+   "cell": "noto_ar-15",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": 2.0133,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 20,
+   "pos": [
+    527,
+    352
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 8,
+   "block": 0,
+   "cell": "plex_ar-15",
+   "kind": "quest",
+   "j": 17,
+   "u": -3.75,
+   "e": -2.95,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 16,
+   "pos": [
+    530,
+    346
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 9,
+   "block": 0,
+   "cell": "plex_ar-00",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": -1.5413,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 11,
+   "pos": [
+    668,
+    417
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 10,
+   "block": 0,
+   "cell": "noto_ar-07",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": 0.216,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 6,
+   "pos": [
+    531,
+    352
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 11,
+   "block": 0,
+   "cell": "plex_ar-00",
+   "kind": "quest",
+   "j": 47,
+   "u": 3.75,
+   "e": 2.2087000000000003,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 18,
+   "pos": [
+    592,
+    378
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 12,
+   "block": 0,
+   "cell": "amiri-07",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": -8.5138,
+   "sign": -1,
+   "response": "up",
+   "rt_ms": 10,
+   "pos": [
+    644,
+    367
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 13,
+   "block": 0,
+   "cell": "noto_ar-11",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": -0.0933,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 23,
+   "pos": [
+    576,
+    402
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 14,
+   "block": 0,
+   "cell": "amiri-07",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": -0.364,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 18,
+   "pos": [
+    641,
+    402
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 15,
+   "block": 0,
+   "cell": "plex_ar-12",
+   "kind": "quest",
+   "j": 17,
+   "u": -3.75,
+   "e": -2.902,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 12,
+   "pos": [
+    620,
+    402
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 16,
+   "block": 0,
+   "cell": "plex_ar-08",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": 9.4464,
+   "sign": 1,
+   "response": "down",
+   "rt_ms": 20,
+   "pos": [
+    592,
+    383
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 17,
+   "block": 0,
+   "cell": "amiri-15",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": 1.8683,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 13,
+   "pos": [
+    574,
+    380
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 18,
+   "block": 0,
+   "cell": "plex_ar-15",
+   "kind": "quest",
+   "j": 25,
+   "u": -1.75,
+   "e": -0.95,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 5,
+   "pos": [
+    652,
+    344
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 19,
+   "block": 0,
+   "cell": "noto_ar-11",
+   "kind": "quest",
+   "j": 47,
+   "u": 3.75,
+   "e": 3.6567,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 17,
+   "pos": [
+    559,
+    404
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 20,
+   "block": 0,
+   "cell": "noto_ar-05",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": 7.752,
+   "sign": 1,
+   "response": "down",
+   "rt_ms": 6,
+   "pos": [
+    658,
+    400
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 21,
+   "block": 0,
+   "cell": "noto_ar-11",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": -8.592,
+   "sign": -1,
+   "response": "up",
+   "rt_ms": 14,
+   "pos": [
+    588,
+    366
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 22,
+   "block": 0,
+   "cell": "amiri-00",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": -2.2344,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 7,
+   "pos": [
+    676,
+    358
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 23,
+   "block": 0,
+   "cell": "noto_ar-08",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": -1.064,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 4,
+   "pos": [
+    583,
+    376
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 24,
+   "block": 0,
+   "cell": "noto_ar-12",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": 1.4373,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 17,
+   "pos": [
+    668,
+    370
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 25,
+   "block": 1,
+   "cell": "plex_ar-11",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": -0.32,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 8,
+   "pos": [
+    677,
+    382
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 26,
+   "block": 1,
+   "cell": "amiri-12",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": 1.1749,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 3,
+   "pos": [
+    607,
+    365
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 27,
+   "block": 1,
+   "cell": "plex_ar-08",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": -1.6373,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 21,
+   "pos": [
+    612,
+    361
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 28,
+   "block": 1,
+   "cell": "noto_ar-08",
+   "kind": "quest",
+   "j": 47,
+   "u": 3.75,
+   "e": 2.686,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 17,
+   "pos": [
+    667,
+    384
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 29,
+   "block": 1,
+   "cell": "amiri-15",
+   "kind": "quest",
+   "j": 17,
+   "u": -3.75,
+   "e": -1.8817,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 15,
+   "pos": [
+    685,
+    406
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 30,
+   "block": 1,
+   "cell": "plex_ar-04",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": -9.432,
+   "sign": -1,
+   "response": "up",
+   "rt_ms": 3,
+   "pos": [
+    607,
+    373
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 31,
+   "block": 1,
+   "cell": "plex_ar-08",
+   "kind": "quest",
+   "j": 47,
+   "u": 3.75,
+   "e": 2.1127000000000002,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 11,
+   "pos": [
+    638,
+    413
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 32,
+   "block": 1,
+   "cell": "plex_ar-04",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": 0.3627,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 3,
+   "pos": [
+    616,
+    391
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 33,
+   "block": 1,
+   "cell": "amiri-00",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": -9.4649,
+   "sign": -1,
+   "response": "up",
+   "rt_ms": 7,
+   "pos": [
+    554,
+    394
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 34,
+   "block": 1,
+   "cell": "plex_ar-00",
+   "kind": "quest",
+   "j": 39,
+   "u": 1.75,
+   "e": 0.2087000000000001,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 20,
+   "pos": [
+    589,
+    387
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 35,
+   "block": 1,
+   "cell": "plex_ar-11",
+   "kind": "quest",
+   "j": 47,
+   "u": 3.75,
+   "e": 3.43,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 12,
+   "pos": [
+    658,
+    369
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 36,
+   "block": 1,
+   "cell": "amiri-15",
+   "kind": "quest",
+   "j": 25,
+   "u": -1.75,
+   "e": 0.11830000000000007,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 6,
+   "pos": [
+    574,
+    345
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 37,
+   "block": 1,
+   "cell": "noto_ar-05",
+   "kind": "quest",
+   "j": 17,
+   "u": -3.75,
+   "e": -2.7393,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 19,
+   "pos": [
+    635,
+    397
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 38,
+   "block": 1,
+   "cell": "plex_ar-15",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": -8.8368,
+   "sign": -1,
+   "response": "up",
+   "rt_ms": 6,
+   "pos": [
+    682,
+    363
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 39,
+   "block": 1,
+   "cell": "noto_ar-04",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": 0.3387,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 21,
+   "pos": [
+    567,
+    343
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 40,
+   "block": 1,
+   "cell": "plex_ar-12",
+   "kind": "quest",
+   "j": 25,
+   "u": -1.75,
+   "e": -0.902,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 19,
+   "pos": [
+    650,
+    413
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 41,
+   "block": 1,
+   "cell": "noto_ar-08",
+   "kind": "quest",
+   "j": 39,
+   "u": 1.75,
+   "e": 0.6859999999999999,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 12,
+   "pos": [
+    651,
+    405
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 42,
+   "block": 1,
+   "cell": "amiri-12",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": -7.6981,
+   "sign": -1,
+   "response": "up",
+   "rt_ms": 20,
+   "pos": [
+    692,
+    356
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 43,
+   "block": 1,
+   "cell": "amiri-05",
+   "kind": "quest",
+   "j": 17,
+   "u": -3.75,
+   "e": -3.3734,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 15,
+   "pos": [
+    687,
+    360
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 44,
+   "block": 1,
+   "cell": "noto_ar-07",
+   "kind": "quest",
+   "j": 47,
+   "u": 3.75,
+   "e": 3.966,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 11,
+   "pos": [
+    608,
+    369
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 45,
+   "block": 1,
+   "cell": "noto_ar-00",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": -1.1653,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 11,
+   "pos": [
+    641,
+    399
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 46,
+   "block": 1,
+   "cell": "plex_ar-07",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": 8.352,
+   "sign": 1,
+   "response": "down",
+   "rt_ms": 19,
+   "pos": [
+    624,
+    396
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 47,
+   "block": 1,
+   "cell": "bar",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": 0,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 38,
+   "pos": [
+    618,
+    386
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 48,
+   "block": 1,
+   "cell": "amiri-08",
+   "kind": "quest",
+   "j": 47,
+   "u": 3.75,
+   "e": 1.797,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 17,
+   "pos": [
+    569,
+    405
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 49,
+   "block": 1,
+   "cell": "noto_ar-11",
+   "kind": "quest",
+   "j": 39,
+   "u": 1.75,
+   "e": 1.6567,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 16,
+   "pos": [
+    596,
+    349
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 50,
+   "block": 2,
+   "cell": "plex_ar-00",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": 9.648,
+   "sign": 1,
+   "response": "down",
+   "rt_ms": 14,
+   "pos": [
+    643,
+    375
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 51,
+   "block": 2,
+   "cell": "plex_ar-04",
+   "kind": "quest",
+   "j": 17,
+   "u": -3.75,
+   "e": -3.3872999999999998,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 11,
+   "pos": [
+    618,
+    382
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 52,
+   "block": 2,
+   "cell": "noto_ar-12",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": -8.4048,
+   "sign": -1,
+   "response": "up",
+   "rt_ms": 18,
+   "pos": [
+    677,
+    415
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 53,
+   "block": 2,
+   "cell": "amiri-11",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": -1.8267,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 11,
+   "pos": [
+    548,
+    346
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 54,
+   "block": 2,
+   "cell": "noto_ar-12",
+   "kind": "quest",
+   "j": 17,
+   "u": -3.75,
+   "e": -2.3127,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 5,
+   "pos": [
+    581,
+    380
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 55,
+   "block": 2,
+   "cell": "noto_ar-15",
+   "kind": "quest",
+   "j": 17,
+   "u": -3.75,
+   "e": -1.7367,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 18,
+   "pos": [
+    590,
+    411
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 56,
+   "block": 2,
+   "cell": "noto_ar-12",
+   "kind": "quest",
+   "j": 25,
+   "u": -1.75,
+   "e": -0.3127,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 15,
+   "pos": [
+    673,
+    380
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 57,
+   "block": 2,
+   "cell": "noto_ar-04",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": -9.3552,
+   "sign": -1,
+   "response": "up",
+   "rt_ms": 6,
+   "pos": [
+    672,
+    360
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 58,
+   "block": 2,
+   "cell": "bar",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": -11.4,
+   "sign": -1,
+   "response": "up",
+   "rt_ms": 15,
+   "pos": [
+    597,
+    413
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 59,
+   "block": 2,
+   "cell": "amiri-12",
+   "kind": "quest",
+   "j": 17,
+   "u": -3.75,
+   "e": -2.5751,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 10,
+   "pos": [
+    645,
+    402
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 60,
+   "block": 2,
+   "cell": "noto_ar-05",
+   "kind": "quest",
+   "j": 25,
+   "u": -1.75,
+   "e": -0.7393000000000001,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 8,
+   "pos": [
+    578,
+    411
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 61,
+   "block": 2,
+   "cell": "amiri-05",
+   "kind": "quest",
+   "j": 25,
+   "u": -1.75,
+   "e": -1.3734,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 4,
+   "pos": [
+    686,
+    406
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 62,
+   "block": 2,
+   "cell": "amiri-00",
+   "kind": "quest",
+   "j": 47,
+   "u": 3.75,
+   "e": 1.5156,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 17,
+   "pos": [
+    528,
+    351
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 63,
+   "block": 2,
+   "cell": "plex_ar-11",
+   "kind": "quest",
+   "j": 39,
+   "u": 1.75,
+   "e": 1.43,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 11,
+   "pos": [
+    642,
+    346
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 64,
+   "block": 2,
+   "cell": "plex_ar-12",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": 8.8608,
+   "sign": 1,
+   "response": "down",
+   "rt_ms": 16,
+   "pos": [
+    548,
+    411
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 65,
+   "block": 2,
+   "cell": "plex_ar-05",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": 0.8107,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 7,
+   "pos": [
+    571,
+    385
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 66,
+   "block": 2,
+   "cell": "noto_ar-04",
+   "kind": "quest",
+   "j": 17,
+   "u": -3.75,
+   "e": -3.4112999999999998,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 18,
+   "pos": [
+    568,
+    402
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 67,
+   "block": 2,
+   "cell": "plex_ar-07",
+   "kind": "quest",
+   "j": 32,
+   "u": 0,
+   "e": -0.4213,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 11,
+   "pos": [
+    639,
+    342
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 68,
+   "block": 2,
+   "cell": "plex_ar-05",
+   "kind": "quest",
+   "j": 17,
+   "u": -3.75,
+   "e": -2.9393000000000002,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 5,
+   "pos": [
+    599,
+    417
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 69,
+   "block": 2,
+   "cell": "noto_ar-15",
+   "kind": "quest",
+   "j": 25,
+   "u": -1.75,
+   "e": 0.2633000000000001,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 5,
+   "pos": [
+    540,
+    344
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 70,
+   "block": 2,
+   "cell": "noto_ar-00",
+   "kind": "quest",
+   "j": 47,
+   "u": 3.75,
+   "e": 2.5846999999999998,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 18,
+   "pos": [
+    588,
+    401
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 71,
+   "block": 2,
+   "cell": "amiri-04",
+   "kind": "quest",
+   "j": 47,
+   "u": 3.75,
+   "e": 3.7289,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 13,
+   "pos": [
+    641,
+    360
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 72,
+   "block": 2,
+   "cell": "plex_ar-11",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": 8.4432,
+   "sign": 1,
+   "response": "down",
+   "rt_ms": 23,
+   "pos": [
+    601,
+    346
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 73,
+   "block": 2,
+   "cell": "plex_ar-05",
+   "kind": "quest",
+   "j": 25,
+   "u": -1.75,
+   "e": -0.9393,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 19,
+   "pos": [
+    605,
+    373
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 74,
+   "block": 2,
+   "cell": "amiri-11",
+   "kind": "quest",
+   "j": 47,
+   "u": 3.75,
+   "e": 1.9233,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 15,
+   "pos": [
+    611,
+    351
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 75,
+   "block": 3,
+   "cell": "noto_ar-07",
+   "kind": "quest",
+   "j": 39,
+   "u": 1.75,
+   "e": 1.966,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 16,
+   "pos": [
+    646,
+    362
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 76,
+   "block": 3,
+   "cell": "amiri-05",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": 7.5482,
+   "sign": 1,
+   "response": "down",
+   "rt_ms": 3,
+   "pos": [
+    641,
+    405
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 77,
+   "block": 3,
+   "cell": "amiri-07",
+   "kind": "quest",
+   "j": 47,
+   "u": 3.75,
+   "e": 3.386,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 19,
+   "pos": [
+    532,
+    352
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 78,
+   "block": 3,
+   "cell": "noto_ar-04",
+   "kind": "quest",
+   "j": 25,
+   "u": -1.75,
+   "e": -1.4113,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 14,
+   "pos": [
+    641,
+    410
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 79,
+   "block": 3,
+   "cell": "amiri-08",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": -9.7023,
+   "sign": -1,
+   "response": "up",
+   "rt_ms": 5,
+   "pos": [
+    571,
+    406
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 80,
+   "block": 3,
+   "cell": "noto_ar-07",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": -8.4672,
+   "sign": -1,
+   "response": "up",
+   "rt_ms": 10,
+   "pos": [
+    625,
+    364
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 81,
+   "block": 3,
+   "cell": "noto_ar-08",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": 9.7248,
+   "sign": 1,
+   "response": "down",
+   "rt_ms": 18,
+   "pos": [
+    540,
+    346
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 82,
+   "block": 3,
+   "cell": "plex_ar-07",
+   "kind": "quest",
+   "j": 47,
+   "u": 3.75,
+   "e": 3.3287,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 12,
+   "pos": [
+    683,
+    394
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 83,
+   "block": 3,
+   "cell": "amiri-12",
+   "kind": "quest",
+   "j": 25,
+   "u": -1.75,
+   "e": -0.5751,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 7,
+   "pos": [
+    578,
+    379
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 84,
+   "block": 3,
+   "cell": "amiri-15",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": 8.7222,
+   "sign": 1,
+   "response": "down",
+   "rt_ms": 15,
+   "pos": [
+    538,
+    379
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 85,
+   "block": 3,
+   "cell": "amiri-08",
+   "kind": "quest",
+   "j": 39,
+   "u": 1.75,
+   "e": -0.20300000000000007,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 9,
+   "pos": [
+    594,
+    401
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 86,
+   "block": 3,
+   "cell": "plex_ar-07",
+   "kind": "quest",
+   "j": 39,
+   "u": 1.75,
+   "e": 1.3287,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 20,
+   "pos": [
+    550,
+    398
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 87,
+   "block": 3,
+   "cell": "bar",
+   "kind": "quest",
+   "j": 47,
+   "u": 3.75,
+   "e": 3.75,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 15,
+   "pos": [
+    545,
+    357
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 88,
+   "block": 3,
+   "cell": "amiri-07",
+   "kind": "quest",
+   "j": 39,
+   "u": 1.75,
+   "e": 1.3860000000000001,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 9,
+   "pos": [
+    559,
+    409
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 89,
+   "block": 3,
+   "cell": "amiri-11",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": 7.6995,
+   "sign": 1,
+   "response": "down",
+   "rt_ms": 18,
+   "pos": [
+    528,
+    340
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 90,
+   "block": 3,
+   "cell": "noto_ar-00",
+   "kind": "quest",
+   "j": 39,
+   "u": 1.75,
+   "e": 0.5847,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 12,
+   "pos": [
+    678,
+    412
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 91,
+   "block": 3,
+   "cell": "bar",
+   "kind": "quest",
+   "j": 39,
+   "u": 1.75,
+   "e": 1.75,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 5,
+   "pos": [
+    595,
+    384
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 92,
+   "block": 3,
+   "cell": "amiri-11",
+   "kind": "quest",
+   "j": 39,
+   "u": 1.75,
+   "e": -0.07669999999999999,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 19,
+   "pos": [
+    637,
+    351
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 93,
+   "block": 3,
+   "cell": "plex_ar-05",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": 7.5312,
+   "sign": 1,
+   "response": "down",
+   "rt_ms": 7,
+   "pos": [
+    611,
+    344
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 94,
+   "block": 3,
+   "cell": "plex_ar-04",
+   "kind": "quest",
+   "j": 25,
+   "u": -1.75,
+   "e": -1.3873,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 3,
+   "pos": [
+    623,
+    396
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 95,
+   "block": 3,
+   "cell": "plex_ar-08",
+   "kind": "quest",
+   "j": 39,
+   "u": 1.75,
+   "e": 0.11270000000000002,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 16,
+   "pos": [
+    662,
+    343
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 96,
+   "block": 3,
+   "cell": "noto_ar-00",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": -9.7104,
+   "sign": -1,
+   "response": "up",
+   "rt_ms": 4,
+   "pos": [
+    618,
+    368
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 97,
+   "block": 3,
+   "cell": "noto_ar-15",
+   "kind": "catch",
+   "j": null,
+   "u": null,
+   "e": 8.9136,
+   "sign": 1,
+   "response": "down",
+   "rt_ms": 16,
+   "pos": [
+    535,
+    412
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 98,
+   "block": 3,
+   "cell": "amiri-04",
+   "kind": "quest",
+   "j": 39,
+   "u": 1.75,
+   "e": 1.7289,
+   "sign": null,
+   "response": "down",
+   "rt_ms": 14,
+   "pos": [
+    573,
+    350
+   ],
+   "dpr": 2
+  },
+  {
+   "i": 99,
+   "block": 3,
+   "cell": "amiri-00",
+   "kind": "quest",
+   "j": 39,
+   "u": 1.75,
+   "e": -0.48439999999999994,
+   "sign": null,
+   "response": "up",
+   "rt_ms": 11,
+   "pos": [
+    573,
+    366
+   ],
+   "dpr": 2
+  }
+ ],
+ "estimates": {
+  "amiri-00": {
+   "anchor": -2.2344,
+   "trials": 3,
+   "mu_mean": 2.984948750452628,
+   "mu_sd": 1.6159047790556964,
+   "sigma_mean": 1.4286310830649604,
+   "lambda_mean": 0.025012853051813465,
+   "pse_e": 0.7505487504526283
+  },
+  "amiri-04": {
+   "anchor": -0.0211,
+   "trials": 3,
+   "mu_mean": 0.38558201673487885,
+   "mu_sd": 2.0310887068872265,
+   "sigma_mean": 1.4965968512599153,
+   "lambda_mean": 0.025447975581173638,
+   "pse_e": 0.36448201673487884
+  },
+  "amiri-05": {
+   "anchor": 0.3766,
+   "trials": 3,
+   "mu_mean": -0.3855820167348814,
+   "mu_sd": 2.0310887068872385,
+   "sigma_mean": 1.4965968512599404,
+   "lambda_mean": 0.025447975581173905,
+   "pse_e": -0.008982016734881415
+  },
+  "amiri-07": {
+   "anchor": -0.364,
+   "trials": 3,
+   "mu_mean": 0.38558201673487885,
+   "mu_sd": 2.0310887068872265,
+   "sigma_mean": 1.4965968512599153,
+   "lambda_mean": 0.025447975581173638,
+   "pse_e": 0.02158201673487886
+  },
+  "amiri-08": {
+   "anchor": -1.953,
+   "trials": 3,
+   "mu_mean": 2.984948750452628,
+   "mu_sd": 1.6159047790556964,
+   "sigma_mean": 1.4286310830649604,
+   "lambda_mean": 0.025012853051813465,
+   "pse_e": 1.0319487504526281
+  },
+  "amiri-11": {
+   "anchor": -1.8267,
+   "trials": 3,
+   "mu_mean": 2.984948750452628,
+   "mu_sd": 1.6159047790556964,
+   "sigma_mean": 1.4286310830649604,
+   "lambda_mean": 0.025012853051813465,
+   "pse_e": 1.1582487504526282
+  },
+  "amiri-12": {
+   "anchor": 1.1749,
+   "trials": 3,
+   "mu_mean": -0.3855820167348814,
+   "mu_sd": 2.0310887068872385,
+   "sigma_mean": 1.4965968512599404,
+   "lambda_mean": 0.025447975581173905,
+   "pse_e": 0.7893179832651187
+  },
+  "amiri-15": {
+   "anchor": 1.8683,
+   "trials": 3,
+   "mu_mean": -0.3855820167348814,
+   "mu_sd": 2.0310887068872385,
+   "sigma_mean": 1.4965968512599404,
+   "lambda_mean": 0.025447975581173905,
+   "pse_e": 1.4827179832651187
+  },
+  "plex_ar-00": {
+   "anchor": -1.5413,
+   "trials": 3,
+   "mu_mean": 2.984948750452628,
+   "mu_sd": 1.6159047790556964,
+   "sigma_mean": 1.4286310830649604,
+   "lambda_mean": 0.025012853051813465,
+   "pse_e": 1.4436487504526283
+  },
+  "plex_ar-04": {
+   "anchor": 0.3627,
+   "trials": 3,
+   "mu_mean": -0.3855820167348814,
+   "mu_sd": 2.0310887068872385,
+   "sigma_mean": 1.4965968512599404,
+   "lambda_mean": 0.025447975581173905,
+   "pse_e": -0.022882016734881383
+  },
+  "plex_ar-05": {
+   "anchor": 0.8107,
+   "trials": 3,
+   "mu_mean": -0.3855820167348814,
+   "mu_sd": 2.0310887068872385,
+   "sigma_mean": 1.4965968512599404,
+   "lambda_mean": 0.025447975581173905,
+   "pse_e": 0.42511798326511857
+  },
+  "plex_ar-07": {
+   "anchor": -0.4213,
+   "trials": 3,
+   "mu_mean": 0.38558201673487885,
+   "mu_sd": 2.0310887068872265,
+   "sigma_mean": 1.4965968512599153,
+   "lambda_mean": 0.025447975581173638,
+   "pse_e": -0.035717983265121156
+  },
+  "plex_ar-08": {
+   "anchor": -1.6373,
+   "trials": 3,
+   "mu_mean": 2.984948750452628,
+   "mu_sd": 1.6159047790556964,
+   "sigma_mean": 1.4286310830649604,
+   "lambda_mean": 0.025012853051813465,
+   "pse_e": 1.3476487504526282
+  },
+  "plex_ar-11": {
+   "anchor": -0.32,
+   "trials": 3,
+   "mu_mean": 0.38558201673487885,
+   "mu_sd": 2.0310887068872265,
+   "sigma_mean": 1.4965968512599153,
+   "lambda_mean": 0.025447975581173638,
+   "pse_e": 0.06558201673487885
+  },
+  "plex_ar-12": {
+   "anchor": 0.848,
+   "trials": 3,
+   "mu_mean": -0.3855820167348814,
+   "mu_sd": 2.0310887068872385,
+   "sigma_mean": 1.4965968512599404,
+   "lambda_mean": 0.025447975581173905,
+   "pse_e": 0.46241798326511857
+  },
+  "plex_ar-15": {
+   "anchor": 0.8,
+   "trials": 3,
+   "mu_mean": -0.3855820167348814,
+   "mu_sd": 2.0310887068872385,
+   "sigma_mean": 1.4965968512599404,
+   "lambda_mean": 0.025447975581173905,
+   "pse_e": 0.41441798326511864
+  },
+  "noto_ar-00": {
+   "anchor": -1.1653,
+   "trials": 3,
+   "mu_mean": 0.38558201673487885,
+   "mu_sd": 2.0310887068872265,
+   "sigma_mean": 1.4965968512599153,
+   "lambda_mean": 0.025447975581173638,
+   "pse_e": -0.7797179832651211
+  },
+  "noto_ar-04": {
+   "anchor": 0.3387,
+   "trials": 3,
+   "mu_mean": -0.3855820167348814,
+   "mu_sd": 2.0310887068872385,
+   "sigma_mean": 1.4965968512599404,
+   "lambda_mean": 0.025447975581173905,
+   "pse_e": -0.046882016734881404
+  },
+  "noto_ar-05": {
+   "anchor": 1.0107,
+   "trials": 3,
+   "mu_mean": -0.3855820167348814,
+   "mu_sd": 2.0310887068872385,
+   "sigma_mean": 1.4965968512599404,
+   "lambda_mean": 0.025447975581173905,
+   "pse_e": 0.6251179832651186
+  },
+  "noto_ar-07": {
+   "anchor": 0.216,
+   "trials": 3,
+   "mu_mean": 0.38558201673487885,
+   "mu_sd": 2.0310887068872265,
+   "sigma_mean": 1.4965968512599153,
+   "lambda_mean": 0.025447975581173638,
+   "pse_e": 0.6015820167348789
+  },
+  "noto_ar-08": {
+   "anchor": -1.064,
+   "trials": 3,
+   "mu_mean": 0.38558201673487885,
+   "mu_sd": 2.0310887068872265,
+   "sigma_mean": 1.4965968512599153,
+   "lambda_mean": 0.025447975581173638,
+   "pse_e": -0.6784179832651211
+  },
+  "noto_ar-11": {
+   "anchor": -0.0933,
+   "trials": 3,
+   "mu_mean": 0.38558201673487885,
+   "mu_sd": 2.0310887068872265,
+   "sigma_mean": 1.4965968512599153,
+   "lambda_mean": 0.025447975581173638,
+   "pse_e": 0.29228201673487886
+  },
+  "noto_ar-12": {
+   "anchor": 1.4373,
+   "trials": 3,
+   "mu_mean": -0.3855820167348814,
+   "mu_sd": 2.0310887068872385,
+   "sigma_mean": 1.4965968512599404,
+   "lambda_mean": 0.025447975581173905,
+   "pse_e": 1.0517179832651187
+  },
+  "noto_ar-15": {
+   "anchor": 2.0133,
+   "trials": 3,
+   "mu_mean": -0.3855820167348814,
+   "mu_sd": 2.0310887068872385,
+   "sigma_mean": 1.4965968512599404,
+   "lambda_mean": 0.025447975581173905,
+   "pse_e": 1.6277179832651187
+  },
+  "bar": {
+   "anchor": 0,
+   "trials": 3,
+   "mu_mean": 0.38558201673487885,
+   "mu_sd": 2.0310887068872265,
+   "sigma_mean": 1.4965968512599153,
+   "lambda_mean": 0.025447975581173638,
+   "pse_e": 0.38558201673487885
+  }
+ }
+}

@@ -1,0 +1,42 @@
+:root { --page: #FFFFFF; --ink: #111418; --muted: #4A5360; --line: #7A8594; --accent: #1F4E8C; --danger: #A12622; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--page); color: var(--ink); }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", "Geeza Pro", "Noto Sans Arabic", sans-serif;
+  font-size: 18px; line-height: 1.8;
+}
+.banner { background: #FFF3C4; color: #4A3B00; padding: 6px 16px; text-align: center; font-size: 15px; border-bottom: 1px solid #E2CC6B; }
+#app { max-width: 46rem; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 1.5rem; line-height: 1.4; margin: 0 0 16px; }
+p { margin: 0 0 14px; }
+button {
+  font: inherit; padding: 8px 20px; border: 1px solid var(--line); border-radius: 8px;
+  background: #EEF1F5; color: var(--ink); cursor: pointer; margin: 4px 0 4px 8px;
+}
+button:hover { background: #E2E7EE; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+button.link { background: none; border: 0; padding: 4px 0; color: var(--accent); text-decoration: underline; }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+fieldset { border: 0; padding: 0; margin: 0 0 18px; }
+legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+label.check { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0; }
+label.check input { width: 22px; height: 22px; margin-top: 6px; flex: none; }
+.msg { color: var(--danger); min-height: 1.8em; }
+.ok { color: #1D6B34; }
+.examples { display: flex; gap: 32px; flex-wrap: wrap; margin: 18px 0; }
+.example { text-align: center; }
+.example .stage { position: relative; width: 140px; height: 70px; margin: 0 auto 6px; }
+.example svg { position: absolute; left: 0; top: 0; }
+textarea { width: 100%; height: 9rem; direction: ltr; font: 13px/1.4 ui-monospace, Menlo, monospace; }
+.center { text-align: center; padding-top: 28vh; }
+
+/* trials: only the stimulus on screen, no cursor */
+body.trial { cursor: none; overflow: hidden; }
+body.trial * { cursor: none; }
+body.trial .banner { display: none; }
+body.trial #app { max-width: none; padding: 0; }
+.stim { position: fixed; display: block; overflow: visible; }
+.feedback { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
