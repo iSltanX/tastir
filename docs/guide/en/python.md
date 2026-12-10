@@ -17,7 +17,7 @@ VIRTUAL_ENV=$PWD/.venv-py PATH=$PWD/.venv-py/bin:$PATH \
   maturin develop --release --locked -m crates/tastir-py/Cargo.toml
 ```
 
-The build uses the `abi3` stable ABI and declares Python 3.10 and later; it has been tested with 3.12 on macOS only.
+The build uses the `abi3` stable ABI and declares Python 3.10 and later; it has been tested with 3.12 only, on all four platforms.
 
 To install it into another environment, build the wheel and install that: [install from packages](README.md#install-from-packages). **It is not on PyPI yet.**
 

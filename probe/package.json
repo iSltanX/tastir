@@ -8,6 +8,11 @@
     "node": ">=24.16"
   },
   "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iSltanX/tastir.git"
+  },
+  "homepage": "https://github.com/iSltanX/tastir",
   "bin": {
     "tastir-probe": "dist/cli.js"
   },

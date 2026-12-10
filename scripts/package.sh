@@ -9,9 +9,9 @@
 # Everything is written under target/package/ (dist/ holds the four artifacts and SHA256SUMS).
 # A run with `--only` keeps the other artifacts already in dist/.
 # `--target` is a Rust target triple for the wheel and the binary (default: this machine); the
-# npm packages do not depend on it. Building for another platform needs its linker; only macOS
-# arm64 has been built and tested. .github/workflows/packages.yml builds Linux and Windows too
-# (on Windows this script runs under Git Bash).
+# npm packages do not depend on it. Building for another platform needs its linker; each platform
+# has only been built on itself. .github/workflows/packages.yml builds and tests macOS arm64, Linux
+# x86_64 and aarch64, and Windows x86_64 (where this script runs under Git Bash).
 #
 # Needs: the Rust toolchain of rust-toolchain.toml, Node >= 24.16 with npm, Python 3, and for the
 # wheel a virtual environment with maturin ($TASTIR_PY_ENV, default .venv-py):

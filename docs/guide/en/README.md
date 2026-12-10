@@ -29,7 +29,11 @@ For a violation the contract settles, `tastir repair` edits a **copy** of the pa
 
 ## Platforms
 
-Tastir has been built and run on **macOS (Apple silicon, arm64) only**, with Chromium 159.0.8154.6. **It has not been built or tested on Linux or Windows.**
+Tastir and its packages have been built and tested on **macOS (Apple silicon, arm64), Linux (x86_64 and aarch64) and Windows (x86_64)**, with Chromium 159.0.8154.6. The Linux binary and wheel need glibc 2.28 or later, and were tested on Ubuntu 24.04.
+
+**Tried on macOS only:** measurement accuracy against the browser's rendering, the acceptance gates, and system font resolution. **The MCP tool timeout is untested on Windows.** The [capability matrix](../../capabilities.en.md#platforms) has the details.
+
+The commands in this guide are written for macOS and Linux.
 
 ## Install from source
 
@@ -79,7 +83,7 @@ bash scripts/package.sh
 
 The first two lines are for the Python wheel. The build also needs Node 24.16 or later with npm, and a network connection. The packages land in `target/package/dist/`, with their hashes in `SHA256SUMS`.
 
-Then, from your own project, install what you need, putting the repository's path in place of `/path/to/tastir`:
+Then, from your own project, install what you need, putting the repository's path in place of `/path/to/tastir`. The Python and command line file names below are the macOS ones; yours are in `target/package/dist/`:
 
 | Package | Install |
 |---|---|

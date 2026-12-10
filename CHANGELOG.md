@@ -63,8 +63,11 @@
 
 #### حدود معروفة
 
-- **المنصات:** بُني الإصدار وجُرِّب على macOS (معالج Apple، arm64) وحده، بـChromium 159.0.8154.6. ولم يُختبر على Linux ولا Windows.
-- **الملف التنفيذي** غير موقّع ولا موثَّق من Apple.
+- **المنصات:** بُني الإصدار وجُرِّب على macOS (معالج Apple، arm64)، وLinux (x86_64 وaarch64)، وWindows (x86_64)، بـChromium 159.0.8154.6. واجتازت حزم كل منصة حزمة المطابقة كلها، بأجوبة متطابقة بايتًا ببايت بين المنصات.
+- **Linux:** يحتاج الثنائي وعجلة Python إلى glibc 2.28 فأحدث، وجُرِّبا على Ubuntu 24.04.
+- **على macOS وحده:** قياس دقة الحبر مقابل رسم المتصفح (الأرقام أعلاه)، وبوابات القبول، والتحقق من MCP وSARIF بالأدوات الرسمية، وحلّ خطوط النظام.
+- **لم تُختبر:** مهلة أدوات MCP على Windows.
+- **الملفات التنفيذية** غير موقّعة، ولا موثَّقة من Apple.
 - **Python:** تعلن الحزمة 3.10 فأحدث، وجُرِّبت على 3.12 وحده.
 - **Node:** حزمتا npm تحتاجان 24.16 أو أحدث.
 - **المسبار** لا يقرأ `iframe` ولا Shadow DOM ولا النص المولَّد من CSS، ولا يعرف أسطر النص المدوَّر أو العمودي.
@@ -142,8 +145,11 @@ The mechanism works; whether the judgement or the default is right has not been 
 
 #### Known limitations
 
-- **Platforms:** built and tested on macOS (Apple silicon, arm64) only, with Chromium 159.0.8154.6. Not tested on Linux or Windows.
-- **The binary** is neither code-signed nor notarized by Apple.
+- **Platforms:** built and tested on macOS (Apple silicon, arm64), Linux (x86_64 and aarch64) and Windows (x86_64), with Chromium 159.0.8154.6. Each platform's packages pass the whole conformance suite, with byte-identical answers across platforms.
+- **Linux:** the binary and the Python wheel need glibc 2.28 or later, and were tested on Ubuntu 24.04.
+- **On macOS only:** the ink accuracy measured against the browser's rendering (the figures above), the acceptance gates, the MCP and SARIF checks with the official tools, and system font resolution.
+- **Untested:** the MCP tool timeout on Windows.
+- **The binaries** are neither code-signed nor notarized.
 - **Python:** the package declares 3.10 and later, and has been tested on 3.12 only.
 - **Node:** both npm packages need 24.16 or later.
 - **The probe** does not read `iframe`, shadow DOM or CSS generated content, and does not know the lines of rotated or vertical text.

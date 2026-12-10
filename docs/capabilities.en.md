@@ -12,7 +12,24 @@ English · [العربية](capabilities.md)
 
 **No default where nothing has been settled:** what no experiment has decided stays a choice the user declares, with no recommendation.
 
-**Platform:** every measurement below is on **macOS (arm64) with Chromium 159.0.8154.6**. **Nothing has been built or tested on Linux or Windows.**
+## Platforms
+
+Packages are built for four targets: **macOS (arm64), Linux (x86_64 and aarch64) and Windows (x86_64)**. On 2026-12-10, on commit `c7d571d`, these passed on GitHub Actions:
+
+| Run | What ran | Where |
+|---|---|---|
+| `48575177989` | `scripts/ci.sh`: formatting, clippy, tests, the wasm32 build, schemas, licences | macOS 15 (arm64), Ubuntu 24.04 (x86_64), Windows Server 2025 (x86_64) |
+| `48575177989` | The conformance suite (`scripts/conformance.sh`) and the probe's unit tests | Ubuntu 24.04 (x86_64) |
+| `48575176484` | The four packages built and installed outside the repository (`scripts/package-verify.sh`): the conformance suite (953 cases, all 623 Arabic ones passing) through the binary, `@tastir/core` and the Python wheel, and `measure` and `repair` through the installed probe | All four targets. The conformance answers are byte-identical across them |
+
+**Not tested outside macOS:**
+
+- **The local gates do not run on Actions:** measurement accuracy against the browser's rendering (M1), the M2, MP, PP.2 and PP.3 gates, the repair acceptance, the adversarial probe pages and `scripts/surface-verify.sh`. Their figures below all come from **macOS (arm64) with Chromium 159.0.8154.6**.
+- **The MCP tool timeout on Windows** is untested.
+- **System font resolution** has only been tried on macOS.
+- **Byte-for-byte reproducible builds** have been checked on macOS only.
+
+On every platform, the Python wheel has been tested with 3.12 only.
 
 ## How to read the evidence
 
@@ -74,14 +91,14 @@ On 2026-12-10 the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptance and the
 
 | Surface | Status | Evidence | Limits |
 |---|---|---|---|
-| `tastir` command line ([guide](guide/en/cli.md)) | **Stable** | Conformance (native core), the M2 and MP gates | macOS only |
+| `tastir` command line ([guide](guide/en/cli.md)) | **Stable** | Conformance (native core) on all four platforms; the M2 and MP gates on macOS | On Linux the binary needs glibc 2.28 or later; tested on Ubuntu 24.04 |
 | `tastir mcp` server ([guide](guide/en/mcp.md)) | **Stable** | Byte-identical conformance. `scripts/surface-verify.sh`: both official MCP clients (`@modelcontextprotocol/sdk` 1.32.2, `@modelcontextprotocol/client` 2.5.0), all six tools, all three protocol versions | — |
 | MCP tool timeout (`--timeout`) | **Stable** | Tests `a_call_over_the_limit_…`, `a_subprocess_over_the_limit_is_killed` and `abandoned_workers_are_bounded` in `crates/tastir-cli/src/mcp.rs`. [ADR-0020](adr/0020-sample-limit-and-tool-timeout.md) | On Windows only the direct child is killed; untested |
 | Python binding ([guide](guide/en/python.md)) | **Stable** | Byte-identical conformance | Does not measure pages. Tested on Python 3.12 only, though it declares 3.10 and later |
 | The core on wasm32, and its package `@tastir/core` ([guide](guide/en/npm-core.md)) | **Stable** | Byte-identical conformance. `scripts/package-verify.sh`: the installed package passes all 953 cases identically to the command line in Node 24.16 and 26.14, and answers in Chromium 159 exactly as in Node | Does not measure pages |
 | SARIF 2.1.0 ([guide](guide/en/outputs.md#sarif)) | **Stable** | `scripts/surface-verify.sh`: whole and truncated output pass the OASIS 2.1.0 schema and Microsoft SARIF Multitool 5.10.0 | Two advisory warnings: `SARIF2005`, `SARIF2017` |
 | Size budget `--max-bytes` ([guide](guide/en/outputs.md#size-budget---max-bytes)) | **Stable** | Tests in `crates/tastir-surface/src/budget.rs` | The contract in a plan report is never cut, so the output can exceed the limit, and says so |
-| Packages: `@tastir/core`, `@tastir/probe`, the Python wheel, the command line binary ([install](guide/en/README.md#install-from-packages)) | **Stable**, not published | `scripts/package.sh` builds them; `scripts/package-verify.sh` installs them outside the repository and compares: the wheel and the binary pass all 953 cases, and the installed probe's fragments match the repository probe's on its 17 pages (but for elapsed time); `tastir measure` and `repair` work with it | macOS arm64 only. The binary is neither code-signed nor notarized. Publishing is a separate decision ([ADR-0009](adr/0009-licensing-and-publication.md)) |
+| Packages: `@tastir/core`, `@tastir/probe`, the Python wheel, the command line binary ([install](guide/en/README.md#install-from-packages)) | **Stable**, not published | `scripts/package.sh` builds them; `scripts/package-verify.sh` installs them outside the repository and compares: the wheel and the binary pass all 953 cases, and the installed probe's fragments match the repository probe's on its 17 pages (but for elapsed time); `tastir measure` and `repair` work with it. Passed on all four targets (run `48575176484`) | The binary is neither code-signed nor notarized. On Linux: glibc 2.28 or later, tested on Ubuntu 24.04. Publishing is a separate decision ([ADR-0009](adr/0009-licensing-and-publication.md)) |
 
 ## Not in 0.1
 

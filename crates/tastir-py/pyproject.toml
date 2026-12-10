@@ -14,6 +14,10 @@ classifiers = [
 ]
 dynamic = ["version"]
 
+[project.urls]
+Homepage = "https://github.com/iSltanX/tastir"
+Repository = "https://github.com/iSltanX/tastir"
+
 # No upload is configured: nothing is published before Sultan approves (ADR-0009). The license
 # files are added to the staged copy by scripts/package.sh.
 [tool.maturin]

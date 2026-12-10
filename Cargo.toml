@@ -13,6 +13,8 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.96"
 license = "MIT OR Apache-2.0"
+repository = "https://github.com/iSltanX/tastir"
+homepage = "https://github.com/iSltanX/tastir"
 # Nothing is published before Sultan approves the first functional release (ADR-0009).
 publish = false
 

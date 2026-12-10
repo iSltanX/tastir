@@ -18,7 +18,8 @@
 # (`npm --prefix probe ci`), and a Python >= 3.10 with oracle/requirements.txt for the runner
 # ($PYTHON). The network is used for two downloads from the npm registry: playwright-core 1.65.2
 # (the probe's dependency) and typescript 5.9.3 (to check the types).
-# Runs on macOS, on Linux, and on Windows under Git Bash; only macOS arm64 has been run so far.
+# Runs on macOS, on Linux, and on Windows under Git Bash (all four targets of
+# .github/workflows/packages.yml).
 #   TASTIR_VERIFY_KEEP=1   keep the temporary directory, and print where it is
 #   TASTIR_VERIFY_REPRO=1  also build everything again from a copy of the sources in the temporary
 #                         directory and require the same SHA-256 of every artifact (a full build:
