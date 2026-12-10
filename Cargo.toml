@@ -15,13 +15,16 @@ rust-version = "1.96"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/iSltanX/tastir"
 homepage = "https://github.com/iSltanX/tastir"
-# Nothing is published before Sultan approves the first functional release (ADR-0009).
+# Closed until the launch (ADR-0022). Opening this line opens the four crates that inherit it
+# (core, conformance, surface, cli); tastir-wasm and tastir-py say `publish = false` themselves.
 publish = false
 
 [workspace.dependencies]
-tastir-core = { path = "crates/tastir-core" }
-tastir-conformance = { path = "crates/tastir-conformance" }
-tastir-surface = { path = "crates/tastir-surface" }
+# The exact version: the surfaces answer alike because they are released together
+# (tools/check_versions.py holds these to the workspace's version).
+tastir-core = { path = "crates/tastir-core", version = "=0.1.0" }
+tastir-conformance = { path = "crates/tastir-conformance", version = "=0.1.0" }
+tastir-surface = { path = "crates/tastir-surface", version = "=0.1.0" }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.150"
 schemars = "1.2.3"
