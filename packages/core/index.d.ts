@@ -36,6 +36,21 @@ export interface PlanOptions {
   maxBytes?: number;
 }
 
+export interface MeasureOptions {
+  /**
+   * Measure even when a font the fragment names was not given to {@link Tastir.addFont}: the ink
+   * of its text is then unknown (`font-file-unavailable`). By default that is an error naming it.
+   */
+  allowMissingFonts?: boolean;
+  maxBytes?: number;
+}
+
+/** A scene with what the conversion could not compute, and why. */
+export interface MeasuredWithNotes<S> {
+  scene: S;
+  notes: string[];
+}
+
 export interface MeasureTextOptions {
   /** Axis tag to value, in user space: `{ wght: 700 }`. */
   variations?: Record<string, number>;
@@ -49,7 +64,10 @@ export interface Tastir {
   /** The version of the core. */
   readonly version: string;
 
-  /** Register the bytes of a font under the name that intents and requests use for it. */
+  /**
+   * Register the bytes of a font under the name that intents and requests use for it. `measure`
+   * finds a fragment's fonts among them by the SHA-256 of their bytes, whatever their name.
+   */
   addFont(path: string, bytes: Uint8Array | ArrayBuffer): void;
 
   /** `{format, valid, issues}` for a Tastir document. */
@@ -70,6 +88,17 @@ export interface Tastir {
    */
   plan(intent: TastirDocument, profile: TastirDocument, options?: PlanOptions & AsText): string;
   plan(intent: TastirDocument, profile: TastirDocument, options: PlanOptions & AsObject): Record<string, unknown>;
+
+  /**
+   * Build the scene (tastir.scene/0.2) of a page from the fragment (tastir.probe-fragment/0.1)
+   * that `@tastir/probe` wrote of it. Give every font the fragment names to
+   * {@link Tastir.addFont} first, under any name: they are matched by the SHA-256 of their bytes.
+   * The scene is the one `tastir measure` writes.
+   */
+  measure(fragment: TastirDocument, options?: MeasureOptions & { withNotes?: false } & AsText): string;
+  measure(fragment: TastirDocument, options: MeasureOptions & { withNotes?: false } & AsObject): Record<string, unknown>;
+  measure(fragment: TastirDocument, options: MeasureOptions & { withNotes: true } & AsText): MeasuredWithNotes<string>;
+  measure(fragment: TastirDocument, options: MeasureOptions & { withNotes: true } & AsObject): MeasuredWithNotes<Record<string, unknown>>;
 
   /** Shape a text in a font given to {@link Tastir.addFont}. */
   measureText(font: string, text: string, options?: MeasureTextOptions & AsText): string;

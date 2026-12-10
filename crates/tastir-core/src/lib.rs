@@ -27,6 +27,10 @@
 //! its side effects) and [`repair`] (the repair request and the computation of an edit:
 //! projection, then sensitivity by trial rendering), ADR-0007.
 //!
+//! The launch of 0.1 (L1) moves here the conversion of a probe fragment into a scene
+//! ([`fragment`]), so that every surface, the packages included, measures a page as the command
+//! line does.
+//!
 //! The crate does no I/O: it builds for `wasm32-unknown-unknown` in CI to prove it.
 
 pub mod check;
@@ -34,6 +38,7 @@ pub mod common;
 pub mod contract;
 pub mod dtcg;
 pub mod findings;
+pub mod fragment;
 pub mod geom;
 pub mod intent;
 pub mod logical;

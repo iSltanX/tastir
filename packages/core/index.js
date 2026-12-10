@@ -20,6 +20,10 @@ const textOf = (document) => (typeof document === 'string' ? document : JSON.str
 
 // Options are checked here because `JSON.stringify` turns NaN and Infinity into null, which would
 // silently mean "the default".
+function flag(value, name) {
+  if (typeof value === 'boolean') return value;
+  throw new TastirError(`${name} is true or false`);
+}
 function budget(maxBytes) {
   if (Number.isSafeInteger(maxBytes) && maxBytes >= 0) return maxBytes;
   throw new TastirError('maxBytes is a whole number of bytes, 0 for none');
@@ -81,7 +85,10 @@ class Tastir {
     return asObject ? JSON.parse(answer) : answer;
   }
 
-  /** Register the bytes of a font under the name that intents and requests use for it. */
+  /**
+   * Register the bytes of a font under the name that intents and requests use for it. `measure`
+   * finds a fragment's fonts among them by the SHA-256 of their bytes, whatever their name.
+   */
   addFont(path, bytes) {
     const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
     this.#guard(() => {
@@ -125,6 +132,24 @@ class Tastir {
       // An intent given as text keeps its bytes, and the contract records their SHA-256.
       intent_original: typeof intent === 'string', max_bytes: budget(maxBytes),
     }, asObject);
+  }
+
+  /**
+   * Build the scene of a page from the fragment the probe (`@tastir/probe`) wrote of it. The
+   * fragment names each font by the SHA-256 of its bytes: give every one to `addFont` first, under
+   * any name (the probe saves web fonts as `<sha256>.<ext>`; a system font is at the fragment's
+   * `file.path`). A font not given is an error that names it, unless `allowMissingFonts`, which
+   * leaves the ink of its text unknown. The scene is the one `tastir measure` writes.
+   */
+  measure(fragment, { allowMissingFonts = false, withNotes = false, maxBytes = 0, asObject = false } = {}) {
+    const notes = flag(withNotes, 'withNotes');
+    const answer = this.#call({
+      op: 'measure', fragment: textOf(fragment), allow_missing_fonts: flag(allowMissingFonts, 'allowMissingFonts'),
+      notes, max_bytes: budget(maxBytes),
+    });
+    if (!notes) return asObject ? JSON.parse(answer) : answer;
+    const { scene, notes: said } = JSON.parse(answer);
+    return { scene: asObject ? JSON.parse(scene) : scene, notes: said };
   }
 
   /** Shape a text in a font given to `addFont`: glyphs, advance, ink box and control box. */

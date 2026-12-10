@@ -322,7 +322,7 @@ fn tools(conformance: bool) -> Vec<Value> {
         json!({
             "name": "measure",
             "title": "Measure a page into a scene",
-            "description": "Render a page in a browser (the probe) and build its scene: boxes, lines, clusters, baselines, the faces that drew the text, and the analytic ink of every glyph. What cannot be computed is an explicit unknown with its reason. Returns the tastir.scene/0.2 document, cut to max_bytes; pass `out` to keep the whole scene in a file for `check`. Needs node, the probe's dependencies and Chromium.",
+            "description": "Render a page in a browser (the probe) and build its scene: boxes, lines, clusters, baselines, the faces that drew the text, and the analytic ink of every glyph. What cannot be computed is an explicit unknown with its reason. Returns the tastir.scene/0.2 document, cut to max_bytes; pass `out` to keep the whole scene in a file for `check`. A `page` needs Node, the probe (@tastir/probe, found as `tastir measure` finds it: TASTIR_PROBE, then node_modules, then PATH) and Chromium; a `fragment` the probe already wrote is converted here, without them.",
             "inputSchema": schema(measure, &[]),
             "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
         }),
@@ -728,7 +728,46 @@ fn stderr_notes(stderr: &str) -> Option<String> {
     (!t.is_empty()).then(|| format!("{t}\n"))
 }
 
+/// `measure` of a fragment the probe wrote: the shared conversion, in this process, with the fonts
+/// read from the files the fragment names (`tastir_surface::measure::convert_with_files`), so the
+/// scene is the one `tastir measure --fragment` writes. Its notes are the second text block, as
+/// the command line's `note:` lines.
+fn measure_fragment_tool(a: &Args, fragment: &str) -> Answer {
+    if a.str("screenshot").is_some() {
+        return Err("`screenshot` needs `page`: a fragment is converted without a browser".into());
+    }
+    let path = PathBuf::from(fragment);
+    let fonts_dir = a
+        .str("fonts_dir")
+        .map_or_else(|| path.with_extension("fonts"), PathBuf::from);
+    let measured = crate::measure::measure_fragment(&path, &fonts_dir)?;
+    let notes: String = measured
+        .notes
+        .iter()
+        .map(|n| format!("note: {n}\n"))
+        .collect();
+    // As `tastir measure --out`: the file is written whole, then the scene is judged valid or not.
+    if let Some(out) = a.str("out") {
+        crate::measure::write_scene(&measured.scene, Some(PathBuf::from(out).as_path()))?;
+    }
+    let measured = tastir_surface::measure::valid(measured)
+        .map_err(|e| format!("measure failed:\n{notes}{e}"))?;
+    let mut blocks = vec![tastir_surface::measure::render(
+        &measured.scene,
+        a.max_bytes(),
+    )];
+    if !notes.is_empty() {
+        blocks.push(notes);
+    }
+    Ok(blocks)
+}
+
 fn measure_tool(a: &Args, limit: Option<Duration>) -> Answer {
+    let page = match (a.str("page"), a.str("fragment")) {
+        (Some(p), None) => p,
+        (None, Some(f)) => return measure_fragment_tool(a, f),
+        _ => return Err("give `page` or `fragment`".into()),
+    };
     let mut cleanup = Cleanup(Vec::new());
     let out = match a.str("out") {
         Some(p) => PathBuf::from(p),
@@ -738,19 +777,7 @@ fn measure_tool(a: &Args, limit: Option<Duration>) -> Answer {
             p
         }
     };
-    let mut args = vec!["measure".to_owned()];
-    match (a.str("page"), a.str("fragment")) {
-        (Some(p), None) => args.push(p.to_owned()),
-        (None, Some(f)) => {
-            args.push("--fragment".into());
-            args.push(f.to_owned());
-            if let Some(d) = a.str("fonts_dir") {
-                args.push("--fonts-dir".into());
-                args.push(d.to_owned());
-            }
-        }
-        _ => return Err("give `page` or `fragment`".into()),
-    }
+    let mut args = vec!["measure".to_owned(), page.to_owned()];
     args.push("--out".into());
     args.push(out.to_string_lossy().into_owned());
     if let Some(s) = a.str("screenshot") {
@@ -1351,6 +1378,86 @@ mod tests {
         );
         assert!(kept.len() < full["feasibility"].as_array().unwrap().len());
         assert_eq!(v["document"]["summary"]["infeasible"], 2);
+    }
+
+    /// `measure` of a fragment runs the shared conversion in this process: the scene is the one
+    /// `tastir measure --fragment` writes, its notes are the second block, and a screenshot
+    /// (which needs a browser) is refused.
+    #[test]
+    fn measure_converts_a_fragment_as_the_command_line_does() {
+        let dir = std::env::temp_dir().join(format!("tastir-mcp-fragment-{}", std::process::id()));
+        let fonts = dir.join("fragment.fonts");
+        std::fs::create_dir_all(&fonts).unwrap();
+        std::fs::copy(
+            "../../conformance/fonts/IBMPlexSansArabic-Regular.otf",
+            fonts.join("plex.otf"),
+        )
+        .unwrap();
+        let cluster = |a: u32, x0: f64, x1: f64| {
+            json!({"range": {"start": a, "end": a + 1, "unit": "codepoint"},
+                   "rect": {"x0": x0, "y0": 27.5, "x1": x1, "y1": 48.5}, "line": 0})
+        };
+        let fragment = json!({
+            "format": "tastir.probe-fragment/0.1",
+            "source": {"uri": "file:///page.html", "sha256": "00"},
+            "adapter": {"name": "tastir-probe", "version": "0.1.0", "engine": "Chromium"},
+            "page": {"viewport": {"extent": {"x0": 0, "y0": 0, "x1": 200, "y1": 100}},
+                     "device_pixel_ratio": 1, "direction": "rtl"},
+            "frames": [{"id": "page", "parent": null, "unit": "css-px", "y_axis": "down",
+                        "direction": "rtl", "transform": [1, 0, 0, 1, 0, 0]}],
+            "fonts": [{"id": "font-0", "family": "IBM Plex Sans Arabic", "weight": 400, "variations": {},
+                       "file": {"kind": "web", "uri": "file:///plex.otf"}, "sha256": "43e4",
+                       "units_per_em": 1000, "bytes_path": "plex.otf"},
+                      {"id": "font-1", "family": "Missing", "file": {"kind": "unresolved"},
+                       "sha256": {"unknown": "font-file-unavailable", "detail": "system fonts not resolved"}}],
+            "elements": [{
+                "id": "#save", "anchor": {"kind": "css-selector", "selector": "#save", "unique": true},
+                "tag": "span", "kind": "text", "parent": null, "frame": "page", "paint_order": 1,
+                "direction": "rtl", "language": "ar",
+                "geometry": {"layout": {"rect": {"x0": 34, "y0": 27.5, "x1": 60.09375, "y1": 48.5}, "source": "adapter"}},
+                "clip": null, "paint": {"color": "rgb(0, 0, 0)", "background": null, "opacity": 1},
+                "computed": {"font-size": "14px", "direction": "rtl"},
+                "text": {"content": "حفظ", "nodes": [{
+                    "range": {"start": 0, "end": 3, "unit": "codepoint"}, "font": "font-0",
+                    "lines": [{"range": {"start": 0, "end": 3, "unit": "codepoint"},
+                               "box": {"x0": 34, "y0": 27.5, "x1": 60.09375, "y1": 48.5}, "baseline": 42.5}],
+                    "clusters": [cluster(0, 51.203125, 60.09375), cluster(1, 45.015625, 51.21875),
+                                 cluster(2, 34.0, 45.03125)]
+                }]}
+            }],
+            "diagnostics": {}
+        });
+        let path = dir.join("fragment.json");
+        std::fs::write(&path, fragment.to_string()).unwrap();
+        let out = dir.join("scene.json");
+        let mut s = server();
+        let r = tool(
+            &mut s,
+            "measure",
+            json!({"fragment": path.to_string_lossy(), "out": out.to_string_lossy(), "max_bytes": 0}),
+        );
+        assert_eq!(r["result"]["isError"], false, "{r}");
+        let by_cli = crate::measure::measure_fragment(&path, &fonts).unwrap();
+        let expected = tastir_surface::measure::scene_text(&by_cli.scene);
+        assert_eq!(text(&r), expected);
+        assert_eq!(std::fs::read_to_string(&out).unwrap(), expected);
+        let notes = r["result"]["content"][1]["text"].as_str().unwrap();
+        assert!(
+            notes.starts_with("note: font font-1: font-file-unavailable"),
+            "{notes}"
+        );
+        let r = tool(
+            &mut s,
+            "measure",
+            json!({"fragment": path.to_string_lossy(), "screenshot": "x.png"}),
+        );
+        assert_eq!(r["result"]["isError"], true);
+        assert!(
+            text(&r).contains("`screenshot` needs `page`"),
+            "{}",
+            text(&r)
+        );
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
