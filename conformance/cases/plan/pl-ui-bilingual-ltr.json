@@ -266,6 +266,18 @@
   },
   "expected": {
     "tokens": {
+      "font.harmonized-size.body": [
+        9.333333333333332,
+        "px"
+      ],
+      "font.harmonized-size.heading": [
+        16.333333333333332,
+        "px"
+      ],
+      "font.harmonized-size.label": [
+        7.583333333333332,
+        "px"
+      ],
       "font.size.body": [
         16,
         "px"
@@ -353,6 +365,48 @@
         null,
         [
           336.69094527363177,
+          "css-px"
+        ]
+      ],
+      [
+        "text.min-size",
+        "body",
+        "infeasible",
+        "below-minimum",
+        [
+          9.333333333333332,
+          "css-px"
+        ],
+        [
+          12,
+          "css-px"
+        ]
+      ],
+      [
+        "text.min-size",
+        "label",
+        "infeasible",
+        "below-minimum",
+        [
+          7.583333333333332,
+          "css-px"
+        ],
+        [
+          12,
+          "css-px"
+        ]
+      ],
+      [
+        "text.min-size",
+        "heading",
+        "feasible",
+        null,
+        [
+          16.333333333333332,
+          "css-px"
+        ],
+        [
+          12,
           "css-px"
         ]
       ],
@@ -503,7 +557,7 @@
   },
   "annotations": {
     "direction": "ltr",
-    "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, line-length.estimate/1, line-count.estimate/1 (ADR-0017); grid.integer-solve/1, rhythm.from-base-unit/1, spacing.from-base-unit/1 (ADR-0018); crates/lutea-core/src/plan",
+    "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, line-length.estimate/1, line-count.estimate/1 (ADR-0017); harmonization.secondary-size/1, min-font-size.harmonized/1 (ADR-0017 §8); grid.integer-solve/1, rhythm.from-base-unit/1, spacing.from-base-unit/1 (ADR-0018); crates/lutea-core/src/plan",
     "cross_checked_against": "lutea conformance-impl (Rust)"
   }
 }

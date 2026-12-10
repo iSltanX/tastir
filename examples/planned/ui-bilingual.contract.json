@@ -40,6 +40,51 @@
         }
       }
     },
+    "font.harmonized-size.body": {
+      "$type": "dimension",
+      "$value": {
+        "value": 9.333333333333332,
+        "unit": "px"
+      },
+      "$extensions": {
+        "org.lutea": {
+          "provenance": {
+            "origin": "planned",
+            "derivation": "token.font.harmonized-size.body"
+          }
+        }
+      }
+    },
+    "font.harmonized-size.heading": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16.333333333333332,
+        "unit": "px"
+      },
+      "$extensions": {
+        "org.lutea": {
+          "provenance": {
+            "origin": "planned",
+            "derivation": "token.font.harmonized-size.heading"
+          }
+        }
+      }
+    },
+    "font.harmonized-size.label": {
+      "$type": "dimension",
+      "$value": {
+        "value": 7.583333333333332,
+        "unit": "px"
+      },
+      "$extensions": {
+        "org.lutea": {
+          "provenance": {
+            "origin": "planned",
+            "derivation": "token.font.harmonized-size.label"
+          }
+        }
+      }
+    },
     "font.size.body": {
       "$type": "dimension",
       "$value": {
@@ -281,7 +326,15 @@
           "scales": [
             "type"
           ]
-        }
+        },
+        "harmonized": {
+          "tokens": [
+            "font.harmonized-size.body",
+            "font.harmonized-size.label",
+            "font.harmonized-size.heading"
+          ]
+        },
+        "descendants": true
       },
       "tolerance": {
         "value": 0.5,
@@ -289,7 +342,7 @@
         "reason": "Assumption ا-2 (0.5 px), to be tested at V0. Sizes on the scale are whole pixels once rounded, so a smaller deviation is not a different step."
       },
       "severity": "error",
-      "description": "Every text size is a step of the type scale.",
+      "description": "Every text size is a step of the type scale, and text in the harmonization's secondary script is at a harmonized size, inner elements included.",
       "provenance": {
         "origin": "planned",
         "derivation": "rule.text.size"
@@ -509,6 +562,81 @@
         },
         "type_step": {
           "intent": "/roles/2/type_step"
+        }
+      }
+    },
+    {
+      "id": "token.font.harmonized-size.body",
+      "method": "harmonization.secondary-size/1",
+      "inputs": {
+        "factor": 0.5833333333333333,
+        "font_size": {
+          "unit": "px",
+          "value": 16.0
+        },
+        "secondary_script": "Latn"
+      },
+      "facts": [],
+      "note": "the size of `Latn` text in the role: 16 px × 0.5833333333333333 = 9.333333333333332 px; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
+      "from": {
+        "factor": {
+          "derivation": "harmonization.harmonization"
+        },
+        "font_size": {
+          "intent": "/roles/0/font_size"
+        },
+        "secondary_script": {
+          "derivation": "harmonization.harmonization"
+        }
+      }
+    },
+    {
+      "id": "token.font.harmonized-size.label",
+      "method": "harmonization.secondary-size/1",
+      "inputs": {
+        "factor": 0.5833333333333333,
+        "font_size": {
+          "unit": "px",
+          "value": 13.0
+        },
+        "secondary_script": "Latn"
+      },
+      "facts": [],
+      "note": "the size of `Latn` text in the role: 13 px × 0.5833333333333333 = 7.583333333333332 px; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
+      "from": {
+        "factor": {
+          "derivation": "harmonization.harmonization"
+        },
+        "font_size": {
+          "derivation": "token.font.size.label"
+        },
+        "secondary_script": {
+          "derivation": "harmonization.harmonization"
+        }
+      }
+    },
+    {
+      "id": "token.font.harmonized-size.heading",
+      "method": "harmonization.secondary-size/1",
+      "inputs": {
+        "factor": 0.5833333333333333,
+        "font_size": {
+          "unit": "px",
+          "value": 28.0
+        },
+        "secondary_script": "Latn"
+      },
+      "facts": [],
+      "note": "the size of `Latn` text in the role: 28 px × 0.5833333333333333 = 16.333333333333332 px; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
+      "from": {
+        "factor": {
+          "derivation": "harmonization.harmonization"
+        },
+        "font_size": {
+          "derivation": "token.font.size.heading"
+        },
+        "secondary_script": {
+          "derivation": "harmonization.harmonization"
         }
       }
     },

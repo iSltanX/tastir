@@ -2,7 +2,7 @@
 (ADR-0018), written again from their definitions.
 
 An intent is planned under a profile, and the case's output is projected as the protocol says
-(conformance/README.md, kind `plan`): the font size and line height tokens, the harmonization
+(conformance/README.md, kind `plan`): the font size, harmonized size and line height tokens, the harmonization
 factor, the measured facts of each derivation, the feasibility items of the PP.2 and PP.3 methods,
 the values left unplanned, and the planned grids, spacing scale and rhythm. It never calls the Rust
 code: shaping is HarfBuzz (uharfbuzz), outlines and areas are fontTools, the script of a character
@@ -14,6 +14,9 @@ read from ADR-0017 and ADR-0018:
   line-height.ink-collision-free/1 highest ink + deepest ink over the script corpora and the role's
                                    samples, plus the clearance, rounded up to whole rhythm steps.
   harmonization.ink-match/1        primary measure / secondary measure, both in em.
+  harmonization.secondary-size/1   each sized role's size times the factor, not rounded, as the
+                                   token `font.harmonized-size.<role>` (ADR-0017 §8).
+  min-font-size.harmonized/1       that size against a `min-font-size` constraint of the role.
   line-length.estimate/1           the advance per character of each sample, and the narrowest
                                    measure of the space.
   line-count.estimate/1            greedy filling at the breaks after spaces and U+200B.
@@ -40,6 +43,8 @@ CORPORA = json.loads((ROOT / "conformance/corpus/typeset.json").read_text(encodi
 TYPE_SCALE_ROLE_SIZE = "type-scale.role-size/1"
 LINE_HEIGHT_SAFE = "line-height.ink-collision-free/1"
 HARMONIZATION_INK = "harmonization.ink-match/1"
+HARMONIZED_SIZE = "harmonization.secondary-size/1"
+MIN_FONT_SIZE_HARMONIZED = "min-font-size.harmonized/1"
 LINE_LENGTH = "line-length.estimate/1"
 LINE_COUNT = "line-count.estimate/1"
 GRID_SOLVE = "grid.integer-solve/1"
@@ -366,6 +371,8 @@ class Plan:
         self.plan_harmonization()
         for i, role in enumerate(self.intent.get("roles", [])):
             self.role_size(i, role)
+        for role in self.intent.get("roles", []):
+            self.harmonized_size(role)
         self.plan_spacing()
         self.plan_rhythm()
         for entry in self.entries:
@@ -453,6 +460,25 @@ class Plan:
         found, _missing = self.setting(scripts, value, unit, factors or {})
         if found and found[1]:
             self.facts[f"token.{path}"] = dict(found[1])
+
+    def harmonized_size(self, role):
+        """The secondary script's size of a sized role: its size times the factor, not rounded."""
+        if "font_size" not in role and "type_step" not in role:
+            return
+        path = f"font.harmonized-size.{role['id']}"
+        if self.harmonization is None:
+            if self.group("harmonization") is not None:
+                self.unplanned.append(["token", path, "depends-on-unplanned", None])
+            return
+        size = self.role_size_of(role)
+        if size is None:
+            self.unplanned.append(["token", path, "depends-on-unplanned", None])
+            return
+        value = size[0] * self.harmonization[2]
+        if not (math.isfinite(value) and value > 0):
+            self.unplanned.append(["token", path, "infeasible", None])
+            return
+        self.tokens[path] = (value, size[1])
 
     def plan_harmonization(self):
         g = self.group("harmonization")
@@ -715,6 +741,10 @@ class Plan:
                 continue
             for rid in kind.get("roles", []):
                 role = roles.get(rid)
+                if t == "min-font-size":
+                    if role is not None and self.role_size_of(role) is not None:
+                        self.min_harmonized(c, rid, kind["min"])
+                    continue
                 if t == "rhythm-multiple":
                     self.rhythm_multiple(c, rid, role)
                     continue
@@ -728,6 +758,26 @@ class Plan:
                     self.line_length(c, role, kind.get("min_chars"), kind.get("max_chars"))
                 else:
                     self.max_lines(c, role, kind["lines"], kind["inline_size"])
+
+    def min_harmonized(self, c, rid, mn):
+        """min-font-size.harmonized/1: the role's harmonized size against the minimum, when it has one."""
+        path = f"font.harmonized-size.{rid}"
+        limit = [mn["value"], TOKEN_TO_UNIT[mn["unit"]]] if mn["unit"] in TOKEN_TO_UNIT else None
+        if path not in self.tokens:
+            if any(u[0] == "token" and u[1] == path for u in self.unplanned):
+                self.item(c, rid, "abstain", "not-planned", None, limit)
+            return
+        v, vu = self.tokens[path]
+        value = [v, TOKEN_TO_UNIT[vu]] if vu in TOKEN_TO_UNIT else None
+        if vu == mn["unit"]:
+            m = mn["value"]
+        elif value is None or limit is None:
+            self.item(c, rid, "abstain", "unit-not-convertible", value, limit)
+            return
+        else:
+            m = mn["value"] * PER_INCH[value[1]] / PER_INCH[limit[1]]
+        ok = v >= m or same(v, m)
+        self.item(c, rid, "feasible" if ok else "infeasible", None if ok else "below-minimum", value, limit)
 
     def integer_grid(self, c, eid):
         g = self.grids.get(eid)

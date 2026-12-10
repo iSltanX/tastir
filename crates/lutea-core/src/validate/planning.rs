@@ -622,6 +622,39 @@ pub fn intent(i: &Intent) -> Vec<Issue> {
     o.0
 }
 
+/// The values a profile rule allows: at least one, and only what `plan` produces under the
+/// profile's roles (the two scales, and the size and line height tokens of each role).
+fn profile_allowed(
+    o: &mut Out,
+    p: &str,
+    allowed: &crate::contract::AllowedValues,
+    produced_tokens: &BTreeSet<String>,
+) {
+    if allowed.tokens.is_empty() && allowed.scales.is_empty() {
+        o.push(p, "allowed-empty", "name at least one token or scale");
+    }
+    for s in &allowed.scales {
+        if s.as_str() != TYPE_SCALE_ID && s.as_str() != SPACING_ID {
+            o.push(
+                p,
+                "dangling-ref",
+                format!(
+                    "`plan` produces the scales `{TYPE_SCALE_ID}` and `{SPACING_ID}`, not `{s}`"
+                ),
+            );
+        }
+    }
+    for t in &allowed.tokens {
+        if !produced_tokens.contains(t) {
+            o.push(
+                p,
+                "dangling-ref",
+                format!("`plan` produces no token `{t}` from this profile's roles"),
+            );
+        }
+    }
+}
+
 /// Validate a profile.
 pub fn profile(pr: &Profile) -> Vec<Issue> {
     let mut o = Out(Vec::new());
@@ -641,6 +674,7 @@ pub fn profile(pr: &Profile) -> Vec<Issue> {
             [
                 crate::plan::font_size_token(r.id.as_str()),
                 crate::plan::line_height_token(r.id.as_str()),
+                crate::plan::harmonized_size_token(r.id.as_str()),
             ]
         })
         .collect();
@@ -679,32 +713,28 @@ pub fn profile(pr: &Profile) -> Vec<Issue> {
             _ => {}
         }
         match &r.kind {
-            RuleKind::SizeInTokens { allowed, .. } | RuleKind::Spacing { allowed, .. } => {
-                if allowed.tokens.is_empty() && allowed.scales.is_empty() {
+            RuleKind::SizeInTokens {
+                property,
+                allowed,
+                harmonized,
+                descendants,
+            } => {
+                profile_allowed(&mut o, &format!("{p}/kind/allowed"), allowed, &produced_tokens);
+                if let Some(h) = harmonized {
+                    profile_allowed(&mut o, &format!("{p}/kind/harmonized"), h, &produced_tokens);
+                }
+                if *property != crate::contract::TypeProperty::FontSize
+                    && (harmonized.is_some() || *descendants)
+                {
                     o.push(
-                        format!("{p}/kind/allowed"),
-                        "allowed-empty",
-                        "name at least one token or scale",
+                        format!("{p}/kind"),
+                        "font-size-only",
+                        "`harmonized` and `descendants` judge text runs, which carry a font size; a line height belongs to the element that sets it",
                     );
                 }
-                for s in &allowed.scales {
-                    if s.as_str() != TYPE_SCALE_ID && s.as_str() != SPACING_ID {
-                        o.push(
-                            format!("{p}/kind/allowed"),
-                            "dangling-ref",
-                            format!("`plan` produces the scales `{TYPE_SCALE_ID}` and `{SPACING_ID}`, not `{s}`"),
-                        );
-                    }
-                }
-                for t in &allowed.tokens {
-                    if !produced_tokens.contains(t) {
-                        o.push(
-                            format!("{p}/kind/allowed"),
-                            "dangling-ref",
-                            format!("`plan` produces no token `{t}` from this profile's roles"),
-                        );
-                    }
-                }
+            }
+            RuleKind::Spacing { allowed, .. } => {
+                profile_allowed(&mut o, &format!("{p}/kind/allowed"), allowed, &produced_tokens)
             }
             RuleKind::AlignEdge {
                 target: AlignTarget::Grid { .. },

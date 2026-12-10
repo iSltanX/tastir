@@ -157,6 +157,14 @@ impl Checked {
 
 /// What a `center` rule asks, its offset already in the scene's unit.
 #[derive(Debug, Clone, Copy)]
+/// What a `size-in-tokens` rule asks for.
+struct SizeSpec<'r> {
+    property: TypeProperty,
+    allowed: &'r crate::contract::AllowedValues,
+    harmonized: Option<&'r crate::contract::AllowedValues>,
+    descendants: bool,
+}
+
 struct CenterSpec {
     axis: Axis,
     target: CenterTarget,
@@ -217,9 +225,12 @@ impl From<MeasureError> for CheckError {
 ///   rule with fewer than two measurable members.
 /// - **`size-in-tokens`**: `font-size` is the size of each text run (the size the document set,
 ///   in the element frame's unit), or the computed `font-size` without runs; every distinct size
-///   must be allowed, and the farthest is reported. `line-height` is the computed `line-height`
-///   in px, or else the pitch of consecutive baselines; a `number` token is a ratio of the
-///   element's font size.
+///   must be allowed, and the farthest is reported. With `harmonized` (0.4), a run in the
+///   secondary script of one of the contract's harmonizations is judged against those values,
+///   every other run against `allowed`; with `descendants` (0.4), the runs of the elements below
+///   the member in the scene are judged with its own (ADR-0017 §8). `line-height` is the
+///   computed `line-height` in px, or else the pitch of consecutive baselines; a `number` token
+///   is a ratio of the element's font size.
 /// - **`spacing`**: members are ordered by their start on `axis`; each consecutive pair is one
 ///   finding on the later member (`elements = [later, earlier]`), measured as the signed gap
 ///   between their `geometry`; expected one of the allowed gaps (tokens, type scales or spacing
@@ -685,9 +696,23 @@ impl<'a> Ctx<'a> {
                 geometry,
                 target: AlignTarget::Shared,
             } => self.align_shared(&head, &members, *edge, *geometry, tol),
-            RuleKind::SizeInTokens { property, allowed } => {
-                self.size(index, &head, &members, *property, allowed, tol)
-            }
+            RuleKind::SizeInTokens {
+                property,
+                allowed,
+                harmonized,
+                descendants,
+            } => self.size(
+                index,
+                &head,
+                &members,
+                SizeSpec {
+                    property: *property,
+                    allowed,
+                    harmonized: harmonized.as_ref(),
+                    descendants: *descendants,
+                },
+                tol,
+            ),
             RuleKind::Spacing {
                 axis,
                 geometry,
@@ -815,10 +840,14 @@ impl<'a> Ctx<'a> {
     }
 
     fn report_problems(&mut self, index: usize, allowed: &Allowed) {
+        self.report_problems_at(index, "allowed", allowed);
+    }
+
+    fn report_problems_at(&mut self, index: usize, field: &str, allowed: &Allowed) {
         for p in &allowed.problems {
             self.note(
                 "value-unusable",
-                format!("/rules/{index}/kind/allowed"),
+                format!("/rules/{index}/kind/{field}"),
                 p.clone(),
             );
         }
@@ -1261,7 +1290,39 @@ impl<'a> Ctx<'a> {
     /// The font sizes of an element (each distinct run size, or the computed size), in the root
     /// unit.
     fn font_sizes(&self, id: &ElementId) -> Result<Vec<f64>, CheckError> {
+        Ok(values::sorted_unique(
+            self.text_sizes(id, false)?.into_iter().map(|(v, _)| v),
+        ))
+    }
+
+    /// The size of every text run of an element, with the run's script, in the root unit: its
+    /// own runs, then (with `descendants`) those of every element below it in the scene, in
+    /// scene order. Without a run, the element's computed `font-size`, of no script.
+    fn text_sizes(
+        &self,
+        id: &ElementId,
+        descendants: bool,
+    ) -> Result<Vec<(f64, Option<String>)>, CheckError> {
         let el = self.view.element(id)?;
+        let mut sizes = self.run_sizes(el);
+        if descendants {
+            for other in &self.scene.elements {
+                if self.is_below(other, id)? {
+                    sizes.extend(self.run_sizes(other));
+                }
+            }
+        }
+        if sizes.is_empty()
+            && let Some(px) = el.computed.get("font-size").and_then(|s| css_px(s))
+            && let Some(v) = convert(px, Unit::CssPx, self.unit, self.dpr)
+        {
+            sizes.push((v, None));
+        }
+        Ok(sizes)
+    }
+
+    /// The finite sizes of an element's own text runs, in the root unit, with their scripts.
+    fn run_sizes(&self, el: &crate::scene::Element) -> Vec<(f64, Option<String>)> {
         let frame_unit = self
             .scene
             .frames
@@ -1269,20 +1330,29 @@ impl<'a> Ctx<'a> {
             .find(|f| f.id == el.frame)
             .map(|f| f.unit)
             .unwrap_or(self.unit);
-        let mut sizes: Vec<f64> = el
-            .text
+        el.text
             .iter()
             .flat_map(|t| t.runs.iter())
-            .filter_map(|r| convert(r.font_size, frame_unit, self.unit, self.dpr))
-            .filter(|v| v.is_finite())
-            .collect();
-        if sizes.is_empty()
-            && let Some(px) = el.computed.get("font-size").and_then(|s| css_px(s))
-            && let Some(v) = convert(px, Unit::CssPx, self.unit, self.dpr)
-        {
-            sizes.push(v);
+            .filter_map(|r| {
+                convert(r.font_size, frame_unit, self.unit, self.dpr)
+                    .filter(|v| v.is_finite())
+                    .map(|v| (v, Some(r.script.clone())))
+            })
+            .collect()
+    }
+
+    /// True when `el` is below the element `id` in the scene's tree (a descendant, not itself).
+    fn is_below(&self, el: &crate::scene::Element, id: &ElementId) -> Result<bool, CheckError> {
+        let mut parent = el.parent.as_ref();
+        // Validation refuses a cycle; the bound only guards the walk.
+        for _ in 0..=self.scene.elements.len() {
+            match parent {
+                None => return Ok(false),
+                Some(p) if p == id => return Ok(true),
+                Some(p) => parent = self.view.element(p)?.parent.as_ref(),
+            }
         }
-        Ok(values::sorted_unique(sizes.into_iter()))
+        Ok(false)
     }
 
     /// The line heights of an element: the computed `line-height` in px, or else each pitch of
@@ -1317,30 +1387,62 @@ impl<'a> Ctx<'a> {
         index: usize,
         head: &Head<'_>,
         members: &[Member],
-        property: TypeProperty,
-        allowed_spec: &crate::contract::AllowedValues,
+        spec: SizeSpec<'_>,
         tol: f64,
     ) -> Result<(), CheckError> {
+        let property = spec.property;
         let prop = match property {
             TypeProperty::FontSize => "font-size",
             TypeProperty::LineHeight => "line-height",
         };
-        let mut got: Vec<Option<(Vec<f64>, Option<f64>)>> = Vec::new();
+        // The secondary scripts of the contract's harmonizations, when the rule names values for
+        // them (`font-size` only, as validation requires).
+        let secondary: BTreeSet<&str> = match (spec.harmonized, property) {
+            (Some(_), TypeProperty::FontSize) => self
+                .contract
+                .system
+                .harmonizations
+                .iter()
+                .map(|h| h.secondary_script.as_str())
+                .collect(),
+            _ => BTreeSet::new(),
+        };
+        let descendants = spec.descendants && property == TypeProperty::FontSize;
+        // Per member: the values judged against `allowed`, those judged against `harmonized`,
+        // and the font size a ratio line height is a ratio of.
+        type Got = (Vec<f64>, Vec<f64>, Option<f64>);
+        let mut got: Vec<Option<Got>> = Vec::new();
         for m in members {
             match m {
                 Member::Active(id) => {
                     let base = self.font_sizes(id)?.first().copied();
-                    let values = match property {
-                        TypeProperty::FontSize => self.font_sizes(id)?,
-                        TypeProperty::LineHeight => self.line_heights(id)?,
+                    let (primary, harmonized) = match property {
+                        TypeProperty::FontSize => {
+                            let (h, p): (Vec<_>, Vec<_>) = self
+                                .text_sizes(id, descendants)?
+                                .into_iter()
+                                .partition(|(_, script)| {
+                                    script.as_deref().is_some_and(|s| secondary.contains(s))
+                                });
+                            (
+                                values::sorted_unique(p.into_iter().map(|(v, _)| v)),
+                                values::sorted_unique(h.into_iter().map(|(v, _)| v)),
+                            )
+                        }
+                        TypeProperty::LineHeight => (self.line_heights(id)?, Vec::new()),
                     };
-                    got.push(Some((values, base)));
+                    got.push(Some((primary, harmonized, base)));
                 }
                 _ => got.push(None),
             }
         }
-        let first_of =
-            |g: &Option<(Vec<f64>, Option<f64>)>| g.as_ref().and_then(|(v, _)| v.first().copied());
+        let firsts = |pick: fn(&Got) -> &Vec<f64>, i: usize| -> Vec<f64> {
+            got.iter()
+                .enumerate()
+                .filter(|(j, _)| *j != i)
+                .filter_map(|(_, g)| g.as_ref().and_then(|g| pick(g).first().copied()))
+                .collect()
+        };
         let mut reported = BTreeSet::new();
         for (i, m) in members.iter().enumerate() {
             if let Some((o, ev)) = Self::inactive(m) {
@@ -1348,7 +1450,7 @@ impl<'a> Ctx<'a> {
                 continue;
             }
             let id = m.id().clone();
-            let (sizes, base) = got[i].clone().expect("active");
+            let (sizes, harmonized_sizes, base) = got[i].clone().expect("active");
             let ratio_base = if property == TypeProperty::LineHeight {
                 base
             } else {
@@ -1356,7 +1458,7 @@ impl<'a> Ctx<'a> {
             };
             let allowed = values::allowed_values(
                 self.contract,
-                allowed_spec,
+                spec.allowed,
                 self.unit,
                 self.dpr,
                 ratio_base,
@@ -1365,6 +1467,17 @@ impl<'a> Ctx<'a> {
             if !allowed.problems.is_empty() && reported.insert(key) {
                 self.report_problems(index, &allowed);
             }
+            let allowed_h = match spec.harmonized {
+                Some(h) if !harmonized_sizes.is_empty() => {
+                    let a = values::allowed_values(self.contract, h, self.unit, self.dpr, None);
+                    let key = format!("harmonized\n{}", a.problems.join("\n"));
+                    if !a.problems.is_empty() && reported.insert(key) {
+                        self.report_problems_at(index, "harmonized", &a);
+                    }
+                    Some(a)
+                }
+                _ => None,
+            };
             let rect = match self.view.rect(&id, GeometryKind::Layout)? {
                 Measured::Known(r) => vec![Mark::Box {
                     rect: r,
@@ -1372,7 +1485,7 @@ impl<'a> Ctx<'a> {
                 }],
                 Measured::Unknown(_) => vec![],
             };
-            if sizes.is_empty() {
+            if sizes.is_empty() && harmonized_sizes.is_empty() {
                 self.push(
                     head,
                     vec![id.clone()],
@@ -1387,16 +1500,20 @@ impl<'a> Ctx<'a> {
                 );
                 continue;
             }
-            let peers: Vec<f64> = got
-                .iter()
-                .enumerate()
-                .filter(|(j, _)| *j != i)
-                .filter_map(|(_, g)| first_of(g))
-                .collect();
-            // Judge every distinct value; report the worst (a violation over an abstention over a pass).
+            let peers = firsts(|g| &g.0, i);
+            let peers_h = firsts(|g| &g.1, i);
+            // Judge every distinct value, each against the values of its script; report the
+            // worst (a violation over an abstention over a pass).
             let mut worst: Option<(u8, f64, Outcome, Vec<Evidence>)> = None;
-            for &v in &sizes {
-                let (o, ev, choice) = self.judge(v, &allowed, &peers, tol);
+            let mut judged: Vec<(f64, &Allowed, &[f64])> = sizes
+                .iter()
+                .map(|v| (*v, &allowed, peers.as_slice()))
+                .collect();
+            if let Some(a) = &allowed_h {
+                judged.extend(harmonized_sizes.iter().map(|v| (*v, a, peers_h.as_slice())));
+            }
+            for (v, allowed, peers) in judged {
+                let (o, ev, choice) = self.judge(v, allowed, peers, tol);
                 let rank = match &o {
                     Outcome::Violation { .. } => 2,
                     Outcome::Abstain { .. } => 1,
@@ -1412,9 +1529,28 @@ impl<'a> Ctx<'a> {
             }
             let (_, _, outcome, mut ev) = worst.expect("at least one value");
             let source = match property {
+                TypeProperty::FontSize if descendants => {
+                    "text runs of the element and of the elements below it (or the computed font-size)"
+                }
                 TypeProperty::FontSize => "text runs (or the computed font-size)",
                 TypeProperty::LineHeight => "the computed line-height (or the baseline pitch)",
             };
+            if !harmonized_sizes.is_empty() {
+                let scripts: Vec<&str> = secondary.iter().copied().collect();
+                ev.insert(
+                    0,
+                    evidence(
+                        "harmonized",
+                        format!(
+                            "{prop} of the runs of `{id}` in {} (the secondary script of a harmonization), judged against the rule's harmonized values: {:?} {}",
+                            scripts.join(", "),
+                            harmonized_sizes,
+                            unit_name(self.unit)
+                        ),
+                        Some(json!({"values": harmonized_sizes, "scripts": scripts})),
+                    ),
+                );
+            }
             ev.insert(
                 0,
                 evidence(

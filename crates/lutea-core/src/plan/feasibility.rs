@@ -6,7 +6,7 @@
 //! (PP.3, ADR-0018). An intent is never declared feasible by silence.
 
 use crate::common::{Quantity, Unit};
-use crate::contract::{Dimension, InputSource};
+use crate::contract::{Dimension, InputSource, TokenValue};
 use crate::intent::{Constraint, ConstraintKind};
 
 use super::out::Out;
@@ -16,8 +16,8 @@ use super::text::{self, Text};
 use super::typography::{self, token_unit};
 use super::{
     Feasibility, FeasibilityItem, FeasibilityReason, INTEGER_GRID_DECLARED, LINE_COUNT,
-    LINE_HEIGHT_SAFE, LINE_LENGTH, MIN_FONT_SIZE_DECLARED, RHYTHM_MULTIPLE_DECLARED, TargetKind,
-    line_height_token,
+    LINE_HEIGHT_SAFE, LINE_LENGTH, MIN_FONT_SIZE_DECLARED, MIN_FONT_SIZE_HARMONIZED,
+    RHYTHM_MULTIPLE_DECLARED, TargetKind, harmonized_size_token, line_height_token,
 };
 
 /// The constraints in force: the profile's, each replaced by the intent's of the same id, then
@@ -567,7 +567,62 @@ fn min_font_size(ctx: &Ctx<'_>, out: &mut Out, item: &Item<'_>, role: &str, min:
         }
         return;
     };
-    let value = quantity(size);
+    let (verdict, values, detail) = against_minimum(size, min, "declared");
+    item.push(
+        out,
+        Some(role),
+        verdict,
+        MIN_FONT_SIZE_DECLARED,
+        values,
+        detail,
+    );
+    // The secondary script's size, when the role has one (ADR-0017 §8): the same minimum.
+    let path = harmonized_size_token(role);
+    match out.tokens.get(&path).map(|t| &t.value) {
+        Some(TokenValue::Dimension(h)) => {
+            let (verdict, values, detail) = against_minimum(*h, min, "planned");
+            item.push(
+                out,
+                Some(role),
+                verdict,
+                MIN_FONT_SIZE_HARMONIZED,
+                values,
+                format!("the secondary script at its harmonized size (`{path}`): {detail}"),
+            );
+        }
+        _ if out
+            .unplanned
+            .iter()
+            .any(|u| u.kind == TargetKind::Token && u.id == path) =>
+        {
+            item.push(
+                out,
+                Some(role),
+                Err(FeasibilityReason::NotPlanned),
+                MIN_FONT_SIZE_HARMONIZED,
+                (None, limit),
+                format!(
+                    "the role's harmonized size `{path}` was not planned (`unplanned` says why)"
+                ),
+            );
+        }
+        _ => {}
+    }
+}
+
+/// A font size (`what`: declared, or planned) against a minimum: the verdict, the value and the
+/// limit, and the explanation.
+#[allow(clippy::type_complexity)]
+fn against_minimum(
+    size: Dimension,
+    min: Dimension,
+    what: &str,
+) -> (
+    Result<(), FeasibilityReason>,
+    (Option<Quantity>, Option<Quantity>),
+    String,
+) {
+    let (value, limit) = (quantity(size), quantity(min));
     // The same unit compares as declared, `rem` with `rem` included.
     if size.unit == min.unit {
         let verdict = if size.value >= min.value || same(size.value, min.value) {
@@ -575,40 +630,28 @@ fn min_font_size(ctx: &Ctx<'_>, out: &mut Out, item: &Item<'_>, role: &str, min:
         } else {
             Err(FeasibilityReason::BelowMinimum)
         };
-        item.push(
-            out,
-            Some(role),
+        return (
             verdict,
-            MIN_FONT_SIZE_DECLARED,
             (value, limit),
             format!(
-                "declared {} against a minimum of {}, in the same unit",
+                "{what} {} against a minimum of {}, in the same unit",
                 size.value, min.value
             ),
         );
-        return;
     }
     let (Some(v), Some(l)) = (value, limit) else {
-        item.push(
-            out,
-            Some(role),
+        return (
             Err(FeasibilityReason::UnitNotConvertible),
-            MIN_FONT_SIZE_DECLARED,
             (value, limit),
-            "`rem` sizes compare only with a root font size, which is not declared",
+            "`rem` sizes compare only with a root font size, which is not declared".to_owned(),
         );
-        return;
     };
     let (Some(vi), Some(li)) = (per_inch(v.unit), per_inch(l.unit)) else {
-        item.push(
-            out,
-            Some(role),
+        return (
             Err(FeasibilityReason::UnitNotConvertible),
-            MIN_FONT_SIZE_DECLARED,
             (value, limit),
-            "these units do not convert",
+            "these units do not convert".to_owned(),
         );
-        return;
     };
     // Compare in the role's unit: the minimum converted, exactly where the factors allow.
     let min_in_role_unit = l.value * vi / li;
@@ -617,18 +660,15 @@ fn min_font_size(ctx: &Ctx<'_>, out: &mut Out, item: &Item<'_>, role: &str, min:
     } else {
         Err(FeasibilityReason::BelowMinimum)
     };
-    item.push(
-        out,
-        Some(role),
+    (
         verdict,
-        MIN_FONT_SIZE_DECLARED,
         (value, limit),
         format!(
-            "declared {} {u} against a minimum of {min_in_role_unit} {u}",
+            "{what} {} {u} against a minimum of {min_in_role_unit} {u}",
             v.value,
             u = super::unit_name(v.unit)
         ),
-    );
+    )
 }
 
 fn rhythm_multiple(ctx: &Ctx<'_>, out: &mut Out, item: &Item<'_>, role: &str) {

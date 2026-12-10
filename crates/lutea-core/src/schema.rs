@@ -1,8 +1,9 @@
 //! JSON Schema generation (draft 2020-12) from the Rust types: one source of truth (ADR-0004).
 //!
 //! The contract type reads two versions (ADR-0016): 0.4, and 0.3 unchanged. Its 0.4 schema is the
-//! type's; its 0.3 schema is the same schema without what 0.4 added (the `intent` reference and
-//! the `from` sources of derivations), so that the 0.3 schema stays the one already published.
+//! type's; its 0.3 schema is the same schema without what 0.4 added (the `intent` reference, the
+//! `from` sources of derivations, and the `harmonized` values and `descendants` of a size rule),
+//! so that the 0.3 schema stays the one already published.
 
 use schemars::schema_for;
 use serde_json::Value;
@@ -32,6 +33,23 @@ fn contract_0_3(mut v: Value) -> Value {
             .and_then(Value::as_object_mut)
         {
             props.remove("from");
+        }
+        // The harmonized values and the descendants of a size rule (ADR-0017 §8).
+        for variant in defs
+            .get_mut("RuleKind")
+            .and_then(|k| k.get_mut("oneOf"))
+            .and_then(Value::as_array_mut)
+            .into_iter()
+            .flatten()
+        {
+            let props = variant.get_mut("properties").and_then(Value::as_object_mut);
+            if let Some(props) = props
+                && props.get("type").and_then(|t| t.get("const"))
+                    == Some(&Value::from("size-in-tokens"))
+            {
+                props.remove("harmonized");
+                props.remove("descendants");
+            }
         }
         if let Some(variants) = defs
             .get_mut("ContractFormat")

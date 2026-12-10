@@ -1,17 +1,21 @@
 """A deliberately wrong implementation, to prove the runner rejects what it should.
 
-It is the oracle with seven injected mistakes: `measure-text` and `glyph-bounds` return the control box
+It is the oracle with ten injected mistakes: `measure-text` and `glyph-bounds` return the control box
 as the ink box (the confusion ADR-0005 forbids; every `glyph-bounds` case is a glyph where the two
 differ), every `check` result has its first status flipped (pass <-> violation), `outline-moments`
 returns the centre of the control box as the centroid (the box centre is not the centre of mass), and
 `plan` sets every planned line height at 1.2 times the font size, the common default ADR-0017 measures
 against (a declared line height is left as declared). Its geometry is wrong twice, as ADR-0018 forbids:
 a grid with no whole solution is reported feasible (a solver that rounds and says nothing), and the
-spacing scale taken from the base unit is a hand-picked list instead of every whole multiple.
+spacing scale taken from the base unit is a hand-picked list instead of every whole multiple. And the
+harmonized size is wrong three times, as ADR-0017 §8 forbids: `plan` rounds it to a whole number and does not
+hold it against a `min-font-size` constraint, and `check` ignores a size rule's `harmonized` values and
+`descendants` (the gap the MP gate found: secondary text judged against the scale, inner elements unseen).
 `ink-prediction`, `mark-split` and `script-ink` are left correct, so a partial failure is visible too.
 
     python3 conformance/run.py --impl "python3 -I conformance/impls/broken.py"
 """
+import json
 import sys
 from pathlib import Path
 
@@ -32,8 +36,17 @@ def broken_glyph_bounds(inp):
     return out
 
 
+def without_harmonized(contract):
+    """The contract with the harmonized values and the descendants of every size rule removed."""
+    doc = json.loads(json.dumps(contract))
+    for rule in doc.get("rules", []):
+        rule["kind"].pop("harmonized", None)
+        rule["kind"].pop("descendants", None)
+    return doc
+
+
 def broken_check(inp):
-    out = oracle.check(inp)
+    out = oracle.check({"scene": inp["scene"], "contract": without_harmonized(inp["contract"])})
     if out["findings"]:
         first = out["findings"][0]
         first["status"] = "violation" if first["status"] == "pass" else "pass"
@@ -58,9 +71,19 @@ def broken_geometry(out):
         out["spacing"][2] = [1, 2, 3, 4, 6, 8]
 
 
+def broken_harmonized(inp, out):
+    for path, (value, unit) in list(out["tokens"].items()):
+        if path.startswith("font.harmonized-size."):
+            out["tokens"][path] = [float(round(value)), unit]
+    minimums = {c["id"] for c in inp["intent"].get("constraints", []) + inp["profile"].get("planning", {}).get("constraints", [])
+                if c["kind"]["type"] == "min-font-size"}
+    out["feasibility"] = [f for f in out["feasibility"] if f[0] not in minimums]
+
+
 def broken_plan(inp):
     out = oracle.plan(inp)
     broken_geometry(out)
+    broken_harmonized(inp, out)
     declared = {r["id"] for r in inp["intent"].get("roles", []) if "line_height" in r}
     for path, (value, unit) in list(out["tokens"].items()):
         role = path.removeprefix("font.size.")

@@ -346,7 +346,7 @@ fn an_infeasible_intent_says_which_constraint_fails_and_why() {
     let intent = read_json("examples/intent/slides-infeasible.intent.json");
     let profile = read_json("examples/profiles/slides.profile.json");
     let r = run(&intent, &profile);
-    let infeasible: Vec<(&str, Option<&str>, FeasibilityReason)> = r
+    let infeasible: Vec<(&str, Option<&str>, &str, FeasibilityReason)> = r
         .feasibility
         .iter()
         .filter(|f| f.status == Feasibility::Infeasible)
@@ -354,6 +354,7 @@ fn an_infeasible_intent_says_which_constraint_fails_and_why() {
             (
                 f.constraint.as_str(),
                 f.subject.as_deref(),
+                f.method.as_str(),
                 f.reason.unwrap(),
             )
         })
@@ -361,16 +362,35 @@ fn an_infeasible_intent_says_which_constraint_fails_and_why() {
     assert_eq!(
         infeasible,
         [
-            ("grid.slide", Some("slide"), FeasibilityReason::DoesNotAddUp),
+            (
+                "grid.slide",
+                Some("slide"),
+                "grid.adds-up/1",
+                FeasibilityReason::DoesNotAddUp
+            ),
             (
                 "body.legible",
                 Some("body"),
+                "min-font-size.declared/1",
                 FeasibilityReason::BelowMinimum
             ),
-            ("text.rhythm", Some("body"), FeasibilityReason::NotAMultiple),
+            // The Latin text, at 20 px × the declared factor 0.9, is below the minimum too
+            // (ADR-0017 §8).
+            (
+                "body.legible",
+                Some("body"),
+                "min-font-size.harmonized/1",
+                FeasibilityReason::BelowMinimum
+            ),
+            (
+                "text.rhythm",
+                Some("body"),
+                "rhythm-multiple.declared/1",
+                FeasibilityReason::NotAMultiple
+            ),
         ]
     );
-    assert_eq!(r.summary.infeasible, 3);
+    assert_eq!(r.summary.infeasible, 4);
     // The contradictory grid is not planned, and says why; the rest of the system is.
     assert!(r.contract.system.grids.is_empty());
     assert!(
