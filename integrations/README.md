@@ -1,40 +1,49 @@
-# أسطح البوابة (P2.3)
+# الأسطح والتكاملات
 
-ثلاثة أسطح فوق الدوال الخالصة نفسها، تعطي الجواب نفسه بالبناء: الشيفرة المشتركة في `crates/lutea-surface` ([ADR-0014](../docs/adr/0014-gateway-surfaces.md)).
+[العربية](#العربية) · [English](#english)
 
-| السطح | ما هو | كيف يُستعمل |
-|---|---|---|
-| **سطر الأوامر** | `lutea measure` و`check` و`verify` و`repair` و`validate` | `--max-bytes n\|agent` على الأوامر الأربعة الأولى: حدّ لحجم المخرج المطبوع، وقطع صريح حتمي ([صيغة المغلّف](../docs/formats/README.md#ميزانية-الحجم-والمغلّف-المقطوع-p23)) |
-| **خادم MCP** | `lutea mcp`، JSON-RPC على stdio | أدوات `validate` و`check` و`verify` و`measure` و`repair` بمخططات مدخلات مغلقة، وحدّ افتراضي 32768 بايتًا للوكلاء (`max_bytes`) |
-| **مهارة الوكيل** | [`agent-skill/lutea/SKILL.md`](agent-skill/lutea/SKILL.md) | تعلّم الوكيل الحلقة: خطّط ← ابنِ ← قِس ← افحص ← أصلِح ← تحقّق، وكيف يقرأ الحالات الثلاث والتشخيصات |
-| **Python** | `crates/lutea-py` (PyO3، يبنيه maturin) | `lutea.validate` و`check` و`verify` و`measure_text` و`truncate` و`Conformance` |
+## العربية
 
-## خادم MCP
-
-```json
-{"mcpServers": {"lutea": {"command": "lutea", "args": ["mcp"], "env": {"LUTEA_PROBE": "/المسار/إلى/probe/src/cli.ts"}}}}
-```
-
-`validate` و`check` و`verify` لا تحتاج غير الملف التنفيذي. و`measure` و`repair` تشغّلان المسبار (`node` و`npm --prefix probe ci` وChromium). ولا يكتب `repair` فوق صفحة المستخدم إلا بـ`in_place: true` (ADR-0007).
-
-## ربط Python
+أسطح Lutea تستدعي الشيفرة المشتركة نفسها (`crates/lutea-surface`، [ADR-0014](../docs/adr/0014-gateway-surfaces.md))، فتعطي الجواب نفسه. وحزمة المطابقة (953 حالة) تقارن أجوبة النواة وwasm32 وMCP وPython بايتًا ببايت:
 
 ```bash
-python3.12 -m venv .venv-py                       # مستثناة من git
-.venv-py/bin/pip install maturin==1.16.0          # النسخة المثبتة المختبرة
-VIRTUAL_ENV=$PWD/.venv-py PATH=$PWD/.venv-py/bin:$PATH \
-  maturin develop --release --locked -m crates/lutea-py/Cargo.toml
-.venv-py/bin/python -c "import lutea; print(lutea.__version__)"
+bash scripts/conformance.sh
 ```
 
-الدوال تقبل نص JSON أو كائنات Python، وتعيد النص نفسه الذي يطبعه سطر الأوامر (أو كائنًا بـ`as_object=True`):
+يحتاج Python فيه `oracle/requirements.txt` (يُسمّى في `PYTHON`)، وNode، وبيئة maturin في `.venv-py`. وبلا هذه البيئة تُتخطّى مقارنة Python ويقول السكربت ذلك.
 
-```python
-import lutea
-findings = lutea.check(scene, contract)                 # lutea.findings/0.2 نصًّا
-short = lutea.check(scene, contract, max_bytes=4000)    # مقطوعة صراحةً، المخالفات أولًا
+| السطح | ما هو | دليله |
+|---|---|---|
+| سطر الأوامر | `lutea validate` و`plan` و`measure` و`check` و`repair` و`verify` | [cli.md](../docs/guide/ar/cli.md) |
+| خادم MCP | `lutea mcp`، بأدوات الأوامر الستة نفسها | [mcp.md](../docs/guide/ar/mcp.md) |
+| Python | `validate` و`plan` و`check` و`verify` و`measure_text` و`truncate` | [python.md](../docs/guide/ar/python.md) |
+| `@lutea/core` | النواة لـJavaScript (wasm32) | [npm-core.md](../docs/guide/ar/npm-core.md) |
+| **مهارة الوكيل** | تعلّم الوكيل الحلقة: خطّط ← ابنِ ← قِس ← افحص ← أصلِح ← تحقّق | [`agent-skill/lutea/SKILL.md`](agent-skill/lutea/SKILL.md) |
+
+### مهارة الوكيل
+
+ملف تعليمات بالإنجليزية يقرؤه الوكيل: متى يستعمل Lutea، وكيف يقرأ الحالات الثلاث، وما الذي لا يجوز له أن يدّعيه، وما التجريبي. وللوكيل الذي يقرأ المهارات من مجلد، انسخ المجلد `agent-skill/lutea/` إلى مجلد مهاراته، ثم اربط [خادم MCP](../docs/guide/ar/mcp.md#الإعداد) أو ضع `lutea` في `PATH`.
+
+---
+
+## English
+
+Lutea's surfaces call the same shared code (`crates/lutea-surface`, [ADR-0014](../docs/adr/0014-gateway-surfaces.md)), so they give the same answer. The conformance suite (953 cases) compares the answers of the core, wasm32, MCP and Python byte for byte:
+
+```bash
+bash scripts/conformance.sh
 ```
 
-## المطابقة
+It needs a Python with `oracle/requirements.txt` (named in `PYTHON`), Node, and a maturin environment in `.venv-py`. Without that environment the Python comparison is skipped, and the script says so.
 
-`bash scripts/conformance.sh` يشغّل حزمة المطابقة (849 حالة) على Rust الأصلي وwasm32 وMCP (`tools/conformance-mcp.py`) وPython (`tools/conformance-py.py`)، ويقارن السجلات بـ`cmp`: متطابقة بايتًا ببايت. وخطوة Python تُتخطّى بإعلان صريح إن لم توجد البيئة (`LUTEA_PY_REQUIRED=1` يجعل التخطي فشلًا).
+| Surface | What it is | Guide |
+|---|---|---|
+| Command line | `lutea validate`, `plan`, `measure`, `check`, `repair`, `verify` | [cli.md](../docs/guide/en/cli.md) |
+| MCP server | `lutea mcp`, with the same six verbs as tools | [mcp.md](../docs/guide/en/mcp.md) |
+| Python | `validate`, `plan`, `check`, `verify`, `measure_text`, `truncate` | [python.md](../docs/guide/en/python.md) |
+| `@lutea/core` | The core for JavaScript (wasm32) | [npm-core.md](../docs/guide/en/npm-core.md) |
+| **Agent skill** | Teaches an agent the loop: plan → build → measure → check → repair → verify | [`agent-skill/lutea/SKILL.md`](agent-skill/lutea/SKILL.md) |
+
+### The agent skill
+
+An instruction file for the agent: when to use Lutea, how to read the three outcomes, what it must not claim, and what is experimental. For an agent that loads skills from a directory, copy `agent-skill/lutea/` into its skills directory, then connect the [MCP server](../docs/guide/en/mcp.md#setup) or put `lutea` on its `PATH`.

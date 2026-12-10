@@ -10,7 +10,7 @@
   },
   "engine": {
     "name": "lutea",
-    "version": "lutea-core 0.0.0"
+    "version": "lutea-core 0.1.0"
   },
   "findings": [
     {

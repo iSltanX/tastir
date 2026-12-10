@@ -80,6 +80,15 @@ pub const HARMONIZED_SIZE: &str = "harmonization.secondary-size/1";
 pub const LINE_LENGTH: &str = "line-length.estimate/1";
 /// Lines of a sample at an inline size (PP.2).
 pub const LINE_COUNT: &str = "line-count.estimate/1";
+/// The most code points a content sample of an intent may hold for planning to measure it. Over
+/// it, every method that would measure the sample (a role's safe line height, the harmonization
+/// over the samples, the line length and line count estimates) abstains with
+/// [`FeasibilityReason::SampleTooLong`] or leaves its value unplanned with
+/// [`UnplannedReason::SampleTooLong`], and names the sample: a declared limit with a named reason,
+/// never a slow or hanging call. 4096 code points are some 600 words, several paragraphs; the
+/// greedy line count, which grows with the square of a sample's length, stays under a second.
+/// Declared in `docs/formats/README.md` (the intent) and decided in ADR-0020.
+pub const MAX_SAMPLE_CHARS: usize = 4096;
 /// An integer grid for a space entry (PP.3).
 pub const GRID_SOLVE: &str = "grid.integer-solve/1";
 /// The vertical rhythm from the base unit (PP.3).
@@ -238,6 +247,9 @@ pub enum FeasibilityReason {
     /// Abstain: the values are in units that cannot be compared without an assumption (`rem`),
     /// or that this version does not convert.
     UnitNotConvertible,
+    /// Abstain: a content sample the decision measures holds more than [`MAX_SAMPLE_CHARS`] code
+    /// points, and was not measured. Added by MR (PR.1, ADR-0020).
+    SampleTooLong,
 }
 
 impl FeasibilityReason {
@@ -309,6 +321,9 @@ pub enum UnplannedReason {
     UnitMismatch,
     /// Its declared inputs contradict each other (the feasibility list says how).
     Infeasible,
+    /// A content sample it is measured on holds more than [`MAX_SAMPLE_CHARS`] code points, and
+    /// was not measured (named in `missing`). Added by MR (PR.1, ADR-0020).
+    SampleTooLong,
 }
 
 /// Counts of a plan report.

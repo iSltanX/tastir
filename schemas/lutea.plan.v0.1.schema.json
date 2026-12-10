@@ -545,6 +545,11 @@
           "const": "unit-not-convertible",
           "description": "Abstain: the values are in units that cannot be compared without an assumption (`rem`),\nor that this version does not convert.",
           "type": "string"
+        },
+        {
+          "const": "sample-too-long",
+          "description": "Abstain: a content sample the decision measures holds more than [`MAX_SAMPLE_CHARS`] code\npoints, and was not measured. Added by MR (PR.1, ADR-0020).",
+          "type": "string"
         }
       ]
     },
@@ -1850,6 +1855,11 @@
         {
           "const": "infeasible",
           "description": "Its declared inputs contradict each other (the feasibility list says how).",
+          "type": "string"
+        },
+        {
+          "const": "sample-too-long",
+          "description": "A content sample it is measured on holds more than [`MAX_SAMPLE_CHARS`] code points, and\nwas not measured (named in `missing`). Added by MR (PR.1, ADR-0020).",
           "type": "string"
         }
       ]

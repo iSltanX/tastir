@@ -1,0 +1,445 @@
+{
+  "format": "lutea.scene/0.2",
+  "source": {
+    "media": "html",
+    "uri": "conformance/generate.py: constructed page `normal-leading-la` (synthetic RTL mirror)"
+  },
+  "adapter": {
+    "name": "conformance/generate.py mirror of: conformance/generate.py (geometry constructed, not measured)",
+    "version": "P0.2"
+  },
+  "root_frame": "page",
+  "frames": [
+    {
+      "id": "page",
+      "unit": "css-px",
+      "y_axis": "down",
+      "direction": "rtl",
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "device_pixel_ratio": 1,
+      "extent": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 720,
+        "y1": 480
+      }
+    }
+  ],
+  "fonts": [
+    {
+      "id": "f",
+      "requested": "system-ui",
+      "family": {
+        "unknown": "not-computed"
+      },
+      "file": {
+        "kind": "unresolved"
+      },
+      "sha256": {
+        "unknown": "font-file-unavailable"
+      },
+      "units_per_em": {
+        "unknown": "font-file-unavailable"
+      }
+    }
+  ],
+  "elements": [
+    {
+      "id": "lead",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#lead"
+      },
+      "frame": "page",
+      "paint_order": 0,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 240,
+            "y0": 100,
+            "x1": 672,
+            "y1": 190
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "line-height": "normal",
+        "font-size": "20px"
+      },
+      "text": {
+        "content": "Measuring edges and intervals Measuring edges and intervals Measuring edges and intervals",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 17,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 240,
+              "y0": 100,
+              "x1": 672,
+              "y1": 126
+            },
+            "baseline": 120
+          },
+          {
+            "range": {
+              "start": 17,
+              "end": 35,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 240,
+              "y0": 100,
+              "x1": 672,
+              "y1": 126
+            },
+            "baseline": 120
+          },
+          {
+            "range": {
+              "start": 35,
+              "end": 53,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 240,
+              "y0": 130,
+              "x1": 672,
+              "y1": 156
+            },
+            "baseline": 150
+          },
+          {
+            "range": {
+              "start": 53,
+              "end": 89,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 240,
+              "y0": 160,
+              "x1": 672,
+              "y1": 186
+            },
+            "baseline": 180
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 89,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lead-late",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#lead-late"
+      },
+      "frame": "page",
+      "paint_order": 1,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 240,
+            "y0": 220,
+            "x1": 672,
+            "y1": 310
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "line-height": "normal",
+        "font-size": "20px"
+      },
+      "text": {
+        "content": "Measuring edges and intervals Measuring edges and intervals Measuring edges and intervals",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 17,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 240,
+              "y0": 220,
+              "x1": 672,
+              "y1": 246
+            },
+            "baseline": 240
+          },
+          {
+            "range": {
+              "start": 17,
+              "end": 35,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 240,
+              "y0": 250,
+              "x1": 672,
+              "y1": 276
+            },
+            "baseline": 270
+          },
+          {
+            "range": {
+              "start": 35,
+              "end": 53,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 240,
+              "y0": 250,
+              "x1": 672,
+              "y1": 276
+            },
+            "baseline": 270
+          },
+          {
+            "range": {
+              "start": 53,
+              "end": 71,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 240,
+              "y0": 250,
+              "x1": 672,
+              "y1": 276
+            },
+            "baseline": 270
+          },
+          {
+            "range": {
+              "start": 71,
+              "end": 89,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 240,
+              "y0": 280,
+              "x1": 672,
+              "y1": 306
+            },
+            "baseline": 300
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 89,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lead-tall",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#lead-tall"
+      },
+      "frame": "page",
+      "paint_order": 2,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 240,
+            "y0": 340,
+            "x1": 672,
+            "y1": 400
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "line-height": "normal",
+        "font-size": "16px"
+      },
+      "text": {
+        "content": "Measuring edges and intervals Measuring edges and intervals Measuring edges and intervals",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 35,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 240,
+              "y0": 340,
+              "x1": 672,
+              "y1": 366
+            },
+            "baseline": 360
+          },
+          {
+            "range": {
+              "start": 35,
+              "end": 89,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 240,
+              "y0": 370,
+              "x1": 672,
+              "y1": 396
+            },
+            "baseline": 390
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 89,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lead-one",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#lead-one"
+      },
+      "frame": "page",
+      "paint_order": 3,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 240,
+            "y0": 420,
+            "x1": 672,
+            "y1": 450
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "line-height": "normal",
+        "font-size": "16px"
+      },
+      "text": {
+        "content": "Measuring edges and intervals Measuring edges and intervals Measuring edges and intervals",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 17,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 240,
+              "y0": 420,
+              "x1": 672,
+              "y1": 446
+            },
+            "baseline": 440
+          },
+          {
+            "range": {
+              "start": 17,
+              "end": 89,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 240,
+              "y0": 420,
+              "x1": 672,
+              "y1": 446
+            },
+            "baseline": 440
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 89,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

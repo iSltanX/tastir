@@ -169,7 +169,7 @@ checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 
 [[package]]
 name = "lutea-conformance"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "lutea-core",
  "serde_json",
@@ -177,7 +177,7 @@ dependencies = [
 
 [[package]]
 name = "lutea-core"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "harfrust",
  "kurbo",
@@ -193,7 +193,7 @@ dependencies = [
 
 [[package]]
 name = "lutea-py"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "lutea-core",
  "lutea-surface",
@@ -203,7 +203,7 @@ dependencies = [
 
 [[package]]
 name = "lutea-surface"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "lutea-conformance",
  "lutea-core",

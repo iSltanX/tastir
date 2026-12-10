@@ -67,7 +67,10 @@ pub struct ProfileRole {
 
 /// A rule of the domain: a contract rule without provenance, with the sources it rests on. It
 /// may name the primitives `plan` produces: the scales `type` and `space`, the tokens
-/// `font.size.<role>` and `line-height.<role>`.
+/// `font.size.<role>` and `line-height.<role>`, and the token `font.harmonized-size.<role>` (the
+/// size of the harmonization's secondary script, since ADR-0017 §8; named in a size rule's
+/// `harmonized` values, which `plan` leaves out of the contract when it plans no harmonization).
+/// Validation refuses any other token (`validate::planning`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ProfileRule {

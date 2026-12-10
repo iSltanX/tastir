@@ -10,14 +10,17 @@
 import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { probe } from '../src/probe.ts';
 
 type Frag = { elements: any[]; frames: any[] };
 const args = process.argv.slice(2);
 const opt = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-const RESEARCH = opt('--research') ?? process.env.LUTEA_RESEARCH ?? join(dirname(fileURLToPath(import.meta.url)), '../../research');
+// Absolute, always: the E4 page names its fonts by `file://` URLs built from this path, and a relative
+// one (`scripts/probe.sh` passes `research` by default) makes a URL whose host is "research", so the
+// fonts do not load and every E4 box differs.
+const RESEARCH = resolve(opt('--research') ?? process.env.LUTEA_RESEARCH ?? join(dirname(fileURLToPath(import.meta.url)), '../../research'));
 if (!existsSync(join(RESEARCH, 'archive')) || !existsSync(join(RESEARCH, 'decisive'))) {
   console.error(`no research archive at ${RESEARCH} (give --research <dir> or LUTEA_RESEARCH)`);
   process.exit(2);

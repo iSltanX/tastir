@@ -1,0 +1,115 @@
+{
+  "format": "lutea.contract/0.4",
+  "id": "inner-frame-la",
+  "description": "Sizes on a scale, the Arab text of a Latn-first page at its harmonized sizes, and the inner elements of the members in an inset frame measured in points (contract 0.4: descendants across frames).",
+  "profile": {
+    "id": "ui",
+    "version": "0"
+  },
+  "tokens": {
+    "font.harmonized-size.body": {
+      "$type": "dimension",
+      "$value": {
+        "value": 13.44,
+        "unit": "px"
+      }
+    },
+    "font.harmonized-size.heading": {
+      "$type": "dimension",
+      "$value": {
+        "value": 26.04,
+        "unit": "px"
+      }
+    }
+  },
+  "system": {
+    "scales": [
+      {
+        "id": "type",
+        "unit": "css-px",
+        "definition": {
+          "method": "modular",
+          "base": 16,
+          "ratio": 1.25,
+          "min_step": -1,
+          "max_step": 3
+        },
+        "rounding": {
+          "step": 1,
+          "mode": "nearest"
+        }
+      }
+    ],
+    "harmonizations": [
+      {
+        "id": "harmonization",
+        "primary_script": "Latn",
+        "secondary_script": "Arab",
+        "target": "ink-area",
+        "factor": 0.84
+      }
+    ]
+  },
+  "roles": [
+    {
+      "id": "body",
+      "select": {
+        "elements": [
+          "card",
+          "card-big",
+          "card-step",
+          "card-off"
+        ]
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "type.harmonized",
+      "applies_to": [
+        "body"
+      ],
+      "kind": {
+        "type": "size-in-tokens",
+        "property": "font-size",
+        "allowed": {
+          "scales": [
+            "type"
+          ]
+        },
+        "harmonized": {
+          "tokens": [
+            "font.harmonized-size.body",
+            "font.harmonized-size.heading"
+          ]
+        },
+        "descendants": true
+      },
+      "tolerance": {
+        "value": 0.01,
+        "unit": "css-px",
+        "reason": "computed font sizes are reported to 1/64 px; this only absorbs float noise"
+      }
+    },
+    {
+      "id": "type.plain",
+      "applies_to": [
+        "body"
+      ],
+      "kind": {
+        "type": "size-in-tokens",
+        "property": "font-size",
+        "allowed": {
+          "scales": [
+            "type"
+          ]
+        }
+      },
+      "tolerance": {
+        "value": 0.01,
+        "unit": "css-px",
+        "reason": "computed font sizes are reported to 1/64 px; this only absorbs float noise"
+      }
+    }
+  ]
+}
