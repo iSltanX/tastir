@@ -365,9 +365,9 @@ describe('web font bytes', () => {
     const want: Record<string, string> = {
       IBMPlexSansArabic: createHash('sha256').update(await readFile(join(HERE, 'fonts/IBMPlexSansArabic-Regular.woff2'))).digest('hex'),
       IBMPlexSans: createHash('sha256').update(await readFile(join(HERE, 'fonts/IBMPlexSans-Regular.woff'))).digest('hex'),
-      LuteaDataSubset: createHash('sha256').update(dataBytes).digest('hex'),
+      ProbeDataSubset: createHash('sha256').update(dataBytes).digest('hex'),
     };
-    const formats: Record<string, string> = { IBMPlexSansArabic: 'woff2', IBMPlexSans: 'woff', LuteaDataSubset: 'sfnt' };
+    const formats: Record<string, string> = { IBMPlexSansArabic: 'woff2', IBMPlexSans: 'woff', ProbeDataSubset: 'sfnt' };
     for (const x of f.fonts) {
       assert.equal(x.sha256, want[x.postscript_name], `${x.postscript_name} hash`);
       assert.equal(x.format, formats[x.postscript_name], `${x.postscript_name} format`);

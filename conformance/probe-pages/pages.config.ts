@@ -29,7 +29,7 @@ export const ASCENT = {
   IBMPlexSansArabic: { units: 1085, units_per_em: 1000 },
   IBMPlexSans: { units: 1025, units_per_em: 1000 },
   'NotoSansArabic-Regular': { units: 1374, units_per_em: 1000 },
-  LuteaDataSubset: { units: 1025, units_per_em: 1000 },
+  ProbeDataSubset: { units: 1025, units_per_em: 1000 },
 };
 const INDEPENDENT = {
   baseline_from_font_metrics: {

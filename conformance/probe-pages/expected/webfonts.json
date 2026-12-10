@@ -50,9 +50,9 @@
    "format": "woff"
   },
   {
-   "postscript_name": "LuteaDataSubset",
+   "postscript_name": "ProbeDataSubset",
    "custom": true,
-   "sha256": "880155fc1a817ee3c6cab04bbf635f89ab153e79bd074d62f5eedc551c212faa",
+   "sha256": "5ebeef4927c7caa7f98debc34c3b96481ee4c864dad00aa9bb7fa3fe88247252",
    "format": "sfnt"
   }
  ],
@@ -499,7 +499,7 @@
      {
       "faces": [
        {
-        "postscript_name": "LuteaDataSubset",
+        "postscript_name": "ProbeDataSubset",
         "glyph_count": 20
        }
       ],
@@ -509,7 +509,7 @@
          0,
          20
         ],
-        "font": "LuteaDataSubset"
+        "font": "ProbeDataSubset"
        }
       ],
       "lines": [
@@ -735,7 +735,7 @@
      "units": 1374,
      "units_per_em": 1000
     },
-    "LuteaDataSubset": {
+    "ProbeDataSubset": {
      "units": 1025,
      "units_per_em": 1000
     }
