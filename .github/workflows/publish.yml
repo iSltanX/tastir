@@ -1,0 +1,271 @@
+# Publish a release to the registries: PyPI, npm and crates.io. BY HAND ONLY, from a version tag:
+#
+#   gh workflow run publish.yml --ref v0.1.0 -f pypi=true -f npm=true -f crates=true
+#
+# A published version cannot be taken back (PyPI never accepts a file name twice, npm and crates.io
+# never a version twice), so `gate` refuses unless all of these hold:
+#   - the run is on a tag that names the version of its sources;
+#   - the repository is public (the launch, ADR-0022; npm provenance needs it);
+#   - the guards of the sources are open at that tag (`publish`, `"private"`);
+#   - the release of the tag has been published on GitHub (not a draft): its files are what is
+#     uploaded, after their SHA-256, and only if they were built from the commit of the tag;
+#   - every chosen environment exists, requires a reviewer's approval, and limits the refs that
+#     may deploy to it. (GitHub creates an environment that a job names and that does not exist,
+#     with no protection at all. And these checks live in this file, which another branch could
+#     change: the rule of the environment, the tags `v*` alone, is what holds there.)
+# Then each registry's job waits for that approval.
+#
+# Environments, and what they hold:
+#   pypi       nothing: trusted publishing (OIDC). PyPI is told this repository, this file and
+#              the environment name.
+#   npm        the secret NPM_TOKEN for the first publish only (npm configures a trusted
+#              publisher in the settings of a package that exists). Delete it afterwards: with no
+#              secret the job publishes by OIDC.
+#   crates-io  the secret CARGO_REGISTRY_TOKEN.
+#
+# A run that failed half way can be run again: what is already published is skipped.
+name: publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      pypi:
+        description: "PyPI: the wheel `tastir`"
+        type: boolean
+        default: false
+      npm:
+        description: "npm: @tastir/core and @tastir/probe"
+        type: boolean
+        default: false
+      crates:
+        description: "crates.io: tastir-core, tastir-conformance, tastir-surface, tastir-cli"
+        type: boolean
+        default: false
+
+permissions: {}
+
+# One publication at a time, and none is cancelled half way.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash # with -eo pipefail
+
+jobs:
+  gate:
+    name: may this be published?
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read # the sources and the published release
+      actions: read # the protection rules of the environments
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: From a tag, of a public repository, with something chosen
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          VISIBILITY: ${{ github.event.repository.visibility }}
+          ANY: ${{ inputs.pypi || inputs.npm || inputs.crates }}
+        run: |
+          fail() { echo "::error::$*"; exit 1; }
+          [ "$ANY" = "true" ] || fail "choose at least one registry"
+          [ "$REF_TYPE" = "tag" ] || fail "run it on a version tag (--ref vX.Y.Z), not on a $REF_TYPE"
+          [ "$VISIBILITY" = "public" ] || fail "the repository is $VISIBILITY: nothing is published before the launch"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag names the version, and the guards are open
+        env:
+          CRATES: ${{ inputs.crates }}
+          NPM: ${{ inputs.npm }}
+        run: |
+          fail() { echo "::error::$*"; exit 1; }
+          version="$(python3 -I tools/check_versions.py --print)"
+          [ "$TAG" = "v$version" ] || fail "the tag is $TAG, the sources are version $version"
+          # The workspace's guard stands for the whole launch, the wheel included.
+          grep -qx 'publish = true' Cargo.toml || fail "Cargo.toml still says publish = false"
+          if [ "$NPM" = "true" ]; then
+            for manifest in packages/core/package.json probe/package.json; do
+              [ "$(jq -r '.private // false' "$manifest")" = "false" ] || fail "$manifest is still private"
+            done
+          fi
+      - name: Every chosen environment requires approval
+        env:
+          PYPI: ${{ inputs.pypi }}
+          NPM: ${{ inputs.npm }}
+          CRATES: ${{ inputs.crates }}
+        run: |
+          fail() { echo "::error::$*"; exit 1; }
+          check() {
+            environment="$(gh api "repos/$GH_REPO/environments/$1")" \
+              || fail "the environment $1 does not exist: create it with a required reviewer"
+            reviewers="$(jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers[]] | length' <<< "$environment")"
+            [ "$reviewers" -ge 1 ] || fail "the environment $1 requires no reviewer"
+            [ "$(jq -r '.deployment_branch_policy.custom_branch_policies // false' <<< "$environment")" = "true" ] \
+              || fail "the environment $1 lets any ref deploy: limit it to the tags v*"
+            echo "$1: approval required, refs limited"
+          }
+          if [ "$PYPI" = "true" ]; then check pypi; fi
+          if [ "$NPM" = "true" ]; then check npm; fi
+          if [ "$CRATES" = "true" ]; then check crates-io; fi
+      - name: The files of the published release, checksums verified
+        run: |
+          fail() { echo "::error::$*"; exit 1; }
+          draft="$(gh release view "$TAG" --json isDraft --jq .isDraft)" || fail "no published release for $TAG"
+          [ "$draft" = "false" ] || fail "the release of $TAG is still a draft: publish it on GitHub first"
+          gh release download "$TAG" --dir "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP/release"
+          sha256sum --strict -c SHA256SUMS
+          # The checksums prove the download, this the origin: a tag moved after its draft was made,
+          # or a release of other sources, stops here.
+          grep -q '  SOURCE_COMMIT$' SHA256SUMS || fail "SHA256SUMS does not name SOURCE_COMMIT"
+          built="$(cat SOURCE_COMMIT)"
+          [ "$built" = "$GITHUB_SHA" ] || fail "the release was built from $built, the tag is at $GITHUB_SHA"
+          # Nothing beside what the checksums name.
+          diff <(sed 's/^[0-9a-f]*  //' SHA256SUMS | LC_ALL=C sort) <(ls -A | grep -vx SHA256SUMS | LC_ALL=C sort)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: publish-files
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          retention-days: 30 # as long as an approval may be waited for
+          overwrite: true
+
+  pypi:
+    name: PyPI
+    needs: gate
+    if: ${{ inputs.pypi }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: pypi
+      url: https://pypi.org/project/tastir/
+    permissions:
+      id-token: write # trusted publishing: this job alone, and no token anywhere
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: publish-files
+          path: release
+      - name: The wheels alone
+        run: |
+          mkdir wheels
+          cp release/*.whl wheels/
+          [ "$(ls wheels | wc -l)" -eq 4 ] || { echo "::error::expected the wheels of four platforms"; ls wheels; exit 1; }
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: wheels
+          skip-existing: true # a second run after a failure uploads what is missing
+
+  npm:
+    name: npm
+    needs: gate
+    if: ${{ inputs.npm }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: npm
+      url: https://www.npmjs.com/org/tastir
+    permissions:
+      id-token: write # provenance, and trusted publishing once it is configured
+    steps:
+      # No `registry-url`: it would write an .npmrc naming an empty token, in the way of OIDC.
+      # The npm of this Node (>= 11.5.1) can publish by OIDC.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.16.0"
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: publish-files
+          path: release
+      - name: Publish @tastir/core, then @tastir/probe, with provenance
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          if [ -n "$NPM_TOKEN" ]; then
+            # The file names the variable, not the secret itself.
+            export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/npmrc"
+            printf '%s\n' '//registry.npmjs.org/:_authToken=${NPM_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
+          fi
+          for name in core probe; do
+            if [ -n "$(npm view "@tastir/$name@$version" version 2> /dev/null || true)" ]; then
+              echo "@tastir/$name@$version is already published"
+              continue
+            fi
+            npm publish "./release/tastir-$name-$version.tgz" --access public --provenance --ignore-scripts
+          done
+
+  # Everything that compiles (the build scripts and macros of every dependency) runs here, on a
+  # machine that holds no secret and is thrown away before the token is used on another.
+  crates-build:
+    name: crates.io, built first
+    needs: gate
+    if: ${{ inputs.crates }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+      - name: Package the crates and build each from its own files
+        run: bash scripts/package.sh --only crates
+        env:
+          PYTHON: python3
+
+  crates:
+    name: crates.io
+    needs: [gate, crates-build]
+    if: ${{ inputs.crates }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: crates-io
+      url: https://crates.io/crates/tastir-cli
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+      - name: The crates not yet published
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          python3 -I tools/package/stage_crates.py "$RUNNER_TEMP/crates"
+          select=()
+          for crate in $(python3 -I tools/package/stage_crates.py --list); do
+            status="$(curl -sS -o /dev/null -w '%{http_code}' -A 'tastir-publish-workflow' \
+              "https://crates.io/api/v1/crates/$crate/$version")"
+            case "$status" in
+              200) echo "$crate $version is already published" ;;
+              404) select+=(-p "$crate") ;;
+              *) echo "::error::crates.io answered $status for $crate"; exit 1 ;;
+            esac
+          done
+          echo "${select[*]}" > "$RUNNER_TEMP/select"
+      - name: Publish, dependencies first
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          read -r -a select < "$RUNNER_TEMP/select" || true
+          if [ "${#select[@]}" -eq 0 ]; then echo "nothing left to publish"; exit 0; fi
+          [ -n "$CARGO_REGISTRY_TOKEN" ] || { echo "::error::the environment crates-io has no CARGO_REGISTRY_TOKEN"; exit 1; }
+          cd "$RUNNER_TEMP/crates"
+          # --no-verify: nothing is compiled here (crates-build did), so no code of a dependency
+          # runs while the token is in the environment.
+          cargo publish --locked --no-verify "${select[@]}"
