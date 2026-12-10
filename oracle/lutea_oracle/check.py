@@ -5,8 +5,11 @@
 Output: {"findings": [{"rule", "element", "status"}]}, one entry per finding, keyed by the finding's
 subject (for `spacing`, the later member of each consecutive pair). Status: violation, pass or abstain.
 
-Scope of this oracle: scenes with a single frame (the root, identity transform). Anything else, or a
-case it cannot decide from the documents, raises `Unsupported` (the protocol answers `unsupported`).
+Scope of this oracle: the root frame has the identity transform and a y-down axis. Elements in other
+frames are read by `size-in-tokens` alone, which needs their frame's unit and no geometry: their run
+sizes and baseline pitches are converted from that unit to the root's (MR, PR.1). Every other rule on
+a scene with more than one frame, or a case it cannot decide from the documents, raises `Unsupported`
+(the protocol answers `unsupported`).
 
 Semantics, briefly:
 - members: role members in role order (ids first, then CSS matches in document order), no repeats;
@@ -16,6 +19,7 @@ Semantics, briefly:
   nearest allowed one; a value that meets only a proposed allowed value abstains.
 - unknown geometry abstains.
 """
+import math
 
 INCH = {"css-px": 1 / 96, "pt": 1 / 72, "mm": 1 / 25.4}
 
@@ -54,7 +58,6 @@ def scale_values(scale):
             vals.append(v)
     r = scale.get("rounding")
     if r and r["step"] > 0:
-        import math
         fn = {"nearest": lambda q: math.floor(q + 0.5), "floor": math.floor, "ceil": math.ceil}[r["mode"]]
         vals = [fn(v / r["step"]) * r["step"] for v in vals]
     return vals
@@ -122,9 +125,9 @@ def rect_of(element, kind):
 
 class Page:
     def __init__(self, scene):
-        if len(scene["frames"]) != 1:
-            raise Unsupported("this oracle reads single-frame scenes")
-        root = scene["frames"][0]
+        root = next((f for f in scene["frames"] if f["id"] == scene["root_frame"]), None)
+        if root is None:
+            raise Unsupported("the root frame is missing")
         if root["transform"] != [1, 0, 0, 1, 0, 0]:
             raise Unsupported("root transform is not the identity")
         if root.get("y_axis") != "down":
@@ -137,6 +140,13 @@ class Page:
         self.els = {e["id"]: e for e in scene["elements"]}
         self.order = [e["id"] for e in scene["elements"]]
         self.fonts = {f["id"]: f for f in scene.get("fonts", [])}
+        self.frame_units = {f["id"]: f["unit"] for f in scene["frames"]}
+        self.single_frame = len(scene["frames"]) == 1
+
+    def in_root(self, eid, value):
+        """`value`, a length in the frame of element `eid`, in the root frame's unit (None when the
+        units do not convert)."""
+        return convert(value, self.frame_units.get(self.els[eid]["frame"], self.unit), self.unit, self.dpr)
 
     def container_dir(self, eid):
         p = self.els[eid].get("parent")
@@ -267,6 +277,8 @@ def check(inp):
                     out(e, "abstain")
                 continue
         kind = rule["kind"]
+        if not page.single_frame and kind["type"] != "size-in-tokens":
+            raise Unsupported("this oracle reads the geometry of single-frame scenes only")
         fn = {"align-edge": align_edge, "size-in-tokens": size_in_tokens, "spacing": spacing, "center": center,
               "no-overflow": no_overflow, "font-identity": font_identity}[kind["type"]]
         for e, s in fn(page, contract, kind, members, state, tol):
@@ -360,13 +372,16 @@ def size_in_tokens(page, contract, kind, members, state, tol):
         if font_size and kind.get("harmonized") else set()
     for e in active:
         el = page.els[e]
-        runs = list((el.get("text") or {}).get("runs") or [])
+        # (size in the root unit, script) of each run, each converted from its own element's frame.
+        runs = [(page.in_root(e, r["font_size"]), r["script"]) for r in (el.get("text") or {}).get("runs") or []]
         if font_size and kind.get("descendants"):
             for other in page.order:
                 if below(page, other, e):
-                    runs += (page.els[other].get("text") or {}).get("runs") or []
-        sizes = sorted({r["font_size"] for r in runs if r["script"] not in secondary})
-        second = sorted({r["font_size"] for r in runs if r["script"] in secondary})
+                    runs += [(page.in_root(other, r["font_size"]), r["script"])
+                             for r in (page.els[other].get("text") or {}).get("runs") or []]
+        runs = [(v, s) for v, s in runs if v is not None and math.isfinite(v)]
+        sizes = sorted({v for v, s in runs if s not in secondary})
+        second = sorted({v for v, s in runs if s in secondary})
         if not runs and px((el.get("computed") or {}).get("font-size")) is not None:
             sizes = [convert(px(el["computed"]["font-size"]), "css-px", page.unit, page.dpr)]
         if font_size:
@@ -386,8 +401,11 @@ def size_in_tokens(page, contract, kind, members, state, tol):
             if lh is not None:
                 values = [lh]
             else:
-                bl = [ln["baseline"] for ln in (el.get("text") or {}).get("lines", []) if isinstance(ln["baseline"], (int, float))]
-                values = sorted({abs(b - a) for a, b in zip(bl, bl[1:])})
+                # The distinct baselines of all the element's lines in block order: a line that an
+                # inline element splits is listed once per text node, at one baseline (MR, PR.1).
+                bl = sorted({ln["baseline"] for ln in (el.get("text") or {}).get("lines", [])
+                             if isinstance(ln["baseline"], (int, float)) and math.isfinite(ln["baseline"])})
+                values = sorted({v for v in (page.in_root(e, b - a) for a, b in zip(bl, bl[1:])) if v is not None})
         if not values:
             res.append((e, "abstain"))
             continue

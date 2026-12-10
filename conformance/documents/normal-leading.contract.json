@@ -1,0 +1,58 @@
+{
+  "format": "lutea.contract/0.3",
+  "id": "normal-leading",
+  "description": "Line heights as a token or a ratio, measured on paragraphs whose line-height is normal.",
+  "profile": {
+    "id": "ui",
+    "version": "0"
+  },
+  "tokens": {
+    "line.height.body": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "line.ratio": {
+      "$type": "number",
+      "$value": 1.5
+    }
+  },
+  "roles": [
+    {
+      "id": "leading",
+      "select": {
+        "elements": [
+          "lead",
+          "lead-late",
+          "lead-tall",
+          "lead-one"
+        ]
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "type.leading",
+      "applies_to": [
+        "leading"
+      ],
+      "kind": {
+        "type": "size-in-tokens",
+        "property": "line-height",
+        "allowed": {
+          "tokens": [
+            "line.height.body",
+            "line.ratio"
+          ]
+        }
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0"
+      }
+    }
+  ]
+}

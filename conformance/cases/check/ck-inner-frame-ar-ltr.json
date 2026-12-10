@@ -1,0 +1,71 @@
+{
+  "id": "ck-inner-frame-ar-ltr",
+  "kind": "check",
+  "scripts": [
+    "Arab",
+    "Latn"
+  ],
+  "source": "conformance/generate.py#gen_check_inner_frame (constructed)",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/inner-frame-ar.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/inner-frame-ar.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "size-in-tokens"
+    ],
+    "findings": [
+      {
+        "rule": "type.harmonized",
+        "element": "card",
+        "status": "pass"
+      },
+      {
+        "rule": "type.harmonized",
+        "element": "card-big",
+        "status": "violation"
+      },
+      {
+        "rule": "type.harmonized",
+        "element": "card-off",
+        "status": "violation"
+      },
+      {
+        "rule": "type.harmonized",
+        "element": "card-step",
+        "status": "pass"
+      },
+      {
+        "rule": "type.plain",
+        "element": "card",
+        "status": "pass"
+      },
+      {
+        "rule": "type.plain",
+        "element": "card-big",
+        "status": "pass"
+      },
+      {
+        "rule": "type.plain",
+        "element": "card-off",
+        "status": "pass"
+      },
+      {
+        "rule": "type.plain",
+        "element": "card-step",
+        "status": "pass"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "rule_family": "size-in-tokens",
+    "lang": "ar",
+    "contract": "0.4: descendants in an inset frame whose unit is the point (MR, PR.1)",
+    "direction": "ltr"
+  }
+}
