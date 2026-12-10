@@ -1,0 +1,2125 @@
+{
+ "arabic_rows": {
+  "ar.wikipedia.org/wiki/طباعة": {
+   "rows": 95,
+   "rtl_rows": 95
+  },
+  "mawdoo3.com": {
+   "rows": 62,
+   "rtl_rows": 62
+  },
+  "www.aljazeera.net": {
+   "rows": 111,
+   "rtl_rows": 93
+  },
+  "www.bbc.com/arabic": {
+   "rows": 42,
+   "rtl_rows": 42
+  }
+ },
+ "inputs": {
+  "archive/final-review/experiments/independent/results/x2_analysis.json": "9f620dbf78388a79e5570240b006a0a678710560a3dda528c8976f5a09909927",
+  "archive/final-review/experiments/independent/results/x2_pages.json": "68c5e9a8808b3d6cfdac2c79b3118262450be56841186698539927a28525e743"
+ },
+ "label": "exploratory, on data the design has seen (X2 archive); not a test of F-4",
+ "mirror_pages_with_different_lines": {
+  "local/bh_all": 0,
+  "local/bh_all_q02": 0,
+  "local/bh_page": 0,
+  "local/bh_page_q02": 0,
+  "local/by_all": 0,
+  "local/nfa": 0,
+  "uniform/bh_all": 0,
+  "uniform/bh_all_q02": 0,
+  "uniform/bh_page": 0,
+  "uniform/bh_page_q02": 0,
+  "uniform/by_all": 0,
+  "uniform/nfa": 0
+ },
+ "n_pages": 50,
+ "null_fresh": {
+  "16": {
+   "local/bh_all": {
+    "all": {
+     "frac_page_reps_with_any": 0.001,
+     "max_page_mean": 0.05,
+     "mean_per_page": 0.001,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.0,
+     "max_page_mean": 0,
+     "mean_per_page": 0,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.0011,
+     "max_page_mean": 0.05,
+     "mean_per_page": 0.0011,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    }
+   },
+   "local/bh_all_q02": {
+    "all": {
+     "frac_page_reps_with_any": 0.001,
+     "max_page_mean": 0.05,
+     "mean_per_page": 0.001,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.0,
+     "max_page_mean": 0,
+     "mean_per_page": 0,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.0011,
+     "max_page_mean": 0.05,
+     "mean_per_page": 0.0011,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    }
+   },
+   "local/bh_page": {
+    "all": {
+     "frac_page_reps_with_any": 0.016,
+     "max_page_mean": 0.2,
+     "mean_per_page": 0.017,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.025,
+     "max_page_mean": 0.05,
+     "mean_per_page": 0.025,
+     "median_per_page": 0.025,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.0152,
+     "max_page_mean": 0.2,
+     "mean_per_page": 0.0163,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    }
+   },
+   "local/bh_page_q02": {
+    "all": {
+     "frac_page_reps_with_any": 0.009,
+     "max_page_mean": 0.15,
+     "mean_per_page": 0.009,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.025,
+     "max_page_mean": 0.05,
+     "mean_per_page": 0.025,
+     "median_per_page": 0.025,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.0076,
+     "max_page_mean": 0.15,
+     "mean_per_page": 0.0076,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    }
+   },
+   "local/by_all": {
+    "all": {
+     "frac_page_reps_with_any": 0.0,
+     "max_page_mean": 0,
+     "mean_per_page": 0,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.0,
+     "max_page_mean": 0,
+     "mean_per_page": 0,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.0,
+     "max_page_mean": 0,
+     "mean_per_page": 0,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    }
+   },
+   "local/nfa": {
+    "all": {
+     "frac_page_reps_with_any": 0.115,
+     "max_page_mean": 0.7,
+     "mean_per_page": 0.121,
+     "median_per_page": 0.1,
+     "pages_mean_ge1": 0
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.15,
+     "max_page_mean": 0.3,
+     "mean_per_page": 0.1625,
+     "median_per_page": 0.15,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.112,
+     "max_page_mean": 0.7,
+     "mean_per_page": 0.1174,
+     "median_per_page": 0.1,
+     "pages_mean_ge1": 0
+    }
+   },
+   "uniform/bh_all": {
+    "all": {
+     "frac_page_reps_with_any": 0.186,
+     "max_page_mean": 10.5,
+     "mean_per_page": 0.458,
+     "median_per_page": 0.1,
+     "pages_mean_ge1": 3
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.1875,
+     "max_page_mean": 0.4,
+     "mean_per_page": 0.225,
+     "median_per_page": 0.2,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.1859,
+     "max_page_mean": 10.5,
+     "mean_per_page": 0.4783,
+     "median_per_page": 0.1,
+     "pages_mean_ge1": 3
+    }
+   },
+   "uniform/bh_all_q02": {
+    "all": {
+     "frac_page_reps_with_any": 0.1,
+     "max_page_mean": 7.4,
+     "mean_per_page": 0.244,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 2
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.1125,
+     "max_page_mean": 0.4,
+     "mean_per_page": 0.1375,
+     "median_per_page": 0.075,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.0989,
+     "max_page_mean": 7.4,
+     "mean_per_page": 0.2533,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 2
+    }
+   },
+   "uniform/bh_page": {
+    "all": {
+     "frac_page_reps_with_any": 0.224,
+     "max_page_mean": 16.55,
+     "mean_per_page": 0.7,
+     "median_per_page": 0.15,
+     "pages_mean_ge1": 6
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.25,
+     "max_page_mean": 0.8,
+     "mean_per_page": 0.35,
+     "median_per_page": 0.25,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.2217,
+     "max_page_mean": 16.55,
+     "mean_per_page": 0.7304,
+     "median_per_page": 0.125,
+     "pages_mean_ge1": 6
+    }
+   },
+   "uniform/bh_page_q02": {
+    "all": {
+     "frac_page_reps_with_any": 0.161,
+     "max_page_mean": 12.5,
+     "mean_per_page": 0.461,
+     "median_per_page": 0.1,
+     "pages_mean_ge1": 2
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.1375,
+     "max_page_mean": 0.4,
+     "mean_per_page": 0.175,
+     "median_per_page": 0.1,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.163,
+     "max_page_mean": 12.5,
+     "mean_per_page": 0.4859,
+     "median_per_page": 0.075,
+     "pages_mean_ge1": 2
+    }
+   },
+   "uniform/by_all": {
+    "all": {
+     "frac_page_reps_with_any": 0.067,
+     "max_page_mean": 5.9,
+     "mean_per_page": 0.177,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 1
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.0875,
+     "max_page_mean": 0.35,
+     "mean_per_page": 0.1125,
+     "median_per_page": 0.05,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.0652,
+     "max_page_mean": 5.9,
+     "mean_per_page": 0.1826,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 1
+    }
+   },
+   "uniform/nfa": {
+    "all": {
+     "frac_page_reps_with_any": 0.358,
+     "max_page_mean": 12.5,
+     "mean_per_page": 0.896,
+     "median_per_page": 0.275,
+     "pages_mean_ge1": 10
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.4625,
+     "max_page_mean": 1.25,
+     "mean_per_page": 0.65,
+     "median_per_page": 0.55,
+     "pages_mean_ge1": 1
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.3489,
+     "max_page_mean": 12.5,
+     "mean_per_page": 0.9174,
+     "median_per_page": 0.25,
+     "pages_mean_ge1": 9
+    }
+   }
+  },
+  "4": {
+   "local/bh_all": {
+    "all": {
+     "frac_page_reps_with_any": 0.242,
+     "max_page_mean": 5.05,
+     "mean_per_page": 0.461,
+     "median_per_page": 0.15,
+     "pages_mean_ge1": 7
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.2375,
+     "max_page_mean": 0.35,
+     "mean_per_page": 0.2625,
+     "median_per_page": 0.275,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.2424,
+     "max_page_mean": 5.05,
+     "mean_per_page": 0.4783,
+     "median_per_page": 0.15,
+     "pages_mean_ge1": 7
+    }
+   },
+   "local/bh_all_q02": {
+    "all": {
+     "frac_page_reps_with_any": 0.154,
+     "max_page_mean": 4.15,
+     "mean_per_page": 0.259,
+     "median_per_page": 0.05,
+     "pages_mean_ge1": 3
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.1375,
+     "max_page_mean": 0.25,
+     "mean_per_page": 0.15,
+     "median_per_page": 0.175,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.1554,
+     "max_page_mean": 4.15,
+     "mean_per_page": 0.2685,
+     "median_per_page": 0.025,
+     "pages_mean_ge1": 3
+    }
+   },
+   "local/bh_page": {
+    "all": {
+     "frac_page_reps_with_any": 0.218,
+     "max_page_mean": 8.15,
+     "mean_per_page": 0.635,
+     "median_per_page": 0.15,
+     "pages_mean_ge1": 8
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.2125,
+     "max_page_mean": 0.35,
+     "mean_per_page": 0.2375,
+     "median_per_page": 0.25,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.2185,
+     "max_page_mean": 8.15,
+     "mean_per_page": 0.6696,
+     "median_per_page": 0.125,
+     "pages_mean_ge1": 8
+    }
+   },
+   "local/bh_page_q02": {
+    "all": {
+     "frac_page_reps_with_any": 0.164,
+     "max_page_mean": 6.05,
+     "mean_per_page": 0.35,
+     "median_per_page": 0.075,
+     "pages_mean_ge1": 4
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.175,
+     "max_page_mean": 0.35,
+     "mean_per_page": 0.2,
+     "median_per_page": 0.225,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.163,
+     "max_page_mean": 6.05,
+     "mean_per_page": 0.363,
+     "median_per_page": 0.05,
+     "pages_mean_ge1": 4
+    }
+   },
+   "local/by_all": {
+    "all": {
+     "frac_page_reps_with_any": 0.088,
+     "max_page_mean": 3.3,
+     "mean_per_page": 0.139,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 2
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.05,
+     "max_page_mean": 0.1,
+     "mean_per_page": 0.05,
+     "median_per_page": 0.05,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.0913,
+     "max_page_mean": 3.3,
+     "mean_per_page": 0.1467,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 2
+    }
+   },
+   "local/nfa": {
+    "all": {
+     "frac_page_reps_with_any": 0.462,
+     "max_page_mean": 6,
+     "mean_per_page": 0.956,
+     "median_per_page": 0.425,
+     "pages_mean_ge1": 15
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.675,
+     "max_page_mean": 1.2,
+     "mean_per_page": 0.95,
+     "median_per_page": 1.075,
+     "pages_mean_ge1": 3
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.4435,
+     "max_page_mean": 6,
+     "mean_per_page": 0.9565,
+     "median_per_page": 0.4,
+     "pages_mean_ge1": 12
+    }
+   },
+   "uniform/bh_all": {
+    "all": {
+     "frac_page_reps_with_any": 0.628,
+     "max_page_mean": 12.95,
+     "mean_per_page": 2.668,
+     "median_per_page": 1.15,
+     "pages_mean_ge1": 26
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.9625,
+     "max_page_mean": 3.35,
+     "mean_per_page": 2.5,
+     "median_per_page": 2.45,
+     "pages_mean_ge1": 4
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.5989,
+     "max_page_mean": 12.95,
+     "mean_per_page": 2.6826,
+     "median_per_page": 0.9,
+     "pages_mean_ge1": 22
+    }
+   },
+   "uniform/bh_all_q02": {
+    "all": {
+     "frac_page_reps_with_any": 0.59,
+     "max_page_mean": 12.7,
+     "mean_per_page": 1.998,
+     "median_per_page": 0.875,
+     "pages_mean_ge1": 23
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.775,
+     "max_page_mean": 2.2,
+     "mean_per_page": 1.3875,
+     "median_per_page": 1.275,
+     "pages_mean_ge1": 2
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.5739,
+     "max_page_mean": 12.7,
+     "mean_per_page": 2.0511,
+     "median_per_page": 0.875,
+     "pages_mean_ge1": 21
+    }
+   },
+   "uniform/bh_page": {
+    "all": {
+     "frac_page_reps_with_any": 0.565,
+     "max_page_mean": 19.8,
+     "mean_per_page": 2.872,
+     "median_per_page": 1.0,
+     "pages_mean_ge1": 25
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.8125,
+     "max_page_mean": 2.75,
+     "mean_per_page": 2.075,
+     "median_per_page": 1.95,
+     "pages_mean_ge1": 4
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.5435,
+     "max_page_mean": 19.8,
+     "mean_per_page": 2.9413,
+     "median_per_page": 0.825,
+     "pages_mean_ge1": 21
+    }
+   },
+   "uniform/bh_page_q02": {
+    "all": {
+     "frac_page_reps_with_any": 0.528,
+     "max_page_mean": 12.95,
+     "mean_per_page": 2.208,
+     "median_per_page": 0.8,
+     "pages_mean_ge1": 23
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.6875,
+     "max_page_mean": 2.2,
+     "mean_per_page": 1.5,
+     "median_per_page": 1.5,
+     "pages_mean_ge1": 3
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.5141,
+     "max_page_mean": 12.95,
+     "mean_per_page": 2.2696,
+     "median_per_page": 0.575,
+     "pages_mean_ge1": 20
+    }
+   },
+   "uniform/by_all": {
+    "all": {
+     "frac_page_reps_with_any": 0.428,
+     "max_page_mean": 9.15,
+     "mean_per_page": 1.22,
+     "median_per_page": 0.35,
+     "pages_mean_ge1": 14
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.4875,
+     "max_page_mean": 0.8,
+     "mean_per_page": 0.5625,
+     "median_per_page": 0.55,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.4228,
+     "max_page_mean": 9.15,
+     "mean_per_page": 1.2772,
+     "median_per_page": 0.325,
+     "pages_mean_ge1": 14
+    }
+   },
+   "uniform/nfa": {
+    "all": {
+     "frac_page_reps_with_any": 0.628,
+     "max_page_mean": 12.95,
+     "mean_per_page": 2.668,
+     "median_per_page": 1.15,
+     "pages_mean_ge1": 26
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.9625,
+     "max_page_mean": 3.35,
+     "mean_per_page": 2.5,
+     "median_per_page": 2.45,
+     "pages_mean_ge1": 4
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.5989,
+     "max_page_mean": 12.95,
+     "mean_per_page": 2.6826,
+     "median_per_page": 0.9,
+     "pages_mean_ge1": 22
+    }
+   }
+  },
+  "8": {
+   "local/bh_all": {
+    "all": {
+     "frac_page_reps_with_any": 0.003,
+     "max_page_mean": 0.05,
+     "mean_per_page": 0.003,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.0,
+     "max_page_mean": 0,
+     "mean_per_page": 0,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.0033,
+     "max_page_mean": 0.05,
+     "mean_per_page": 0.0033,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    }
+   },
+   "local/bh_all_q02": {
+    "all": {
+     "frac_page_reps_with_any": 0.003,
+     "max_page_mean": 0.05,
+     "mean_per_page": 0.003,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.0,
+     "max_page_mean": 0,
+     "mean_per_page": 0,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.0033,
+     "max_page_mean": 0.05,
+     "mean_per_page": 0.0033,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    }
+   },
+   "local/bh_page": {
+    "all": {
+     "frac_page_reps_with_any": 0.043,
+     "max_page_mean": 1.1,
+     "mean_per_page": 0.059,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 1
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.0375,
+     "max_page_mean": 0.15,
+     "mean_per_page": 0.0375,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.0435,
+     "max_page_mean": 1.1,
+     "mean_per_page": 0.0609,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 1
+    }
+   },
+   "local/bh_page_q02": {
+    "all": {
+     "frac_page_reps_with_any": 0.021,
+     "max_page_mean": 0.45,
+     "mean_per_page": 0.024,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.0125,
+     "max_page_mean": 0.05,
+     "mean_per_page": 0.0125,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.0217,
+     "max_page_mean": 0.45,
+     "mean_per_page": 0.025,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    }
+   },
+   "local/by_all": {
+    "all": {
+     "frac_page_reps_with_any": 0.001,
+     "max_page_mean": 0.05,
+     "mean_per_page": 0.001,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.0,
+     "max_page_mean": 0,
+     "mean_per_page": 0,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.0011,
+     "max_page_mean": 0.05,
+     "mean_per_page": 0.0011,
+     "median_per_page": 0.0,
+     "pages_mean_ge1": 0
+    }
+   },
+   "local/nfa": {
+    "all": {
+     "frac_page_reps_with_any": 0.218,
+     "max_page_mean": 2.2,
+     "mean_per_page": 0.304,
+     "median_per_page": 0.2,
+     "pages_mean_ge1": 2
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.2875,
+     "max_page_mean": 0.8,
+     "mean_per_page": 0.4,
+     "median_per_page": 0.3,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.212,
+     "max_page_mean": 2.2,
+     "mean_per_page": 0.2957,
+     "median_per_page": 0.175,
+     "pages_mean_ge1": 2
+    }
+   },
+   "uniform/bh_all": {
+    "all": {
+     "frac_page_reps_with_any": 0.461,
+     "max_page_mean": 14.6,
+     "mean_per_page": 1.318,
+     "median_per_page": 0.525,
+     "pages_mean_ge1": 18
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.575,
+     "max_page_mean": 1.4,
+     "mean_per_page": 0.95,
+     "median_per_page": 0.975,
+     "pages_mean_ge1": 2
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.4511,
+     "max_page_mean": 14.6,
+     "mean_per_page": 1.35,
+     "median_per_page": 0.45,
+     "pages_mean_ge1": 16
+    }
+   },
+   "uniform/bh_all_q02": {
+    "all": {
+     "frac_page_reps_with_any": 0.344,
+     "max_page_mean": 10.8,
+     "mean_per_page": 0.848,
+     "median_per_page": 0.25,
+     "pages_mean_ge1": 14
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.325,
+     "max_page_mean": 1.3,
+     "mean_per_page": 0.5,
+     "median_per_page": 0.3,
+     "pages_mean_ge1": 1
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.3457,
+     "max_page_mean": 10.8,
+     "mean_per_page": 0.8783,
+     "median_per_page": 0.225,
+     "pages_mean_ge1": 13
+    }
+   },
+   "uniform/bh_page": {
+    "all": {
+     "frac_page_reps_with_any": 0.401,
+     "max_page_mean": 22.2,
+     "mean_per_page": 1.594,
+     "median_per_page": 0.35,
+     "pages_mean_ge1": 18
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.3625,
+     "max_page_mean": 1.3,
+     "mean_per_page": 0.6875,
+     "median_per_page": 0.6,
+     "pages_mean_ge1": 1
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.4043,
+     "max_page_mean": 22.2,
+     "mean_per_page": 1.6728,
+     "median_per_page": 0.35,
+     "pages_mean_ge1": 17
+    }
+   },
+   "uniform/bh_page_q02": {
+    "all": {
+     "frac_page_reps_with_any": 0.333,
+     "max_page_mean": 14.6,
+     "mean_per_page": 1.09,
+     "median_per_page": 0.25,
+     "pages_mean_ge1": 13
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.3,
+     "max_page_mean": 1.2,
+     "mean_per_page": 0.525,
+     "median_per_page": 0.4,
+     "pages_mean_ge1": 1
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.3359,
+     "max_page_mean": 14.6,
+     "mean_per_page": 1.1391,
+     "median_per_page": 0.225,
+     "pages_mean_ge1": 12
+    }
+   },
+   "uniform/by_all": {
+    "all": {
+     "frac_page_reps_with_any": 0.22,
+     "max_page_mean": 10.15,
+     "mean_per_page": 0.556,
+     "median_per_page": 0.1,
+     "pages_mean_ge1": 7
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.1875,
+     "max_page_mean": 0.35,
+     "mean_per_page": 0.2,
+     "median_per_page": 0.225,
+     "pages_mean_ge1": 0
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.2228,
+     "max_page_mean": 10.15,
+     "mean_per_page": 0.587,
+     "median_per_page": 0.1,
+     "pages_mean_ge1": 7
+    }
+   },
+   "uniform/nfa": {
+    "all": {
+     "frac_page_reps_with_any": 0.496,
+     "max_page_mean": 14.6,
+     "mean_per_page": 1.649,
+     "median_per_page": 0.625,
+     "pages_mean_ge1": 20
+    },
+    "arabic": {
+     "frac_page_reps_with_any": 0.6625,
+     "max_page_mean": 1.4,
+     "mean_per_page": 1.1,
+     "median_per_page": 1.275,
+     "pages_mean_ge1": 3
+    },
+    "latin": {
+     "frac_page_reps_with_any": 0.4815,
+     "max_page_mean": 14.6,
+     "mean_per_page": 1.6967,
+     "median_per_page": 0.5,
+     "pages_mean_ge1": 17
+    }
+   }
+  }
+ },
+ "null_x2_samples": {
+  "local/bh_all": {
+   "all": {
+    "frac_page_reps_with_any": 0.006,
+    "max_page_mean": 0.15,
+    "mean_per_page": 0.006,
+    "median_per_page": 0.0,
+    "pages_mean_ge1": 0
+   },
+   "arabic": {
+    "frac_page_reps_with_any": 0.0,
+    "max_page_mean": 0,
+    "mean_per_page": 0,
+    "median_per_page": 0.0,
+    "pages_mean_ge1": 0
+   },
+   "latin": {
+    "frac_page_reps_with_any": 0.0065,
+    "max_page_mean": 0.15,
+    "mean_per_page": 0.0065,
+    "median_per_page": 0.0,
+    "pages_mean_ge1": 0
+   },
+   "per_page": [
+    0,
+    0,
+    0,
+    0.05,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.05,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.15,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.05,
+    0,
+    0
+   ]
+  },
+  "local/bh_all_q02": {
+   "all": {
+    "frac_page_reps_with_any": 0.001,
+    "max_page_mean": 0.05,
+    "mean_per_page": 0.001,
+    "median_per_page": 0.0,
+    "pages_mean_ge1": 0
+   },
+   "arabic": {
+    "frac_page_reps_with_any": 0.0,
+    "max_page_mean": 0,
+    "mean_per_page": 0,
+    "median_per_page": 0.0,
+    "pages_mean_ge1": 0
+   },
+   "latin": {
+    "frac_page_reps_with_any": 0.0011,
+    "max_page_mean": 0.05,
+    "mean_per_page": 0.0011,
+    "median_per_page": 0.0,
+    "pages_mean_ge1": 0
+   },
+   "per_page": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.05,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "local/bh_page": {
+   "all": {
+    "frac_page_reps_with_any": 0.056,
+    "max_page_mean": 2.1,
+    "mean_per_page": 0.089,
+    "median_per_page": 0.05,
+    "pages_mean_ge1": 1
+   },
+   "arabic": {
+    "frac_page_reps_with_any": 0.025,
+    "max_page_mean": 0.05,
+    "mean_per_page": 0.025,
+    "median_per_page": 0.025,
+    "pages_mean_ge1": 0
+   },
+   "latin": {
+    "frac_page_reps_with_any": 0.0587,
+    "max_page_mean": 2.1,
+    "mean_per_page": 0.0946,
+    "median_per_page": 0.05,
+    "pages_mean_ge1": 1
+   },
+   "per_page": [
+    0,
+    0.05,
+    0,
+    0.15,
+    0.05,
+    0.1,
+    0.1,
+    0,
+    0.1,
+    0.1,
+    0,
+    0,
+    0,
+    0,
+    0.05,
+    0,
+    0.05,
+    0,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0,
+    0.45,
+    0.1,
+    0,
+    0.05,
+    0,
+    0,
+    0,
+    0.05,
+    0.1,
+    0,
+    0,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    2.1,
+    0.05,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.05,
+    0.05,
+    0.05,
+    0,
+    0.25
+   ]
+  },
+  "local/bh_page_q02": {
+   "all": {
+    "frac_page_reps_with_any": 0.028,
+    "max_page_mean": 0.95,
+    "mean_per_page": 0.039,
+    "median_per_page": 0.0,
+    "pages_mean_ge1": 0
+   },
+   "arabic": {
+    "frac_page_reps_with_any": 0.025,
+    "max_page_mean": 0.05,
+    "mean_per_page": 0.025,
+    "median_per_page": 0.025,
+    "pages_mean_ge1": 0
+   },
+   "latin": {
+    "frac_page_reps_with_any": 0.0283,
+    "max_page_mean": 0.95,
+    "mean_per_page": 0.0402,
+    "median_per_page": 0.0,
+    "pages_mean_ge1": 0
+   },
+   "per_page": [
+    0,
+    0,
+    0,
+    0.05,
+    0.05,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.05,
+    0,
+    0.05,
+    0,
+    0.05,
+    0,
+    0,
+    0.4,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.1,
+    0,
+    0,
+    0.05,
+    0.05,
+    0,
+    0,
+    0.95,
+    0.05,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.05,
+    0,
+    0.05
+   ]
+  },
+  "local/by_all": {
+   "all": {
+    "frac_page_reps_with_any": 0.0,
+    "max_page_mean": 0,
+    "mean_per_page": 0,
+    "median_per_page": 0.0,
+    "pages_mean_ge1": 0
+   },
+   "arabic": {
+    "frac_page_reps_with_any": 0.0,
+    "max_page_mean": 0,
+    "mean_per_page": 0,
+    "median_per_page": 0.0,
+    "pages_mean_ge1": 0
+   },
+   "latin": {
+    "frac_page_reps_with_any": 0.0,
+    "max_page_mean": 0,
+    "mean_per_page": 0,
+    "median_per_page": 0.0,
+    "pages_mean_ge1": 0
+   },
+   "per_page": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "local/nfa": {
+   "all": {
+    "frac_page_reps_with_any": 0.22,
+    "max_page_mean": 2.55,
+    "mean_per_page": 0.292,
+    "median_per_page": 0.175,
+    "pages_mean_ge1": 2
+   },
+   "arabic": {
+    "frac_page_reps_with_any": 0.3,
+    "max_page_mean": 0.6,
+    "mean_per_page": 0.35,
+    "median_per_page": 0.35,
+    "pages_mean_ge1": 0
+   },
+   "latin": {
+    "frac_page_reps_with_any": 0.213,
+    "max_page_mean": 2.55,
+    "mean_per_page": 0.287,
+    "median_per_page": 0.15,
+    "pages_mean_ge1": 2
+   },
+   "per_page": [
+    0.15,
+    0.05,
+    0,
+    0.6,
+    0.1,
+    0.2,
+    0.4,
+    0.1,
+    0.25,
+    0.1,
+    0.4,
+    0,
+    0,
+    0.05,
+    0.3,
+    0.15,
+    0.5,
+    0.1,
+    0.35,
+    0.1,
+    0.5,
+    0.35,
+    0.25,
+    1.45,
+    0.55,
+    0,
+    0.05,
+    0.05,
+    0,
+    0.9,
+    0.45,
+    0.3,
+    0,
+    0.25,
+    0.3,
+    0.6,
+    0.05,
+    0.15,
+    2.55,
+    0.15,
+    0.25,
+    0.1,
+    0.05,
+    0.1,
+    0,
+    0.2,
+    0.2,
+    0.3,
+    0,
+    0.6
+   ]
+  },
+  "uniform/bh_all": {
+   "all": {
+    "frac_page_reps_with_any": 0.452,
+    "max_page_mean": 14.85,
+    "mean_per_page": 1.259,
+    "median_per_page": 0.625,
+    "pages_mean_ge1": 15
+   },
+   "arabic": {
+    "frac_page_reps_with_any": 0.625,
+    "max_page_mean": 1.9,
+    "mean_per_page": 1.0375,
+    "median_per_page": 0.85,
+    "pages_mean_ge1": 2
+   },
+   "latin": {
+    "frac_page_reps_with_any": 0.437,
+    "max_page_mean": 14.85,
+    "mean_per_page": 1.2783,
+    "median_per_page": 0.55,
+    "pages_mean_ge1": 13
+   },
+   "per_page": [
+    0.65,
+    0.05,
+    0,
+    1.6,
+    0.1,
+    0.8,
+    0.95,
+    1.9,
+    1.1,
+    0.65,
+    0.7,
+    0,
+    0,
+    0.45,
+    0.7,
+    1.35,
+    0.8,
+    0.1,
+    1.6,
+    0.7,
+    3.2,
+    0.35,
+    0.3,
+    6.8,
+    1.85,
+    0,
+    0.05,
+    0.3,
+    0,
+    5.75,
+    4.75,
+    1.95,
+    0,
+    0.25,
+    0.55,
+    1,
+    0.05,
+    0.15,
+    14.85,
+    0.85,
+    0.5,
+    0.1,
+    0.05,
+    0.1,
+    0,
+    0.9,
+    1.65,
+    1.85,
+    0,
+    0.6
+   ]
+  },
+  "uniform/bh_all_q02": {
+   "all": {
+    "frac_page_reps_with_any": 0.338,
+    "max_page_mean": 11.2,
+    "mean_per_page": 0.784,
+    "median_per_page": 0.2,
+    "pages_mean_ge1": 10
+   },
+   "arabic": {
+    "frac_page_reps_with_any": 0.3125,
+    "max_page_mean": 1,
+    "mean_per_page": 0.3875,
+    "median_per_page": 0.25,
+    "pages_mean_ge1": 1
+   },
+   "latin": {
+    "frac_page_reps_with_any": 0.3402,
+    "max_page_mean": 11.2,
+    "mean_per_page": 0.8185,
+    "median_per_page": 0.2,
+    "pages_mean_ge1": 9
+   },
+   "per_page": [
+    0,
+    0,
+    0,
+    1.6,
+    0.1,
+    0.8,
+    0.95,
+    0.2,
+    1,
+    0.2,
+    0.3,
+    0,
+    0,
+    0,
+    0.1,
+    1.35,
+    0.8,
+    0.1,
+    1.6,
+    0.7,
+    0.8,
+    0.35,
+    0.2,
+    1.8,
+    1.85,
+    0,
+    0.05,
+    0.3,
+    0,
+    5.3,
+    2.5,
+    0.2,
+    0,
+    0,
+    0.05,
+    1,
+    0.05,
+    0.15,
+    11.2,
+    0.8,
+    0.05,
+    0.1,
+    0,
+    0.1,
+    0,
+    0.9,
+    0.75,
+    0.3,
+    0,
+    0.6
+   ]
+  },
+  "uniform/bh_page": {
+   "all": {
+    "frac_page_reps_with_any": 0.404,
+    "max_page_mean": 22.55,
+    "mean_per_page": 1.561,
+    "median_per_page": 0.325,
+    "pages_mean_ge1": 17
+   },
+   "arabic": {
+    "frac_page_reps_with_any": 0.4625,
+    "max_page_mean": 1.2,
+    "mean_per_page": 0.85,
+    "median_per_page": 0.95,
+    "pages_mean_ge1": 2
+   },
+   "latin": {
+    "frac_page_reps_with_any": 0.3989,
+    "max_page_mean": 22.55,
+    "mean_per_page": 1.6228,
+    "median_per_page": 0.25,
+    "pages_mean_ge1": 15
+   },
+   "per_page": [
+    0.1,
+    0.05,
+    0,
+    4.4,
+    0.1,
+    0.8,
+    1.9,
+    1.2,
+    1.1,
+    0.5,
+    0.9,
+    0,
+    0,
+    0.2,
+    0.15,
+    1.35,
+    0.8,
+    0.1,
+    1.6,
+    0.7,
+    3,
+    0.35,
+    0.2,
+    6.8,
+    6.05,
+    0,
+    0.05,
+    0.3,
+    0,
+    6.55,
+    4.75,
+    1.8,
+    0,
+    0.2,
+    0.3,
+    1,
+    0.05,
+    0.15,
+    22.55,
+    0.85,
+    0.2,
+    0.1,
+    0.05,
+    0.1,
+    0,
+    0.9,
+    1.65,
+    1.85,
+    0,
+    2.3
+   ]
+  },
+  "uniform/bh_page_q02": {
+   "all": {
+    "frac_page_reps_with_any": 0.345,
+    "max_page_mean": 14.85,
+    "mean_per_page": 1.067,
+    "median_per_page": 0.25,
+    "pages_mean_ge1": 12
+   },
+   "arabic": {
+    "frac_page_reps_with_any": 0.275,
+    "max_page_mean": 0.85,
+    "mean_per_page": 0.35,
+    "median_per_page": 0.25,
+    "pages_mean_ge1": 0
+   },
+   "latin": {
+    "frac_page_reps_with_any": 0.3511,
+    "max_page_mean": 14.85,
+    "mean_per_page": 1.1293,
+    "median_per_page": 0.25,
+    "pages_mean_ge1": 12
+   },
+   "per_page": [
+    0,
+    0,
+    0,
+    1.55,
+    0.1,
+    0.7,
+    0.9,
+    0.2,
+    0.85,
+    0.45,
+    0.3,
+    0,
+    0,
+    0,
+    0.1,
+    1.35,
+    0.8,
+    0.1,
+    1.6,
+    0.55,
+    1.3,
+    0.35,
+    0.2,
+    6.65,
+    2.2,
+    0,
+    0.05,
+    0.3,
+    0,
+    5.75,
+    4.2,
+    1.05,
+    0,
+    0.1,
+    0.05,
+    0.85,
+    0.05,
+    0.05,
+    14.85,
+    0.85,
+    0.05,
+    0.1,
+    0.05,
+    0.1,
+    0,
+    0.8,
+    1.65,
+    1.6,
+    0,
+    0.6
+   ]
+  },
+  "uniform/by_all": {
+   "all": {
+    "frac_page_reps_with_any": 0.207,
+    "max_page_mean": 11.2,
+    "mean_per_page": 0.533,
+    "median_per_page": 0.05,
+    "pages_mean_ge1": 6
+   },
+   "arabic": {
+    "frac_page_reps_with_any": 0.175,
+    "max_page_mean": 0.3,
+    "mean_per_page": 0.175,
+    "median_per_page": 0.175,
+    "pages_mean_ge1": 0
+   },
+   "latin": {
+    "frac_page_reps_with_any": 0.2098,
+    "max_page_mean": 11.2,
+    "mean_per_page": 0.5641,
+    "median_per_page": 0.05,
+    "pages_mean_ge1": 6
+   },
+   "per_page": [
+    0,
+    0,
+    0,
+    1.2,
+    0,
+    0.15,
+    0.95,
+    0.2,
+    0.2,
+    0.05,
+    0.3,
+    0,
+    0,
+    0,
+    0.1,
+    0.15,
+    0.05,
+    0,
+    0.35,
+    0,
+    0.8,
+    0.05,
+    0.2,
+    1.8,
+    1.85,
+    0,
+    0,
+    0.05,
+    0,
+    2.25,
+    2.5,
+    0.2,
+    0,
+    0,
+    0.05,
+    0.15,
+    0,
+    0,
+    11.2,
+    0.1,
+    0.05,
+    0.05,
+    0,
+    0,
+    0,
+    0.1,
+    0.65,
+    0.3,
+    0,
+    0.6
+   ]
+  },
+  "uniform/nfa": {
+   "all": {
+    "frac_page_reps_with_any": 0.501,
+    "max_page_mean": 14.85,
+    "mean_per_page": 1.614,
+    "median_per_page": 0.675,
+    "pages_mean_ge1": 19
+   },
+   "arabic": {
+    "frac_page_reps_with_any": 0.725,
+    "max_page_mean": 1.9,
+    "mean_per_page": 1.2875,
+    "median_per_page": 1.35,
+    "pages_mean_ge1": 3
+   },
+   "latin": {
+    "frac_page_reps_with_any": 0.4815,
+    "max_page_mean": 14.85,
+    "mean_per_page": 1.6424,
+    "median_per_page": 0.65,
+    "pages_mean_ge1": 16
+   },
+   "per_page": [
+    0.65,
+    0.05,
+    0,
+    6.1,
+    0.1,
+    0.8,
+    3.95,
+    1.9,
+    1.1,
+    0.65,
+    1.7,
+    0,
+    0,
+    0.45,
+    0.7,
+    1.35,
+    0.8,
+    0.1,
+    1.6,
+    0.7,
+    3.4,
+    0.35,
+    0.55,
+    6.8,
+    6.75,
+    0,
+    0.05,
+    0.3,
+    0,
+    5.75,
+    4.75,
+    1.95,
+    0,
+    0.25,
+    0.55,
+    1,
+    0.05,
+    0.15,
+    14.85,
+    0.85,
+    1.35,
+    0.1,
+    0.05,
+    0.1,
+    0,
+    0.9,
+    1.65,
+    1.85,
+    0,
+    3.65
+   ]
+  }
+ },
+ "params": {
+  "arabic_pages": [
+   "ar.wikipedia.org/wiki/طباعة",
+   "mawdoo3.com",
+   "www.aljazeera.net",
+   "www.bbc.com/arabic"
+  ],
+  "min_members": 3,
+  "q": 0.05,
+  "r2_seed": 20261210,
+  "scales": [
+   16.0,
+   32.0,
+   64.0
+  ],
+  "tol": 0.5,
+  "x2_seed": 20270102
+ },
+ "real_pages": {
+  "local/bh_all": {
+   "arabic_lines": [
+    8,
+    7,
+    4,
+    3
+   ],
+   "lines_median": 3.0,
+   "lines_total": 191,
+   "old_lines_kept": 191,
+   "old_lines_total": 202
+  },
+  "local/bh_all_q02": {
+   "arabic_lines": [
+    8,
+    5,
+    4,
+    3
+   ],
+   "lines_median": 3.0,
+   "lines_total": 174,
+   "old_lines_kept": 174,
+   "old_lines_total": 202
+  },
+  "local/bh_page": {
+   "arabic_lines": [
+    8,
+    7,
+    4,
+    3
+   ],
+   "lines_median": 3.0,
+   "lines_total": 187,
+   "old_lines_kept": 187,
+   "old_lines_total": 202
+  },
+  "local/bh_page_q02": {
+   "arabic_lines": [
+    8,
+    5,
+    4,
+    3
+   ],
+   "lines_median": 3.0,
+   "lines_total": 168,
+   "old_lines_kept": 168,
+   "old_lines_total": 202
+  },
+  "local/by_all": {
+   "arabic_lines": [
+    6,
+    5,
+    4,
+    3
+   ],
+   "lines_median": 2.0,
+   "lines_total": 153,
+   "old_lines_kept": 153,
+   "old_lines_total": 202
+  },
+  "local/nfa": {
+   "arabic_lines": [
+    8,
+    5,
+    4,
+    3
+   ],
+   "lines_median": 3.0,
+   "lines_total": 184,
+   "old_lines_kept": 184,
+   "old_lines_total": 202
+  },
+  "uniform/bh_all": {
+   "arabic_lines": [
+    8,
+    9,
+    4,
+    4
+   ],
+   "lines_median": 3.5,
+   "lines_total": 210,
+   "old_lines_kept": 202,
+   "old_lines_total": 202
+  },
+  "uniform/bh_all_q02": {
+   "arabic_lines": [
+    8,
+    9,
+    4,
+    4
+   ],
+   "lines_median": 3.5,
+   "lines_total": 202,
+   "old_lines_kept": 202,
+   "old_lines_total": 202
+  },
+  "uniform/bh_page": {
+   "arabic_lines": [
+    8,
+    9,
+    4,
+    4
+   ],
+   "lines_median": 3.5,
+   "lines_total": 206,
+   "old_lines_kept": 202,
+   "old_lines_total": 202
+  },
+  "uniform/bh_page_q02": {
+   "arabic_lines": [
+    8,
+    9,
+    4,
+    4
+   ],
+   "lines_median": 3.0,
+   "lines_total": 200,
+   "old_lines_kept": 199,
+   "old_lines_total": 202
+  },
+  "uniform/by_all": {
+   "arabic_lines": [
+    8,
+    5,
+    4,
+    4
+   ],
+   "lines_median": 3.0,
+   "lines_total": 188,
+   "old_lines_kept": 188,
+   "old_lines_total": 202
+  },
+  "uniform/nfa": {
+   "arabic_lines": [
+    8,
+    9,
+    4,
+    4
+   ],
+   "lines_median": 3.5,
+   "lines_total": 202,
+   "old_lines_kept": 202,
+   "old_lines_total": 202
+  }
+ },
+ "reproduce_x2": {
+  "align_clustered_null_mean_archived": 1.612,
+  "mismatches": [],
+  "pages_checked": 50,
+  "study_b_on_x2_samples": {
+   "frac_page_reps_with_any": 0.501,
+   "max_page_mean": 14.8,
+   "mean_per_page": 1.612,
+   "median_per_page": 0.675,
+   "pages_mean_ge1": 19
+  }
+ },
+ "scales_sensitivity_x2_samples": {
+  "16": {
+   "local/bh_all": 0.006,
+   "local/bh_all_q02": 0.001,
+   "local/bh_page": 0.095,
+   "local/bh_page_q02": 0.044,
+   "local/by_all": 0,
+   "local/nfa": 0.303
+  },
+  "16/32/64": {
+   "local/bh_all": 0.006,
+   "local/bh_all_q02": 0.001,
+   "local/bh_page": 0.089,
+   "local/bh_page_q02": 0.039,
+   "local/by_all": 0,
+   "local/nfa": 0.292
+  },
+  "32/64/128": {
+   "local/bh_all": 0.125,
+   "local/bh_all_q02": 0.067,
+   "local/bh_page": 0.3,
+   "local/bh_page_q02": 0.183,
+   "local/by_all": 0.036,
+   "local/nfa": 0.594
+  },
+  "64": {
+   "local/bh_all": 0.379,
+   "local/bh_all_q02": 0.243,
+   "local/bh_page": 0.651,
+   "local/bh_page_q02": 0.367,
+   "local/by_all": 0.116,
+   "local/nfa": 1.006
+  },
+  "8/16/32": {
+   "local/bh_all": 0,
+   "local/bh_all_q02": 0,
+   "local/bh_page": 0.015,
+   "local/bh_page_q02": 0.006,
+   "local/by_all": 0,
+   "local/nfa": 0.139
+  }
+ },
+ "simulation_planted": {
+  "note": "simulation: one exact line planted on a jittered page (X2 samples)",
+  "result": {
+   "10": {
+    "other_lines_per_page": {
+     "local/bh_all": 0.189,
+     "local/bh_all_q02": 0.111,
+     "local/bh_page": 0.172,
+     "local/bh_page_q02": 0.087,
+     "local/by_all": 0.036,
+     "local/nfa": 0.195,
+     "uniform/bh_all": 1.22,
+     "uniform/bh_all_q02": 0.979,
+     "uniform/bh_page": 1.388,
+     "uniform/bh_page_q02": 0.969,
+     "uniform/by_all": 0.606,
+     "uniform/nfa": 1.22
+    },
+    "recall": {
+     "local/bh_all": 0.998,
+     "local/bh_all_q02": 0.998,
+     "local/bh_page": 0.998,
+     "local/bh_page_q02": 0.998,
+     "local/by_all": 0.998,
+     "local/nfa": 0.998,
+     "uniform/bh_all": 0.998,
+     "uniform/bh_all_q02": 0.998,
+     "uniform/bh_page": 0.998,
+     "uniform/bh_page_q02": 0.998,
+     "uniform/by_all": 0.998,
+     "uniform/nfa": 0.998
+    },
+    "trials": 1000
+   },
+   "3": {
+    "other_lines_per_page": {
+     "local/bh_all": 0.139,
+     "local/bh_all_q02": 0.069,
+     "local/bh_page": 0.139,
+     "local/bh_page_q02": 0.072,
+     "local/by_all": 0.032,
+     "local/nfa": 0.263,
+     "uniform/bh_all": 1.488,
+     "uniform/bh_all_q02": 1.049,
+     "uniform/bh_page": 1.6,
+     "uniform/bh_page_q02": 1.068,
+     "uniform/by_all": 0.583,
+     "uniform/nfa": 1.488
+    },
+    "recall": {
+     "local/bh_all": 0.826,
+     "local/bh_all_q02": 0.705,
+     "local/bh_page": 0.82,
+     "local/bh_page_q02": 0.732,
+     "local/by_all": 0.412,
+     "local/nfa": 0.93,
+     "uniform/bh_all": 0.981,
+     "uniform/bh_all_q02": 0.981,
+     "uniform/bh_page": 0.981,
+     "uniform/bh_page_q02": 0.981,
+     "uniform/by_all": 0.953,
+     "uniform/nfa": 0.981
+    },
+    "trials": 1000
+   },
+   "4": {
+    "other_lines_per_page": {
+     "local/bh_all": 0.164,
+     "local/bh_all_q02": 0.085,
+     "local/bh_page": 0.152,
+     "local/bh_page_q02": 0.084,
+     "local/by_all": 0.033,
+     "local/nfa": 0.253,
+     "uniform/bh_all": 1.422,
+     "uniform/bh_all_q02": 1.023,
+     "uniform/bh_page": 1.561,
+     "uniform/bh_page_q02": 1.041,
+     "uniform/by_all": 0.565,
+     "uniform/nfa": 1.422
+    },
+    "recall": {
+     "local/bh_all": 0.973,
+     "local/bh_all_q02": 0.933,
+     "local/bh_page": 0.958,
+     "local/bh_page_q02": 0.926,
+     "local/by_all": 0.858,
+     "local/nfa": 0.977,
+     "uniform/bh_all": 0.985,
+     "uniform/bh_all_q02": 0.985,
+     "uniform/bh_page": 0.985,
+     "uniform/bh_page_q02": 0.985,
+     "uniform/by_all": 0.985,
+     "uniform/nfa": 0.985
+    },
+    "trials": 1000
+   },
+   "6": {
+    "other_lines_per_page": {
+     "local/bh_all": 0.156,
+     "local/bh_all_q02": 0.092,
+     "local/bh_page": 0.15,
+     "local/bh_page_q02": 0.075,
+     "local/by_all": 0.033,
+     "local/nfa": 0.231,
+     "uniform/bh_all": 1.336,
+     "uniform/bh_all_q02": 1.019,
+     "uniform/bh_page": 1.506,
+     "uniform/bh_page_q02": 1.007,
+     "uniform/by_all": 0.593,
+     "uniform/nfa": 1.336
+    },
+    "recall": {
+     "local/bh_all": 0.996,
+     "local/bh_all_q02": 0.995,
+     "local/bh_page": 0.995,
+     "local/bh_page_q02": 0.994,
+     "local/by_all": 0.993,
+     "local/nfa": 0.996,
+     "uniform/bh_all": 0.996,
+     "uniform/bh_all_q02": 0.996,
+     "uniform/bh_page": 0.996,
+     "uniform/bh_page_q02": 0.996,
+     "uniform/by_all": 0.996,
+     "uniform/nfa": 0.996
+    },
+    "trials": 1000
+   }
+  }
+ }
+}

@@ -1,0 +1,2210 @@
+{
+ "agents": [
+  "*",
+  "Mozilla/5.0 HeadlessChrome",
+  "ClaudeBot",
+  "Claude-User",
+  "anthropic-ai",
+  "GPTBot",
+  "CCBot"
+ ],
+ "checked": "2026-12-10",
+ "format": "lutea.r2.robots-check/0.1",
+ "note": "robots.txt only; a later check at capture time is required (robots.txt changes)",
+ "results": [
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "aawsat.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "host": "www.alquds.co.uk",
+   "path": "/",
+   "status": "error: URLError"
+  },
+  {
+   "host": "arabi21.com",
+   "path": "/",
+   "status": "error: URLError"
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.alkhaleej.ae",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.okaz.com.sa",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.almasryalyoum.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.youm7.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.hespress.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.independentarabia.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.skynewsarabia.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": false,
+    "ClaudeBot": false,
+    "GPTBot": false,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": false
+   },
+   "host": "www.france24.com",
+   "path": "/ar/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": true,
+    "ClaudeBot": false,
+    "GPTBot": false,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": false
+   },
+   "host": "www.dw.com",
+   "path": "/ar/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.cnbcarabia.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "asharqbusiness.com",
+   "path": "/",
+   "status": 403
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": true,
+    "ClaudeBot": false,
+    "GPTBot": false,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": false
+   },
+   "host": "alarab.co.uk",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "host": "raseef22.net",
+   "path": "/",
+   "status": "error: URLError"
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": false,
+    "ClaudeBot": false,
+    "GPTBot": false,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": false
+   },
+   "host": "arabic.cnn.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.alhurra.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.aa.com.tr",
+   "path": "/ar",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": false,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "arabic.euronews.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "host": "www.alriyadh.com",
+   "path": "/",
+   "status": "error: URLError"
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.albayan.ae",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.annahar.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.shorouknews.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": true,
+    "ClaudeBot": false,
+    "GPTBot": false,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": false
+   },
+   "host": "sabq.org",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.enabbaladi.net",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.my.gov.sa",
+   "path": "/",
+   "status": 403
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.moh.gov.sa",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "u.ae",
+   "path": "/ar-ae",
+   "status": 404
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "hukoomi.gov.qa",
+   "path": "/ar",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": false,
+    "CCBot": false,
+    "Claude-User": false,
+    "ClaudeBot": false,
+    "GPTBot": false,
+    "Mozilla/5.0 HeadlessChrome": false,
+    "anthropic-ai": false
+   },
+   "host": "www.bahrain.bh",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "host": "omanportal.gov.om",
+   "path": "/",
+   "status": "error: URLError"
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "jordan.gov.jo",
+   "path": "/",
+   "status": 404
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "sdaia.gov.sa",
+   "path": "/ar/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "dga.gov.sa",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "zatca.gov.sa",
+   "path": "/ar/",
+   "status": 200
+  },
+  {
+   "host": "www.mohre.gov.ae",
+   "path": "/ar/",
+   "status": "error: URLError"
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.vision2030.gov.sa",
+   "path": "/ar/",
+   "status": 200
+  },
+  {
+   "host": "www.mc.gov.sa",
+   "path": "/ar/",
+   "status": "error: URLError"
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "moe.gov.sa",
+   "path": "/ar/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.jarir.com",
+   "path": "/sa-ar/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.extra.com",
+   "path": "/ar-sa/",
+   "status": 200
+  },
+  {
+   "host": "www.noon.com",
+   "path": "/saudi-ar/",
+   "status": "error: TimeoutError"
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.ikea.com",
+   "path": "/sa/ar/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.careem.com",
+   "path": "/ar-AE/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.talabat.com",
+   "path": "/ar/kuwait",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "hungerstation.com",
+   "path": "/sa-ar",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.stc.com.sa",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.mobily.com.sa",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.almarai.com",
+   "path": "/ar/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.aramex.com",
+   "path": "/ar/",
+   "status": 403
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.alrajhibank.com.sa",
+   "path": "/ar",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.arageek.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "host": "www.sasapost.com",
+   "path": "/",
+   "status": "error: URLError"
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": true,
+    "ClaudeBot": false,
+    "GPTBot": false,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": false
+   },
+   "host": "www.ibelieveinsci.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": true,
+    "ClaudeBot": false,
+    "GPTBot": false,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": false
+   },
+   "host": "www.hindawi.org",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.alukah.net",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "host": "www.islamweb.net",
+   "path": "/ar/",
+   "status": "error: URLError"
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "salla.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "zid.sa",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.foodics.com",
+   "path": "/ar/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.qoyod.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.daftra.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.rewaa.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "tabby.ai",
+   "path": "/ar-SA",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "tamara.co",
+   "path": "/ar-SA",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.unifonic.com",
+   "path": "/ar/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "mrsool.co",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.jahez.net",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "mostaql.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "khamsat.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "wiki.hsoub.com",
+   "path": "/Python",
+   "status": 404
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "academy.hsoub.com",
+   "path": "/programming/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "io.hsoub.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "learn.microsoft.com",
+   "path": "/ar-sa/dotnet/csharp/tour-of-csharp/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "support.apple.com",
+   "path": "/ar-sa",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.samsung.com",
+   "path": "/sa/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "quran.com",
+   "path": "/ar/1",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "sunnah.com",
+   "path": "/bukhari/1",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": true,
+    "ClaudeBot": false,
+    "GPTBot": false,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": false
+   },
+   "host": "www.almaany.com",
+   "path": "/ar/dict/ar-en/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "aitnews.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "arabhardware.net",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": false,
+    "GPTBot": false,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.tech-wd.com",
+   "path": "/wd/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.unlimit-tech.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": false,
+    "CCBot": false,
+    "Claude-User": false,
+    "ClaudeBot": false,
+    "GPTBot": false,
+    "Mozilla/5.0 HeadlessChrome": false,
+    "anthropic-ai": false
+   },
+   "host": "www.reuters.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": false,
+    "ClaudeBot": false,
+    "GPTBot": false,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": false
+   },
+   "host": "apnews.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "host": "www.npr.org",
+   "path": "/",
+   "status": "error: TimeoutError"
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": true,
+    "ClaudeBot": false,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": false
+   },
+   "host": "www.washingtonpost.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": false,
+    "GPTBot": false,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.latimes.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": false,
+    "ClaudeBot": false,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "elpais.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": false,
+    "ClaudeBot": false,
+    "GPTBot": false,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": false
+   },
+   "host": "www.corriere.it",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": true,
+    "ClaudeBot": false,
+    "GPTBot": false,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": false
+   },
+   "host": "nos.nl",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": false,
+    "CCBot": false,
+    "Claude-User": false,
+    "ClaudeBot": false,
+    "GPTBot": false,
+    "Mozilla/5.0 HeadlessChrome": false,
+    "anthropic-ai": false
+   },
+   "host": "www.zeit.de",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": false,
+    "ClaudeBot": false,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.lefigaro.fr",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": false,
+    "ClaudeBot": false,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": false
+   },
+   "host": "www.theatlantic.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": false,
+    "ClaudeBot": false,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.wired.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": false,
+    "ClaudeBot": false,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": false
+   },
+   "host": "arstechnica.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "host": "www.cbc.ca",
+   "path": "/",
+   "status": "error: TimeoutError"
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": true,
+    "ClaudeBot": false,
+    "GPTBot": false,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": false
+   },
+   "host": "www.abc.net.au",
+   "path": "/news",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.usa.gov",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.canada.ca",
+   "path": "/en.html",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.service-public.fr",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.bund.de",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.gov.ie",
+   "path": "/en/",
+   "status": 403
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "digital.gov",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.nhs.uk",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.nasa.gov",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "european-union.europa.eu",
+   "path": "/index_en",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.etsy.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.ikea.com",
+   "path": "/us/en/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.target.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "host": "www.bestbuy.com",
+   "path": "/",
+   "status": "error: TimeoutError"
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.zalando.de",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.patagonia.com",
+   "path": "/home/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.rei.com",
+   "path": "/",
+   "status": 403
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.warbyparker.com",
+   "path": "/",
+   "status": 403
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.allbirds.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.lego.com",
+   "path": "/en-us",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "docs.python.org",
+   "path": "/3/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "kubernetes.io",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "go.dev",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "docs.github.com",
+   "path": "/en",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "learn.microsoft.com",
+   "path": "/en-us/dotnet/csharp/tour-of-csharp/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.britannica.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.khanacademy.org",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.freecodecamp.org",
+   "path": "/news/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "readthedocs.org",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.atlassian.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "asana.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "zapier.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.hubspot.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.intercom.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "about.gitlab.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": true,
+    "ClaudeBot": false,
+    "GPTBot": false,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": false
+   },
+   "host": "www.canva.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "mailchimp.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.airtable.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "miro.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.twilio.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.datadoghq.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "webflow.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "supabase.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.netlify.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "utopia.fyi",
+   "path": "/",
+   "status": 404
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "every-layout.dev",
+   "path": "/",
+   "status": 404
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "piccalil.li",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "set.studio",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "cube.fyi",
+   "path": "/",
+   "status": 404
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "buildexcellentwebsit.es",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "smolcss.dev",
+   "path": "/",
+   "status": 404
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "typescale.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.modularscale.com",
+   "path": "/",
+   "status": 404
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "atlassian.design",
+   "path": "/",
+   "status": 404
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "fluent2.microsoft.design",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.lightningdesignsystem.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "ant.design",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "designsystem.digital.gov",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "design-system.service.gov.uk",
+   "path": "/",
+   "status": 404
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "baseweb.design",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "chakra-ui.com",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "mantine.dev",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "www.patternfly.org",
+   "path": "/",
+   "status": 404
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": false,
+    "Claude-User": true,
+    "ClaudeBot": false,
+    "GPTBot": false,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": false
+   },
+   "host": "gestalt.pinterest.systems",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "paste.twilio.design",
+   "path": "/",
+   "status": 200
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "eui.elastic.co",
+   "path": "/",
+   "status": 404
+  },
+  {
+   "allowed": {
+    "*": true,
+    "CCBot": true,
+    "Claude-User": true,
+    "ClaudeBot": true,
+    "GPTBot": true,
+    "Mozilla/5.0 HeadlessChrome": true,
+    "anthropic-ai": true
+   },
+   "host": "design.gitlab.com",
+   "path": "/",
+   "status": 403
+  }
+ ],
+ "user_agent": "Mozilla/5.0 (compatible; robots-check/0.1)"
+}

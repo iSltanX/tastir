@@ -1,0 +1,32 @@
+:root { --accent: #1f4fd1; --near: #e07b00; --ok: #1a7f37; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; font-size: 15px; background: #f4f4f6; color: #1c1c1e; }
+header { padding: 10px 16px; background: #fff; border-bottom: 1px solid #d0d0d6; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+header h1 { font-size: 20px; margin: 0; }
+main { display: flex; gap: 16px; padding: 16px; align-items: flex-start; }
+#stage { flex: 1 1 auto; overflow: auto; background: #fff; border: 1px solid #d0d0d6; min-height: 200px; }
+#canvas { position: relative; }
+#canvas img { display: block; }
+#panel { flex: 0 0 440px; max-width: 440px; }
+section { background: #fff; border: 1px solid #d0d0d6; border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; }
+section h2 { font-size: 15px; margin: 0 0 8px; }
+.line { position: absolute; top: 0; bottom: 0; width: 0; border-inline-start: 1px dashed rgba(31, 79, 209, 0.55); pointer-events: none; }
+.line.sel { border-inline-start: 2px solid var(--accent); }
+.box { position: absolute; pointer-events: none; border: 2px solid transparent; }
+.box.member { border-color: var(--accent); background: rgba(31, 79, 209, 0.12); }
+.box.near { border-color: var(--near); background: rgba(224, 123, 0, 0.14); }
+.box.picked { border-color: var(--ok); background: rgba(26, 127, 55, 0.18); }
+.card { border: 1px solid #d0d0d6; border-radius: 6px; padding: 8px; margin-bottom: 8px; cursor: pointer; }
+.card.sel { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(31, 79, 209, 0.2); }
+.card label { margin-inline-end: 10px; white-space: nowrap; }
+textarea, input[type=text], input[type=number], select { width: 100%; font: inherit; margin: 3px 0; padding: 3px 5px; }
+textarea { min-height: 44px; }
+.near-item { color: var(--near); display: block; }
+.problems { color: #b3261e; margin: 6px 0; padding-inline-start: 18px; }
+button { font: inherit; padding: 4px 10px; cursor: pointer; }
+.chips span { display: inline-block; background: #e8f3ea; border-radius: 10px; padding: 1px 8px; margin: 2px; direction: ltr; unicode-bidi: isolate; }
+.muted { color: #6b6b73; font-size: 13px; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+#canvas { direction: ltr; }
+.okmsg { color: var(--ok); }
+.labeler { width: 160px; }
