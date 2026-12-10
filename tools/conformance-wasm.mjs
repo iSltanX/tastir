@@ -9,7 +9,6 @@
 // then passes the request line through unchanged and writes the module's answer verbatim. So native
 // and wasm32 answers can be compared byte for byte.
 import fs from 'node:fs';
-import readline from 'node:readline';
 
 const wasmPath = process.argv[2];
 if (!wasmPath) {
@@ -43,8 +42,22 @@ function provideFont(path) {
   dealloc(dp, dl);
 }
 
-const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
-for await (const line of rl) {
+// Request lines are split at U+000A alone. (`node:readline` also ends a line at U+2028 and
+// U+2029, which a JSON string may hold unescaped: a text sample with a paragraph separator.)
+async function* lines(stream) {
+  let pending = Buffer.alloc(0);
+  for await (const chunk of stream) {
+    pending = Buffer.concat([pending, chunk]);
+    let at;
+    while ((at = pending.indexOf(0x0a)) >= 0) {
+      yield pending.subarray(0, at).toString('utf8').replace(/\r$/, '');
+      pending = pending.subarray(at + 1);
+    }
+  }
+  if (pending.length) yield pending.toString('utf8');
+}
+
+for await (const line of lines(process.stdin)) {
   if (!line.trim()) continue;
   try {
     const input = JSON.parse(line)?.input;
