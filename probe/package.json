@@ -1,13 +1,29 @@
 {
-  "name": "lutea-probe",
+  "name": "@lutea/probe",
   "version": "0.1.0",
   "private": true,
-  "description": "Lutea browser probe: DOM to probe fragments (P1.2). Runs on Node 24 directly, no build step.",
+  "description": "Lutea browser probe: what Chromium knows about a page's boxes, text lines and fonts, as a probe fragment. Needs Chromium.",
   "type": "module",
   "engines": {
     "node": ">=24.16"
   },
   "license": "MIT OR Apache-2.0",
+  "bin": {
+    "lutea-probe": "dist/cli.js"
+  },
+  "exports": {
+    ".": "./dist/probe.js",
+    "./locate": "./dist/locate.js",
+    "./fragment.schema.json": "./fragment.schema.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/",
+    "fragment.schema.json",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "THIRD-PARTY-NOTICES.md"
+  ],
   "scripts": {
     "test": "node --test test/*.test.ts ../conformance/probe-pages/run.test.ts"
   },

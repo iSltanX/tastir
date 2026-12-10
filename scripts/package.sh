@@ -1,0 +1,156 @@
+#!/usr/bin/env bash
+# Build the packages, publishing nothing: bash scripts/package.sh [--target <triple>] [--only "<names>"]
+#
+#   core    npm  @lutea/core   the wasm32 core with its JavaScript face and types
+#   probe   npm  @lutea/probe  the browser probe, as JavaScript
+#   wheel   PyPI-shaped wheel `lutea` (abi3, Python >= 3.10) for the target
+#   cli     the `lutea` binary for the target, with the licenses, as a .tar.gz
+#
+# Everything is written under target/package/ (dist/ holds the four artifacts and SHA256SUMS).
+# `--target` is a Rust target triple for the wheel and the binary (default: this machine); the
+# npm packages do not depend on it. Building for another platform needs its linker; only the host
+# has been built and tested.
+#
+# Needs: the Rust toolchain of rust-toolchain.toml, Node >= 24.16 with npm, Python 3, and for the
+# wheel a virtual environment with maturin ($LUTEA_PY_ENV, default .venv-py):
+#   python3.12 -m venv .venv-py && .venv-py/bin/pip install maturin==1.16.0
+# Builds are locked (cargo --locked, maturin --locked, npm ci).
+#
+# Publishing stays closed: `publish = false` in Cargo, `"private": true` in every package.json,
+# and no upload step here or anywhere (ADR-0009).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ROOT="$(pwd -P)"
+PY="${PYTHON:-python3}"
+PYENV="${LUTEA_PY_ENV:-.venv-py}"
+HOST="$(rustc -vV | sed -n 's/^host: //p')"
+TARGET="$HOST"
+ONLY="core probe wheel cli"
+
+usage() { echo 'usage: bash scripts/package.sh [--target <triple>] [--only "core probe wheel cli"]' >&2; exit 2; }
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --target) [ $# -ge 2 ] || usage; TARGET="$2"; shift 2 ;;
+    --only) [ $# -ge 2 ] || usage; ONLY="$2"; shift 2 ;;
+    *) usage ;;
+  esac
+done
+for name in $ONLY; do
+  case "$name" in core | probe | wheel | cli) ;; *) usage ;; esac
+done
+want() { case " $ONLY " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
+
+step() { printf '\n== %s\n' "$*"; }
+
+step "one version everywhere, and the licenses of every dependency are allowed"
+VERSION="$("$PY" -I tools/check_versions.py --print)"
+echo "version $VERSION"
+"$PY" -I tools/check_licenses.py
+
+if want wheel && [ ! -x "$PYENV/bin/maturin" ]; then
+  echo "no maturin at $PYENV/bin/maturin (see the header of this script)" >&2
+  exit 1
+fi
+
+OUT="$ROOT/target/package"
+DIST="$OUT/dist"
+STAGE="$OUT/stage"
+rm -rf "$DIST" "$STAGE"
+mkdir -p "$DIST" "$STAGE"
+
+# A build directory of its own: the flags below would otherwise rebuild the developer's target/.
+export CARGO_TARGET_DIR="$OUT/cargo"
+# No path of this machine goes into an artifact (panic messages record source paths).
+CARGO_HOME_DIR="${CARGO_HOME:-$HOME/.cargo}"
+export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$CARGO_HOME_DIR=/cargo"$'\x1f'"--remap-path-prefix=$ROOT=/lutea"
+
+licenses() { cp LICENSE-MIT LICENSE-APACHE "$1/"; }
+
+if want core; then
+  step "npm @lutea/core: the wasm32 core, its JavaScript face and types"
+  cargo build -q --release --locked -p lutea-wasm --target wasm32-unknown-unknown
+  D="$STAGE/core"
+  mkdir -p "$D"
+  cp packages/core/package.json packages/core/index.js packages/core/index.d.ts packages/core/README.md "$D/"
+  cp "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/lutea_wasm.wasm" "$D/lutea.wasm"
+  licenses "$D"
+  "$PY" -I tools/package/notices.py --manifest Cargo.toml --package lutea-wasm \
+    --target wasm32-unknown-unknown --out "$D/THIRD-PARTY-NOTICES.md"
+  (cd "$D" && npm pack --ignore-scripts --pack-destination "$DIST")
+fi
+
+if want probe; then
+  step "npm @lutea/probe: the browser probe, types stripped"
+  D="$STAGE/probe"
+  mkdir -p "$D"
+  cp probe/package.json probe/package-lock.json probe/fragment.schema.json "$D/"
+  cp packages/probe/README.md "$D/"
+  licenses "$D"
+  printf '%s\n' '# Third-party notices' '' \
+    'This package bundles no third-party code. Its one dependency, `playwright-core`, is installed' \
+    'by npm as its own package, under the Apache License 2.0, with its own notices.' \
+    > "$D/THIRD-PARTY-NOTICES.md"
+  # The lock file matches package.json, or this fails. (Neither the lock nor node_modules is packed.)
+  (cd "$D" && npm ci --ignore-scripts --no-audit --no-fund)
+  node tools/package/build_probe.mjs "$D/dist"
+  (cd "$D" && npm pack --ignore-scripts --pack-destination "$DIST")
+fi
+
+if want wheel; then
+  step "the Python wheel lutea (abi3, Python >= 3.10) for $TARGET"
+  # maturin takes the license files from beside pyproject.toml; a staged copy of the sources
+  # gets them, so that the repository holds one copy of each.
+  SRC="$STAGE/py"
+  mkdir -p "$SRC"
+  cp Cargo.toml Cargo.lock rust-toolchain.toml "$SRC/"
+  tar -cf - --exclude target --exclude '*.so' --exclude __pycache__ crates | tar -xf - -C "$SRC"
+  P="$SRC/crates/lutea-py"
+  licenses "$P"
+  "$PY" -I tools/package/notices.py --manifest crates/lutea-py/Cargo.toml --package lutea-py \
+    --target "$TARGET" --out "$P/THIRD-PARTY-NOTICES.md"
+  "$PY" -I - "$P/pyproject.toml" <<'PY'
+import sys
+path = sys.argv[1]
+text = open(path, encoding="utf-8").read()
+line = 'license = "MIT OR Apache-2.0"\n'
+assert text.count(line) == 1, "pyproject.toml: the license line moved"
+files = 'license-files = ["LICENSE-MIT", "LICENSE-APACHE", "THIRD-PARTY-NOTICES.md"]\n'
+open(path, "w", encoding="utf-8").write(text.replace(line, line + files))
+PY
+  PYENV_ABS="$(cd "$PYENV" && pwd)"
+  # The extension is not stripped after linking (crates/lutea-py/Cargo.toml says why), so on Apple
+  # targets the linker is told to leave out the debug map, which names the builder's directories.
+  FLAGS="$CARGO_ENCODED_RUSTFLAGS"
+  case "$TARGET" in *apple*) FLAGS="$FLAGS"$'\x1f'"-Clink-arg=-Wl,-S" ;; esac
+  CARGO_ENCODED_RUSTFLAGS="$FLAGS" "$PYENV_ABS/bin/maturin" build --release --locked --target "$TARGET" --out "$DIST" \
+    --interpreter "$PYENV_ABS/bin/python" -m "$P/Cargo.toml"
+fi
+
+if want cli; then
+  step "the lutea binary for $TARGET"
+  cargo build -q --release --locked -p lutea-cli --target "$TARGET"
+  NAME="lutea-$VERSION-$TARGET"
+  D="$STAGE/$NAME"
+  mkdir -p "$D"
+  EXE=""
+  case "$TARGET" in *windows*) EXE=".exe" ;; esac
+  cp "$CARGO_TARGET_DIR/$TARGET/release/lutea$EXE" "$D/"
+  cp packages/cli/README.md "$D/"
+  licenses "$D"
+  "$PY" -I tools/package/notices.py --manifest Cargo.toml --package lutea-cli \
+    --target "$TARGET" --out "$D/THIRD-PARTY-NOTICES.md"
+  "$PY" -I tools/package/archive.py "$D" "$DIST/$NAME.tar.gz"
+fi
+
+step "SHA-256 of every artifact"
+"$PY" -I - "$DIST" <<'PY'
+import hashlib, pathlib, sys
+dist = pathlib.Path(sys.argv[1])
+files = sorted(f for f in dist.iterdir() if f.is_file() and f.name != "SHA256SUMS")
+lines = [f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n" for f in files]
+(dist / "SHA256SUMS").write_text("".join(lines))
+for f, line in zip(files, lines):
+    print(f"{line.rstrip()}  ({f.stat().st_size} bytes)")
+PY
+
+printf '\npackage: built into target/package/dist (nothing was published)\n'

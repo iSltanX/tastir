@@ -1,0 +1,174 @@
+#!/usr/bin/env bash
+# Install every package that scripts/package.sh built, cleanly and outside the repository, and
+# hold it to the repository's own answers: bash scripts/package-verify.sh
+#
+#   the contents      checksums, licenses and notices, `private`, no path of this machine
+#   @lutea/core       npm install <tgz>; the conformance suite in Node; the same answers in
+#                     Chromium; the types under tsc; the README's example
+#   the wheel         pip install <whl> in a new environment; the conformance suite; the tools
+#                     answer as @lutea/core does; the README's example
+#   the binary        unpacked from its archive; the conformance suite
+#   @lutea/probe      npm install <tgz>; its fragment of every page of conformance/probe-pages
+#                     equals the repository probe's (but for the time it took), and `lutea
+#                     measure` through it too
+# Every conformance run is compared byte for byte (`cmp`) with the record of the CLI built from
+# the repository, as scripts/conformance.sh compares its surfaces.
+#
+# Needs: Node >= 24.16, Chromium headless shell build 1255 (as scripts/probe.sh), probe/node_modules
+# (`npm --prefix probe ci`), and a Python >= 3.10 with oracle/requirements.txt for the runner
+# ($PYTHON). The network is used for two downloads from the npm registry: playwright-core 1.65.2
+# (the probe's dependency) and typescript 5.9.3 (to check the types).
+#   LUTEA_VERIFY_KEEP=1   keep the temporary directory, and print where it is
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ROOT="$(pwd -P)"
+PY="${PYTHON:-python3}"
+DIST="$ROOT/target/package/dist"
+TYPESCRIPT=5.9.3
+
+step() { printf '\n== %s\n' "$*"; }
+fail() { echo "package-verify: $*" >&2; exit 1; }
+
+[ -f "$DIST/SHA256SUMS" ] || fail "nothing built: run bash scripts/package.sh first"
+[ -d probe/node_modules/playwright-core ] || fail "probe/node_modules is missing: npm --prefix probe ci"
+"$PY" -c 'import sys; sys.exit(sys.version_info < (3, 10))' || fail "PYTHON must be 3.10 or later"
+VERSION="$("$PY" -I tools/check_versions.py --print)"
+
+T="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/lutea-verify.XXXXXX")" && pwd -P)"
+case "$T/" in "$ROOT"/*) fail "the temporary directory is inside the repository" ;; esac
+if [ "${LUTEA_VERIFY_KEEP:-0}" = "1" ]; then echo "keeping $T"; else trap 'rm -rf "$T"' EXIT; fi
+
+sha() { "$PY" -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$1"; }
+same_as_native() { # <record> <what>
+  cmp "$T/native.jsonl" "$1"
+  echo "identical to the repository CLI: $2, $(wc -l < "$1" | tr -d ' ') response lines, sha256 $(sha "$1")"
+}
+readme_block() { # <README> <language>: the first fenced block of that language
+  "$PY" -I -c 'import re,sys; m=re.search(r"^```"+sys.argv[2]+r"\n(.*?)^```", open(sys.argv[1],encoding="utf-8").read(), re.M|re.S); sys.stdout.write(m.group(1)) if m else sys.exit("no "+sys.argv[2]+" block in "+sys.argv[1])' "$1" "$2"
+}
+
+step "the artifacts: checksums, licenses and notices, private, no local path"
+"$PY" -I tools/package/inspect.py "$DIST" "$T/inside" "$HOME" "$ROOT"
+
+step "the reference record: the CLI built from the repository"
+cargo build -q --release --locked -p lutea-cli
+"$PY" conformance/run.py --impl "target/release/lutea conformance-impl" --record "$T/native.jsonl"
+
+# ------------------------------------------------------------------------------------ the binary
+step "the binary, unpacked from its archive"
+CLI="$(echo "$T"/inside/cli/lutea-*/lutea)"
+[ "$("$CLI" --version)" = "lutea $VERSION" ] || fail "the binary says $("$CLI" --version), not lutea $VERSION"
+"$PY" conformance/run.py --impl "$CLI conformance-impl" --record "$T/cli.jsonl"
+same_as_native "$T/cli.jsonl" "the unpacked binary"
+mkdir "$T/cli-example"
+cp examples/research/clean.scene.json "$T/cli-example/scene.json"
+cp examples/research/template.contract.json "$T/cli-example/contract.json"
+set +e
+(cd "$T/cli-example" && "$CLI" check scene.json contract.json > findings.json)
+status=$?
+set -e
+[ "$status" -le 1 ] && grep -q '"lutea.findings/' "$T/cli-example/findings.json" || fail "the README's example failed (exit $status)"
+echo "the README's example: exit $status, a findings document"
+
+# ------------------------------------------------------------------------------------ @lutea/core
+step "@lutea/core: npm install of the tarball"
+mkdir "$T/core"
+(cd "$T/core" && npm init -y > /dev/null && npm install --ignore-scripts --no-audit --no-fund "$DIST"/lutea-core-*.tgz)
+cp tools/package/conformance_core.mjs tools/package/parity.mjs "$T/core/"
+
+step "@lutea/core: the conformance suite in Node"
+LUTEA_REQUESTS="$T/requests.jsonl" LUTEA_ANSWERS="$T/node-answers.jsonl" \
+  "$PY" conformance/run.py --impl "node $T/core/conformance_core.mjs" --record "$T/core.jsonl"
+same_as_native "$T/core.jsonl" "@lutea/core in Node $(node --version)"
+
+step "@lutea/core: the types, under tsc $TYPESCRIPT"
+cat > "$T/core/usage.ts" <<'TS'
+import { createLutea, LuteaError, type Lutea } from '@lutea/core';
+
+const lutea: Lutea = await createLutea();
+lutea.addFont('f.ttf', new Uint8Array());
+const text: string = lutea.check('{}', {}, { format: 'sarif', maxBytes: 100 });
+const report: { valid: boolean; issues: string[] } = lutea.validate({}, { asObject: true });
+const planned: Record<string, unknown> = lutea.plan('{}', '{}', { asObject: true });
+lutea.verify('{}', '{}', { targets: ['#a'], tolerance: 0.5 });
+lutea.measureText('f.ttf', 'ا', { variations: { wght: 700 } });
+// @ts-expect-error a format that does not exist
+lutea.check('{}', '{}', { format: 'xml' });
+export { text, report, planned, LuteaError };
+TS
+(cd "$T/core" && npm pkg set type=module && npm install --ignore-scripts --no-audit --no-fund --no-save "$DIST"/lutea-core-*.tgz "typescript@$TYPESCRIPT" > /dev/null \
+  && npx tsc --noEmit --strict --target es2022 --module nodenext --lib es2022,dom usage.ts)
+echo "the types check"
+
+step "@lutea/core: the README's example"
+readme_block "$T/core/node_modules/@lutea/core/README.md" js > "$T/core/example.mjs"
+cp conformance/fonts/Amiri-Regular.ttf "$T/core/font.ttf"
+(cd "$T/core" && node example.mjs)
+
+# ------------------------------------------------------------------------------------ the wheel
+step "the wheel: pip install into a new virtual environment"
+"$PY" -m venv "$T/venv"
+"$T/venv/bin/python" -m pip install --quiet --no-index --no-deps "$DIST"/lutea-*.whl
+"$T/venv/bin/python" -I -c 'import sys, lutea
+assert lutea.__file__.startswith(sys.argv[1]), lutea.__file__
+assert lutea.__version__ == sys.argv[2], lutea.__version__
+print("lutea", lutea.__version__, "from", lutea.__file__)' "$T/venv/" "$VERSION"
+
+step "the wheel: the conformance suite"
+"$PY" conformance/run.py --impl "$T/venv/bin/python -I tools/conformance-py.py" --record "$T/python.jsonl"
+same_as_native "$T/python.jsonl" "the installed wheel"
+
+step "the wheel: the README's example"
+mkdir "$T/py-example"
+readme_block crates/lutea-py/README.md python > "$T/py-example/example.py"
+cp conformance/fonts/Amiri-Regular.ttf "$T/py-example/font.ttf"
+(cd "$T/py-example" && "$T/venv/bin/python" -I example.py)
+
+step "@lutea/core and the wheel answer every tool alike, byte for byte (the full documents, not only the protocol)"
+(cd "$T/core" && node parity.mjs "$ROOT" "$T/parity-js")
+"$T/venv/bin/python" -I tools/package/parity.py "$ROOT" "$T/parity-py"
+diff -r "$T/parity-js" "$T/parity-py"
+echo "identical: $(ls "$T/parity-js" | wc -l | tr -d ' ') answers"
+
+# ------------------------------------------------------------------------------------ @lutea/probe
+step "@lutea/probe: npm install of the tarball (playwright-core comes from the registry)"
+mkdir "$T/probe"
+(cd "$T/probe" && npm init -y > /dev/null && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --ignore-scripts --no-audit --no-fund "$DIST"/lutea-probe-*.tgz)
+PROBE_BIN="$T/probe/node_modules/.bin/lutea-probe"
+[ -x "$PROBE_BIN" ] || fail "no executable lutea-probe"
+
+step "@lutea/probe: its fragment of every probe page equals the repository probe's, byte for byte"
+mkdir "$T/frag-installed" "$T/frag-repo"
+pages=0
+for page in conformance/probe-pages/pages/*.html; do
+  name="$(basename "$page" .html)"
+  "$PROBE_BIN" "$ROOT/$page" --out "$T/frag-installed/$name.json" --no-system-fonts 2> /dev/null
+  node probe/src/cli.ts "$ROOT/$page" --out "$T/frag-repo/$name.json" --no-system-fonts 2> /dev/null
+  pages=$((pages + 1))
+done
+# `diagnostics.elapsed_ms` is how long the run took: the one value that may differ.
+"$PY" -I - "$T"/frag-installed/*.json "$T"/frag-repo/*.json <<'PY'
+import re, sys
+for path in sys.argv[1:]:
+    data, n = re.subn(rb'"elapsed_ms": [0-9]+', b'"elapsed_ms": 0', open(path, "rb").read())
+    assert n == 1, (path, n)
+    open(path, "wb").write(data)
+PY
+diff -r "$T/frag-installed" "$T/frag-repo"
+echo "identical: $pages pages (fragments but for elapsed_ms, and the web font files they saved)"
+mkdir "$T/probe-example"
+cp conformance/probe-pages/pages/rtl-page.html "$T/probe-example/page.html"
+(cd "$T/probe" && "$PROBE_BIN" "$T/probe-example/page.html" --out "$T/probe-example/fragment.json" --no-system-fonts)
+
+step "the unpacked binary measures a page through the installed probe, as the repository does"
+PAGE="$ROOT/conformance/probe-pages/pages/arabic-wrap.html"
+LUTEA_PROBE="$T/probe/node_modules/@lutea/probe/dist/cli.js" "$CLI" measure "$PAGE" --out "$T/scene-installed.json" 2> /dev/null
+LUTEA_PROBE="$ROOT/probe/src/cli.ts" target/release/lutea measure "$PAGE" --out "$T/scene-repo.json" 2> /dev/null
+cmp "$T/scene-installed.json" "$T/scene-repo.json"
+echo "identical scenes, sha256 $(sha "$T/scene-installed.json")"
+
+step "@lutea/core in a browser: every conformance request in Chromium, as in Node"
+cp tools/package/browser.mjs "$T/probe/"
+node "$T/probe/browser.mjs" "$T/core/node_modules/@lutea/core" "$T/requests.jsonl" "$T/node-answers.jsonl" "$ROOT"
+
+printf '\npackage-verify: all steps passed (version %s; nothing was published)\n' "$VERSION"
