@@ -1,0 +1,12 @@
+{
+ "format": "lutea-v0.contract-meta/0.1",
+ "template": "<template id from the corpus manifest>",
+ "author_role": "owner | independent-designer",
+ "author": "<pseudonym>",
+ "minutes_active": 0,
+ "validate_runs": 0,
+ "contract_sha256": "<shasum -a 256 of the delivered contract>",
+ "sources": ["design-system", "tokens", "css", "devtools", "memory"],
+ "did_not_run_check": true,
+ "notes": ""
+}
