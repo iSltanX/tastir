@@ -1,0 +1,1140 @@
+{
+  "format": "lutea.scene/0.2",
+  "source": {
+    "media": "html",
+    "uri": "research/decisive/d2-arabic-ink-in-browser/results/page.html"
+  },
+  "adapter": {
+    "name": "D2 probe (research/decisive/d2-arabic-ink-in-browser/probe.cjs); button label ink read on page@4x.png; labels as the buttons' own text and anchors constructed by conformance/generate.py",
+    "version": "research archive 2026-12-09",
+    "engine": "Chromium 159.0.8154.6"
+  },
+  "root_frame": "page",
+  "frames": [
+    {
+      "id": "page",
+      "unit": "css-px",
+      "y_axis": "down",
+      "direction": "ltr",
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "device_pixel_ratio": 4,
+      "extent": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 2440,
+        "y1": 900
+      }
+    }
+  ],
+  "fonts": [
+    {
+      "id": "plex_ar",
+      "requested": "IBM Plex Sans Arabic",
+      "family": "IBM Plex Sans Arabic",
+      "weight": 400,
+      "file": {
+        "kind": "web",
+        "uri": "conformance/fonts/IBMPlexSansArabic-Regular.otf"
+      },
+      "sha256": "43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e",
+      "units_per_em": 1000
+    }
+  ],
+  "elements": [
+    {
+      "id": "b-plex_ar-20-0",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(1)"
+      },
+      "frame": "page",
+      "paint_order": 0,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 16,
+            "y0": 144,
+            "x1": 89.265625,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 35.0,
+            "y0": 158.25,
+            "x1": 70.75,
+            "y1": 173.0
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "حفظ",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 34,
+              "y0": 151,
+              "x1": 71.265625,
+              "y1": 181
+            },
+            "baseline": 173
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "plex_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_ar-20-1",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(2)"
+      },
+      "frame": "page",
+      "paint_order": 1,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 105.265625,
+            "y0": 144,
+            "x1": 173.859375,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 123.75,
+            "y0": 158.25,
+            "x1": 155.75,
+            "y1": 178.25
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "إلغاء",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 123.265625,
+              "y0": 151,
+              "x1": 155.859375,
+              "y1": 181
+            },
+            "baseline": 173
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "plex_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_ar-20-2",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(3)"
+      },
+      "frame": "page",
+      "paint_order": 2,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 189.859375,
+            "y0": 144,
+            "x1": 269.125,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 208.75,
+            "y0": 158.25,
+            "x1": 251.0,
+            "y1": 178.25
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "إرسال",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 207.859375,
+              "y0": 151,
+              "x1": 251.125,
+              "y1": 181
+            },
+            "baseline": 173
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "plex_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_ar-20-3",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(4)"
+      },
+      "frame": "page",
+      "paint_order": 3,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 285.125,
+            "y0": 144,
+            "x1": 436.21875,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 304.0,
+            "y0": 158.25,
+            "x1": 418.0,
+            "y1": 177.75
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "تسجيل الدخول",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 12,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 303.125,
+              "y0": 151,
+              "x1": 418.21875,
+              "y1": 181
+            },
+            "baseline": 173
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 12,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "plex_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_ar-20-4",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(5)"
+      },
+      "frame": "page",
+      "paint_order": 4,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 452.21875,
+            "y0": 144,
+            "x1": 524.921875,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 471.0,
+            "y0": 161.25,
+            "x1": 506.0,
+            "y1": 177.0
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "بحث",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 470.21875,
+              "y0": 151,
+              "x1": 506.921875,
+              "y1": 181
+            },
+            "baseline": 173
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "plex_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_ar-20-5",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(6)"
+      },
+      "frame": "page",
+      "paint_order": 5,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 540.921875,
+            "y0": 144,
+            "x1": 612.90625,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 559.75,
+            "y0": 158.25,
+            "x1": 593.5,
+            "y1": 181.75
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "التالي",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 558.921875,
+              "y0": 151,
+              "x1": 594.90625,
+              "y1": 181
+            },
+            "baseline": 173
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "plex_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_ar-20-6",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(7)"
+      },
+      "frame": "page",
+      "paint_order": 6,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 628.90625,
+            "y0": 144,
+            "x1": 716.015625,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 647.75,
+            "y0": 158.25,
+            "x1": 696.5,
+            "y1": 177.75
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "السابق",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 646.90625,
+              "y0": 151,
+              "x1": 698.015625,
+              "y1": 181
+            },
+            "baseline": 173
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "plex_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_ar-20-7",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(8)"
+      },
+      "frame": "page",
+      "paint_order": 7,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 732.015625,
+            "y0": 144,
+            "x1": 814.421875,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 750.75,
+            "y0": 157.5,
+            "x1": 795.5,
+            "y1": 177.75
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "موافق",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 750.015625,
+              "y0": 151,
+              "x1": 796.421875,
+              "y1": 181
+            },
+            "baseline": 173
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "plex_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_ar-20-8",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(9)"
+      },
+      "frame": "page",
+      "paint_order": 8,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 830.421875,
+            "y0": 144,
+            "x1": 907.75,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 849.25,
+            "y0": 157.5,
+            "x1": 889.25,
+            "y1": 173.25
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "حذف",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 848.421875,
+              "y0": 151,
+              "x1": 889.75,
+              "y1": 181
+            },
+            "baseline": 173
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "plex_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_ar-20-9",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(10)"
+      },
+      "frame": "page",
+      "paint_order": 9,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 923.75,
+            "y0": 144,
+            "x1": 1004.09375,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 942.5,
+            "y0": 158.25,
+            "x1": 986.0,
+            "y1": 177.75
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "تعديل",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 941.75,
+              "y0": 151,
+              "x1": 986.09375,
+              "y1": 181
+            },
+            "baseline": 173
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "plex_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_ar-20-10",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(11)"
+      },
+      "frame": "page",
+      "paint_order": 10,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1020.09375,
+            "y0": 144,
+            "x1": 1115.875,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 1039.0,
+            "y0": 158.25,
+            "x1": 1097.75,
+            "y1": 178.25
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "إعدادات",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 7,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 1038.09375,
+              "y0": 151,
+              "x1": 1097.875,
+              "y1": 181
+            },
+            "baseline": 173
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 7,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "plex_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_ar-20-11",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(12)"
+      },
+      "frame": "page",
+      "paint_order": 11,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1131.875,
+            "y0": 144,
+            "x1": 1220.9375,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 1150.25,
+            "y0": 158.0,
+            "x1": 1202.0,
+            "y1": 177.75
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "مشاركة",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 1149.875,
+              "y0": 151,
+              "x1": 1202.9375,
+              "y1": 181
+            },
+            "baseline": 173
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "plex_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_ar-20-12",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(13)"
+      },
+      "frame": "page",
+      "paint_order": 12,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1236.9375,
+            "y0": 144,
+            "x1": 1290.921875,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 1256.25,
+            "y0": 161.0,
+            "x1": 1272.75,
+            "y1": 179.0
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "تم",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 2,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 1254.9375,
+              "y0": 151,
+              "x1": 1272.921875,
+              "y1": 181
+            },
+            "baseline": 173
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 2,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "plex_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_ar-20-13",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(14)"
+      },
+      "frame": "page",
+      "paint_order": 13,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1306.921875,
+            "y0": 144,
+            "x1": 1421.515625,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 1325.75,
+            "y0": 158.0,
+            "x1": 1403.0,
+            "y1": 177.75
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "عرض الكل",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 8,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 1324.921875,
+              "y0": 151,
+              "x1": 1403.515625,
+              "y1": 181
+            },
+            "baseline": 173
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 8,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "plex_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_ar-20-14",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(15)"
+      },
+      "frame": "page",
+      "paint_order": 14,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1437.515625,
+            "y0": 144,
+            "x1": 1519.046875,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 1455.75,
+            "y0": 157.5,
+            "x1": 1501.0,
+            "y1": 178.25
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "إضافة",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 1455.515625,
+              "y0": 151,
+              "x1": 1501.046875,
+              "y1": 181
+            },
+            "baseline": 173
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "plex_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-plex_ar-20-15",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(16)"
+      },
+      "frame": "page",
+      "paint_order": 15,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1535.046875,
+            "y0": 144,
+            "x1": 1609.15625,
+            "y1": 188
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 1554.0,
+            "y0": 161.0,
+            "x1": 1590.25,
+            "y1": 179.0
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "رجوع",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 4,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 1553.046875,
+              "y0": 151,
+              "x1": 1591.15625,
+              "y1": 181
+            },
+            "baseline": 173
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 4,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "plex_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

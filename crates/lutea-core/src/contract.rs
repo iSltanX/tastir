@@ -14,9 +14,9 @@ use crate::common::{
 /// Format tag of a contract document.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub enum ContractFormat {
-    /// Contract format, major version 0, minor version 2 (ADR-0012).
-    #[serde(rename = "lutea.contract/0.2")]
-    V0_2,
+    /// Contract format, major version 0, minor version 3 (ADR-0015).
+    #[serde(rename = "lutea.contract/0.3")]
+    V0_3,
 }
 
 /// A design contract.
@@ -441,6 +441,27 @@ pub enum CenterTarget {
     Baseline,
 }
 
+/// What a centring rule centres the member in (contract 0.3, ADR-0015).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+pub enum CenterContainer {
+    /// The member's parent element's layout box (or the root frame's extent without a parent).
+    #[default]
+    Parent,
+    /// The member's own layout box: its own text (`ink` or `baseline`) centred in its own box, the
+    /// commonest pattern of buttons, badges and chips whose label is direct text. Not with `box`,
+    /// which is always centred in itself.
+    #[serde(rename = "self")]
+    OwnBox,
+}
+
+impl CenterContainer {
+    /// True for the default, which is not written.
+    pub fn is_parent(&self) -> bool {
+        *self == CenterContainer::Parent
+    }
+}
+
 /// Typographic properties a size rule can govern.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
@@ -506,6 +527,9 @@ pub enum RuleKind {
         /// The measured value compared with the tolerance is `measured − offset`.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         offset: Option<crate::common::Quantity>,
+        /// What the member is centred in: its parent (default) or its own box (`self`, 0.3).
+        #[serde(default, skip_serializing_if = "CenterContainer::is_parent")]
+        container: CenterContainer,
     },
     /// Members' geometry stays inside their parent's layout box and is not clipped.
     NoOverflow {

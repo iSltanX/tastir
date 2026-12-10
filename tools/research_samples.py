@@ -160,7 +160,7 @@ half_px = {
     "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0",
 }
 contract = {
-    "format": "lutea.contract/0.2",
+    "format": "lutea.contract/0.3",
     "id": "research-template",
     "description": "The research template (visual-geometry fixtures): a four-column grid and a 1.25 type "
     "scale on 16px, as declared in fixtures/truth.json.",
@@ -328,7 +328,7 @@ need = span / 1000 * body + clearance
 line_height = math.ceil(need / step) * step
 planned = {"origin": "planned"}
 contract_planned = {
-    "format": "lutea.contract/0.2",
+    "format": "lutea.contract/0.3",
     "id": "bilingual-ui-sample",
     "description": "A bilingual (Arabic/Latin) UI system with planned values. Hand-computed for the M0 format "
     "sample from D1 per-glyph ink bounds; the `plan` verb and its corpus-based methods arrive in PP.2.",

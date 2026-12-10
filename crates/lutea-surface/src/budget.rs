@@ -419,7 +419,7 @@ mod tests {
     #[test]
     fn a_document_without_sections_is_returned_whole() {
         let text =
-            "{\n  \"format\": \"lutea.contract/0.2\",\n  \"x\": \"yyyyyyyyyyyyyyyyyyyyyyy\"\n}\n";
+            "{\n  \"format\": \"lutea.contract/0.3\",\n  \"x\": \"yyyyyyyyyyyyyyyyyyyyyyy\"\n}\n";
         assert_eq!(finish(text.into(), 20), text);
         assert_eq!(finish("not json".into(), 3), "not json");
     }

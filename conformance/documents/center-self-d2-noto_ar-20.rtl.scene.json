@@ -1,0 +1,1140 @@
+{
+  "format": "lutea.scene/0.2",
+  "source": {
+    "media": "html",
+    "uri": "research/decisive/d2-arabic-ink-in-browser/results/page.html (synthetic RTL mirror)"
+  },
+  "adapter": {
+    "name": "conformance/generate.py mirror of: D2 probe (research/decisive/d2-arabic-ink-in-browser/probe.cjs); button label ink read on page@4x.png; labels as the buttons' own text and anchors constructed by conformance/generate.py",
+    "version": "P0.2",
+    "engine": "Chromium 159.0.8154.6"
+  },
+  "root_frame": "page",
+  "frames": [
+    {
+      "id": "page",
+      "unit": "css-px",
+      "y_axis": "down",
+      "direction": "rtl",
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "device_pixel_ratio": 4,
+      "extent": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 2440,
+        "y1": 900
+      }
+    }
+  ],
+  "fonts": [
+    {
+      "id": "noto_ar",
+      "requested": "Noto Sans Arabic",
+      "family": "Noto Sans Arabic",
+      "weight": 400,
+      "file": {
+        "kind": "web",
+        "uri": "conformance/fonts/NotoSansArabic.ttf"
+      },
+      "sha256": "930b71f4cb4ae3eebe1efccbd5eecda5dd0c7de642af3f62c838bbdeac7afc18",
+      "units_per_em": 1000
+    }
+  ],
+  "elements": [
+    {
+      "id": "b-noto_ar-20-0",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(1)"
+      },
+      "frame": "page",
+      "paint_order": 0,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 2349.6875,
+            "y0": 336,
+            "x1": 2424,
+            "y1": 380
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 2368.5,
+            "y0": 349.75,
+            "x1": 2405.5,
+            "y1": 364.25
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "حفظ",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 2367.6875,
+              "y0": 337,
+              "x1": 2406,
+              "y1": 379
+            },
+            "baseline": 364
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "noto_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-noto_ar-20-1",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(2)"
+      },
+      "frame": "page",
+      "paint_order": 1,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 2263.265625,
+            "y0": 336,
+            "x1": 2333.6875,
+            "y1": 380
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 2281.0,
+            "y0": 349.75,
+            "x1": 2315.25,
+            "y1": 370.0
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "إلغاء",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 2281.265625,
+              "y0": 337,
+              "x1": 2315.6875,
+              "y1": 379
+            },
+            "baseline": 364
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "noto_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-noto_ar-20-2",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(3)"
+      },
+      "frame": "page",
+      "paint_order": 2,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 2164.359375,
+            "y0": 336,
+            "x1": 2247.265625,
+            "y1": 380
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 2182.25,
+            "y0": 349.75,
+            "x1": 2228.75,
+            "y1": 370.0
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "إرسال",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 2182.359375,
+              "y0": 337,
+              "x1": 2229.265625,
+              "y1": 379
+            },
+            "baseline": 364
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "noto_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-noto_ar-20-3",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(4)"
+      },
+      "frame": "page",
+      "paint_order": 3,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1993.65625,
+            "y0": 336,
+            "x1": 2148.359375,
+            "y1": 380
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 2012.25,
+            "y0": 349.75,
+            "x1": 2129.75,
+            "y1": 368.75
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "تسجيل الدخول",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 12,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 2011.65625,
+              "y0": 337,
+              "x1": 2130.359375,
+              "y1": 379
+            },
+            "baseline": 364
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 12,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "noto_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-noto_ar-20-4",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(5)"
+      },
+      "frame": "page",
+      "paint_order": 4,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1901.671875,
+            "y0": 336,
+            "x1": 1977.65625,
+            "y1": 380
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 1920.75,
+            "y0": 351.75,
+            "x1": 1959.0,
+            "y1": 367.75
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "بحث",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 1919.671875,
+              "y0": 337,
+              "x1": 1959.65625,
+              "y1": 379
+            },
+            "baseline": 364
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "noto_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-noto_ar-20-5",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(6)"
+      },
+      "frame": "page",
+      "paint_order": 5,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1806.5,
+            "y0": 336,
+            "x1": 1885.671875,
+            "y1": 380
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 1825.75,
+            "y0": 349.75,
+            "x1": 1867.0,
+            "y1": 372.5
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "التالي",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 1824.5,
+              "y0": 337,
+              "x1": 1867.671875,
+              "y1": 379
+            },
+            "baseline": 364
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "noto_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-noto_ar-20-6",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(7)"
+      },
+      "frame": "page",
+      "paint_order": 6,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1700.171875,
+            "y0": 336,
+            "x1": 1790.5,
+            "y1": 380
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 1719.5,
+            "y0": 349.75,
+            "x1": 1772.0,
+            "y1": 369.5
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "السابق",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 1718.171875,
+              "y0": 337,
+              "x1": 1772.5,
+              "y1": 379
+            },
+            "baseline": 364
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "noto_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-noto_ar-20-7",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(8)"
+      },
+      "frame": "page",
+      "paint_order": 7,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1598.359375,
+            "y0": 336,
+            "x1": 1684.171875,
+            "y1": 380
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 1617.5,
+            "y0": 349.75,
+            "x1": 1665.5,
+            "y1": 369.5
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "موافق",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 1616.359375,
+              "y0": 337,
+              "x1": 1666.171875,
+              "y1": 379
+            },
+            "baseline": 364
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "noto_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-noto_ar-20-8",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(9)"
+      },
+      "frame": "page",
+      "paint_order": 8,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1504.265625,
+            "y0": 336,
+            "x1": 1582.359375,
+            "y1": 380
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 1523.0,
+            "y0": 350.0,
+            "x1": 1563.75,
+            "y1": 364.5
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "حذف",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 1522.265625,
+              "y0": 337,
+              "x1": 1564.359375,
+              "y1": 379
+            },
+            "baseline": 364
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 3,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "noto_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-noto_ar-20-9",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(10)"
+      },
+      "frame": "page",
+      "paint_order": 9,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1404.640625,
+            "y0": 336,
+            "x1": 1488.265625,
+            "y1": 380
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 1423.25,
+            "y0": 349.75,
+            "x1": 1469.75,
+            "y1": 368.75
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "تعديل",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 1422.640625,
+              "y0": 337,
+              "x1": 1470.265625,
+              "y1": 379
+            },
+            "baseline": 364
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "noto_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-noto_ar-20-10",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(11)"
+      },
+      "frame": "page",
+      "paint_order": 10,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1288.25,
+            "y0": 336,
+            "x1": 1388.640625,
+            "y1": 380
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 1306.0,
+            "y0": 349.75,
+            "x1": 1370.0,
+            "y1": 370.0
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "إعدادات",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 7,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 1306.25,
+              "y0": 337,
+              "x1": 1370.640625,
+              "y1": 379
+            },
+            "baseline": 364
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 7,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "noto_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-noto_ar-20-11",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(12)"
+      },
+      "frame": "page",
+      "paint_order": 11,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1178.421875,
+            "y0": 336,
+            "x1": 1272.25,
+            "y1": 380
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 1197.75,
+            "y0": 349.5,
+            "x1": 1253.75,
+            "y1": 368.5
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "مشاركة",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 1196.421875,
+              "y0": 337,
+              "x1": 1254.25,
+              "y1": 379
+            },
+            "baseline": 364
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 6,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "noto_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-noto_ar-20-12",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(13)"
+      },
+      "frame": "page",
+      "paint_order": 12,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 1109.1875,
+            "y0": 336,
+            "x1": 1162.421875,
+            "y1": 380
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 1127.75,
+            "y0": 352.0,
+            "x1": 1144.25,
+            "y1": 371.75
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "تم",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 2,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 1127.1875,
+              "y0": 337,
+              "x1": 1144.421875,
+              "y1": 379
+            },
+            "baseline": 364
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 2,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "noto_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-noto_ar-20-13",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(14)"
+      },
+      "frame": "page",
+      "paint_order": 13,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 973.765625,
+            "y0": 336,
+            "x1": 1093.1875,
+            "y1": 380
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 992.5,
+            "y0": 349.75,
+            "x1": 1074.5,
+            "y1": 368.75
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "عرض الكل",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 8,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 991.765625,
+              "y0": 337,
+              "x1": 1075.1875,
+              "y1": 379
+            },
+            "baseline": 364
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 8,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "noto_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-noto_ar-20-14",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(15)"
+      },
+      "frame": "page",
+      "paint_order": 14,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 874.453125,
+            "y0": 336,
+            "x1": 957.765625,
+            "y1": 380
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 892.25,
+            "y0": 349.5,
+            "x1": 939.25,
+            "y1": 370.0
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "إضافة",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 892.453125,
+              "y0": 337,
+              "x1": 939.765625,
+              "y1": 379
+            },
+            "baseline": 364
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "noto_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "b-noto_ar-20-15",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "html > body > button:nth-of-type(16)"
+      },
+      "frame": "page",
+      "paint_order": 15,
+      "tag": "button",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 784.546875,
+            "y0": 336,
+            "x1": 858.453125,
+            "y1": 380
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "rect": {
+            "x0": 803.75,
+            "y0": 354.0,
+            "x1": 840.25,
+            "y1": 372.0
+          },
+          "source": "raster"
+        }
+      },
+      "text": {
+        "content": "رجوع",
+        "lines": [
+          {
+            "range": {
+              "start": 0,
+              "end": 4,
+              "unit": "codepoint"
+            },
+            "layout": {
+              "x0": 802.546875,
+              "y0": 337,
+              "x1": 840.453125,
+              "y1": 379
+            },
+            "baseline": 364
+          }
+        ],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 4,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "noto_ar",
+            "font_size": 20,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

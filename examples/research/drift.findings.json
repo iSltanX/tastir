@@ -6,7 +6,7 @@
   },
   "contract": {
     "uri": "examples/research/template.contract.json",
-    "sha256": "9253634a9bb58ab845a7b636284e241cc8c0a77b22e74e580823c8b4fa1415f8"
+    "sha256": "526bf6f996d33e83caac1ab253652f2531268359202ef8747dfc43c8b6216068"
   },
   "engine": {
     "name": "lutea",

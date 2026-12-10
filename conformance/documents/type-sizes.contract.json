@@ -1,5 +1,5 @@
 {
-  "format": "lutea.contract/0.2",
+  "format": "lutea.contract/0.3",
   "id": "type-sizes",
   "description": "Font sizes on a rounded modular scale, a proposed caption size, and line heights.",
   "profile": {

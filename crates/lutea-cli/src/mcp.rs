@@ -247,7 +247,7 @@ fn tools(conformance: bool) -> Vec<Value> {
             "inputSchema": schema(vec![
                 ("scene", object("A lutea.scene/0.2 document.")),
                 ("scene_path", string("Path of a scene file (as `measure` wrote it).")),
-                ("contract", object("A lutea.contract/0.2 document.")),
+                ("contract", object("A lutea.contract/0.3 document.")),
                 ("contract_path", string("Path of a contract file.")),
                 ("tokens", json!({"type": "array", "items": {"type": "object"}, "description": "DTCG 2025.10 token documents to import into the contract's tokens before checking."})),
                 ("token_paths", strings("Paths of DTCG 2025.10 token files, imported the same way.")),

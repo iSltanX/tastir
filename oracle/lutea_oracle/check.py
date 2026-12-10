@@ -402,10 +402,15 @@ def center(page, contract, kind, members, state, tol):
     if offset is None:
         return res + [(e, "abstain") for e in active]
     axis, target = kind["axis"], kind["target"]
+    own = kind.get("container", "parent") == "self"  # contract 0.3: the member's own box
     for e in active:
         el = page.els[e]
-        box = page.container_box(e)
-        d = page.container_dir(e)
+        if own:
+            box = rect_of(el, "layout")
+            d = el.get("direction", "ltr")
+        else:
+            box = page.container_box(e)
+            d = page.container_dir(e)
         if box is None:
             res.append((e, "abstain"))
             continue

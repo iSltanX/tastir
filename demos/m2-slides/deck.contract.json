@@ -1,5 +1,5 @@
 {
-  "format": "lutea.contract/0.2",
+  "format": "lutea.contract/0.3",
   "id": "qiraa-deck",
   "description": "The design system the deck's author declared for itself (type scale, 12-column grid with 64px margins and 24px gutters, 8px spacing), written as a contract by the reviewer after reading the author's notes. Declared values, not inferred ones.",
   "profile": {
@@ -224,6 +224,17 @@
         ]
       },
       "description": "The Latin wordmark «Qira'a» in each slide's header, and the English subtitle."
+    },
+    {
+      "id": "badge",
+      "select": {
+        "elements": [
+          "html > body > section:nth-of-type(4) > div > div:nth-of-type(4) > span:nth-of-type(1)",
+          "html > body > section:nth-of-type(4) > div > div:nth-of-type(4) > span:nth-of-type(2)",
+          "html > body > section:nth-of-type(4) > div > div:nth-of-type(4) > span:nth-of-type(3)"
+        ]
+      },
+      "description": "The slide-4 badges, whose label is their own text."
     }
   ],
   "rules": [
@@ -348,6 +359,23 @@
         "families": [
           "IBM Plex Sans"
         ]
+      }
+    },
+    {
+      "id": "badge.block.ink",
+      "applies_to": [
+        "badge"
+      ],
+      "kind": {
+        "type": "center",
+        "axis": "block",
+        "target": "ink",
+        "container": "self"
+      },
+      "tolerance": {
+        "value": 0.75,
+        "unit": "css-px",
+        "reason": "D2: analytic ink edges within 0.62 px of the Chromium raster (p95 0.55 px)"
       }
     }
   ],

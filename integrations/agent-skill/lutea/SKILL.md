@@ -17,7 +17,7 @@ Arabic and Latin). Do not use it to judge taste: it checks the rules a contract 
 
 | Step | What | MCP tool | Command line |
 |---|---|---|---|
-| 1. Plan | Decide the contract: roles, rules, tolerances with their reasons. Write it as a `lutea.contract/0.2` document. | `validate` | `lutea validate contract.json` |
+| 1. Plan | Decide the contract: roles, rules, tolerances with their reasons. Write it as a `lutea.contract/0.3` document. | `validate` | `lutea validate contract.json` |
 | 2. Build | Write or edit the HTML. | | |
 | 3. Measure | Render and read the page into a **scene** (`lutea.scene/0.2`). Keep the whole scene in a file (`out`). | `measure` | `lutea measure page.html --out scene.json` |
 | 4. Check | Evaluate the contract on the scene. | `check` | `lutea check scene.json contract.json` |

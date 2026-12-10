@@ -34,7 +34,7 @@ fn examples() -> Vec<PathBuf> {
 fn schema_for(format: &str) -> Value {
     let name = match format {
         "lutea.scene/0.2" => "lutea.scene.v0.2.schema.json",
-        "lutea.contract/0.2" => "lutea.contract.v0.2.schema.json",
+        "lutea.contract/0.3" => "lutea.contract.v0.3.schema.json",
         "lutea.findings/0.2" => "lutea.findings.v0.2.schema.json",
         other => panic!("unknown format {other}"),
     };
@@ -281,6 +281,20 @@ fn semantic_validation_catches_what_a_schema_cannot() {
         v["rules"][2]["kind"]["offset"] = json!({"value": 0.5, "unit": "ratio"});
     });
     assert!(semantic_codes(&ratio_offset).contains(&"offset-ill-formed"));
+
+    // Contract 0.3: a box is always centred in itself.
+    let self_box = mutate("examples/buttons/labels.contract.json", |v| {
+        v["rules"][0]["kind"]["container"] = json!("self");
+    });
+    assert!(semantic_codes(&self_box).contains(&"center-self-box"));
+    let self_ink = mutate("examples/buttons/labels.contract.json", |v| {
+        v["rules"][1]["kind"]["container"] = json!("self");
+    });
+    assert!(
+        semantic_codes(&self_ink).is_empty(),
+        "{:?}",
+        semantic_codes(&self_ink)
+    );
 
     let bad_grid = mutate("examples/planned/bilingual.contract.json", |v| {
         v["system"]["grids"][0]["column_width"] = json!(72);

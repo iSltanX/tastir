@@ -79,6 +79,21 @@
         }
       ]
     },
+    "CenterContainer": {
+      "description": "What a centring rule centres the member in (contract 0.3, ADR-0015).",
+      "oneOf": [
+        {
+          "const": "parent",
+          "description": "The member's parent element's layout box (or the root frame's extent without a parent).",
+          "type": "string"
+        },
+        {
+          "const": "self",
+          "description": "The member's own layout box: its own text (`ink` or `baseline`) centred in its own box, the\ncommonest pattern of buttons, badges and chips whose label is direct text. Not with `box`,\nwhich is always centred in itself.",
+          "type": "string"
+        }
+      ]
+    },
     "CenterTarget": {
       "description": "The object a centring rule centres by (ADR-0005). No default for Arabic before R1.",
       "oneOf": [
@@ -103,8 +118,8 @@
       "description": "Format tag of a contract document.",
       "oneOf": [
         {
-          "const": "lutea.contract/0.2",
-          "description": "Contract format, major version 0, minor version 2 (ADR-0012).",
+          "const": "lutea.contract/0.3",
+          "description": "Contract format, major version 0, minor version 3 (ADR-0015).",
           "type": "string"
         }
       ]
@@ -769,6 +784,10 @@
               "$ref": "#/$defs/Axis",
               "description": "Axis."
             },
+            "container": {
+              "$ref": "#/$defs/CenterContainer",
+              "description": "What the member is centred in: its parent (default) or its own box (`self`, 0.3)."
+            },
             "offset": {
               "anyOf": [
                 {
@@ -1287,7 +1306,7 @@
       ]
     }
   },
-  "$id": "urn:lutea:schema:contract:0.2",
+  "$id": "urn:lutea:schema:contract:0.3",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "description": "A design contract.",

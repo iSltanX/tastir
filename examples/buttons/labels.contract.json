@@ -1,5 +1,5 @@
 {
-  "format": "lutea.contract/0.2",
+  "format": "lutea.contract/0.3",
   "id": "button-labels",
   "description": "Button labels centred in their buttons, the D2 buttons page as a format sample: on the inline axis by the layout box, on the block axis by the ink (no default target for Arabic before R1; ADR-0005), and one Latin label whose baseline sits at a declared offset below the centre line. Selectors use the subset `lutea check` resolves against the probe's anchors.",
   "profile": {
