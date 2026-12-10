@@ -9,6 +9,9 @@ common default line height, and draw one element of several measured pages side 
   variant <page.html> <out.html> <line-height>
       the same page with the body role's line height overridden (#lead, #verse, #note), nothing else; write
       it beside the page, so that its relative font urls resolve
+  witness <page.html> <out.html> <css rule>
+      the same page with one css rule added, nothing else (a defect the check must name); written anywhere,
+      its relative font urls rewritten to resolve from where it is written
   compare <out.png> <#id> (<label> <scene.json> <screenshot.png>)...
       crop the element named by the css selector from each screenshot (the scene gives its rectangle and the
       device pixel ratio), and place the crops side by side, each with its label above it
@@ -17,6 +20,8 @@ Needs Pillow for `compare` (the research Python). Writes only the files it is gi
 """
 
 import json
+import os
+import re
 import sys
 
 
@@ -50,6 +55,22 @@ def variant(src, dst, line_height):
              f" #lead, #verse, #note {{ line-height: {line_height} !important; }}</style>")
     if "</head>" not in html:
         sys.exit(f"{src}: no </head>")
+    open(dst, "w", encoding="utf-8").write(html.replace("</head>", style + "\n</head>", 1))
+
+
+def witness(src, dst, rule):
+    html = open(src, encoding="utf-8").read()
+    if "</head>" not in html:
+        sys.exit(f"{src}: no </head>")
+    here, there = os.path.dirname(os.path.abspath(src)), os.path.dirname(os.path.abspath(dst))
+
+    def moved(m):
+        url = m.group(2)
+        if re.match(r"^[a-z]+:|^/", url):
+            return m.group(0)
+        return f'url({m.group(1)}{os.path.relpath(os.path.join(here, url), there)}{m.group(1)})'
+    html = re.sub(r'url\((["\']?)([^"\')]+)\1\)', moved, html)
+    style = f"<style>/* MP gate demo: a defect on purpose */ {rule}</style>"
     open(dst, "w", encoding="utf-8").write(html.replace("</head>", style + "\n</head>", 1))
 
 
@@ -102,6 +123,8 @@ def main(argv):
         findings(path, expect_clean, expect_rule, expect_only)
     elif cmd == "variant":
         variant(*rest)
+    elif cmd == "witness":
+        witness(*rest)
     elif cmd == "compare":
         out, selector, items = rest[0], rest[1], rest[2:]
         if len(items) % 3:
