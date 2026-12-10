@@ -5,8 +5,8 @@ The archive is read-only, so the final review's experiments/ folder is copied in
 directory and run there with the research environment's Python, as research/reproduce.sh does.
 Output: results/dev/reproduction.json (PASS/FAIL per file, with sha256 of the archived originals).
 
-Run (about 4 minutes, X1 uses 8 processes):
-    PY=/Volumes/iSltanXx/Projects/Lutea/research/.venv/bin/python
+Run from the repository root (about 4 minutes, X1 uses 8 processes):
+    PY="$(git rev-parse --show-toplevel)/research/.venv/bin/python"
     $PY research/r2/dev/reproduce_archive.py
 """
 from __future__ import annotations

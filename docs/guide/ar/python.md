@@ -17,7 +17,7 @@ VIRTUAL_ENV=$PWD/.venv-py PATH=$PWD/.venv-py/bin:$PATH \
   maturin develop --release --locked -m crates/tastir-py/Cargo.toml
 ```
 
-البناء بواجهة `abi3` يعلن 3.10 فأحدث، والتجربة على Python 3.12 وmacOS وحدهما.
+البناء بواجهة `abi3` يعلن 3.10 فأحدث، والتجربة على Python 3.12 وحده، على المنصات الأربع.
 
 ولتثبيته في بيئة أخرى ابنِ العجلة ثم ثبّتها: [التثبيت من الحزم](README.md#التثبيت-من-الحزم). **وهي لم تُنشر في PyPI بعد.**
 

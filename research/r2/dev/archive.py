@@ -27,7 +27,7 @@ def research_root() -> Path:
         if (c / 'archive').is_dir():
             return c.resolve()
     raise SystemExit('research archive not found: set TASTIR_RESEARCH_ROOT to the research/ folder '
-                     'that holds archive/ (the main checkout: /Volumes/iSltanXx/Projects/Lutea/research)')
+                     f'that holds archive/ (by default {REPO / "research"}; the archive is private)')
 
 
 def fr_experiments() -> Path:

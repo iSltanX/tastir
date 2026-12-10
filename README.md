@@ -11,7 +11,7 @@
 - **قبله** تخطّط نظامه الطباعي والهندسي: السلّم، والشبكة، والإيقاع، وارتفاع السطر وطوله، والمواءمة بين الكتابات، من حبر الخط الفعلي.
 - **وبعده** تقيس ما رسمه المتصفح من صفحة HTML، وتفحصه بعقد يعلنه المصمم، وتثبت الإصلاح بإعادة القياس.
 
-> **حالة الإصدار: 0.1 لم يُنشر بعد.** تبنيها وتبني حزمها على جهازك، ولا حزمة منها على npm ولا PyPI ولا غيرهما. وقد بُنيت وجُرِّبت على **macOS (arm64) وحده**، ولم تُبنَ ولم تُختبر على Linux ولا Windows.
+> **حالة الإصدار: 0.1 لم يُنشر بعد.** تبنيها وتبني حزمها على جهازك، ولا حزمة منها على npm ولا PyPI ولا غيرهما. وقد بُنيت حزمها وجُرِّبت على **macOS (arm64)، وLinux (x86_64 وaarch64)، وWindows (x86_64)**. أما دقة القياس مقابل رسم المتصفح فقيست على macOS وحده ([التفاصيل](docs/capabilities.md)).
 
 ### ما يميّزها
 
@@ -70,7 +70,7 @@ check: 0 violation, 11 pass, 0 abstain
 
 | ماذا | من المصدر | حزمة تبنيها بـ`bash scripts/package.sh` |
 |---|---|---|
-| سطر الأوامر وخادم MCP | `cargo build --release --locked -p tastir-cli` | أرشيف ثنائي (macOS arm64) |
+| سطر الأوامر وخادم MCP | `cargo build --release --locked -p tastir-cli` | أرشيف ثنائي لمنصتك |
 | Python | [بـmaturin](docs/guide/ar/python.md#التثبيت-من-المصدر) | عجلة `tastir` |
 | JavaScript (wasm32) | — | [`@tastir/core`](docs/guide/ar/npm-core.md#التثبيت) |
 | المسبار | `npm --prefix probe ci` | [`@tastir/probe`](docs/guide/ar/probe.md#الحزمة) |
@@ -94,6 +94,8 @@ check: 0 violation, 11 pass, 0 abstain
 | المصطلحات | [`docs/glossary.md`](docs/glossary.md) |
 
 ### للمساهم
+
+**طريقة التطوير:** يطوَّر المشروع بجلسات وكلاء ذكاء اصطناعي بإشراف المؤلف. فإذا ذكرت الوثائق «الجلسة» فهي جلسة عمل لوكيل تتولى مهمة محددة، و«المنسِّقة» هي الجلسة التي توزّع المهام وتراجع عمل الجلسات وتدمجه.
 
 ```bash
 bash scripts/ci.sh
@@ -126,7 +128,7 @@ Tastir is an open library for visual geometry and digital typography, written in
 - **Before**, it plans the typographic and geometric system (type scale, grid, rhythm, line height and length, cross-script harmonization) from the font's actual ink.
 - **After**, it measures what the browser drew from an HTML page, checks it against a contract the designer declared, and proves a repair by measuring again.
 
-> **Release status: 0.1 is not published yet.** You build it, and its packages, on your own machine; nothing is on npm, PyPI or any other registry. It has been built and run on **macOS (arm64) only**, and not on Linux or Windows.
+> **Release status: 0.1 is not published yet.** You build it, and its packages, on your own machine; nothing is on npm, PyPI or any other registry. Its packages have been built and tested on **macOS (arm64), Linux (x86_64 and aarch64) and Windows (x86_64)**. Measurement accuracy against the browser's rendering has been measured on macOS only ([details](docs/capabilities.en.md)).
 
 ### What sets it apart
 
@@ -185,7 +187,7 @@ check: 0 violation, 11 pass, 0 abstain
 
 | What | From source | A package you build with `bash scripts/package.sh` |
 |---|---|---|
-| Command line and MCP server | `cargo build --release --locked -p tastir-cli` | A binary archive (macOS arm64) |
+| Command line and MCP server | `cargo build --release --locked -p tastir-cli` | A binary archive for your platform |
 | Python | [With maturin](docs/guide/en/python.md#install-from-source) | The `tastir` wheel |
 | JavaScript (wasm32) | — | [`@tastir/core`](docs/guide/en/npm-core.md#install) |
 | Probe | `npm --prefix probe ci` | [`@tastir/probe`](docs/guide/en/probe.md#the-package) |
@@ -206,6 +208,8 @@ The [guide](docs/guide/en/README.md#install-from-packages) shows how to build an
 The design documents ([charter](docs/charter.md), [roadmap](docs/roadmap.md), [data formats](docs/formats/README.md), [decision records](docs/adr/README.md)) are in Arabic.
 
 ### Contributing
+
+**How it is developed:** Tastir is developed by AI agent sessions under the author's supervision. Where the documents mention a *session* (الجلسة), it is one agent's working session on a defined task; the *coordinator* (المنسِّقة) is the session that hands out the tasks, reviews the work and merges it.
 
 `bash scripts/ci.sh` runs the CI checks locally: formatting, clippy, tests, the wasm32 build, schemas and licences.
 

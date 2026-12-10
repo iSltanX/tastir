@@ -9,6 +9,13 @@ package that needs a notice is missing here.
 The fonts in `conformance/fonts/` are test data under the SIL Open Font License 1.1; their
 licence texts and provenance are in `conformance/fonts/README.md`.
 
+The probe's test pages carry IBM Plex fonts under the same licence (Copyright © 2017 IBM
+Corp. with Reserved Font Name "Plex"; the text is in `conformance/fonts/Plex-OFL.txt`):
+`conformance/probe-pages/fonts/IBMPlexSans-Regular.woff` and `IBMPlexSansArabic-Regular.woff2`,
+and "Probe Data Subset" (`ProbeDataSubset`), a modified subset of IBM Plex Sans embedded as a
+`data:` URL in `conformance/probe-pages/pages/webfonts.html`. Their provenance is in
+`conformance/probe-pages/fonts/README.md`.
+
 ## foldhash 0.2.0
 
 `Zlib` · https://github.com/orlp/foldhash

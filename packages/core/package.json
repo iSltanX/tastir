@@ -4,6 +4,11 @@
   "private": true,
   "description": "Check a page's typography and layout against a declared contract, and plan one from intent: the Tastir core (wasm32) for Node and the browser. Arabic is a first-class acceptance case.",
   "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iSltanX/tastir.git"
+  },
+  "homepage": "https://github.com/iSltanX/tastir",
   "type": "module",
   "engines": {
     "node": ">=24.16"
