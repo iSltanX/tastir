@@ -379,6 +379,39 @@ describe('web font bytes', () => {
   });
 });
 
+describe('web fonts through <base> (MR, PR.1)', () => {
+  const opts = { viewport: { width: 800, height: 200 }, device_pixel_ratio: 1 };
+  const disk = async (f: string) => createHash('sha256').update(await readFile(join(HERE, 'fonts', f))).digest('hex');
+
+  it('a base before the style sheet: the bytes fetched through it are recorded, with their hash', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'lutea-probe-base-'));
+    const f = await run('pages/base-fonts.html', opts, { fontsDir: dir });
+    assert.deepEqual(validate(schema, f).slice(0, 10), []);
+    const want: Record<string, string> = {
+      IBMPlexSansArabic: await disk('IBMPlexSansArabic-Regular.woff2'),
+      IBMPlexSans: await disk('IBMPlexSans-Regular.woff'),
+    };
+    assert.deepEqual(f.fonts.map((x: Json) => x.postscript_name).sort(), Object.keys(want).sort());
+    for (const x of f.fonts) {
+      assert.equal(x.file.kind, 'web', `${x.postscript_name}: ${JSON.stringify(x.file)}`);
+      assert.match(x.file.uri, /\/conformance\/probe-pages\/fonts\//, 'fetched through the base, from fonts/');
+      assert.equal(x.sha256, want[x.postscript_name], `${x.postscript_name} hash`);
+      assert.equal(createHash('sha256').update(await readFile(join(dir, x.bytes_path))).digest('hex'), x.sha256);
+    }
+    assert.deepEqual(f.diagnostics.warnings ?? [], []);
+  });
+
+  it('a base after the style sheet: the browser does not load the faces, and the probe says so', async () => {
+    const f = await run('pages/base-late.html', opts);
+    assert.deepEqual(validate(schema, f).slice(0, 10), []);
+    const warnings: string[] = f.diagnostics.warnings ?? [];
+    for (const family of ['w1', 'w2']) {
+      assert.ok(warnings.includes(`font face "${family}" has status "error"`), `${family}: ${JSON.stringify(warnings)}`);
+    }
+    for (const x of f.fonts) assert.notEqual(x.file.kind, 'web', `${x.postscript_name} claims a web file it did not load`);
+  });
+});
+
 describe('Arabic is the benchmark (charter 5.4, rule 10)', () => {
   it('the pages with Arabic text are at least as many as the pages with Latin text', async () => {
     const pages = (await readdir(join(HERE, 'pages'))).filter((f) => f.endsWith('.html') && !f.endsWith('.ref.html'));
