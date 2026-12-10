@@ -18,6 +18,7 @@ Node 24.16 أو أحدث، وChromium headless shell بناء 1255، وهو ال
 
 ```bash
 npm --prefix probe ci
+mkdir -p build
 ```
 
 ثم:
@@ -59,12 +60,20 @@ lutea measure --fragment build/fragment.json --out build/scene.json
 
 والتفصيل، ومعه صيغة الجزء، في [`probe/README.md`](../../../probe/README.md).
 
-## الحزمة (بعد النشر)
+## الحزمة
 
-> **`@lutea/probe` 0.1.0 لم تُنشر بعد.**
+> **`@lutea/probe` لم تُنشر في npm.** تبنيها من المستودع.
+
+في جذر المستودع:
 
 ```bash
-npm install @lutea/probe
+bash scripts/package.sh --only probe
+```
+
+ثم في مشروعك، وضع مسار المستودع مكان `/path/to/lutea`:
+
+```bash
+npm install /path/to/lutea/target/package/dist/lutea-probe-0.1.0.tgz
 ```
 
 الحزمة لا تحمل المتصفح ولا تنزّله عند التثبيت:
@@ -77,10 +86,8 @@ npx playwright-core@1.65.2 install chromium-headless-shell
 npx lutea-probe page.html --out fragment.json
 ```
 
-وليقيس سطر الأوامر بها:
+وليقيس سطر الأوامر الصفحات بها، من مجلد مشروعك:
 
 ```bash
 export LUTEA_PROBE="$PWD/node_modules/@lutea/probe/dist/cli.js"
 ```
-
-**قيد في البناء الحالي للحزمة:** `lutea repair` لا يعمل بها، لأنه يبحث بجانبها عن ملف المصدر `locate.ts`. فللإصلاح استعمل المسبار من المستودع.

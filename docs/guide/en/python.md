@@ -2,7 +2,7 @@
 
 English · [العربية](../ar/python.md) · [Guide index](README.md)
 
-The `lutea` module calls the same code as the command line and the MCP server. Pass documents as JSON text or as Python objects; you get back the document the command line would print.
+The `lutea` module calls the same code as the command line and the MCP server. Pass documents as JSON text or as Python objects; you get back the document the command line would print, except that the command line also records the paths of the files it read (`uri`).
 
 **It does not measure pages.** Measuring needs a browser, so run [`lutea measure`](cli.md#measure) and check the scene from Python.
 
@@ -17,17 +17,13 @@ VIRTUAL_ENV=$PWD/.venv-py PATH=$PWD/.venv-py/bin:$PATH \
   maturin develop --release --locked -m crates/lutea-py/Cargo.toml
 ```
 
-The build uses the `abi3` stable ABI, so it targets Python 3.10 and later. It has been tested with 3.12 on macOS.
+The build uses the `abi3` stable ABI and declares Python 3.10 and later; it has been tested with 3.12 on macOS only.
 
-**After publication** (the package is not published yet):
-
-```bash
-pip install lutea
-```
+To install it into another environment, build the wheel and install that: [install from packages](README.md#install-from-packages). **It is not on PyPI yet.**
 
 ## Example
 
-Save as `build/demo.py` and run it from the repository root with `.venv-py/bin/python build/demo.py`:
+Save as `build/demo.py` (create the directory with `mkdir -p build`) and run it from the repository root with `.venv-py/bin/python build/demo.py`:
 
 ```python
 from pathlib import Path

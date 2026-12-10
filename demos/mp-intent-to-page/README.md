@@ -55,7 +55,7 @@ bash scripts/mp-gate.sh
 
 | الملف | ما هو | من كتبه |
 |---|---|---|
-| `intent.json` | النية: صفحة قراءة، العربية فيها أولًا، بخطَّي Amiri وNoto Serif، ونصها عربي مشكول. تعلن السلّم، والشبكتين (وتترك عرض العمود في العريضة)، والوحدة الأساسية، وهامش الحبر، وهدف المواءمة | المنسِّقة |
+| `intent.json` | النية: صفحة قراءة، العربية فيها أولًا، بخطَّي Amiri وNoto Serif، ونصها عربي مشكول. تعلن السلّم، والشبكتين (وتترك عرض العمود في العريضة)، والوحدة الأساسية، وهامش الحبر، وهدف المواءمة | مؤلف العرض |
 | `plan.json` و`contract.json` | ناتج `lutea plan` بملف الواجهات: 20 قيمة مخطَّطة، و15 بند جدوى كلها ممكنة. والسكربت يعيد توليدهما ويطابقهما بايتًا ببايت | `lutea plan` |
 | `page.html` | الصفحة | وكيل فرعي أُعطي النية والعقد والخطين وحدها. ولم تُعدَّل بعده |
 
@@ -121,7 +121,7 @@ With `normal`, the check measures 31px on `#lead`, 31px on `#verse` and 20px on 
 
 | File | What it is | Written by |
 |---|---|---|
-| `intent.json` | The intent: an Arabic-first reading page in Amiri and Noto Serif, with fully vowelled Arabic text. It declares the scale, two grids (leaving the wide column width open), the base unit, the ink clearance and the harmonization target | The coordinator |
+| `intent.json` | The intent: an Arabic-first reading page in Amiri and Noto Serif, with fully vowelled Arabic text. It declares the scale, two grids (leaving the wide column width open), the base unit, the ink clearance and the harmonization target | The demo's author |
 | `plan.json`, `contract.json` | `lutea plan` output with the UI profile: 20 planned values, 15 feasibility items, all feasible. The script regenerates them and compares them byte for byte | `lutea plan` |
 | `page.html` | The page | A subagent given only the intent, the contract and the two fonts. Not edited since |
 

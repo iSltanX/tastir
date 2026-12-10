@@ -47,8 +47,8 @@ bash scripts/m2-gate.sh
 | الملف | ما هو | من كتبه |
 |---|---|---|
 | `deck.html` | العرض (1280×720 لكل شريحة) لتطبيق قراءة متخيَّل | وكيل لا يعرف Lutea (Sonnet)، بطلب تصميم عادي: سلّم خطوط، وشبكة 12 عمودًا، وهامش 64px. ولم يُعدَّل بعده |
-| `deck.contract.json` | النظام الذي أعلنه الوكيل في وصف عمله، مكتوبًا عقدًا (السلّم 16–112، والشبكة، ومسافات 8px)، ومعه الاستثناء | المراجع |
-| `badges.request.json` | طلب الإصلاح المقبول (`lutea.repair-request/0.1`) | المراجع |
+| `deck.contract.json` | النظام الذي أعلنه الوكيل في وصف عمله، مكتوبًا عقدًا (السلّم 16–112، والشبكة، ومسافات 8px)، ومعه الاستثناء | مؤلف العرض |
+| `badges.request.json` | طلب الإصلاح المقبول (`lutea.repair-request/0.1`) | مؤلف العرض |
 
 ### ما أصلحه العرض في Lutea
 
@@ -112,7 +112,7 @@ The abstention is an exception written into the contract: the "most popular" bad
 | File | What it is | Written by |
 |---|---|---|
 | `deck.html` | The deck (1280×720 per slide) for an imaginary reading app | An agent that did not know Lutea (Sonnet), given an ordinary design brief: a type scale, a 12-column grid, a 64px margin. Not edited since |
-| `deck.contract.json` | The system the agent described, written as a contract (scale 16–112, grid, 8px spacing), plus the exception | The reviewer |
-| `badges.request.json` | The accepted repair request (`lutea.repair-request/0.1`) | The reviewer |
+| `deck.contract.json` | The system the agent described, written as a contract (scale 16–112, grid, 8px spacing), plus the exception | The demo's author |
+| `badges.request.json` | The accepted repair request (`lutea.repair-request/0.1`) | The demo's author |
 
 This was the first page not written to test Lutea, and it exposed two probe bugs (a variable font reporting a named instance, and two text nodes in one element). Both are fixed and covered by `conformance/probe-pages/pages/split-text.html`.

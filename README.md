@@ -11,17 +11,17 @@ Lutea مكتبة مفتوحة للهندسة البصرية والطباعة ا�
 - **قبله** تخطّط نظامه الطباعي والهندسي: السلّم، والشبكة، والإيقاع، وارتفاع السطر وطوله، والمواءمة بين الكتابات، من حبر الخط الفعلي.
 - **وبعده** تقيس ما رسمه المتصفح من صفحة HTML، وتفحصه بعقد يعلنه المصمم، وتثبت الإصلاح بإعادة القياس.
 
-> **حالة الإصدار: 0.1 لم يُنشر بعد.** المكتبة تُبنى من المصدر، ولا حزمة منها على npm ولا PyPI ولا غيرهما. وقد جُرِّبت على **macOS (arm64) وحده**، ولم تُختبر على Linux ولا Windows.
+> **حالة الإصدار: 0.1 لم يُنشر بعد.** تبنيها وتبني حزمها على جهازك، ولا حزمة منها على npm ولا PyPI ولا غيرهما. وقد بُنيت وجُرِّبت على **macOS (arm64) وحده**، ولم تُبنَ ولم تُختبر على Linux ولا Windows.
 
 ### ما يميّزها
 
-- **تقيس الحبر لا الصندوق.** يوسّط المتصفح صندوق الشارة العربية، فينزل حبرها عن المنتصف 2 إلى 2.7px في [عرض الشرائح](demos/m2-slides/README.md). وLutea تحسب حبر كل حرف من ملف الخط بعد التشكيل.
+- **تقيس الحبر لا الصندوق.** يوسّط المتصفح صندوق النص داخل الشارة العربية، فينزل حبره عن المنتصف 2 إلى 2.7px في [عرض الشرائح](demos/m2-slides/README.md). وLutea تحسب حبر كل حرف من ملف الخط بعد التشكيل.
 - **العربية معيار قبول أول.** في حزمة المطابقة، حالات العربية في كل نوع لا تقل عن اللاتينية، واجتازت كلها: 623 من 623.
 - **تقول «لا أعرف».** لكل نتيجة حالة من ثلاث: مخالفة، أو مطابقة، أو امتناع بسببه.
 - **لا إصلاح بلا إعادة قياس.** التعديل الذي يحرّك عنصرًا آخر أو يغيّر التفاف النص يُرفض بسببه.
-- **جواب واحد من خمسة أسطح:** النواة، وسطر الأوامر، وخادم MCP، وPython، وwasm32، متطابقة بايتًا ببايت على 953 حالة.
+- **جواب واحد أيًّا كان السطح:** النواة الأصلية، وwasm32، وخادم MCP، وربط Python، تعطي أجوبة متطابقة بايتًا ببايت على حزمة المطابقة (953 حالة).
 
-وما كان فيها حكمًا لم يُعايَر على بشر موسوم **تجريبيًّا**: المواءمة بين الكتابات، وكفاية ارتفاع السطر جماليًّا، والتسامح الافتراضي، وهدف توسيط العربية. [المصفوفة](docs/capabilities.md).
+وما كان فيها حكمًا لم يُعايَر على بشر موسوم **تجريبيًّا**: المواءمة بين الكتابات، وكفاية ارتفاع السطر جماليًّا، والتسامح الافتراضي، وهدف توسيط العربية. **ودقة القواعد على قوالب حقيقية** (الإنذار الكاذب وما يفوتها) **لم تُقَس بعد،** ولا نفع حلقة الفحص للوكلاء. [المصفوفة](docs/capabilities.md).
 
 ### البدء السريع
 
@@ -53,10 +53,11 @@ lutea plan demos/mp-intent-to-page/intent.json --profile examples/profiles/ui.pr
 plan: 20 planned, 0 unplanned; feasibility: 15 feasible, 0 infeasible, 0 abstain
 ```
 
-**قِس** صفحة وافحصها بذلك العقد. يحتاج Node 24.16 أو أحدث، و[إعداد المسبار](docs/guide/ar/README.md#التثبيت-من-المصدر):
+**قِس** صفحة وافحصها بذلك العقد. يحتاج Node 24.16 أو أحدث. والسطران الأولان إعداد المسبار مرة واحدة، وثانيهما ينزّل المتصفح إن لم يكن على جهازك:
 
 ```bash
 npm --prefix probe ci
+node probe/node_modules/playwright-core/cli.js install chromium-headless-shell
 lutea measure demos/mp-intent-to-page/page.html --viewport 1280x1100 --out build/scene.json
 lutea check build/scene.json build/contract.json > build/page.findings.json
 ```
@@ -67,12 +68,14 @@ check: 0 violation, 11 pass, 0 abstain
 
 ### التثبيت
 
-| ماذا | من المصدر اليوم | من الحزم (بعد النشر) |
+| ماذا | من المصدر | حزمة تبنيها بـ`bash scripts/package.sh` |
 |---|---|---|
-| سطر الأوامر وخادم MCP | `cargo build --release --locked -p lutea-cli` | أرشيف ثنائي لمنصتك |
-| Python | [بـmaturin](docs/guide/ar/python.md#التثبيت-من-المصدر) | `pip install lutea` |
-| JavaScript (wasm32) | [وحدة wasm الخام](docs/guide/ar/npm-core.md#من-المصدر-بلا-الحزمة) | `npm install @lutea/core` |
-| المسبار | `npm --prefix probe ci` | `npm install @lutea/probe` |
+| سطر الأوامر وخادم MCP | `cargo build --release --locked -p lutea-cli` | أرشيف ثنائي (macOS arm64) |
+| Python | [بـmaturin](docs/guide/ar/python.md#التثبيت-من-المصدر) | عجلة `lutea` |
+| JavaScript (wasm32) | — | [`@lutea/core`](docs/guide/ar/npm-core.md#التثبيت) |
+| المسبار | `npm --prefix probe ci` | [`@lutea/probe`](docs/guide/ar/probe.md#الحزمة) |
+
+خطوات بناء الحزم وتثبيتها في [الدليل](docs/guide/ar/README.md#التثبيت-من-الحزم). **ولم يُنشر شيء:** لا تثبّت من npm ولا PyPI حزمة بهذه الأسماء، فهي لم تُحجز بعد.
 
 ### التوثيق
 
@@ -122,17 +125,17 @@ Lutea is an open library for visual geometry and digital typography, written in 
 - **Before**, it plans the typographic and geometric system (type scale, grid, rhythm, line height and length, cross-script harmonization) from the font's actual ink.
 - **After**, it measures what the browser drew from an HTML page, checks it against a contract the designer declared, and proves a repair by measuring again.
 
-> **Release status: 0.1 is not published yet.** You build it from source; nothing is on npm, PyPI or any other registry. It has been run on **macOS (arm64) only**, and has not been tested on Linux or Windows.
+> **Release status: 0.1 is not published yet.** You build it, and its packages, on your own machine; nothing is on npm, PyPI or any other registry. It has been built and run on **macOS (arm64) only**, and not on Linux or Windows.
 
 ### What sets it apart
 
-- **It measures ink, not boxes.** The browser centres the box of an Arabic badge, and its ink ends up 2 to 2.7px below the middle in the [slide deck demo](demos/m2-slides/README.md#english). Lutea computes the ink of every glyph from the font file after shaping.
+- **It measures ink, not boxes.** The browser centres the text box inside an Arabic badge, and the ink ends up 2 to 2.7px below the middle in the [slide deck demo](demos/m2-slides/README.md#english). Lutea computes the ink of every glyph from the font file after shaping.
 - **Arabic is a first-class acceptance case.** In the conformance suite, every kind of case has at least as many Arabic cases as Latin ones, and all of them pass: 623 of 623.
 - **It can say "I don't know".** Every finding is a violation, a pass, or an abstention with its reason.
 - **No repair without re-measurement.** An edit that moves another element or changes how text wraps is rejected, with the reason.
-- **One answer from five surfaces:** core, command line, MCP server, Python and wasm32 are byte-identical across 953 cases.
+- **One answer whatever the surface:** the native core, wasm32, the MCP server and the Python binding give byte-identical answers on the conformance suite (953 cases).
 
-Anything that is a judgement not yet calibrated with people is labelled **experimental**: cross-script harmonization, whether the planned line heights look right, the default tolerance, and the centring target for Arabic. See the [capability matrix](docs/capabilities.en.md).
+Anything that is a judgement not yet calibrated with people is labelled **experimental**: cross-script harmonization, whether the planned line heights look right, the default tolerance, and the centring target for Arabic. **How precise the rules are on real templates** (false alarms and misses) **has not been measured**, nor has whether the check loop helps agents. See the [capability matrix](docs/capabilities.en.md).
 
 ### Quick start
 
@@ -164,10 +167,11 @@ lutea plan demos/mp-intent-to-page/intent.json --profile examples/profiles/ui.pr
 plan: 20 planned, 0 unplanned; feasibility: 15 feasible, 0 infeasible, 0 abstain
 ```
 
-**Measure** a page and check it against that contract. This needs Node 24.16 or later and the [probe setup](docs/guide/en/README.md#install-from-source):
+**Measure** a page and check it against that contract. This needs Node 24.16 or later. The first two lines set up the probe once; the second downloads the browser if you do not have it:
 
 ```bash
 npm --prefix probe ci
+node probe/node_modules/playwright-core/cli.js install chromium-headless-shell
 lutea measure demos/mp-intent-to-page/page.html --viewport 1280x1100 --out build/scene.json
 lutea check build/scene.json build/contract.json > build/page.findings.json
 ```
@@ -178,12 +182,14 @@ check: 0 violation, 11 pass, 0 abstain
 
 ### Install
 
-| What | From source today | From packages (after publication) |
+| What | From source | A package you build with `bash scripts/package.sh` |
 |---|---|---|
-| Command line and MCP server | `cargo build --release --locked -p lutea-cli` | A binary archive for your platform |
-| Python | [With maturin](docs/guide/en/python.md#install-from-source) | `pip install lutea` |
-| JavaScript (wasm32) | [The raw wasm module](docs/guide/en/npm-core.md#from-source-without-the-package) | `npm install @lutea/core` |
-| Probe | `npm --prefix probe ci` | `npm install @lutea/probe` |
+| Command line and MCP server | `cargo build --release --locked -p lutea-cli` | A binary archive (macOS arm64) |
+| Python | [With maturin](docs/guide/en/python.md#install-from-source) | The `lutea` wheel |
+| JavaScript (wasm32) | — | [`@lutea/core`](docs/guide/en/npm-core.md#install) |
+| Probe | `npm --prefix probe ci` | [`@lutea/probe`](docs/guide/en/probe.md#the-package) |
+
+The [guide](docs/guide/en/README.md#install-from-packages) shows how to build and install them. **Nothing is published:** do not install packages with these names from npm or PyPI, as the names are not reserved yet.
 
 ### Documentation
 

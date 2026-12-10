@@ -29,7 +29,7 @@ Lutea تقيس ما يرسمه المتصفح فعلًا من صفحة HTML، و
 
 ## المنصات
 
-جُرِّبت Lutea على **macOS (معالج Apple، arm64) وحده**، بـChromium 159.0.8154.6. **ولم تُختبر على Linux ولا على Windows.**
+بُنيت Lutea وجُرِّبت على **macOS (معالج Apple، arm64) وحده**، بـChromium 159.0.8154.6. **ولم تُبنَ ولم تُختبر على Linux ولا على Windows.**
 
 ## التثبيت من المصدر
 
@@ -65,18 +65,35 @@ node probe/node_modules/playwright-core/cli.js install chromium-headless-shell
 
 الأمر الثاني ينزّل المتصفح الذي يتوقعه المسبار، ولا يلزم إن كان على جهازك.
 
-**Python:** خطواته في [python.md](python.md). **وwasm32:** في [npm-core.md](npm-core.md).
+**Python:** خطواته في [python.md](python.md).
 
-## التثبيت من الحزم (بعد النشر)
+## التثبيت من الحزم
 
-هذه الحزم تُبنى للإصدار 0.1.0، **ولم تُنشر**. فالأوامر التالية لا تعمل اليوم:
+للإصدار 0.1.0 أربع حزم **تبنيها على جهازك**، ولم تُنشر في أي سجل:
 
-| الحزمة | الأمر بعد النشر |
+```bash
+python3.12 -m venv .venv-py
+.venv-py/bin/pip install maturin==1.16.0
+bash scripts/package.sh
+```
+
+السطران الأولان لعجلة Python. ويحتاج البناء أيضًا Node 24.16 أو أحدث مع npm، واتصالًا بالشبكة. والمخرجات في `target/package/dist/`، ومعها بصماتها في `SHA256SUMS`.
+
+ثم ثبّت ما تحتاجه من مجلد مشروعك، وضع مسار المستودع مكان `/path/to/lutea`:
+
+| الحزمة | التثبيت |
 |---|---|
-| Python | `pip install lutea` |
-| النواة لـJavaScript | `npm install @lutea/core` |
-| المسبار | `npm install @lutea/probe` |
-| سطر الأوامر | أرشيف ثنائي لمنصتك، يُفكّ ويوضع `lutea` في `PATH` |
+| النواة لـJavaScript | `npm install /path/to/lutea/target/package/dist/lutea-core-0.1.0.tgz` |
+| المسبار | `npm install /path/to/lutea/target/package/dist/lutea-probe-0.1.0.tgz` |
+| Python | `pip install /path/to/lutea/target/package/dist/lutea-0.1.0-cp310-abi3-macosx_11_0_arm64.whl` |
+| سطر الأوامر | `tar -xzf /path/to/lutea/target/package/dist/lutea-0.1.0-aarch64-apple-darwin.tar.gz`، ثم ضع المجلد المفكوك في `PATH` |
+
+- **الثنائي غير موقّع ولا موثَّق من Apple.**
+- **عجلة Python** تعلن 3.10 فأحدث، وجُرِّبت على 3.12 وحده.
+
+### بعد النشر
+
+حين يُنشر الإصدار تصير الأوامر `pip install lutea` و`npm install @lutea/core` و`npm install @lutea/probe`. **لا تشغّلها اليوم:** لم يُنشر شيء، والأسماء لم تُحجز، فما قد تجده بها في سجلٍّ ليس Lutea.
 
 ## أين التفاصيل
 

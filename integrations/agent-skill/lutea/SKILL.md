@@ -32,7 +32,7 @@ Read the report before building:
 
 - **`feasibility`**: each constraint is `feasible`, `infeasible` with its reason, or `abstain`. An infeasible item means the intent asks for something that cannot be met: tell the user, do not work around it. The command exits 1.
 - **`unplanned`**: values the planner did not compute, and why. The command still exits 0 if nothing is infeasible, so read `summary.unplanned` and `summary.abstain`.
-- **`sample-too-long`**: a content sample (`content[].text`) is measured up to 4096 code points. A longer one is not measured and not truncated; what needed it abstains with this reason and names the sample. Shorten it or split it into several samples.
+- **`sample-too-long`**: a content sample (`content[].text`) is measured up to 4096 code points. A longer one is not measured and not truncated; what needed it abstains with this reason and names the sample, and what depends on those values abstains with `depends-on-unplanned`. Shorten it or split it into several samples.
 
 ## Building and checking
 
@@ -53,7 +53,9 @@ The MCP server runs on standard input and output:
 
 `measure` and `repair` drive a browser: they need `node`, the probe's dependencies
 (`npm --prefix probe ci`) and Chromium. `validate`, `plan`, `check` and `verify` need nothing but the binary.
-Relative paths are relative to the server's working directory; prefer absolute paths.
+Relative paths are relative to the server's working directory; prefer absolute paths. Two things must
+instead be relative paths inside that directory, without `..`: `contract_out`, and the font files named
+by an intent you pass inline as `intent`.
 
 Every tool call has a time limit, 120 seconds by default (`lutea mcp --timeout <seconds>`, `0` for
 none). Over it you get a tool error starting `timeout:`; the server keeps answering. For `measure` and

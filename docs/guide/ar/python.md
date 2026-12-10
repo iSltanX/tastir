@@ -2,7 +2,7 @@
 
 [English](../en/python.md) · العربية · [فهرس الدليل](README.md)
 
-الوحدة `lutea` تستدعي الشيفرة التي يستدعيها سطر الأوامر وخادم MCP. تعطيها المستندات نصوص JSON أو كائنات Python، وتعيد المستند نفسه الذي يطبعه سطر الأوامر.
+الوحدة `lutea` تستدعي الشيفرة التي يستدعيها سطر الأوامر وخادم MCP. تعطيها المستندات نصوص JSON أو كائنات Python، وتعيد المستند الذي يطبعه سطر الأوامر، إلا أن سطر الأوامر يسجّل معه مسارات الملفات التي قرأها (`uri`).
 
 **ولا تقيس الصفحات:** القياس يحتاج متصفحًا، فقِس بـ[`lutea measure`](cli.md#measure) ثم افحص المشهد من Python.
 
@@ -17,17 +17,13 @@ VIRTUAL_ENV=$PWD/.venv-py PATH=$PWD/.venv-py/bin:$PATH \
   maturin develop --release --locked -m crates/lutea-py/Cargo.toml
 ```
 
-البناء بواجهة `abi3`، فيكفي Python 3.10 وما بعده. والتجربة على 3.12 وmacOS.
+البناء بواجهة `abi3` يعلن 3.10 فأحدث، والتجربة على Python 3.12 وmacOS وحدهما.
 
-**بعد النشر** (الحزمة لم تُنشر بعد):
-
-```bash
-pip install lutea
-```
+ولتثبيته في بيئة أخرى ابنِ العجلة ثم ثبّتها: [التثبيت من الحزم](README.md#التثبيت-من-الحزم). **وهي لم تُنشر في PyPI بعد.**
 
 ## مثال
 
-احفظه باسم `build/demo.py` وشغّله من جذر المستودع بـ`.venv-py/bin/python build/demo.py`:
+احفظه باسم `build/demo.py` (أنشئ المجلد بـ`mkdir -p build`)، وشغّله من جذر المستودع بـ`.venv-py/bin/python build/demo.py`:
 
 ```python
 from pathlib import Path

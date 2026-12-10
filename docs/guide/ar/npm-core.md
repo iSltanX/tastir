@@ -2,26 +2,39 @@
 
 [English](../en/npm-core.md) · العربية · [فهرس الدليل](README.md)
 
-النواة نفسها مبنيةً إلى WebAssembly، لـNode ولِمَا يشغّل wasm. وحزمة المطابقة تقارن أجوبتها بأجوبة النواة الأصلية بايتًا ببايت.
+النواة نفسها مبنيةً إلى WebAssembly، لـNode 24.16 فأحدث وللمتصفح. حزمة المطابقة تمرّ بها متطابقةً مع سطر الأوامر في Node 24 و26، وأجوبتها في Chromium 159 متطابقة مع Node.
 
 **ولا تقرأ ملفًّا ولا تقيس صفحة:** تعطيها المستندات وبايتات الخطوط. وقياس الصفحات يحتاج [المسبار](probe.md).
 
-## الحزمة (بعد النشر)
+## التثبيت
 
-> **`@lutea/core` 0.1.0 لم تُنشر بعد.** والمثال أدناه جُرّب في Node 24.16 على بناء محلي للحزمة.
+> **`@lutea/core` لم تُنشر في npm.** تبنيها من المستودع.
+
+في جذر المستودع:
 
 ```bash
-npm install @lutea/core
+bash scripts/package.sh --only core
 ```
 
-احفظ المثال باسم `demo.mjs` وشغّله والمجلد الحالي جذرُ مستودع Lutea (فمنه يقرأ ملفاته):
+ثم في مشروعك، وضع مسار المستودع مكان `/path/to/lutea`:
+
+```bash
+npm install /path/to/lutea/target/package/dist/lutea-core-0.1.0.tgz
+```
+
+## مثال
+
+يقرأ المثال ملفاته من المستودع. فاحفظه باسم `demo.mjs` في مشروعك، وغيّر `root` إلى مسار المستودع، ثم `node demo.mjs`:
 
 ```js
 import { readFile } from 'node:fs/promises';
 import { createLutea } from '@lutea/core';
 
+const root = '/path/to/lutea';
+const read = (path) => readFile(`${root}/${path}`, 'utf8');
+const bytes = (path) => readFile(`${root}/${path}`);
+
 const lutea = await createLutea();
-const read = (path) => readFile(path, 'utf8');
 
 const scene = await read('examples/research/drift.scene.json');
 const contract = await read('examples/research/template.contract.json');
@@ -30,14 +43,13 @@ console.log(lutea.check(scene, contract, { asObject: true }).summary);
 // The module reads no files: hand it each font's bytes under the name the intent uses.
 const intent = await read('demos/mp-intent-to-page/intent.json');
 for (const { file } of JSON.parse(intent).fonts) {
-  lutea.addFont(file, await readFile(`demos/mp-intent-to-page/${file}`));
+  lutea.addFont(file, await bytes(`demos/mp-intent-to-page/${file}`));
 }
 const profile = await read('examples/profiles/ui.profile.json');
 console.log(lutea.plan(intent, profile, { asObject: true }).summary);
 
-const font = 'conformance/fonts/IBMPlexSansArabic-Regular.otf';
-lutea.addFont(font, await readFile(font));
-const word = lutea.measureText(font, 'حفظ', { asObject: true });
+lutea.addFont('plex', await bytes('conformance/fonts/IBMPlexSansArabic-Regular.otf'));
+const word = lutea.measureText('plex', 'حفظ', { asObject: true });
 console.log(word.advance, word.ink);
 ```
 
@@ -47,50 +59,21 @@ console.log(word.advance, word.ink);
 1863 [ 50, 0, 1843, 740 ]
 ```
 
-**ما فيها:** `validate`، و`check` (JSON أو SARIF)، و`verify`، و`plan`، و`measureText`، و`truncate`، و`addFont`. وأنواعها في `index.d.ts`. والخطأ `LuteaError`.
+## الواجهة
 
-## من المصدر، بلا الحزمة
+`createLutea()` تعيد نسخة من النواة، وفيها:
 
-تبني وحدة wasm وتخاطبها بواجهة ذاكرتها الخام. ودالتها `handle` تتكلم [ميثاق حزمة المطابقة](../../../conformance/README.md#الميثاق-json-lines): سطر JSON للطلب وسطر للجواب.
+| الدالة | ما تفعله |
+|---|---|
+| `validate(document)` | تتحقق من مستند |
+| `check(scene, contract, { tokens, format, maxBytes })` | تفحص مشهدًا بعقد. و`format: 'sarif'` لـSARIF |
+| `verify(before, after, { targets, objectives, tolerance, maxBytes })` | تقارن مشهدين |
+| `plan(intent, profile, { maxBytes })` | تخطّط. أعطها قبلها كل خط تسمّيه النية بـ`addFont`، بالاسم نفسه |
+| `measureText(font, text, { variations })` | تشكّل نصًّا بخط أضيف، وتعيد حبره |
+| `truncate(document, maxBytes)` | تقصّر مستندًا إلى ميزانية |
+| `addFont(name, bytes)` | تعطي النواة خطًّا |
+| `handleLine(line)` | سطر من [ميثاق المطابقة](../../../conformance/README.md#الميثاق-json-lines) |
 
-```bash
-cargo build --release --locked -p lutea-wasm --target wasm32-unknown-unknown
-```
+وكلها تعيد نص JSON، أو كائنًا بـ`{ asObject: true }`. والفشل `LuteaError`. والأنواع في `index.d.ts`.
 
-احفظه باسم `build/wasm-demo.mjs`، وشغّله من جذر المستودع بـ`node build/wasm-demo.mjs`:
-
-```js
-import fs from 'node:fs';
-
-const { instance } = await WebAssembly.instantiate(
-  fs.readFileSync('target/wasm32-unknown-unknown/release/lutea_wasm.wasm'), {});
-const { memory, alloc, dealloc, add_font, handle, out_ptr } = instance.exports;
-
-const put = (bytes) => {
-  const ptr = alloc(bytes.length);
-  new Uint8Array(memory.buffer, ptr, bytes.length).set(bytes);
-  return [ptr, bytes.length];
-};
-const encode = (s) => new TextEncoder().encode(s);
-
-// The module does no I/O: hand it the font's bytes under the name the request uses.
-const font = 'conformance/fonts/IBMPlexSansArabic-Regular.otf';
-const [pp, pl] = put(encode(font));
-const [dp, dl] = put(fs.readFileSync(font));
-add_font(pp, pl, dp, dl);
-dealloc(pp, pl);
-dealloc(dp, dl);
-
-const ask = (request) => {
-  const [ptr, len] = put(encode(JSON.stringify(request)));
-  const n = handle(ptr, len);
-  dealloc(ptr, len);
-  return new TextDecoder().decode(new Uint8Array(memory.buffer, out_ptr(), n));
-};
-
-console.log(ask({ id: 'demo', kind: 'measure-text', input: { font, text: 'حفظ' } }));
-```
-
-```text
-{"id":"demo","output":{"advance":1863,"control":[50.0,0.0,1843.0,740.0],"glyphs":[[727,2,787,0,0,0],[794,1,442,0,0,0],[622,0,634,0,0,0]],"ink":[50.0,0.0,1843.0,740.0]}}
-```
+**في المتصفح** تجلب `createLutea()` الملف `lutea.wasm` من جانب الوحدة. وإن نقلته أداة التجميع، فمرّر إلى الدالة بايتاته أو `Response`.

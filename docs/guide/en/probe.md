@@ -18,6 +18,7 @@ Once, from the repository root:
 
 ```bash
 npm --prefix probe ci
+mkdir -p build
 ```
 
 Then:
@@ -59,12 +60,20 @@ Web font bytes are saved in `build/fragment.fonts/`, and the core reads them fro
 
 Details, including the fragment format, are in [`probe/README.md`](../../../probe/README.md) (in Arabic).
 
-## The package (after publication)
+## The package
 
-> **`@lutea/probe` 0.1.0 is not published yet.**
+> **`@lutea/probe` is not on npm.** You build it from the repository.
+
+At the repository root:
 
 ```bash
-npm install @lutea/probe
+bash scripts/package.sh --only probe
+```
+
+Then in your project, with the repository's path in place of `/path/to/lutea`:
+
+```bash
+npm install /path/to/lutea/target/package/dist/lutea-probe-0.1.0.tgz
 ```
 
 The package neither contains a browser nor downloads one on install:
@@ -77,10 +86,8 @@ npx playwright-core@1.65.2 install chromium-headless-shell
 npx lutea-probe page.html --out fragment.json
 ```
 
-To have the command line measure with it:
+To have the command line measure pages with it, from your project directory:
 
 ```bash
 export LUTEA_PROBE="$PWD/node_modules/@lutea/probe/dist/cli.js"
 ```
-
-**A limitation of the current package build:** `lutea repair` does not work with it, because it looks for the source file `locate.ts` beside the script. For repairs, use the probe from the repository.

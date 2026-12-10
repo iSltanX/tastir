@@ -22,7 +22,7 @@
 
 - `validate` و`plan` و`check` و`verify` لا تحتاج غير الملف التنفيذي.
 - `measure` و`repair` تشغّلان [المسبار](probe.md)، فتحتاجان Node وChromium، ومعهما `LUTEA_PROBE`.
-- المسارات النسبية تُحلّ من مجلد عمل الخادم. فالأَوْلى المطلقة.
+- المسارات النسبية تُحلّ من مجلد عمل الخادم، فالأَوْلى المطلقة. **إلا موضعين** لا يقبلان غير مسار نسبي داخل مجلد عمل الخادم، بلا `..`: `contract_out`، وخطوط النية المعطاة كائنًا في `intent`.
 
 وللوكيل الذي يقرأ المهارات: [مهارة Lutea](../../../integrations/agent-skill/lutea/SKILL.md).
 
@@ -81,7 +81,7 @@
 {"command": "/path/to/lutea/target/release/lutea", "args": ["mcp", "--timeout", "300"]}
 ```
 
-الاستدعاء الذي يتجاوزها خطأ أداة (`isError: true`) يبدأ نصّه بـ`timeout:`، والخادم يجيب الطلب التالي. وهذا ما أعاده خادم شُغّل بـ`--timeout 2` على `measure` مع انتظار 20 ثانية:
+الاستدعاء الذي يتجاوزها يعود بخطأ أداة (`isError: true`) يبدأ نصّه بـ`timeout:`، والخادم يجيب الطلب التالي. وهذا ما أعاده خادم شُغّل بـ`--timeout 2` على `measure` مع انتظار 20 ثانية:
 
 ```text
 timeout: the `measure` tool did not finish in 2 s, the server's limit (`lutea mcp --timeout <seconds>`, 0 for none); the process it ran was stopped, with the browser it drove

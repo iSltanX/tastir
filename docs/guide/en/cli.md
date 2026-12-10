@@ -31,6 +31,8 @@ Running `lutea` with no arguments prints the help, including a section that name
 | 1 | Something was rejected: a violation, an invalid document in `validate`, a rejected edit, or an infeasible constraint |
 | 2 | Usage or input error, including an invalid document given to `check` |
 
+**One exception:** `measure` also exits **1** when measuring itself fails (the page is missing, or the browser or probe did not run). Do not read its 1 as a verdict on the page.
+
 ## validate
 
 Reads a Lutea document and validates it.
@@ -126,7 +128,7 @@ Exit code 1. The reason is in `feasibility`: at its harmonized size the Latin te
 
 ### When a sample is too long
 
-A content sample in the intent is measured up to **4096 code points**. A longer one is neither measured nor truncated: every value that would have measured it abstains with `sample-too-long`. For an intent with a 4999 code point sample:
+A content sample in the intent is measured up to **4096 code points**. A longer one is neither measured nor truncated: what would have measured it abstains with `sample-too-long`, and what depends on an abstaining value abstains with `depends-on-unplanned`. This is what happens to the demo intent (`demos/mp-intent-to-page/intent.json`) when its first sample is lengthened to 4999 code points:
 
 ```text
 plan: 12 planned, 8 unplanned; feasibility: 7 feasible, 0 infeasible, 8 abstain

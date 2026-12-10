@@ -22,7 +22,7 @@ In your MCP client's configuration, with absolute paths:
 
 - `validate`, `plan`, `check` and `verify` need only the binary.
 - `measure` and `repair` run the [probe](probe.md), so they need Node, Chromium and `LUTEA_PROBE`.
-- Relative paths resolve from the server's working directory. Prefer absolute ones.
+- Relative paths resolve from the server's working directory, so prefer absolute ones. **Two places are the exception** and take only a relative path inside that directory, without `..`: `contract_out`, and the font files of an intent passed as an object in `intent`.
 
 For agents that read skills, there is a [Lutea agent skill](../../../integrations/agent-skill/lutea/SKILL.md).
 

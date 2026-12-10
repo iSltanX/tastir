@@ -29,7 +29,7 @@ For a violation the contract settles, `lutea repair` edits a **copy** of the pag
 
 ## Platforms
 
-Lutea has been run on **macOS (Apple silicon, arm64) only**, with Chromium 159.0.8154.6. **It has not been tested on Linux or Windows.**
+Lutea has been built and run on **macOS (Apple silicon, arm64) only**, with Chromium 159.0.8154.6. **It has not been built or tested on Linux or Windows.**
 
 ## Install from source
 
@@ -65,18 +65,35 @@ node probe/node_modules/playwright-core/cli.js install chromium-headless-shell
 
 The second command downloads the browser the probe expects. Skip it if you already have that build.
 
-**Python:** see [python.md](python.md). **wasm32:** see [npm-core.md](npm-core.md).
+**Python:** see [python.md](python.md).
 
-## Install from packages (after publication)
+## Install from packages
 
-These packages are being built for version 0.1.0 and **are not published**, so the commands below do not work today:
+Version 0.1.0 has four packages that **you build on your machine**. None is published to a registry.
 
-| Package | Command after publication |
+```bash
+python3.12 -m venv .venv-py
+.venv-py/bin/pip install maturin==1.16.0
+bash scripts/package.sh
+```
+
+The first two lines are for the Python wheel. The build also needs Node 24.16 or later with npm, and a network connection. The packages land in `target/package/dist/`, with their hashes in `SHA256SUMS`.
+
+Then, from your own project, install what you need, putting the repository's path in place of `/path/to/lutea`:
+
+| Package | Install |
 |---|---|
-| Python | `pip install lutea` |
-| The core for JavaScript | `npm install @lutea/core` |
-| The probe | `npm install @lutea/probe` |
-| Command line | A binary archive for your platform: unpack it and put `lutea` on your `PATH` |
+| The core for JavaScript | `npm install /path/to/lutea/target/package/dist/lutea-core-0.1.0.tgz` |
+| The probe | `npm install /path/to/lutea/target/package/dist/lutea-probe-0.1.0.tgz` |
+| Python | `pip install /path/to/lutea/target/package/dist/lutea-0.1.0-cp310-abi3-macosx_11_0_arm64.whl` |
+| Command line | `tar -xzf /path/to/lutea/target/package/dist/lutea-0.1.0-aarch64-apple-darwin.tar.gz`, then put the unpacked directory on your `PATH` |
+
+- **The binary is neither code-signed nor notarized by Apple.**
+- **The Python wheel** declares 3.10 and later, and has been tested on 3.12 only.
+
+### After publication
+
+Once published, the commands will be `pip install lutea`, `npm install @lutea/core` and `npm install @lutea/probe`. **Do not run them today:** nothing is published and the names are not reserved, so whatever a registry serves under them is not Lutea.
 
 ## Reference
 

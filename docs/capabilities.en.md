@@ -12,17 +12,18 @@ English · [العربية](capabilities.md)
 
 **No default where nothing has been settled:** what no experiment has decided stays a choice the user declares, with no recommendation.
 
-**Platform:** every measurement below is on **macOS (arm64) with Chromium 159.0.8154.6**. **Linux and Windows have not been tested.**
+**Platform:** every measurement below is on **macOS (arm64) with Chromium 159.0.8154.6**. **Nothing has been built or tested on Linux or Windows.**
 
 ## How to read the evidence
 
 | Reference | What it is | How to repeat it |
 |---|---|---|
-| Conformance: `<kind>` (count) | Cases in [`conformance/cases/`](../conformance/README.md), passed by the Python oracle and the core. The native core, wasm32, MCP and Python give byte-identical answers. 953 cases in total; all 623 Arabic ones pass | `bash scripts/conformance.sh` |
+| Conformance: `<kind>` (count) | Cases in [`conformance/cases/`](../conformance/README.md), passed by the Python oracle and the core. The native core, wasm32, MCP and Python give byte-identical answers. 953 cases in total; all 623 Arabic ones pass | `bash scripts/conformance.sh`. Needs a Python with `oracle/requirements.txt` (named in `PYTHON`), Node, and a maturin environment in `.venv-py`, without which the Python comparison is skipped |
 | Gate | An acceptance script in `scripts/` | Needs the browser; some also need the local research archive |
 | Test | A test file or function in `crates/` | `cargo test --workspace` |
+| V0, V1, VP, R1, R2, R3 | Gates and experiments of the research track, all of which need human participants | [Roadmap](roadmap.md#المسار-البحثي-الموسّع-بعد-الإصدار-01) (in Arabic) |
 
-The conformance suite, the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptance and the probe tests were re-run on commit `2b3f871` on 2026-12-10, and passed. `scripts/surface-verify.sh` was last run during the surface hardening phase (MR, PR.1).
+The conformance suite, the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptance and the probe tests were re-run on commit `2b3f871` on 2026-12-10, and passed. `scripts/surface-verify.sh` was last run during the surface hardening phase (MR, PR.1), and `scripts/package-verify.sh` during the packaging phase (MR, PR.2).
 
 ## Measurement and the scene
 
@@ -76,11 +77,11 @@ The conformance suite, the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptanc
 | `lutea` command line ([guide](guide/en/cli.md)) | **Stable** | Conformance (native core), the M2 and MP gates | macOS only |
 | `lutea mcp` server ([guide](guide/en/mcp.md)) | **Stable** | Byte-identical conformance. `scripts/surface-verify.sh`: both official MCP clients (`@modelcontextprotocol/sdk` 1.32.2, `@modelcontextprotocol/client` 2.5.0), all six tools, all three protocol versions | — |
 | MCP tool timeout (`--timeout`) | **Stable** | Tests `a_call_over_the_limit_…`, `a_subprocess_over_the_limit_is_killed` and `abandoned_workers_are_bounded` in `crates/lutea-cli/src/mcp.rs`. [ADR-0020](adr/0020-sample-limit-and-tool-timeout.md) (proposed) | On Windows only the direct child is killed; untested |
-| Python binding ([guide](guide/en/python.md)) | **Stable** | Byte-identical conformance | Does not measure pages |
-| The core on wasm32 ([guide](guide/en/npm-core.md)) | **Stable** | Byte-identical conformance | Not tried in a browser |
+| Python binding ([guide](guide/en/python.md)) | **Stable** | Byte-identical conformance | Does not measure pages. Tested on Python 3.12 only, though it declares 3.10 and later |
+| The core on wasm32, and its package `@lutea/core` ([guide](guide/en/npm-core.md)) | **Stable** | Byte-identical conformance. `scripts/package-verify.sh`: the installed package passes all 953 cases identically to the command line in Node 24.16 and 26.14, and answers in Chromium 159 exactly as in Node | Does not measure pages |
 | SARIF 2.1.0 ([guide](guide/en/outputs.md#sarif)) | **Stable** | `scripts/surface-verify.sh`: whole and truncated output pass the OASIS 2.1.0 schema and Microsoft SARIF Multitool 5.10.0 | Two advisory warnings: `SARIF2005`, `SARIF2017` |
 | Size budget `--max-bytes` ([guide](guide/en/outputs.md#size-budget---max-bytes)) | **Stable** | Tests in `crates/lutea-surface/src/budget.rs` | The contract in a plan report is never cut, so the output can exceed the limit, and says so |
-| Packages: `@lutea/core`, `@lutea/probe`, the Python package, command line binaries | **Not published** | Being built for 0.1.0. Publishing is a separate decision ([ADR-0009](adr/0009-licensing-and-publication.md)) | — |
+| Packages: `@lutea/core`, `@lutea/probe`, the Python wheel, the command line binary ([install](guide/en/README.md#install-from-packages)) | **Stable**, not published | `scripts/package.sh` builds them; `scripts/package-verify.sh` installs them outside the repository and compares: the wheel and the binary pass all 953 cases, and the installed probe's fragments match the repository probe's on its 17 pages (but for elapsed time) | macOS arm64 only. The binary is neither code-signed nor notarized. Publishing is a separate decision ([ADR-0009](adr/0009-licensing-and-publication.md)) |
 
 ## Not in 0.1
 

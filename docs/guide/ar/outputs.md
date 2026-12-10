@@ -7,6 +7,7 @@
 يكتب `check` نتائجه بصيغة [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html)، التي تقرؤها أدوات فحص الشيفرة.
 
 ```bash
+mkdir -p build
 lutea check examples/research/drift.scene.json examples/research/template.contract.json \
   --format sarif > build/drift.sarif
 ```
