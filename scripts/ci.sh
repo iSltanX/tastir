@@ -34,4 +34,7 @@ step "dependency licences are on the allow-list, with their notices (ADR-0009)"
 step "every example is a valid document"
 cargo run -q -p lutea-cli --locked -- validate examples/*/*.json
 
+step "research tools kept for after 0.1 still pass their unit tests: V0 (standard library only; ADR-0019)"
+"${PYTHON:-$(command -v python3 || command -v python)}" -I -m unittest discover -s research/v0/tests -p 'test_*.py'
+
 printf '\nCI: all steps passed\n'
