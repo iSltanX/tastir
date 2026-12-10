@@ -1,8 +1,8 @@
-# The MCP server: `lutea mcp`
+# The MCP server: `tastir mcp`
 
 English · [العربية](../ar/mcp.md) · [Guide index](README.md)
 
-A [Model Context Protocol](https://modelcontextprotocol.io) server on standard input and output. It gives an agent Lutea's verbs as tools.
+A [Model Context Protocol](https://modelcontextprotocol.io) server on standard input and output. It gives an agent Tastir's verbs as tools.
 
 ## Setup
 
@@ -11,20 +11,20 @@ In your MCP client's configuration, with absolute paths:
 ```json
 {
   "mcpServers": {
-    "lutea": {
-      "command": "/path/to/lutea/target/release/lutea",
+    "tastir": {
+      "command": "/path/to/tastir/target/release/tastir",
       "args": ["mcp"],
-      "env": {"LUTEA_PROBE": "/path/to/lutea/probe/src/cli.ts"}
+      "env": {"TASTIR_PROBE": "/path/to/tastir/probe/src/cli.ts"}
     }
   }
 }
 ```
 
 - `validate`, `plan`, `check` and `verify` need only the binary.
-- `measure` and `repair` run the [probe](probe.md), so they need Node, Chromium and `LUTEA_PROBE`.
+- `measure` and `repair` run the [probe](probe.md), so they need Node, Chromium and `TASTIR_PROBE`.
 - Relative paths resolve from the server's working directory, so prefer absolute ones. **Two places are the exception** and take only a relative path inside that directory, without `..`: `contract_out`, and the font files of an intent passed as an object in `intent`.
 
-For agents that read skills, there is a [Lutea agent skill](../../../integrations/agent-skill/lutea/SKILL.md).
+For agents that read skills, there is a [Tastir agent skill](../../../integrations/agent-skill/tastir/SKILL.md).
 
 ## Tools
 
@@ -57,7 +57,7 @@ The call returns a tool result whose text is the document. Abridged:
 
 ```json
 {
-  "format": "lutea.truncated/0.1",
+  "format": "tastir.truncated/0.1",
   "budget": {
     "complete": false,
     "full_bytes": 20456,
@@ -78,13 +78,13 @@ The summary still counts everything, and `omitted` says what was left out. [Abou
 Every tool call has a time limit: **120 seconds** by default, changed with `--timeout`; `0` means no limit:
 
 ```json
-{"command": "/path/to/lutea/target/release/lutea", "args": ["mcp", "--timeout", "300"]}
+{"command": "/path/to/tastir/target/release/tastir", "args": ["mcp", "--timeout", "300"]}
 ```
 
 A call that exceeds it returns a tool error (`isError: true`) whose text starts with `timeout:`, and the server answers the next request. This is what a server started with `--timeout 2` returned for a `measure` call that waits 20 seconds:
 
 ```text
-timeout: the `measure` tool did not finish in 2 s, the server's limit (`lutea mcp --timeout <seconds>`, 0 for none); the process it ran was stopped, with the browser it drove
+timeout: the `measure` tool did not finish in 2 s, the server's limit (`tastir mcp --timeout <seconds>`, 0 for none); the process it ran was stopped, with the browser it drove
 ```
 
 - **`measure` and `repair`:** their process is stopped, browser included. Stopping `repair` mid-write can leave its copy incomplete.

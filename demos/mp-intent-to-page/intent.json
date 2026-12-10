@@ -1,7 +1,7 @@
 {
-  "format": "lutea.intent/0.1",
+  "format": "tastir.intent/0.1",
   "id": "mp-gate-reading",
-  "description": "MP gate demo: a bilingual reading page (Arabic first, with fully vocalized Arabic whose marks stack) for the web. The intent declares the type scale, the grid with the column width left out, the base unit, the scripts and their fonts, and a one-pixel ink clearance; it leaves the body line height, the column width, the rhythm and the spacing to `lutea plan`. The harmonization target is a declared choice, not a recommendation (no default before R3).",
+  "description": "MP gate demo: a bilingual reading page (Arabic first, with fully vocalized Arabic whose marks stack) for the web. The intent declares the type scale, the grid with the column width left out, the base unit, the scripts and their fonts, and a one-pixel ink clearance; it leaves the body line height, the column width, the rhythm and the spacing to `tastir plan`. The harmonization target is a declared choice, not a recommendation (no default before R3).",
   "profile": { "id": "ui", "version": "0" },
   "medium": "html",
   "direction": "rtl",
@@ -43,9 +43,9 @@
   "content": [
     { "role": "heading", "lang": "ar", "text": "مِنَ النِّيَّةِ إلى الصَّفْحَةِ" },
     { "role": "heading", "lang": "en", "text": "From intent to page" },
-    { "role": "body", "lang": "ar", "text": "يُخَطِّطُ Lutea النِّظامَ الطِّباعِيَّ قَبْلَ التَّصْمِيمِ: يَحْسِبُ ارْتِفاعَ السَّطْرِ مِنْ حِبْرِ الحُرُوفِ، فَلا تَتَصادَمُ الشَّدَّةُ وَالحَرَكاتُ وَالتَّنْوِينُ بَيْنَ سَطْرَيْنِ." },
+    { "role": "body", "lang": "ar", "text": "يُخَطِّطُ Tastir النِّظامَ الطِّباعِيَّ قَبْلَ التَّصْمِيمِ: يَحْسِبُ ارْتِفاعَ السَّطْرِ مِنْ حِبْرِ الحُرُوفِ، فَلا تَتَصادَمُ الشَّدَّةُ وَالحَرَكاتُ وَالتَّنْوِينُ بَيْنَ سَطْرَيْنِ." },
     { "role": "body", "lang": "ar", "text": "قِفَا نَبْكِ مِنْ ذِكْرَى حَبِيبٍ وَمَنْزِلِ ۝ بِسِقْطِ اللِّوَى بَيْنَ الدَّخُولِ فَحَوْمَلِ" },
-    { "role": "body", "lang": "en", "text": "Lutea plans the typographic system before the design: it takes the line height from the ink of the letters, so stacked Arabic marks never collide between two lines." },
+    { "role": "body", "lang": "en", "text": "Tastir plans the typographic system before the design: it takes the line height from the ink of the letters, so stacked Arabic marks never collide between two lines." },
     { "role": "label", "lang": "ar", "text": "اقْرَأْ" },
     { "role": "label", "lang": "ar", "text": "احْفَظْ" },
     { "role": "label", "lang": "en", "text": "Read" },

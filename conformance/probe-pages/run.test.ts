@@ -317,8 +317,8 @@ async function referenceDiffs(f: Json, exp: Json): Promise<Violation[]> {
 for (const file of files) {
   const exp: Json = JSON.parse(await readFile(join(HERE, 'expected', file), 'utf8'));
   const name = basename(file, '.json');
-  const skip = exp.machine_dependent && (process.env.LUTEA_PROBE_SKIP_SYSTEM_FONTS || !['darwin', 'linux'].includes(process.platform))
-    ? 'system font resolution needs macOS or Linux (set by LUTEA_PROBE_SKIP_SYSTEM_FONTS or the platform)' : false;
+  const skip = exp.machine_dependent && (process.env.TASTIR_PROBE_SKIP_SYSTEM_FONTS || !['darwin', 'linux'].includes(process.platform))
+    ? 'system font resolution needs macOS or Linux (set by TASTIR_PROBE_SKIP_SYSTEM_FONTS or the platform)' : false;
 
   describe(`probe page ${name}`, { skip }, () => {
     it('declares tolerances with a reason, and says what it is for', () => {
@@ -358,16 +358,16 @@ for (const file of files) {
 describe('web font bytes', () => {
   it('the hash of each web font is that of the bytes (WOFF2, WOFF, data URL), and the bytes are saved under their hash', async () => {
     const exp = JSON.parse(await readFile(join(HERE, 'expected/webfonts.json'), 'utf8'));
-    const dir = await mkdtemp(join(tmpdir(), 'lutea-probe-fonts-'));
+    const dir = await mkdtemp(join(tmpdir(), 'tastir-probe-fonts-'));
     const f = await run(exp.page, exp, { fontsDir: dir });
     const html = await readFile(join(HERE, exp.page), 'utf8');
     const dataBytes = Buffer.from(/base64,([A-Za-z0-9+/=]+)/.exec(html)![1], 'base64');
     const want: Record<string, string> = {
       IBMPlexSansArabic: createHash('sha256').update(await readFile(join(HERE, 'fonts/IBMPlexSansArabic-Regular.woff2'))).digest('hex'),
       IBMPlexSans: createHash('sha256').update(await readFile(join(HERE, 'fonts/IBMPlexSans-Regular.woff'))).digest('hex'),
-      LuteaDataSubset: createHash('sha256').update(dataBytes).digest('hex'),
+      ProbeDataSubset: createHash('sha256').update(dataBytes).digest('hex'),
     };
-    const formats: Record<string, string> = { IBMPlexSansArabic: 'woff2', IBMPlexSans: 'woff', LuteaDataSubset: 'sfnt' };
+    const formats: Record<string, string> = { IBMPlexSansArabic: 'woff2', IBMPlexSans: 'woff', ProbeDataSubset: 'sfnt' };
     for (const x of f.fonts) {
       assert.equal(x.sha256, want[x.postscript_name], `${x.postscript_name} hash`);
       assert.equal(x.format, formats[x.postscript_name], `${x.postscript_name} format`);
@@ -384,7 +384,7 @@ describe('web fonts through <base> (MR, PR.1)', () => {
   const disk = async (f: string) => createHash('sha256').update(await readFile(join(HERE, 'fonts', f))).digest('hex');
 
   it('a base before the style sheet: the bytes fetched through it are recorded, with their hash', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'lutea-probe-base-'));
+    const dir = await mkdtemp(join(tmpdir(), 'tastir-probe-base-'));
     const f = await run('pages/base-fonts.html', opts, { fontsDir: dir });
     assert.deepEqual(validate(schema, f).slice(0, 10), []);
     const want: Record<string, string> = {

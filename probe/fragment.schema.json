@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://lutea.invalid/schemas/lutea.probe-fragment.v0.1.schema.json",
-  "title": "Lutea probe fragment, version 0.1",
-  "description": "What the browser probe hands to `lutea measure`. Internal format between the probe and the core: no ink, no bidi, no shaping. Every number is in CSS px of the frame named by the element; text offsets are Unicode code points. A value that could not be obtained is {\"unknown\": <reason>, \"detail\": <text>}, never a zero and never a missing field.",
+  "$id": "https://tastir.invalid/schemas/tastir.probe-fragment.v0.1.schema.json",
+  "title": "Tastir probe fragment, version 0.1",
+  "description": "What the browser probe hands to `tastir measure`. Internal format between the probe and the core: no ink, no bidi, no shaping. Every number is in CSS px of the frame named by the element; text offsets are Unicode code points. A value that could not be obtained is {\"unknown\": <reason>, \"detail\": <text>}, never a zero and never a missing field.",
   "type": "object",
   "required": ["format", "source", "adapter", "page", "frames", "fonts", "elements", "diagnostics"],
   "additionalProperties": false,
   "properties": {
-    "format": { "const": "lutea.probe-fragment/0.1" },
+    "format": { "const": "tastir.probe-fragment/0.1" },
     "source": {
       "type": "object",
       "required": ["media", "uri", "sha256"],

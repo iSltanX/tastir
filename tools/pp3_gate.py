@@ -1,17 +1,17 @@
 """PP.3 acceptance: plan → draw → check (docs/roadmap.md §MP, docs/adr/0018-geometric-planning.md).
 
 For each of the three domain profiles, an Arabic intent and a bilingual one (Arabic first), each
-right-to-left and mirrored, that leave to `lutea plan` what PP.3 computes: a part of every grid,
+right-to-left and mirrored, that leave to `tastir plan` what PP.3 computes: a part of every grid,
 and the rhythm (and the spacing scale where the profile declares none) from a base unit.
 
-1. **plan**: `lutea plan` writes the contract; nothing may be infeasible, undecided or unplanned.
+1. **plan**: `tastir plan` writes the contract; nothing may be infeasible, undecided or unplanned.
 2. **draw**: a page per breakpoint or page size, generated from that contract and nothing else for
    every size: the grid's container, margins, columns and gutters, the gap between blocks taken from
    the spacing scale, each role's font size, line height and family, and the secondary script at the
    harmonized size. The intent supplies only the text, the elements' ids and the font files. Every
    piece of text is an element with an id, the secondary script's too, and a last row holds one
    empty box in each column.
-3. **check**: `lutea measure` reads the page in Chromium, and `lutea check` reads the scene
+3. **check**: `tastir measure` reads the page in Chromium, and `tastir check` reads the scene
    a) against the planned contract exactly as `plan` wrote it, and
    b) against the same contract with rules that hold the drawing to the planned system: every box
       starts and ends on a column line, stacked elements are apart by a value of the spacing scale,
@@ -27,7 +27,7 @@ and the rhythm (and the spacing scale where the profile declares none) from a ba
    a size and a family), and the check must name it.
 
 Usage (standard library only):
-  python3 -I tools/pp3_gate.py <work> --lutea target/release/lutea [--out summary.json]
+  python3 -I tools/pp3_gate.py <work> --tastir target/release/tastir [--out summary.json]
 `scripts/pp3-gate.sh` builds and runs it. Exit 0 when every page passes and every defect is caught.
 """
 import argparse
@@ -116,15 +116,15 @@ def intent_for(domain, variant, direction):
     return intent
 
 
-def plan(lutea, work, name, intent, domain):
+def plan(tastir, work, name, intent, domain):
     ipath = work / "intents" / f"{name}.intent.json"
     write(ipath, intent)
     report_path = work / "intents" / f"{name}.plan.json"
     contract_path = work / "intents" / f"{name}.contract.json"
-    r = subprocess.run([lutea, "plan", str(ipath), "--profile", str(ROOT / f"examples/profiles/{domain}.profile.json"),
+    r = subprocess.run([tastir, "plan", str(ipath), "--profile", str(ROOT / f"examples/profiles/{domain}.profile.json"),
                         "--out", str(report_path), "--contract", str(contract_path)], capture_output=True, text=True)
     if r.returncode != 0:
-        fail(f"lutea plan {name} exited {r.returncode}: {r.stderr}")
+        fail(f"tastir plan {name} exited {r.returncode}: {r.stderr}")
     report = read(report_path)
     s = report["summary"]
     if s["infeasible"] or s["abstain"] or s["unplanned"]:
@@ -345,10 +345,10 @@ def gate_contract(intent, contract, entry, page):
     return c
 
 
-def run_check(lutea, scene, contract_path, out_path):
-    r = subprocess.run([lutea, "check", str(scene), str(contract_path)], capture_output=True, text=True)
+def run_check(tastir, scene, contract_path, out_path):
+    r = subprocess.run([tastir, "check", str(scene), str(contract_path)], capture_output=True, text=True)
     if r.returncode not in (0, 1):
-        fail(f"lutea check {scene} {contract_path}: {r.stderr}")
+        fail(f"tastir check {scene} {contract_path}: {r.stderr}")
     out_path.write_text(r.stdout, encoding="utf-8")
     findings = json.loads(r.stdout)
     notes = [line for line in r.stderr.splitlines() if "[" in line]
@@ -389,11 +389,11 @@ def scene_errors(scene_path, intent, contract, entry, page):
     return columns, rhythm_off, len(boxes)
 
 
-def measure(lutea, page, scene, width):
-    r = subprocess.run([lutea, "measure", str(page), "--viewport", f"{width}x1400", "--out", str(scene)],
+def measure(tastir, page, scene, width):
+    r = subprocess.run([tastir, "measure", str(page), "--viewport", f"{width}x1400", "--out", str(scene)],
                        capture_output=True, text=True)
     if r.returncode != 0:
-        fail(f"lutea measure {page}: {r.stderr}")
+        fail(f"tastir measure {page}: {r.stderr}")
 
 
 # ---------------------------------------------------------------- the run
@@ -401,13 +401,13 @@ def measure(lutea, page, scene, width):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("work", type=Path)
-    ap.add_argument("--lutea", required=True)
+    ap.add_argument("--tastir", required=True)
     ap.add_argument("--out", type=Path)
     args = ap.parse_args()
     work = args.work.resolve()
     for sub in ("intents", "pages", "scenes", "findings"):
         (work / sub).mkdir(parents=True, exist_ok=True)
-    lutea = str(Path(args.lutea).resolve())
+    tastir = str(Path(args.tastir).resolve())
     rows, defects, problems = [], [], []
     expected_pages = 0
 
@@ -415,7 +415,7 @@ def main():
         path = work / "pages" / f"{name}.html"
         path.write_text(page["html"], encoding="utf-8")
         scene = work / "scenes" / f"{name}.scene.json"
-        measure(lutea, path, scene, viewport(intent, entry))
+        measure(tastir, path, scene, viewport(intent, entry))
         return scene
 
     for domain in DOMAINS:
@@ -423,7 +423,7 @@ def main():
             for direction in DIRECTIONS:
                 name = f"{domain}-{variant}-{direction}"
                 intent = intent_for(domain, variant, direction)
-                _report, contract = plan(lutea, work, name, intent, domain)
+                _report, contract = plan(tastir, work, name, intent, domain)
                 entries = [e["id"] for e in intent["space"]["entries"]]
                 grids = [g["id"] for g in contract["system"]["grids"]]
                 if sorted(grids) != sorted(entries):
@@ -434,10 +434,10 @@ def main():
                     page = draw(intent, contract, entry)
                     scene = render(page_name, intent, page, entry)
                     planned_path = work / "intents" / f"{name}.contract.json"
-                    planned, notes_a = run_check(lutea, scene, planned_path, work / "findings" / f"{page_name}.planned.json")
+                    planned, notes_a = run_check(tastir, scene, planned_path, work / "findings" / f"{page_name}.planned.json")
                     gate_path = work / "intents" / f"{page_name}.gate-contract.json"
                     write(gate_path, gate_contract(intent, contract, entry, page))
-                    gate, notes_b = run_check(lutea, scene, gate_path, work / "findings" / f"{page_name}.gate.json")
+                    gate, notes_b = run_check(tastir, scene, gate_path, work / "findings" / f"{page_name}.gate.json")
                     columns, rhythm_off, boxes = scene_errors(scene, intent, contract, entry, page)
                     methods = sorted({d["method"] for d in contract["derivations"]
                                       if d["id"].split(".")[0] in ("grid", "rhythm", "spacing")})
@@ -465,7 +465,7 @@ def main():
                         for defect in DEFECTS + SECONDARY_DEFECTS:
                             broken = draw(intent, contract, entry, defect)
                             scene = render(f"{page_name}.{defect}", intent, broken, entry)
-                            found, _notes = run_check(lutea, scene, gate_path,
+                            found, _notes = run_check(tastir, scene, gate_path,
                                                       work / "findings" / f"{page_name}.{defect}.json")
                             rule, element = broken["want"]
                             got = violations(found)

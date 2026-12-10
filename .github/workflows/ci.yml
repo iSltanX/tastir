@@ -1,42 +1,64 @@
 # Same steps as scripts/ci.sh. The toolchain, components and wasm32 target come from rust-toolchain.toml.
+# The packages are built and verified on every platform by packages.yml.
 name: ci
 
 on:
   push:
+    branches: ["**"] # not tags: a version tag runs packages.yml
   pull_request:
 
 permissions:
   contents: read
+
+# A newer push of the same branch replaces the run still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"
 
 jobs:
   ci:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-24.04, macos-15, windows-2025]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
       - name: Install the pinned toolchain
-        run: rustup show active-toolchain || rustup toolchain install
+        shell: bash
+        run: rustup toolchain install
       - name: CI gate
         shell: bash
+        env:
+          PYTHON: python
         run: bash scripts/ci.sh
 
   conformance:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Install the oracle's pinned dependencies
         run: pip install -r oracle/requirements.txt
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "22"
+          node-version: "24.16.0" # the lowest the npm packages declare
       - name: Install the pinned Rust toolchain (validate, the Rust implementation, native and wasm32)
-        run: rustup show active-toolchain || rustup toolchain install
+        run: rustup toolchain install
       - name: Python environment for the PyO3 binding (maturin, version pinned)
         run: |
           python -m venv .venv-py
@@ -44,17 +66,21 @@ jobs:
       - name: Conformance gate (documents, oracle, Rust native, wasm32, MCP and Python byte-identical, broken implementation rejected)
         shell: bash
         env:
-          LUTEA_PY_REQUIRED: "1"  # the Python binding's step may not be skipped here
+          TASTIR_PY_REQUIRED: "1"  # the Python binding's step may not be skipped here
+          PYTHON: python
         run: bash scripts/conformance.sh
 
   # The probe's pure parts (offsets, lines, matrices, paint order, font files, schema). No browser and no
   # dependency: the hostile pages need Chromium build 1255 and run locally with scripts/probe.sh.
   probe-unit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: "24"
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.16.0"
       - name: Probe unit tests
         run: node --test probe/test/*.test.ts

@@ -1,5 +1,5 @@
 """M2 gate demo: the slide-4 badges of demos/m2-slides, ink centring in their own box, measured on the
-Chromium raster before and after `lutea repair` (not on the analytic prediction alone).
+Chromium raster before and after `tastir repair` (not on the analytic prediction alone).
 
 The badges are light text on a dark slide with a 1.5px light border and 24px corner radius: the window
 excludes the border and the rounded corners (inset 4px vertically, 28px horizontally), and counts as

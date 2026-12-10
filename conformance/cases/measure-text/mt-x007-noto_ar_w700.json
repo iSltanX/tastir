@@ -267,6 +267,6 @@
   },
   "annotations": {
     "note": "deep descenders (meem, ain, jeem, yeh) with marks",
-    "cross_checked_against": "lutea conformance-impl (Rust)"
+    "cross_checked_against": "tastir conformance-impl (Rust)"
   }
 }

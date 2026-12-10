@@ -1,23 +1,25 @@
-# الأرشيف البحثي لـLutea
+# الأرشيف البحثي لتسطير (Tastir)
 
 هذا المجلد يجمع المرحلة البحثية كاملة (اكتملت في 2026-12-09) بعد توحيدها من أربعة مجلدات. المادة محفوظة بنصّها، ولم يُعدَّل فيها إلا المسارات التي كانت تشير إلى مواقعها القديمة (السجل في `.agent-internal/consolidation/rewrite-log.json`). والحكم الذي بُني عليها في [`docs/charter.md`](../docs/charter.md).
 
+> **أرشيف خاص:** `archive/` و`decisive/`، وما يُحال إليه تحت `.agent-internal/`، غير متتبَّعة في المستودع. هي أدلة في أرشيف خاص لا يُنشر، ويُطلب من المؤلف.
+
 **المسارات البحثية الجديدة** (`v0/` و`r1/` و`r2/`) متتبَّعة، ولا تشملها قاعدة القراءة فقط أدناه. وكلها محفوظة لما بعد الإصدار 0.1.
 
-**هذه النسخة الوحيدة:** حُذفت المجلدات المصدرية الأربعة في 2026-12-09 بموافقة سلطان، بعد التحقق من اكتمال النقل وإعادة إنتاج التجارب من المشروع وحده. و`archive/` و`decisive/` **للقراءة فقط** (`chmod -R a-w`)، فلا تعدّلهما أداة ولا تجربة. و`MANIFEST.sha256` يحمل بصمة كل ملف فيهما.
+**هذه النسخة الوحيدة:** حُذفت المجلدات المصدرية الأربعة في 2026-12-09 بموافقة سلطان، بعد التحقق من اكتمال النقل وإعادة إنتاج التجارب من المشروع وحده. و`archive/` و`decisive/` **للقراءة فقط** (`chmod -R a-w`)، فلا تعدّلهما أداة ولا تجربة. و`MANIFEST.sha256` يحمل بصمة كل ملف فيهما. وهو بيان ذلك الأرشيف الخاص، فلا ينجح `shasum -a 256 -c` عليه إلا عند من معه الأرشيف.
 
 ## المحتوى ومصدره
 
 | المجلد | المحتوى | المصدر الأصلي (حُذف في 2026-12-09) |
 |---|---|---|
-| [`archive/visual-geometry/`](archive/visual-geometry/) | الحزمة البحثية الأساسية: التقرير، والقرارات المقترحة، وتدقيق 45 مرجعًا، والمنافسون، والمقاييس البحثية، والطباعة، وUEyes، والتجارب، و19 مستودعًا مرجعيًّا في `sources/` | `/Volumes/iSltanXx/lutea/visual-geometry` (ونسخته المطابقة في `Lutea2`) |
-| [`archive/study-a/`](archive/study-a/) | الدراسة A: التصور والخطة (`plan/`)، والتجارب E1–E4 ونواة Rust وWASM (`evidence/`) | `/Volumes/iSltanXx/lutea/.agent-internal/` |
-| [`archive/study-b/`](archive/study-b/) | الدراسة B: القراءة النقدية وإعادة التأسيس الرياضية، والنواة `lattice.py`، والتجارب lattice وglyph وcorpus | `/Volumes/iSltanXx/Lutea2/.agent-internal/independent-study/` |
-| [`archive/final-review/`](archive/final-review/) | المراجعة النهائية المستقلة: التقرير التأسيسي، وإعادة الإنتاج، والتجارب X1–X3، ولقطات سلامة المصادر | `/Volumes/iSltanXx/Lutea-Final-Review/` |
-| [`decisive/`](decisive/) | تجربتا الحسم D1 وD2 (جديدتان في جولة التوحيد) | — |
+| `archive/visual-geometry/` | الحزمة البحثية الأساسية: التقرير، والقرارات المقترحة، وتدقيق 45 مرجعًا، والمنافسون، والمقاييس البحثية، والطباعة، وUEyes، والتجارب، و19 مستودعًا مرجعيًّا في `sources/` | `/Volumes/iSltanXx/lutea/visual-geometry` (ونسخته المطابقة في `Lutea2`) |
+| `archive/study-a/` | الدراسة A: التصور والخطة (`plan/`)، والتجارب E1–E4 ونواة Rust وWASM (`evidence/`) | `/Volumes/iSltanXx/lutea/.agent-internal/` |
+| `archive/study-b/` | الدراسة B: القراءة النقدية وإعادة التأسيس الرياضية، والنواة `lattice.py`، والتجارب lattice وglyph وcorpus | `/Volumes/iSltanXx/Lutea2/.agent-internal/independent-study/` |
+| `archive/final-review/` | المراجعة النهائية المستقلة: التقرير التأسيسي، وإعادة الإنتاج، والتجارب X1–X3، ولقطات سلامة المصادر | `/Volumes/iSltanXx/Lutea-Final-Review/` |
+| `decisive/` | تجربتا الحسم D1 وD2 (جديدتان في جولة التوحيد) | — |
 | [`env/`](env/) | إعادة بناء البيئات: `requirements-research.txt`، و`package.json`، و`setup.sh`، و`artifacts.lock.json` | — |
 | [`v0/`](v0/) | بوابة الصلاحية V0: المنهجية، والأدوات، والتسجيل المسبق (مسودة)، والتشغيل التجريبي. محفوظة للمسار البحثي بعد الإصدار 0.1 ([ADR-0019](../docs/adr/0019-product-readiness-apart-from-extended-validation.md))، ولا بيانات بشرية | جديد (2026-12-10) |
-| [`r1/`](r1/) | تجربة R1 (هدف التوسيط العربي): التسجيل المسبق (مسودة)، ومولّد المثيرات بنواة Lutea، وتطبيق التجربة المغلق، والمحاكاة، والتحليل. والبيانات الخام خارج التتبع | جديد (2026-12-10) |
+| [`r1/`](r1/) | تجربة R1 (هدف التوسيط العربي): التسجيل المسبق (مسودة)، ومولّد المثيرات بنواة تسطير، وتطبيق التجربة المغلق، والمحاكاة، والتحليل. والبيانات الخام خارج التتبع | جديد (2026-12-10) |
 | [`r2/`](r2/) | R2 (الاستنتاج مسودةً): الطريقتان، والتحليل التطويري الاستكشافي على X1 وX2، والتسجيل المسبق (مسودة)، وأدوات الالتقاط والوسم. والمحتوى الملتقط خارج التتبع | جديد (2026-12-10) |
 
 `/Volumes/iSltanXx/Lutea3` كان فارغًا، فلم يُنقل منه شيء.
@@ -75,8 +77,8 @@ shasum -a 256 -c research/MANIFEST.sha256 --quiet
 | الدراسة B | من `archive/study-b/`: `../../.venv/bin/python exp_lattice.py` ثم `exp_glyph.py` ثم `exp_corpus.py` (الأخير يمسح خطوط الجهاز) |
 | الدراسة A | من `archive/study-a/evidence/2026-12-09-independent-study/`: `e1_scale_mdl.py` و`e1b_peer_fusion.py` و`e2_ink_bounds.py` و`e4_compare.py`، ونواة E3 بـ`cargo run --release --offline --manifest-path e3-rust-spike/Cargo.toml` |
 | المراجعة النهائية | `archive/final-review/report/إعادة-الإنتاج.md` |
-| تجربتا الحسم | [`decisive/README.md`](decisive/README.md) |
+| تجربتا الحسم | `decisive/README.md` |
 
-**المسبارات في المتصفح** (E4 وX2 وD2) تحتاج `setup.sh --with-node`، ثم `LUTEA_PLAYWRIGHT_CORE=research/env/node_modules/playwright-core`. والتقاط X2 من مواقع حيّة لا يعيد الأرقام نفسها، والخام المحفوظ هو المرجع.
+**المسبارات في المتصفح** (E4 وX2 وD2) تحتاج `setup.sh --with-node`، ثم `LUTEA_PLAYWRIGHT_CORE=research/env/node_modules/playwright-core` (باسمه التاريخي، فمسبارات الأرشيف تقرؤه به، ADR-0021). والتقاط X2 من مواقع حيّة لا يعيد الأرقام نفسها، والخام المحفوظ هو المرجع.
 
 **بيئة القياس:** macOS 27.2 على Apple Silicon، وPython 3.12.16، وRust 1.96.1، وNode 24.16.0، وChromium headless shell 159.0.8154.6 (المراجعة 1255).

@@ -7,8 +7,8 @@
   'use strict';
 
   const TOOL_VERSION = '0.1.0';
-  const LABELS_FORMAT = 'lutea.r2.labels/0.1';
-  const TASK_FORMAT = 'lutea.r2.label-task/0.1';
+  const LABELS_FORMAT = 'tastir.r2.labels/0.1';
+  const TASK_FORMAT = 'tastir.r2.label-task/0.1';
   const VERDICTS = ['intended', 'coincidental', 'unsure'];
   const DECLARED = ['yes', 'no', 'unsure'];
   const KINDS = ['geometric', 'linear', 'explicit', 'none'];

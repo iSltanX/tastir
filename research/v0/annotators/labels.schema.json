@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://lutea.invalid/research/v0/labels.schema.json",
-  "title": "lutea-v0.labels/0.1",
+  "$id": "https://tastir.invalid/research/v0/labels.schema.json",
+  "title": "tastir-v0.labels/0.1",
   "description": "One rater's (or the reconciliation's) answers to a V0 packet. Written by annotators/viewer.html; validated by `v0.py labels-check`. Pseudonymous: `rater` is a code, never a name.",
   "type": "object",
   "required": ["format", "packet", "rater", "created_by", "labels"],
   "additionalProperties": false,
   "properties": {
-    "format": {"const": "lutea-v0.labels/0.1"},
+    "format": {"const": "tastir-v0.labels/0.1"},
     "packet": {
       "type": "object",
       "required": ["key_sha256"],

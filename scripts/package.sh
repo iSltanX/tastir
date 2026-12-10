@@ -1,22 +1,26 @@
 #!/usr/bin/env bash
 # Build the packages, publishing nothing: bash scripts/package.sh [--target <triple>] [--only "<names>"]
 #
-#   core    npm  @lutea/core   the wasm32 core with its JavaScript face and types
-#   probe   npm  @lutea/probe  the browser probe, as JavaScript
-#   wheel   PyPI-shaped wheel `lutea` (abi3, Python >= 3.10) for the target
-#   cli     the `lutea` binary for the target, with the licenses, as a .tar.gz
+#   core    npm  @tastir/core   the wasm32 core with its JavaScript face and types
+#   probe   npm  @tastir/probe  the browser probe, as JavaScript
+#   wheel   PyPI-shaped wheel `tastir` (abi3, Python >= 3.10) for the target
+#   cli     the `tastir` binary for the target, with the licenses, as a .tar.gz
 #
 # Everything is written under target/package/ (dist/ holds the four artifacts and SHA256SUMS).
 # A run with `--only` keeps the other artifacts already in dist/.
 # `--target` is a Rust target triple for the wheel and the binary (default: this machine); the
-# npm packages do not depend on it. Building for another platform needs its linker; only the host
-# has been built and tested.
+# npm packages do not depend on it. Building for another platform needs its linker; each platform
+# has only been built on itself. .github/workflows/packages.yml builds and tests macOS arm64, Linux
+# x86_64 and aarch64, and Windows x86_64 (where this script runs under Git Bash).
 #
 # Needs: the Rust toolchain of rust-toolchain.toml, Node >= 24.16 with npm, Python 3, and for the
-# wheel a virtual environment with maturin ($LUTEA_PY_ENV, default .venv-py):
+# wheel a virtual environment with maturin ($TASTIR_PY_ENV, default .venv-py):
 #   python3.12 -m venv .venv-py && .venv-py/bin/pip install maturin==1.16.0
+# (on Windows the environment's programs are in .venv-py/Scripts).
+#   TASTIR_WHEEL_COMPAT=manylinux_2_28  the platform tag a Linux wheel must satisfy
+#                                      (scripts/package-manylinux.sh sets it)
 # Builds are locked (cargo --locked, maturin --locked, npm ci), and the same commit gives the same
-# bytes in whatever directory it is built with the same tools (LUTEA_VERIFY_REPRO=1 of
+# bytes in whatever directory it is built with the same tools (TASTIR_VERIFY_REPRO=1 of
 # package-verify.sh checks it). Another Node compresses the npm tarballs differently.
 #
 # Publishing stays closed: `publish = false` in Cargo, `"private": true` in every package.json,
@@ -25,8 +29,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$(pwd -P)"
 PY="${PYTHON:-python3}"
-PYENV="${LUTEA_PY_ENV:-.venv-py}"
-HOST="$(rustc -vV | sed -n 's/^host: //p')"
+PYENV="${TASTIR_PY_ENV:-.venv-py}"
+HOST="$(rustc -vV | tr -d '\r' | sed -n 's/^host: //p')"
+# Where a virtual environment keeps its programs, and what they are called.
+VENV_BIN=bin
+HOST_EXE=""
+case "$HOST" in *windows*) VENV_BIN=Scripts; HOST_EXE=".exe" ;; esac
 TARGET="$HOST"
 ONLY="core probe wheel cli"
 
@@ -47,12 +55,12 @@ want() { case " $ONLY " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 step() { printf '\n== %s\n' "$*"; }
 
 step "one version everywhere, and the licenses of every dependency are allowed"
-VERSION="$("$PY" -I tools/check_versions.py --print)"
+VERSION="$("$PY" -I tools/check_versions.py --print | tr -d '\r')"
 echo "version $VERSION"
 "$PY" -I tools/check_licenses.py
 
-if want wheel && [ ! -x "$PYENV/bin/maturin" ]; then
-  echo "no maturin at $PYENV/bin/maturin (see the header of this script)" >&2
+if want wheel && [ ! -x "$PYENV/$VENV_BIN/maturin$HOST_EXE" ]; then
+  echo "no maturin at $PYENV/$VENV_BIN/maturin$HOST_EXE (see the header of this script)" >&2
   exit 1
 fi
 
@@ -61,10 +69,10 @@ DIST="$OUT/dist"
 STAGE="$OUT/stage"
 # A full build starts from nothing; `--only` replaces what it rebuilds and keeps the rest.
 if want core && want probe && want wheel && want cli; then rm -rf "$DIST"; fi
-if want core; then rm -f "$DIST"/lutea-core-*.tgz; fi
-if want probe; then rm -f "$DIST"/lutea-probe-*.tgz; fi
-if want wheel; then rm -f "$DIST"/lutea-*.whl; fi
-if want cli; then rm -f "$DIST"/lutea-*.tar.gz; fi
+if want core; then rm -f "$DIST"/tastir-core-*.tgz; fi
+if want probe; then rm -f "$DIST"/tastir-probe-*.tgz; fi
+if want wheel; then rm -f "$DIST"/tastir-*.whl; fi
+if want cli; then rm -f "$DIST"/tastir-*.tar.gz; fi
 rm -rf "$STAGE"
 mkdir -p "$DIST" "$STAGE"
 
@@ -72,25 +80,29 @@ mkdir -p "$DIST" "$STAGE"
 export CARGO_TARGET_DIR="$OUT/cargo"
 # No path of this machine goes into an artifact (panic messages record source paths).
 CARGO_HOME_DIR="${CARGO_HOME:-$HOME/.cargo}"
-export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$CARGO_HOME_DIR=/cargo"$'\x1f'"--remap-path-prefix=$ROOT=/lutea"
+# rustc sees Windows paths, so under Git Bash the prefixes must be written that way, and Git Bash
+# must not rewrite the "/cargo" and "/tastir" of this variable into paths of its own.
+native() { if command -v cygpath > /dev/null; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
+export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$(native "$CARGO_HOME_DIR")=/cargo"$'\x1f'"--remap-path-prefix=$(native "$ROOT")=/tastir"
+export MSYS2_ENV_CONV_EXCL=CARGO_ENCODED_RUSTFLAGS
 
 licenses() { cp LICENSE-MIT LICENSE-APACHE "$1/"; }
 
 if want core; then
-  step "npm @lutea/core: the wasm32 core, its JavaScript face and types"
-  cargo build -q --release --locked -p lutea-wasm --target wasm32-unknown-unknown
+  step "npm @tastir/core: the wasm32 core, its JavaScript face and types"
+  cargo build -q --release --locked -p tastir-wasm --target wasm32-unknown-unknown
   D="$STAGE/core"
   mkdir -p "$D"
   cp packages/core/package.json packages/core/index.js packages/core/index.d.ts packages/core/README.md "$D/"
-  cp "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/lutea_wasm.wasm" "$D/lutea.wasm"
+  cp "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/tastir_wasm.wasm" "$D/tastir.wasm"
   licenses "$D"
-  "$PY" -I tools/package/notices.py --manifest Cargo.toml --package lutea-wasm \
+  "$PY" -I tools/package/notices.py --manifest Cargo.toml --package tastir-wasm \
     --target wasm32-unknown-unknown --out "$D/THIRD-PARTY-NOTICES.md"
   (cd "$D" && npm pack --ignore-scripts --pack-destination "$DIST")
 fi
 
 if want probe; then
-  step "npm @lutea/probe: the browser probe, types stripped"
+  step "npm @tastir/probe: the browser probe, types stripped"
   D="$STAGE/probe"
   mkdir -p "$D"
   cp probe/package.json probe/package-lock.json probe/fragment.schema.json "$D/"
@@ -107,15 +119,15 @@ if want probe; then
 fi
 
 if want wheel; then
-  step "the Python wheel lutea (abi3, Python >= 3.10) for $TARGET"
+  step "the Python wheel tastir (abi3, Python >= 3.10) for $TARGET"
   # A staged copy of the sources: under one workspace root, so that the wheel does not depend on
   # where it is built (tools/package/stage_wheel.py says why), and with the license files beside
   # pyproject.toml, where maturin takes them, so that the repository holds one copy of each.
   SRC="$STAGE/py"
   "$PY" -I tools/package/stage_wheel.py "$SRC"
-  P="$SRC/crates/lutea-py"
+  P="$SRC/crates/tastir-py"
   licenses "$P"
-  "$PY" -I tools/package/notices.py --manifest crates/lutea-py/Cargo.toml --package lutea-py \
+  "$PY" -I tools/package/notices.py --manifest crates/tastir-py/Cargo.toml --package tastir-py \
     --target "$TARGET" --out "$P/THIRD-PARTY-NOTICES.md"
   "$PY" -I - "$P/pyproject.toml" <<'PY'
 import sys
@@ -127,26 +139,29 @@ files = 'license-files = ["LICENSE-MIT", "LICENSE-APACHE", "THIRD-PARTY-NOTICES.
 open(path, "w", encoding="utf-8").write(text.replace(line, line + files))
 PY
   PYENV_ABS="$(cd "$PYENV" && pwd)"
-  # The extension is not stripped after linking (crates/lutea-py/Cargo.toml says why), so on Apple
+  # The extension is not stripped after linking (crates/tastir-py/Cargo.toml says why), so on Apple
   # targets the linker is told to leave out the debug map, which names the builder's directories.
   FLAGS="$CARGO_ENCODED_RUSTFLAGS"
   case "$TARGET" in *apple*) FLAGS="$FLAGS"$'\x1f'"-Clink-arg=-Wl,-S" ;; esac
-  CARGO_ENCODED_RUSTFLAGS="$FLAGS" "$PYENV_ABS/bin/maturin" build --release --locked --target "$TARGET" --out "$DIST" \
-    --interpreter "$PYENV_ABS/bin/python" -m "$P/Cargo.toml"
+  COMPAT=()
+  [ -z "${TASTIR_WHEEL_COMPAT:-}" ] || COMPAT=(--compatibility "$TASTIR_WHEEL_COMPAT")
+  # (The odd expansion of COMPAT: an empty array is an error under `set -u` in the bash of macOS.)
+  CARGO_ENCODED_RUSTFLAGS="$FLAGS" "$PYENV_ABS/$VENV_BIN/maturin$HOST_EXE" build --release --locked --target "$TARGET" \
+    ${COMPAT[@]+"${COMPAT[@]}"} --out "$DIST" --interpreter "$PYENV_ABS/$VENV_BIN/python$HOST_EXE" -m "$P/Cargo.toml"
 fi
 
 if want cli; then
-  step "the lutea binary for $TARGET"
-  cargo build -q --release --locked -p lutea-cli --target "$TARGET"
-  NAME="lutea-$VERSION-$TARGET"
+  step "the tastir binary for $TARGET"
+  cargo build -q --release --locked -p tastir-cli --target "$TARGET"
+  NAME="tastir-$VERSION-$TARGET"
   D="$STAGE/$NAME"
   mkdir -p "$D"
   EXE=""
   case "$TARGET" in *windows*) EXE=".exe" ;; esac
-  cp "$CARGO_TARGET_DIR/$TARGET/release/lutea$EXE" "$D/"
+  cp "$CARGO_TARGET_DIR/$TARGET/release/tastir$EXE" "$D/"
   cp packages/cli/README.md "$D/"
   licenses "$D"
-  "$PY" -I tools/package/notices.py --manifest Cargo.toml --package lutea-cli \
+  "$PY" -I tools/package/notices.py --manifest Cargo.toml --package tastir-cli \
     --target "$TARGET" --out "$D/THIRD-PARTY-NOTICES.md"
   "$PY" -I tools/package/archive.py "$D" "$DIST/$NAME.tar.gz"
 fi
@@ -157,7 +172,7 @@ import hashlib, pathlib, sys
 dist = pathlib.Path(sys.argv[1])
 files = sorted(f for f in dist.iterdir() if f.is_file() and f.name != "SHA256SUMS")
 lines = [f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n" for f in files]
-(dist / "SHA256SUMS").write_text("".join(lines))
+(dist / "SHA256SUMS").write_bytes("".join(lines).encode())  # LF on Windows too
 for f, line in zip(files, lines):
     print(f"{line.rstrip()}  ({f.stat().st_size} bytes)")
 PY

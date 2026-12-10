@@ -1,5 +1,5 @@
 {
-  "format": "lutea.contract/0.3",
+  "format": "tastir.contract/0.3",
   "id": "asym-template-with-exceptions",
   "description": "An asymmetric six-column grid (margins 96 and 24 px). Cards are selected by CSS against the scene's anchors.",
   "profile": {

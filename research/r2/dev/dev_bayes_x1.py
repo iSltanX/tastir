@@ -4,7 +4,7 @@ has seen X1 and X2. Nothing here decides F-5.
 In order:
  1. Re-draws X1's samples with X1's seed and order of random draws, re-runs Study B's factor on them,
     and checks every acceptance count and median against the archived x1_scale_realism.json.
- 2. On the same samples: the rounding-aware factor (lutea_r2.bayes, default parameters fixed before
+ 2. On the same samples: the rounding-aware factor (tastir_r2.bayes, default parameters fixed before
     this run: sigma 0.12 px, cells on whole px then half px, pi 0.1, ratio 1.05-1.70, accept at
     log10 BF >= 1). Recall on modular scales by n and noise regime; acceptance on random sets;
     acceptance on published design-system ramps (only the mod*_int and mod1.25_exact ramps are
@@ -35,8 +35,8 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import archive  # noqa: E402
 import numpy as np  # noqa: E402
-from lutea_r2 import bayes  # noqa: E402
-from lutea_r2 import lattice_b as B  # noqa: E402
+from tastir_r2 import bayes  # noqa: E402
+from tastir_r2 import lattice_b as B  # noqa: E402
 
 LABEL = 'exploratory, on data the design has seen (X1 design, X2 archive); not a test of F-5'
 X1_SEED = 20270101

@@ -1,8 +1,8 @@
-// The Lutea core compiled to wasm32, as a conformance-suite implementation (conformance/README.md).
+// The Tastir core compiled to wasm32, as a conformance-suite implementation (conformance/README.md).
 //
-//   node tools/conformance-wasm.mjs target/wasm32-unknown-unknown/release/lutea_wasm.wasm
+//   node tools/conformance-wasm.mjs target/wasm32-unknown-unknown/release/tastir_wasm.wasm
 //
-// It speaks the same JSON Lines protocol as `lutea conformance-impl`, on stdin/stdout. The module
+// It speaks the same JSON Lines protocol as `tastir conformance-impl`, on stdin/stdout. The module
 // does no I/O: for each request that names a font (`input.font`, or for a `plan` case the `file` of
 // each font of `input.intent`; paths relative to the working directory, which the runner sets to the
 // repository root), this host reads the file once and hands its bytes to the module (`add_font`),
@@ -12,7 +12,7 @@ import fs from 'node:fs';
 
 const wasmPath = process.argv[2];
 if (!wasmPath) {
-  process.stderr.write('usage: node tools/conformance-wasm.mjs <lutea_wasm.wasm>\n');
+  process.stderr.write('usage: node tools/conformance-wasm.mjs <tastir_wasm.wasm>\n');
   process.exit(2);
 }
 const { instance } = await WebAssembly.instantiate(fs.readFileSync(wasmPath), {});

@@ -1,6 +1,6 @@
 """Locate the (untracked, read-only) research archive and load its modules without writing to it.
 
-The archive lives in research/ of the main checkout. It is found at $LUTEA_RESEARCH_ROOT, else at
+The archive lives in research/ of the main checkout. It is found at $TASTIR_RESEARCH_ROOT, else at
 <repository>/research when that has archive/ in it. Nothing here writes to the archive: bytecode
 writing is disabled before any archived module is imported.
 """
@@ -20,14 +20,14 @@ REPO = R2.parents[1]
 
 
 def research_root() -> Path:
-    env = os.environ.get('LUTEA_RESEARCH_ROOT')
+    env = os.environ.get('TASTIR_RESEARCH_ROOT')
     cands = [Path(env)] if env else []
     cands.append(REPO / 'research')
     for c in cands:
         if (c / 'archive').is_dir():
             return c.resolve()
-    raise SystemExit('research archive not found: set LUTEA_RESEARCH_ROOT to the research/ folder '
-                     'that holds archive/ (the main checkout: /Volumes/iSltanXx/Projects/Lutea/research)')
+    raise SystemExit('research archive not found: set TASTIR_RESEARCH_ROOT to the research/ folder '
+                     f'that holds archive/ (by default {REPO / "research"}; the archive is private)')
 
 
 def fr_experiments() -> Path:

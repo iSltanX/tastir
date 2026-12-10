@@ -1,6 +1,6 @@
 """PP.2 acceptance in Chromium (docs/roadmap.md §MP, docs/adr/0017-typographic-planning.md).
 
-Two questions, measured on pages generated from contracts that `lutea plan` wrote:
+Two questions, measured on pages generated from contracts that `tastir plan` wrote:
 
 1. **No ink collision.** Every text of the extended D1 corpus (conformance/corpus/plan.json `lines`) and
    of the planning corpora (`corpus-ink/v1`) is a line of its own, set in the font of its script at the
@@ -18,7 +18,7 @@ Two questions, measured on pages generated from contracts that `lutea plan` wrot
    plan report, one role per paragraph). The roadmap asks for 95% within one line.
 
 Usage (research Python: numpy, Pillow, fontTools):
-  research/.venv/bin/python -I tools/pp2_gate.py prepare <work> --lutea target/release/lutea
+  research/.venv/bin/python -I tools/pp2_gate.py prepare <work> --tastir target/release/tastir
   node probe/tools/plan-measure.ts <work>/jobs.json <work>/measured
   research/.venv/bin/python -I tools/pp2_gate.py analyze <work> [--out summary.json]
 `scripts/pp2-gate.sh` runs the three. `analyze` exits 1 when a planned line height collides or the line
@@ -97,7 +97,7 @@ def intent(inst, file, variations, script, rhythm):
     if variations:
         font["variations"] = variations
     return {
-        "format": "lutea.intent/0.1", "id": f"pp2-{inst}", "profile": {"id": "ui", "version": "0"}, "medium": "html",
+        "format": "tastir.intent/0.1", "id": f"pp2-{inst}", "profile": {"id": "ui", "version": "0"}, "medium": "html",
         "direction": "rtl" if script == "Arab" else "ltr",
         "space": {"kind": "breakpoints", "unit": "css-px", "entries": [{"id": "page", "inline_size": 900}]},
         "scripts": [{"script": script, "languages": ["ar", "fa", "ur"] if script == "Arab" else ["en"]}],
@@ -128,7 +128,7 @@ def esc(t):
     return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def prepare(work, lutea):
+def prepare(work, tastir):
     work.mkdir(parents=True, exist_ok=True)
     (work / "intents").mkdir(exist_ok=True)
     (work / "pages").mkdir(exist_ok=True)
@@ -139,10 +139,10 @@ def prepare(work, lutea):
             ipath = work / "intents" / f"{inst}-{kind}.intent.json"
             ipath.write_text(json.dumps(intent(inst, file, variations, script, rhythm), ensure_ascii=False, indent=1))
             rpath = work / "intents" / f"{inst}-{kind}.plan.json"
-            r = subprocess.run([lutea, "plan", str(ipath), "--profile", str(PROFILE), "--out", str(rpath)],
+            r = subprocess.run([tastir, "plan", str(ipath), "--profile", str(PROFILE), "--out", str(rpath)],
                                capture_output=True, text=True)
             if r.returncode not in (0, 1):
-                sys.exit(f"lutea plan {ipath}: {r.stderr}")
+                sys.exit(f"tastir plan {ipath}: {r.stderr}")
             reports[kind] = json.loads(rpath.read_text(encoding="utf-8"))
         tok = reports["planned"]["contract"]["tokens"]
         size = tok["font.size.body"]["$value"]["value"]
@@ -326,13 +326,13 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("prepare")
     p.add_argument("work", type=Path)
-    p.add_argument("--lutea", default=str(ROOT / "target/release/lutea"))
+    p.add_argument("--tastir", default=str(ROOT / "target/release/tastir"))
     a = sub.add_parser("analyze")
     a.add_argument("work", type=Path)
     a.add_argument("--out")
     args = ap.parse_args()
     if args.cmd == "prepare":
-        prepare(args.work.resolve(), args.lutea)
+        prepare(args.work.resolve(), args.tastir)
         return 0
     return analyze(args.work.resolve(), args.out)
 

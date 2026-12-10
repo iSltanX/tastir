@@ -1,7 +1,7 @@
 {
- "format": "lutea.r1.stimuli/0.1",
+ "format": "tastir.r1.stimuli/0.1",
  "generator": "research/r1/r1/stimuli.py",
- "lutea": "lutea 0.0.0",
+ "tastir": "lutea 0.0.0",
  "engine": "Chromium 159.0.8154.6",
  "units": "CSS px, y down; b = baseline below the button's centre line; e = ink centre below it (e = b - b_ink)",
  "targets": {

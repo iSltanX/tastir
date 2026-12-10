@@ -1,8 +1,8 @@
 /** A document given as its JSON text (kept byte for byte) or as an object (`JSON.stringify`). */
-export type LuteaDocument = string | object;
+export type TastirDocument = string | object;
 
 /** What a tool could not do: an unusable document, a missing font, or a trapped engine. */
-export class LuteaError extends Error {
+export class TastirError extends Error {
   constructor(message: string);
 }
 
@@ -15,10 +15,10 @@ export interface AsObject {
 
 export interface CheckOptions {
   /** DTCG 2025.10 token documents imported into the contract's tokens first. */
-  tokens?: LuteaDocument[];
-  /** `json`: the lutea.findings/0.2 document. `sarif`: SARIF 2.1.0. */
+  tokens?: TastirDocument[];
+  /** `json`: the tastir.findings/0.2 document. `sarif`: SARIF 2.1.0. */
   format?: 'json' | 'sarif';
-  /** Cut the answer to this many bytes, explicitly (a lutea.truncated/0.1 envelope); 0 is none. */
+  /** Cut the answer to this many bytes, explicitly (a tastir.truncated/0.1 envelope); 0 is none. */
   maxBytes?: number;
 }
 
@@ -26,7 +26,7 @@ export interface VerifyOptions {
   /** The element ids the edit was meant to move. */
   targets?: string[];
   /** A list of objectives (center or align-edge), as JSON text or as an array. */
-  objectives?: LuteaDocument;
+  objectives?: TastirDocument;
   /** CSS px below which a geometry has not moved (1/64 by default). */
   tolerance?: number;
   maxBytes?: number;
@@ -45,48 +45,48 @@ export interface MeasureTextOptions {
  * An instance of the core. For the same document texts, every answer is the text the Python
  * binding returns, byte for byte.
  */
-export interface Lutea {
+export interface Tastir {
   /** The version of the core. */
   readonly version: string;
 
   /** Register the bytes of a font under the name that intents and requests use for it. */
   addFont(path: string, bytes: Uint8Array | ArrayBuffer): void;
 
-  /** `{format, valid, issues}` for a Lutea document. */
-  validate(document: LuteaDocument, options?: AsText): string;
-  validate(document: LuteaDocument, options: AsObject): { format: string | null; valid: boolean; issues: string[] };
+  /** `{format, valid, issues}` for a Tastir document. */
+  validate(document: TastirDocument, options?: AsText): string;
+  validate(document: TastirDocument, options: AsObject): { format: string | null; valid: boolean; issues: string[] };
 
-  /** Check a scene against a contract. Throws {@link LuteaError} for an unusable document. */
-  check(scene: LuteaDocument, contract: LuteaDocument, options?: CheckOptions & AsText): string;
-  check(scene: LuteaDocument, contract: LuteaDocument, options: CheckOptions & AsObject): Record<string, unknown>;
+  /** Check a scene against a contract. Throws {@link TastirError} for an unusable document. */
+  check(scene: TastirDocument, contract: TastirDocument, options?: CheckOptions & AsText): string;
+  check(scene: TastirDocument, contract: TastirDocument, options: CheckOptions & AsObject): Record<string, unknown>;
 
-  /** Compare two scenes of one document (lutea.verify/0.1). */
-  verify(before: LuteaDocument, after: LuteaDocument, options?: VerifyOptions & AsText): string;
-  verify(before: LuteaDocument, after: LuteaDocument, options: VerifyOptions & AsObject): Record<string, unknown>;
+  /** Compare two scenes of one document (tastir.verify/0.1). */
+  verify(before: TastirDocument, after: TastirDocument, options?: VerifyOptions & AsText): string;
+  verify(before: TastirDocument, after: TastirDocument, options: VerifyOptions & AsObject): Record<string, unknown>;
 
   /**
-   * Plan a contract from an intent under a domain profile (lutea.plan/0.1). Give every font the
-   * intent names by `file` to {@link Lutea.addFont} first, under that same string.
+   * Plan a contract from an intent under a domain profile (tastir.plan/0.1). Give every font the
+   * intent names by `file` to {@link Tastir.addFont} first, under that same string.
    */
-  plan(intent: LuteaDocument, profile: LuteaDocument, options?: PlanOptions & AsText): string;
-  plan(intent: LuteaDocument, profile: LuteaDocument, options: PlanOptions & AsObject): Record<string, unknown>;
+  plan(intent: TastirDocument, profile: TastirDocument, options?: PlanOptions & AsText): string;
+  plan(intent: TastirDocument, profile: TastirDocument, options: PlanOptions & AsObject): Record<string, unknown>;
 
-  /** Shape a text in a font given to {@link Lutea.addFont}. */
+  /** Shape a text in a font given to {@link Tastir.addFont}. */
   measureText(font: string, text: string, options?: MeasureTextOptions & AsText): string;
   measureText(font: string, text: string, options: MeasureTextOptions & AsObject): Record<string, unknown>;
 
   /** Cut a document to a size budget, explicitly. */
-  truncate(document: LuteaDocument, maxBytes: number, options?: AsText): string;
-  truncate(document: LuteaDocument, maxBytes: number, options: AsObject): Record<string, unknown>;
+  truncate(document: TastirDocument, maxBytes: number, options?: AsText): string;
+  truncate(document: TastirDocument, maxBytes: number, options: AsObject): Record<string, unknown>;
 
   /** One line of the conformance-suite protocol in, one line out (no trailing newline). */
   handleLine(line: string): string;
 }
 
 /**
- * A new instance of the core. `source` defaults to the `lutea.wasm` beside the module; give bytes,
+ * A new instance of the core. `source` defaults to the `tastir.wasm` beside the module; give bytes,
  * a `WebAssembly.Module` or a `Response` when the file lives elsewhere.
  */
-export function createLutea(
+export function createTastir(
   source?: ArrayBuffer | ArrayBufferView | object | Promise<unknown>,
-): Promise<Lutea>;
+): Promise<Tastir>;

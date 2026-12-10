@@ -144,6 +144,6 @@
   },
   "annotations": {
     "note": "combining marks with no precomposed form (q U+0301, x U+0308, w U+0327, eng U+0303, b U+0324)",
-    "cross_checked_against": "lutea conformance-impl (Rust)"
+    "cross_checked_against": "tastir conformance-impl (Rust)"
   }
 }

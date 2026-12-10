@@ -8,7 +8,7 @@
   "source": "conformance/generate.py (PLAN_HARMONIZED)",
   "input": {
     "intent": {
-      "format": "lutea.intent/0.1",
+      "format": "tastir.intent/0.1",
       "id": "plan-harmonized-declared",
       "profile": {
         "id": "ui",
@@ -500,7 +500,7 @@
   },
   "annotations": {
     "direction": "ltr",
-    "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, line-length.estimate/1, line-count.estimate/1 (ADR-0017); harmonization.secondary-size/1, min-font-size.harmonized/1 (ADR-0017 §8); grid.integer-solve/1, rhythm.from-base-unit/1, spacing.from-base-unit/1 (ADR-0018); crates/lutea-core/src/plan",
-    "cross_checked_against": "lutea conformance-impl (Rust)"
+    "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, line-length.estimate/1, line-count.estimate/1 (ADR-0017); harmonization.secondary-size/1, min-font-size.harmonized/1 (ADR-0017 §8); grid.integer-solve/1, rhythm.from-base-unit/1, spacing.from-base-unit/1 (ADR-0018); crates/tastir-core/src/plan",
+    "cross_checked_against": "tastir conformance-impl (Rust)"
   }
 }

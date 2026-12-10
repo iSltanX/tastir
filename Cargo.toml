@@ -1,25 +1,27 @@
 [workspace]
 resolver = "3"
-members = ["crates/lutea-core", "crates/lutea-cli", "crates/lutea-conformance", "crates/lutea-surface", "crates/lutea-wasm"]
+members = ["crates/tastir-core", "crates/tastir-cli", "crates/tastir-conformance", "crates/tastir-surface", "crates/tastir-wasm"]
 # The research archive holds its own Cargo projects (D1, the E3 spike, vendored repos). They are
 # read-only evidence, not members, and must never be built as part of this workspace.
-# `lutea-py` (the PyO3 binding, P2.3) is built by maturin, not by `cargo --workspace`: linking a
+# `tastir-py` (the PyO3 binding, P2.3) is built by maturin, not by `cargo --workspace`: linking a
 # Python extension needs a Python, which the Rust gate (and its Windows runner) must not require.
 # It is a workspace of its own, with its own Cargo.lock, and the licence gate reads both.
-exclude = ["research", "crates/lutea-py"]
+exclude = ["research", "crates/tastir-py"]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.96"
 license = "MIT OR Apache-2.0"
+repository = "https://github.com/iSltanX/tastir"
+homepage = "https://github.com/iSltanX/tastir"
 # Nothing is published before Sultan approves the first functional release (ADR-0009).
 publish = false
 
 [workspace.dependencies]
-lutea-core = { path = "crates/lutea-core" }
-lutea-conformance = { path = "crates/lutea-conformance" }
-lutea-surface = { path = "crates/lutea-surface" }
+tastir-core = { path = "crates/tastir-core" }
+tastir-conformance = { path = "crates/tastir-conformance" }
+tastir-surface = { path = "crates/tastir-surface" }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.150"
 schemars = "1.2.3"

@@ -1,5 +1,5 @@
 {
-  "format": "lutea.contract/0.3",
+  "format": "tastir.contract/0.3",
   "id": "d2-buttons",
   "description": "Button labels of the D2 page: centred by their ink on the block axis, by their box on the inline axis, in one of the page's fonts. Tolerances are declared; no default target for Arabic (ADR-0005).",
   "profile": {

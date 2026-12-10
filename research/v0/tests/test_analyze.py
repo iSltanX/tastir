@@ -11,8 +11,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from lutea_v0 import analyze, synthetic  # noqa: E402
-from lutea_v0.common import read_json, write_json  # noqa: E402
+from tastir_v0 import analyze, synthetic  # noqa: E402
+from tastir_v0.common import read_json, write_json  # noqa: E402
 
 
 class Synthetic(unittest.TestCase):

@@ -42,6 +42,6 @@
       "U+FED9"
     ],
     "control_exceeds_ink_by": 1.764706,
-    "cross_checked_against": "D1 native.json glyph_bounds and lutea conformance-impl (Rust)"
+    "cross_checked_against": "D1 native.json glyph_bounds and tastir conformance-impl (Rust)"
   }
 }

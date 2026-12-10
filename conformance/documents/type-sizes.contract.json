@@ -1,5 +1,5 @@
 {
-  "format": "lutea.contract/0.3",
+  "format": "tastir.contract/0.3",
   "id": "type-sizes",
   "description": "Font sizes on a rounded modular scale, a proposed caption size, and line heights.",
   "profile": {
@@ -21,7 +21,7 @@
         "unit": "px"
       },
       "$extensions": {
-        "org.lutea": {
+        "org.tastir": {
           "provenance": {
             "origin": "proposed"
           }

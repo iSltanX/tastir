@@ -148,6 +148,6 @@
   },
   "annotations": {
     "note": "an astral character (U+1F600) between Arabic words: clusters count code points",
-    "cross_checked_against": "lutea conformance-impl (Rust)"
+    "cross_checked_against": "tastir conformance-impl (Rust)"
   }
 }

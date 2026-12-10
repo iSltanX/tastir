@@ -24,7 +24,7 @@
 | [`annotators/`](annotators/) | تعليمات المقيّمين (`INSTRUCTIONS.md`)، والعارض (`viewer.html`)، وصيغة الوسوم (`labels.schema.json`) |
 | [`authoring/`](authoring/) | قالب ملف البيانات الوصفية للعقد |
 | [`corpus/`](corpus/) | القائمة المرشّحة (`CANDIDATES.md`)، وقالب البيان (`corpus.template.json`) |
-| [`lutea_v0/`](lutea_v0/) | الشيفرة: Python بالمكتبة القياسية وحدها |
+| [`tastir_v0/`](tastir_v0/) | الشيفرة: Python بالمكتبة القياسية وحدها |
 | [`v0.py`](v0.py) | سطر الأوامر |
 | [`tests/`](tests/) | اختبارات الوحدة (بلا متصفح)، واختبار تكامل اختياري، وصفحتا اختبار متمرايتان وتجهيزاتهما |
 | [`pilot/`](pilot/) | التشغيل التجريبي: **اختبار أنبوب، لا نتيجة** |
@@ -34,7 +34,7 @@
 
 | الوحدة | العمل |
 |---|---|
-| `pipeline.py` | تشغيل المسبار، ثم `lutea measure --fragment`، ثم `lutea check` |
+| `pipeline.py` | تشغيل المسبار، ثم `tastir measure --fragment`، ثم `tastir check` |
 | `plant.py` | المواضع، والمشغّلات، والصفحة المعدّلة، والتحقق، والاكتشاف |
 | `evaluate.py` | التشغيل بلا وسوم: الأصول، والزرع، والجداول |
 | `kit.py` | الحزم المعمّاة، والمفتاح المختوم، وحزمة التوفيق |
@@ -49,10 +49,10 @@
 ## المتطلبات
 
 - **Python ≥ 3.12**، بالمكتبة القياسية وحدها، ويُشغَّل بـ`python3 -I`.
-- **أداة `lutea`:**
+- **أداة `tastir`:**
 
 ```bash
-cargo build --locked -p lutea-cli
+cargo build --locked -p tastir-cli
 ```
 
 - **للقياس:** اعتمادية المسبار (`npm --prefix probe ci`)، وNode ≥ 24.16، وChromium headless shell بناء 1255 (159.0.8154.6)، كما في [`probe/README.md`](../../probe/README.md).
@@ -68,7 +68,7 @@ python3 -I -m unittest discover -s research/v0/tests -p 'test_*.py'
 اختبار التكامل في المتصفح (دقيقة إلى ثلاث بحسب حِمل الجهاز):
 
 ```bash
-LUTEA_V0_BROWSER=1 python3 -I -m unittest discover -s research/v0/tests -p 'test_integration.py'
+TASTIR_V0_BROWSER=1 python3 -I -m unittest discover -s research/v0/tests -p 'test_integration.py'
 ```
 
 إعادة توليد تجهيزات الاختبار من صفحتي الاختبار (يحتاج المتصفح):
@@ -82,7 +82,7 @@ python3 -I research/v0/tests/make_fixtures.py
 كل خطوة بعد الأولى تنتظر ما قبلها، والخطوات البشرية (★) لا يقوم بها وكيل.
 
 1. ★ **سلطان يعتمد** `PREREGISTRATION.md` (وقرارات §13 فيه)، ويوافق على التنزيلات في `corpus/CANDIDATES.md` §5.
-2. **تنزيل المادة** المعتمدة، وكتابة البيان (`lutea-v0.corpus/0.1`) بالرخص والبصمات، ثم قرعة العائلات (§3 من التسجيل) ببذرة تُكتب في `FREEZE.json`.
+2. **تنزيل المادة** المعتمدة، وكتابة البيان (`tastir-v0.corpus/0.1`) بالرخص والبصمات، ثم قرعة العائلات (§3 من التسجيل) ببذرة تُكتب في `FREEZE.json`.
 3. **التشغيل على التطوير**، لكشف أعطال الأدوات، وتقدير الإنذارات لكل قالب (§9.3):
 
 ```bash
@@ -134,7 +134,7 @@ python3 -I research/v0/v0.py analyze --run research/v0/results/raw/run --key res
 
 ## البيان
 
-<a id="البيان"></a>`lutea-v0.corpus/0.1`، ومثاله في [`corpus/corpus.template.json`](corpus/corpus.template.json):
+<a id="البيان"></a>`tastir-v0.corpus/0.1`، ومثاله في [`corpus/corpus.template.json`](corpus/corpus.template.json):
 
 | الحقل | المحتوى |
 |---|---|
@@ -152,19 +152,19 @@ python3 -I research/v0/v0.py analyze --run research/v0/results/raw/run --key res
 
 | الصيغة | ما هي |
 |---|---|
-| `lutea-v0.corpus/0.1` | البيان |
-| `lutea-v0.run/0.1` | التشغيل ومصدره |
-| `lutea-v0.plants/0.1` | الحقيقة الأرضية للزروع وتحققها واكتشافها |
-| `lutea-v0.natural/0.1` | الإنذارات والمطابقات الطبيعية |
-| `lutea-v0.summary/0.1` | الجداول بلا وسوم |
-| `lutea-v0.packet/0.1` | حزمة المقيّم |
-| `lutea-v0.key/0.1` | المفتاح المختوم |
-| `lutea-v0.labels/0.1` | الوسوم |
-| `lutea-v0.results/0.1` | النتائج |
-| `lutea-v0.contract-meta/0.1` | البيانات الوصفية للعقد |
-| `lutea-v0.timelog/0.1` | سجل الزمن |
+| `tastir-v0.corpus/0.1` | البيان |
+| `tastir-v0.run/0.1` | التشغيل ومصدره |
+| `tastir-v0.plants/0.1` | الحقيقة الأرضية للزروع وتحققها واكتشافها |
+| `tastir-v0.natural/0.1` | الإنذارات والمطابقات الطبيعية |
+| `tastir-v0.summary/0.1` | الجداول بلا وسوم |
+| `tastir-v0.packet/0.1` | حزمة المقيّم |
+| `tastir-v0.key/0.1` | المفتاح المختوم |
+| `tastir-v0.labels/0.1` | الوسوم |
+| `tastir-v0.results/0.1` | النتائج |
+| `tastir-v0.contract-meta/0.1` | البيانات الوصفية للعقد |
+| `tastir-v0.timelog/0.1` | سجل الزمن |
 
-وليست من صيغ Lutea المعتمدة الثلاث، ولا تمسّها.
+وليست من صيغ تسطير (Tastir) المعتمدة الثلاث، ولا تمسّها.
 
 ## الحدود المعروفة
 

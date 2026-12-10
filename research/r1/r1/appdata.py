@@ -62,10 +62,10 @@ def build() -> dict:
     for c in practice:
         assert not by_id[c["id"]].get("in_experiment"), c["id"]
     return {
-        "format": "lutea.r1.app-data/0.1",
+        "format": "tastir.r1.app-data/0.1",
         "generator": "research/r1/r1/appdata.py",
         "stimuli_sha256": hashlib.sha256(raw).hexdigest(),
-        "lutea": stim["lutea"], "engine": stim["engine"],
+        "tastir": stim["tastir"], "engine": stim["engine"],
         "protocol": {
             "version": P.PROTOCOL_VERSION,
             "trials_per_cell": P.TRIALS_PER_CELL, "catch_per_cell": P.CATCH_PER_CELL,

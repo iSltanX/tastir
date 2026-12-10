@@ -184,6 +184,6 @@
   },
   "annotations": {
     "note": "the project's own sentence",
-    "cross_checked_against": "lutea conformance-impl (Rust)"
+    "cross_checked_against": "tastir conformance-impl (Rust)"
   }
 }

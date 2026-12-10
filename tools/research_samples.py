@@ -15,7 +15,7 @@ Outputs (tracked):
   examples/planned/bilingual.contract.json               planned values with derivations from real glyph
                                                          bounds, hand-computed (`plan` arrives in PP.2)
 
-examples/research/drift.findings.json is not written here: it is the output of `lutea check` on the drift
+examples/research/drift.findings.json is not written here: it is the output of `tastir check` on the drift
 scene and the template contract (P2.1), and a test keeps it equal to that output.
 
 Run: python3 -I tools/research_samples.py   (from the repository root)
@@ -102,7 +102,7 @@ def research_scene(name):
             }
         elements.append(el)
     return {
-        "format": "lutea.scene/0.2",
+        "format": "tastir.scene/0.2",
         "source": {
             "media": "html",
             "uri": f"research/archive/visual-geometry/fixtures/{name}.html",
@@ -160,7 +160,7 @@ half_px = {
     "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0",
 }
 contract = {
-    "format": "lutea.contract/0.3",
+    "format": "tastir.contract/0.3",
     "id": "research-template",
     "description": "The research template (visual-geometry fixtures): a four-column grid and a 1.25 type "
     "scale on 16px, as declared in fixtures/truth.json.",
@@ -263,7 +263,7 @@ def label_scene(direction):
             "ink": {"x0": b[0], "y0": b[1], "x1": b[2], "y1": b[3]} if b else {"unknown": "glyph-outline-missing"},
         })
     return {
-        "format": "lutea.scene/0.2",
+        "format": "tastir.scene/0.2",
         "source": {"media": "html", "uri": f"examples/mirror/save-{direction} (synthetic page, real shaping)"},
         "adapter": {"name": "tools/research_samples.py", "version": "M0",
                     "engine": "harfrust 0.16.2 + skrifa 0.50.0 + kurbo 0.13.1 (D1 native run)"},
@@ -328,17 +328,17 @@ need = span / 1000 * body + clearance
 line_height = math.ceil(need / step) * step
 planned = {"origin": "planned"}
 contract_planned = {
-    "format": "lutea.contract/0.3",
+    "format": "tastir.contract/0.3",
     "id": "bilingual-ui-sample",
     "description": "A bilingual (Arabic/Latin) UI system with planned values. Hand-computed for the M0 format "
     "sample from D1 per-glyph ink bounds; the `plan` verb and its corpus-based methods arrive in PP.2.",
     "profile": {"id": "ui", "version": "0"},
     "tokens": {
         "font.size.body": {"$type": "dimension", "$value": {"value": body, "unit": "px"},
-                           "$extensions": {"org.lutea": {"provenance": {**planned, "derivation": "scale"}}}},
+                           "$extensions": {"org.tastir": {"provenance": {**planned, "derivation": "scale"}}}},
         "line-height.body": {"$type": "dimension", "$value": {"value": line_height, "unit": "px"},
                              "$description": "Collision-free for any two glyphs of either font at 16px, on the 4px rhythm.",
-                             "$extensions": {"org.lutea": {"provenance": {**planned, "derivation": "line-height-body"}}}},
+                             "$extensions": {"org.tastir": {"provenance": {**planned, "derivation": "line-height-body"}}}},
         "font.family.arabic": {"$type": "fontFamily", "$value": ["IBM Plex Sans Arabic", "sans-serif"]},
         "font.family.latin": {"$type": "fontFamily", "$value": ["IBM Plex Sans", "sans-serif"]},
     },
@@ -356,7 +356,7 @@ contract_planned = {
     "derivations": [
         {"id": "scale", "method": "scale.modular-rounded/draft",
          "inputs": {"base": body, "ratio": 1.2, "steps": [-1, 4], "rounding": "nearest 1px"},
-         "note": "The ratio is the designer's choice, not a recommendation of Lutea."},
+         "note": "The ratio is the designer's choice, not a recommendation of Tastir."},
         {"id": "line-height-body", "method": "line-height.ink-collision-free/draft",
          "inputs": {"font_size_px": body, "clearance_px": clearance, "rhythm_step_px": step},
          "facts": [

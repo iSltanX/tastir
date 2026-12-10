@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://lutea.invalid/conformance/case.schema.json",
-  "title": "Lutea conformance case",
+  "$id": "https://tastir.invalid/conformance/case.schema.json",
+  "title": "Tastir conformance case",
   "description": "One case of the conformance suite. conformance/run.py validates the same structure by hand (standard library only).",
   "type": "object",
   "additionalProperties": false,

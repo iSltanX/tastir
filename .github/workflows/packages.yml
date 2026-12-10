@@ -1,0 +1,131 @@
+# Build the four packages on every platform, install each one cleanly and hold it to the answers
+# of the repository's own CLI (scripts/package-verify.sh: the whole conformance suite, the Arabic
+# cases included). Publishes nothing: no secret, no upload to a registry, no release; the packages
+# are kept as artifacts of the run.
+#
+# Run by hand (Actions ▸ packages ▸ Run workflow) or by pushing a version tag. Not on every push:
+# on a private repository the macOS minutes are about ten times the price of the Linux ones.
+# A run by hand needs this file on the repository's default branch (`gh workflow run packages.yml
+# --ref <branch>`), and GitHub lists it only after a push to that branch that changes this file.
+name: packages
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  # One Node for the release: the bytes of the .tgz files follow Node's zlib. The lowest the
+  # packages declare ("engines": ">=24.16").
+  NODE_VERSION: "24.16.0"
+  PYTHON_VERSION: "3.12"
+  PYTHONUTF8: "1"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  native:
+    name: ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            target: aarch64-apple-darwin
+            repro: "1" # also build a second time elsewhere and require the same bytes
+          - os: windows-2025
+            target: x86_64-pc-windows-msvc
+            repro: "0" # reproducibility has never been tried on Windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      PYTHON: python
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+      - name: Python environment with maturin, version pinned
+        run: |
+          python -m venv .venv-py
+          if [ -d .venv-py/Scripts ]; then bin=.venv-py/Scripts; else bin=.venv-py/bin; fi
+          "$bin/python" -m pip install maturin==1.16.0
+      - name: The probe's dependency, and the browser it drives
+        run: |
+          npm --prefix probe ci
+          node probe/node_modules/playwright-core/cli.js install chromium-headless-shell
+      - name: Build the four packages
+        run: bash scripts/package.sh
+      - name: Install each package cleanly and verify it
+        env:
+          TASTIR_VERIFY_REPRO: ${{ matrix.repro }}
+        run: bash scripts/package-verify.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tastir-${{ matrix.target }}
+          path: target/package/dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  linux:
+    name: ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # quay.io/pypa/manylinux_2_28_* of 2026.12.09-1, by digest.
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            image: quay.io/pypa/manylinux_2_28_x86_64@sha256:0f9ea13290d1f6b5c77cffbade29e127b0b1905a240afa4d79a18f5276c1a08d
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            image: quay.io/pypa/manylinux_2_28_aarch64@sha256:dfe4867a17a887bb249f5a293a001e063c4a2a28b063b1a3a6d72f479cada460
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      PYTHON: python
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+      - name: The wheel and the binary, in a manylinux_2_28 container
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          docker run --rm -v "$PWD:$PWD" -w "$PWD" -e OWNER="$(id -u):$(id -g)" \
+            "$IMAGE" bash scripts/package-manylinux.sh
+      - name: The two npm packages
+        run: bash scripts/package.sh --only "core probe"
+      - name: The probe's dependency, and the browser it drives (with its system libraries)
+        run: |
+          npm --prefix probe ci
+          node probe/node_modules/playwright-core/cli.js install --with-deps chromium-headless-shell
+      # Verified on the runner, another distribution than the one the binary was built in.
+      - name: Install each package cleanly and verify it
+        run: bash scripts/package-verify.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tastir-${{ matrix.target }}
+          path: target/package/dist/
+          if-no-files-found: error
+          retention-days: 30

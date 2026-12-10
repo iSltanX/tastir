@@ -1,0 +1,22 @@
+[package]
+name = "tastir-cli"
+description = "The `tastir` command line: schema generation, document validation, page measurement (`tastir measure`), contract checking (`tastir check`), repair and verification, the MCP server (`tastir mcp`), and the conformance-suite implementation."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "tastir"
+path = "src/main.rs"
+
+[dependencies]
+tastir-core.workspace = true
+tastir-surface.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

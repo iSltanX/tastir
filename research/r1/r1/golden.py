@@ -66,7 +66,7 @@ def build() -> dict:
     cdf_points = [-40, -37.5, -8, -7.1, -7.0, -3.3, -1, -0.5, -1e-9, 0, 1e-9, 0.25, 1, 2.5, 7.0, 7.1, 12, 38]
     probes = [(0, 0), (32, 3000), (64, qp.N_THETA - 1), (10, 1234), (50, 5678)]
     return {
-        "format": "lutea.r1.questplus-golden/0.1",
+        "format": "tastir.r1.questplus-golden/0.1",
         "generator": "research/r1/r1/golden.py",
         "note": "Synthetic observers: test fixtures for the port, not data.",
         "grid": {"stimuli": [float(x) for x in qp.STIMULI], "mus": [float(x) for x in qp.MUS],

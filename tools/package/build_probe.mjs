@@ -1,4 +1,4 @@
-// The JavaScript of the package @lutea/probe, from the TypeScript of probe/src.
+// The JavaScript of the package @tastir/probe, from the TypeScript of probe/src.
 //
 //   node tools/package/build_probe.mjs <out-dir>
 //

@@ -1,5 +1,5 @@
 {
-  "description": "Input of conformance/generate.py for the P1.1 kinds beyond D1: texts for measure-text and mark-split (Arabic, Persian, Urdu and Latin), and the ink corpora of script-ink. Written by hand; the corpora under `ink_corpora` are the same lists as the constants of crates/lutea-core/src/typeset/metrics.rs (a unit test checks they agree).",
+  "description": "Input of conformance/generate.py for the P1.1 kinds beyond D1: texts for measure-text and mark-split (Arabic, Persian, Urdu and Latin), and the ink corpora of script-ink. Written by hand; the corpora under `ink_corpora` are the same lists as the constants of crates/tastir-core/src/typeset/metrics.rs (a unit test checks they agree).",
   "texts": [
     {"id": "x000", "group": "ar", "text": "كِتَابًا جَمِيلًا", "note": "tanween fath over alef, kasra and fatha"},
     {"id": "x001", "group": "ar", "text": "أُمٌّ وَإِبِلٌ وَآبَاءٌ", "note": "hamza above and below, madda, shadda with tanween"},

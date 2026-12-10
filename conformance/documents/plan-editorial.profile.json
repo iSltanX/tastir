@@ -1,5 +1,5 @@
 {
-  "format": "lutea.profile/0.1",
+  "format": "tastir.profile/0.1",
   "id": "editorial",
   "version": "0",
   "description": "Editorial and printed pages: running text, headings and captions on a paper size. Data only: no code in the core is named after this domain.",
@@ -19,9 +19,9 @@
       "note": "45 to 75 characters is widely regarded as a satisfactory line for single-column text. Cited from the book, which is not online; written for Latin text, so for Arabic it is a starting point that the line-length method (PP.2) measures, not a finding."
     },
     {
-      "id": "lutea-a2",
+      "id": "tastir-a2",
       "kind": "assumption",
-      "title": "Lutea charter, assumption ا-2: a default tolerance of 0.5 px is suitable",
+      "title": "Tastir charter, assumption ا-2: a default tolerance of 0.5 px is suitable",
       "locator": "docs/charter.md §12",
       "note": "An untested assumption, decided by the validity gate V0."
     }
@@ -72,7 +72,7 @@
       },
       "description": "Every text size is a step of the type scale, and text in the harmonization's secondary script is at a harmonized size, inner elements included.",
       "sources": [
-        "lutea-a2"
+        "tastir-a2"
       ]
     },
     {
@@ -96,7 +96,7 @@
       },
       "description": "Running text uses the planned line height, so lines keep the rhythm.",
       "sources": [
-        "lutea-a2"
+        "tastir-a2"
       ]
     }
   ],

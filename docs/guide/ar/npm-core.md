@@ -1,4 +1,4 @@
-# Lutea في JavaScript: `@lutea/core` (wasm32)
+# تسطير (Tastir) في JavaScript: `@tastir/core` (wasm32)
 
 [English](../en/npm-core.md) · العربية · [فهرس الدليل](README.md)
 
@@ -8,7 +8,7 @@
 
 ## التثبيت
 
-> **`@lutea/core` لم تُنشر في npm.** تبنيها من المستودع.
+> **`@tastir/core` لم تُنشر في npm.** تبنيها من المستودع.
 
 في جذر المستودع:
 
@@ -16,10 +16,10 @@
 bash scripts/package.sh --only core
 ```
 
-ثم في مشروعك، وضع مسار المستودع مكان `/path/to/lutea`:
+ثم في مشروعك، وضع مسار المستودع مكان `/path/to/tastir`:
 
 ```bash
-npm install /path/to/lutea/target/package/dist/lutea-core-0.1.0.tgz
+npm install /path/to/tastir/target/package/dist/tastir-core-0.1.0.tgz
 ```
 
 ## مثال
@@ -28,28 +28,28 @@ npm install /path/to/lutea/target/package/dist/lutea-core-0.1.0.tgz
 
 ```js
 import { readFile } from 'node:fs/promises';
-import { createLutea } from '@lutea/core';
+import { createTastir } from '@tastir/core';
 
-const root = '/path/to/lutea';
+const root = '/path/to/tastir';
 const read = (path) => readFile(`${root}/${path}`, 'utf8');
 const bytes = (path) => readFile(`${root}/${path}`);
 
-const lutea = await createLutea();
+const tastir = await createTastir();
 
 const scene = await read('examples/research/drift.scene.json');
 const contract = await read('examples/research/template.contract.json');
-console.log(lutea.check(scene, contract, { asObject: true }).summary);
+console.log(tastir.check(scene, contract, { asObject: true }).summary);
 
 // The module reads no files: hand it each font's bytes under the name the intent uses.
 const intent = await read('demos/mp-intent-to-page/intent.json');
 for (const { file } of JSON.parse(intent).fonts) {
-  lutea.addFont(file, await bytes(`demos/mp-intent-to-page/${file}`));
+  tastir.addFont(file, await bytes(`demos/mp-intent-to-page/${file}`));
 }
 const profile = await read('examples/profiles/ui.profile.json');
-console.log(lutea.plan(intent, profile, { asObject: true }).summary);
+console.log(tastir.plan(intent, profile, { asObject: true }).summary);
 
-lutea.addFont('plex', await bytes('conformance/fonts/IBMPlexSansArabic-Regular.otf'));
-const word = lutea.measureText('plex', 'حفظ', { asObject: true });
+tastir.addFont('plex', await bytes('conformance/fonts/IBMPlexSansArabic-Regular.otf'));
+const word = tastir.measureText('plex', 'حفظ', { asObject: true });
 console.log(word.advance, word.ink);
 ```
 
@@ -61,7 +61,7 @@ console.log(word.advance, word.ink);
 
 ## الواجهة
 
-`createLutea()` تعيد نسخة من النواة، وفيها:
+`createTastir()` تعيد نسخة من النواة، وفيها:
 
 | الدالة | ما تفعله |
 |---|---|
@@ -74,6 +74,6 @@ console.log(word.advance, word.ink);
 | `addFont(name, bytes)` | تعطي النواة خطًّا |
 | `handleLine(line)` | سطر من [ميثاق المطابقة](../../../conformance/README.md#الميثاق-json-lines) |
 
-وكلها تعيد نص JSON، أو كائنًا بـ`{ asObject: true }`. والفشل `LuteaError`. والأنواع في `index.d.ts`.
+وكلها تعيد نص JSON، أو كائنًا بـ`{ asObject: true }`. والفشل `TastirError`. والأنواع في `index.d.ts`.
 
-**في المتصفح** تجلب `createLutea()` الملف `lutea.wasm` من جانب الوحدة. وإن نقلته أداة التجميع، فمرّر إلى الدالة بايتاته أو `Response`.
+**في المتصفح** تجلب `createTastir()` الملف `tastir.wasm` من جانب الوحدة. وإن نقلته أداة التجميع، فمرّر إلى الدالة بايتاته أو `Response`.

@@ -1,5 +1,5 @@
 {
-  "format": "lutea.repair-request/0.1",
+  "format": "tastir.repair-request/0.1",
   "via": "style",
   "edits": [
     {
