@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Checks Lutea's public surfaces against official third-party tools, runnable locally: bash scripts/surface-verify.sh
+#   1. `lutea mcp` driven by the official MCP SDK clients (tools/surface-verify/mcp-client.mjs): the handshake and
+#      the negotiated protocol version, tools/list, and a tools/call of every tool on documents of this repository
+#   2. the SARIF 2.1.0 of `lutea check --format sarif`, whole and cut by --max-bytes (and the one `lutea mcp` returns),
+#      validated by the OASIS JSON Schema and by Microsoft's SARIF Multitool (tools/surface-verify/sarif-validate.mjs)
+# Development tooling only: nothing here is a dependency of the product (see tools/surface-verify/README.md).
+# Needs Node >= 24.16, npm and network access the first time (npm ci from the lockfile; the OASIS schema, checked
+# against its pinned SHA-256), and for `measure` and `repair` the probe's dependency (npm --prefix probe ci) and
+# Chromium headless shell build 1255.
+#   LUTEA_SURFACE_VERIFY_SKIP_BROWSER=1  leaves out `measure` and `repair` (no browser): they are reported SKIPPED, not passed
+# Writes nothing in the repository (temporary files in a mktemp directory, removed on exit).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+step() { printf '\n== %s\n' "$*"; }
+
+command -v node >/dev/null || { echo "surface-verify: node not found" >&2; exit 1; }
+node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a>24||(a===24&&b>=16)?0:1)' \
+  || { echo "surface-verify: Node >= 24.16 needed, found $(node -v)" >&2; exit 1; }
+
+SKIP_BROWSER="${LUTEA_SURFACE_VERIFY_SKIP_BROWSER:-0}"
+T=tools/surface-verify
+
+step "installing the development tools (npm ci from $T/package-lock.json)"
+if [ ! -d "$T/node_modules/@modelcontextprotocol/sdk" ] || [ ! -d "$T/node_modules/@microsoft/sarif-multitool" ]; then
+  npm --prefix "$T" ci --ignore-scripts --no-audit --no-fund
+else
+  echo "already installed"
+fi
+
+if [ "$SKIP_BROWSER" != "1" ] && [ ! -d probe/node_modules/playwright-core ]; then
+  step "installing the probe's dependency (npm ci in probe/)"
+  npm --prefix probe ci
+fi
+
+step "building lutea (cargo build --release -p lutea-cli)"
+cargo build --release --locked -p lutea-cli
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+mcp_status=0
+sarif_status=0
+
+step "lutea mcp with the official MCP clients"
+SKIP_BROWSER="$SKIP_BROWSER" node "$T/mcp-client.mjs" "$work" || mcp_status=$?
+
+step "SARIF 2.1.0: OASIS schema and SARIF Multitool"
+node "$T/sarif-validate.mjs" "$work" || sarif_status=$?
+
+printf '\n'
+if [ "$mcp_status" -eq 0 ] && [ "$sarif_status" -eq 0 ]; then
+  if [ "$SKIP_BROWSER" = "1" ]; then
+    echo "surface-verify: PASSED, with measure and repair SKIPPED (LUTEA_SURFACE_VERIFY_SKIP_BROWSER=1: they were not run)"
+  else
+    echo "surface-verify: PASSED (lutea mcp with the official clients, SARIF 2.1.0 with the OASIS schema and the SARIF Multitool)"
+  fi
+else
+  echo "surface-verify: FAILED (mcp clients: exit $mcp_status, SARIF validators: exit $sarif_status)" >&2
+  exit 1
+fi
