@@ -1,0 +1,635 @@
+{
+  "id": "pl-grid-not-integer-rtl",
+  "kind": "plan",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/generate.py (PLAN_GEOMETRY)",
+  "input": {
+    "intent": {
+      "format": "lutea.intent/0.1",
+      "id": "plan-grid-not-integer",
+      "profile": {
+        "id": "slides",
+        "version": "0"
+      },
+      "medium": "html",
+      "direction": "rtl",
+      "space": {
+        "kind": "breakpoints",
+        "unit": "css-px",
+        "entries": [
+          {
+            "id": "narrow",
+            "inline_size": 320
+          },
+          {
+            "id": "wide",
+            "inline_size": 1024
+          }
+        ]
+      },
+      "scripts": [
+        {
+          "script": "Arab",
+          "languages": [
+            "ar"
+          ]
+        }
+      ],
+      "fonts": [
+        {
+          "id": "text",
+          "family": "plex_ar",
+          "scripts": [
+            "Arab"
+          ],
+          "file": "conformance/fonts/IBMPlexSansArabic-Regular.otf",
+          "sha256": "43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e"
+        }
+      ],
+      "roles": [
+        {
+          "id": "body",
+          "select": {
+            "css": [
+              "#body"
+            ]
+          },
+          "type_step": 0
+        },
+        {
+          "id": "heading",
+          "select": {
+            "css": [
+              "#heading"
+            ]
+          },
+          "type_step": 2
+        }
+      ],
+      "content": [
+        {
+          "role": "body",
+          "lang": "ar",
+          "text": "حفظ إلغاء إرسال تسجيل الدخول بحث التالي السابق موافق حذف تعديل"
+        },
+        {
+          "role": "body",
+          "lang": "ar",
+          "text": "إعدادات مشاركة تم عرض الكل إضافة رجوع ميزان مِيزَانٌ دفتر القياس"
+        },
+        {
+          "role": "heading",
+          "lang": "ar",
+          "text": "حفظ"
+        }
+      ],
+      "choices": {
+        "type_scale": {
+          "unit": "css-px",
+          "definition": {
+            "method": "modular",
+            "base": 16,
+            "ratio": 1.25,
+            "min_step": -2,
+            "max_step": 4
+          },
+          "rounding": {
+            "step": 1,
+            "mode": "nearest"
+          }
+        },
+        "base_unit": {
+          "value": 4,
+          "unit": "css-px"
+        },
+        "line_height": {
+          "clearance": {
+            "value": 1,
+            "unit": "css-px"
+          }
+        },
+        "grids": {
+          "narrow": {
+            "unit": "css-px",
+            "columns": 5,
+            "gutter": 16,
+            "margin_inline_start": 16,
+            "margin_inline_end": 16
+          },
+          "wide": {
+            "unit": "css-px",
+            "column_width": 70,
+            "gutter": 24,
+            "margin_inline_start": 48,
+            "margin_inline_end": 48
+          }
+        }
+      },
+      "constraints": [
+        {
+          "id": "grid.whole",
+          "kind": {
+            "type": "integer-grid"
+          }
+        },
+        {
+          "id": "text.rhythm",
+          "kind": {
+            "type": "rhythm-multiple",
+            "roles": [
+              "body",
+              "heading"
+            ]
+          }
+        },
+        {
+          "id": "text.no-collision",
+          "kind": {
+            "type": "no-ink-collision",
+            "roles": [
+              "body",
+              "heading"
+            ]
+          }
+        },
+        {
+          "id": "body.line-length",
+          "kind": {
+            "type": "line-length",
+            "roles": [
+              "body"
+            ],
+            "min_chars": 30,
+            "max_chars": 75
+          }
+        }
+      ]
+    },
+    "profile": {
+      "$ref": "conformance/documents/plan-slides.profile.json"
+    }
+  },
+  "expected": {
+    "tokens": {
+      "font.size.body": [
+        16,
+        "px"
+      ],
+      "font.size.heading": [
+        25,
+        "px"
+      ],
+      "line-height.body": [
+        28,
+        "px"
+      ],
+      "line-height.heading": [
+        44,
+        "px"
+      ]
+    },
+    "harmonization": null,
+    "facts": {
+      "token.line-height.body": {
+        "ink_ascent.text": 1199,
+        "ink_descent.text": -460,
+        "units_per_em.text": 1000
+      },
+      "token.line-height.heading": {
+        "ink_ascent.text": 1199,
+        "ink_descent.text": -460,
+        "units_per_em.text": 1000
+      }
+    },
+    "feasibility": [
+      [
+        "grid.narrow",
+        "narrow",
+        "infeasible",
+        "not-an-integer",
+        [
+          44.8,
+          "css-px"
+        ],
+        null
+      ],
+      [
+        "grid.wide",
+        "wide",
+        "infeasible",
+        "not-an-integer",
+        [
+          10.127659574468085,
+          "ratio"
+        ],
+        null
+      ],
+      [
+        "grid.whole",
+        "narrow",
+        "infeasible",
+        "not-an-integer",
+        [
+          44.8,
+          "css-px"
+        ],
+        null
+      ],
+      [
+        "grid.whole",
+        "wide",
+        "infeasible",
+        "not-an-integer",
+        [
+          10.127659574468085,
+          "ratio"
+        ],
+        null
+      ],
+      [
+        "text.rhythm",
+        "body",
+        "feasible",
+        null,
+        [
+          28,
+          "css-px"
+        ],
+        [
+          4,
+          "css-px"
+        ]
+      ],
+      [
+        "text.rhythm",
+        "heading",
+        "feasible",
+        null,
+        [
+          44,
+          "css-px"
+        ],
+        [
+          4,
+          "css-px"
+        ]
+      ],
+      [
+        "text.no-collision",
+        "body",
+        "feasible",
+        null,
+        [
+          28,
+          "css-px"
+        ],
+        [
+          27.544,
+          "css-px"
+        ]
+      ],
+      [
+        "text.no-collision",
+        "heading",
+        "feasible",
+        null,
+        [
+          44,
+          "css-px"
+        ],
+        [
+          42.475,
+          "css-px"
+        ]
+      ],
+      [
+        "body.line-length",
+        "body",
+        "feasible",
+        null,
+        [
+          320,
+          "css-px"
+        ],
+        [
+          203.8064516129032,
+          "css-px"
+        ]
+      ]
+    ],
+    "unplanned": [
+      [
+        "grid",
+        "narrow",
+        "infeasible",
+        "grid.integer-solve/1"
+      ],
+      [
+        "grid",
+        "wide",
+        "infeasible",
+        "grid.integer-solve/1"
+      ]
+    ],
+    "grids": {},
+    "spacing": [
+      "css-px",
+      4,
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139,
+        140,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178,
+        179,
+        180,
+        181,
+        182,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        224,
+        225,
+        226,
+        227,
+        228,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234,
+        235,
+        236,
+        237,
+        238,
+        239,
+        240,
+        241,
+        242,
+        243,
+        244,
+        245,
+        246,
+        247,
+        248,
+        249,
+        250,
+        251,
+        252,
+        253,
+        254,
+        255,
+        256
+      ],
+      "spacing.from-base-unit/1"
+    ],
+    "rhythm": [
+      "css-px",
+      4,
+      0,
+      "rhythm.from-base-unit/1"
+    ]
+  },
+  "tolerance": {
+    "tokens": {
+      "value": 1e-06,
+      "unit": "token unit",
+      "reason": "a planned size is a rounded scale step and a planned line height a whole number of rhythm steps, both exact; without a rhythm the line height is the unrounded sum of two ink extremes scaled to the size and the clearance, where the oracle (HarfBuzz + fontTools) and Rust differ by float noise (measured below 1e-10)"
+    },
+    "harmonization": {
+      "value": 1e-09,
+      "unit": "ratio",
+      "reason": "a ratio of two ink measures in em; the measures agree to 1e-12 em between the oracle and Rust, the outline areas of ink-area included (fontTools AreaPen against Green's theorem on kurbo paths)"
+    },
+    "facts": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "the measured facts are ink extremes and areas in font units, and optical sizes in CSS px; at a non-default variation location (wght 700, an opsz the size gives) outline deltas are summed in f32 by the core and in f64 by fontTools, as for measure-text (1e-3 font units)"
+    },
+    "feasibility": {
+      "value": 1e-06,
+      "unit": "unit of each value",
+      "reason": "line counts and steps are exact; the measures of line-length are character counts times shaped advances, and the safe minimum a sum of scaled ink extremes, where the two implementations differ by float noise"
+    }
+  },
+  "annotations": {
+    "direction": "rtl",
+    "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, line-length.estimate/1, line-count.estimate/1 (ADR-0017); harmonization.secondary-size/1, min-font-size.harmonized/1 (ADR-0017 §8); grid.integer-solve/1, rhythm.from-base-unit/1, spacing.from-base-unit/1 (ADR-0018); crates/lutea-core/src/plan",
+    "cross_checked_against": "lutea conformance-impl (Rust)",
+    "mirror_of": "pl-grid-not-integer-ltr"
+  }
+}

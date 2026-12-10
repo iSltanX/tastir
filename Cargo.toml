@@ -32,6 +32,9 @@ skrifa = "=0.50.0"
 kurbo = "=0.13.1"
 unicode-bidi = "0.3.18"
 unicode-script = "0.5.8"
+# The General Category (Unicode 16.0), to count the characters of a line (PP.2): already in the
+# lock through harfrust, pinned to that version.
+unicode-general-category = "=1.1.0"
 sha2 = "0.10.9"
 
 [workspace.lints.rust]

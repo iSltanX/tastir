@@ -1,0 +1,208 @@
+{
+  "format": "lutea.intent/0.1",
+  "id": "slides-bilingual-ltr",
+  "description": "The LTR mirror of `slides-bilingual`: the same intent with the inline base direction flipped. Planning is logical, so it plans the same contract (crates/lutea-core/tests/plan.rs).",
+  "profile": {
+    "id": "slides",
+    "version": "0"
+  },
+  "medium": "html",
+  "direction": "ltr",
+  "space": {
+    "kind": "pages",
+    "unit": "css-px",
+    "entries": [
+      {
+        "id": "slide",
+        "preset": "widescreen-16x9"
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "script": "Arab",
+      "languages": [
+        "ar"
+      ]
+    },
+    {
+      "script": "Latn",
+      "languages": [
+        "en"
+      ]
+    }
+  ],
+  "fonts": [
+    {
+      "id": "arabic",
+      "family": "Noto Sans Arabic",
+      "fallback": [
+        "sans-serif"
+      ],
+      "scripts": [
+        "Arab"
+      ],
+      "file": "../../conformance/fonts/NotoSansArabic.ttf",
+      "sha256": "930b71f4cb4ae3eebe1efccbd5eecda5dd0c7de642af3f62c838bbdeac7afc18"
+    },
+    {
+      "id": "latin",
+      "family": "Noto Sans",
+      "fallback": [
+        "sans-serif"
+      ],
+      "scripts": [
+        "Latn"
+      ],
+      "file": "../../conformance/fonts/NotoSans-Regular.ttf",
+      "sha256": "6b04c8dd65af6b73eb4279472ed1580b29102d6496a377340e80a40cdb3b22c9"
+    }
+  ],
+  "roles": [
+    {
+      "id": "title",
+      "select": {
+        "css": [
+          "#title"
+        ]
+      },
+      "font_size": {
+        "value": 40,
+        "unit": "px"
+      },
+      "line_height": {
+        "value": 56,
+        "unit": "px"
+      }
+    },
+    {
+      "id": "body",
+      "select": {
+        "css": [
+          "#points"
+        ]
+      },
+      "font_size": {
+        "value": 24,
+        "unit": "px"
+      },
+      "line_height": {
+        "value": 40,
+        "unit": "px"
+      }
+    }
+  ],
+  "content": [
+    {
+      "role": "title",
+      "lang": "ar",
+      "text": "التخطيطُ قبل التصميم"
+    },
+    {
+      "role": "title",
+      "lang": "en",
+      "text": "Planning before design"
+    },
+    {
+      "role": "body",
+      "lang": "ar",
+      "text": "ارتفاعُ السطرِ يُحسَبُ من حبرِ الخطِّ، لا من مقاييسِه المُعلَنة."
+    },
+    {
+      "role": "body",
+      "lang": "en",
+      "text": "Line height comes from the font's ink, not from its declared metrics."
+    }
+  ],
+  "choices": {
+    "type_scale": {
+      "unit": "css-px",
+      "definition": {
+        "method": "explicit",
+        "values": [
+          20,
+          24,
+          32,
+          40,
+          56
+        ]
+      }
+    },
+    "rhythm": {
+      "unit": "css-px",
+      "step": 8,
+      "origin": 0
+    },
+    "spacing": {
+      "unit": "css-px",
+      "base": 8,
+      "multiples": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        8
+      ]
+    },
+    "grid": {
+      "unit": "css-px",
+      "columns": 12,
+      "column_width": 74,
+      "gutter": 24,
+      "margin_inline_start": 64,
+      "margin_inline_end": 64
+    },
+    "harmonization": {
+      "primary_script": "Arab",
+      "secondary_script": "Latn",
+      "target": "ink-height",
+      "factor": 0.9
+    }
+  },
+  "constraints": [
+    {
+      "id": "body.legible",
+      "kind": {
+        "type": "min-font-size",
+        "roles": [
+          "body"
+        ],
+        "min": {
+          "value": 24,
+          "unit": "px"
+        }
+      }
+    },
+    {
+      "id": "text.rhythm",
+      "kind": {
+        "type": "rhythm-multiple",
+        "roles": [
+          "title",
+          "body"
+        ]
+      }
+    },
+    {
+      "id": "title.two-lines",
+      "kind": {
+        "type": "max-lines",
+        "roles": [
+          "title"
+        ],
+        "lines": 2,
+        "inline_size": {
+          "value": 1152,
+          "unit": "px"
+        }
+      }
+    },
+    {
+      "id": "grid.whole-pixels",
+      "kind": {
+        "type": "integer-grid"
+      }
+    }
+  ]
+}

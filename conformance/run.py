@@ -35,7 +35,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = ROOT / "conformance/cases"
-KINDS = ("measure-text", "ink-prediction", "glyph-bounds", "mark-split", "script-ink", "check", "outline-moments")
+KINDS = ("measure-text", "ink-prediction", "glyph-bounds", "mark-split", "script-ink", "check", "outline-moments", "plan")
+MIRRORED = ("check", "plan")  # kinds whose every LTR case has an RTL mirror with the same expected result
 STATUSES = ("violation", "pass", "abstain")
 EXPECTED_FIELDS = {
     "measure-text": {"glyphs", "advance", "ink", "control"},
@@ -45,6 +46,7 @@ EXPECTED_FIELDS = {
     "script-ink": {"ink_ascent", "ink_descent", "arabic_body", "x_height", "cap_height"},
     "check": {"findings", "rule_types"},
     "outline-moments": {"area", "centroid", "covariance"},
+    "plan": {"tokens", "harmonization", "facts", "feasibility", "unplanned", "grids", "spacing", "rhythm"},
 }
 
 
@@ -137,6 +139,13 @@ def num_diff(expected, actual, tol, path=""):
         out = []
         for i, (e, a) in enumerate(zip(expected, actual)):
             out += num_diff(e, a, tol, f"{path}[{i}]")
+        return out
+    if isinstance(expected, dict) and isinstance(actual, dict):
+        if set(expected) != set(actual):
+            return [f"{path or 'value'}: expected keys {sorted(expected)}, got {sorted(actual)}"]
+        out = []
+        for k in sorted(expected):
+            out += num_diff(expected[k], actual[k], tol, f"{path}.{k}")
         return out
     return [] if expected == actual else [f"{path or 'value'}: expected {expected!r}, got {actual!r}"]
 
@@ -245,8 +254,9 @@ def arabic_rule(cases):
 
 
 def mirror_errors(cases):
-    """Every LTR `check` case has an RTL case with annotations.mirror_of = its id and identical expected."""
-    checks = [c for c in cases if c["kind"] == "check"]
+    """Every LTR case of a mirrored kind (`check`, `plan`) has an RTL case with annotations.mirror_of =
+    its id and identical expected."""
+    checks = [c for c in cases if c["kind"] in MIRRORED]
     by_id = {c["id"]: c for c in checks}
     mirrors = defaultdict(list)
     for c in checks:
@@ -360,7 +370,7 @@ def main():
     print(f"\nArabic Bench: Arabic cases passed {ar_pass}/{len(ar)}; Arabic count >= Latin count in every kind: "
           f"{'yes' if rule_ok else 'no'} ({detail})")
     mirror, n_ltr = mirror_errors(cases)
-    print(f"mirror pairs: {n_ltr - len(mirror)}/{n_ltr} LTR check cases have an RTL mirror with identical expected" if not mirror else
+    print(f"mirror pairs: {n_ltr - len(mirror)}/{n_ltr} LTR check and plan cases have an RTL mirror with identical expected" if not mirror else
           "mirror pairs: BROKEN")
     for m in mirror:
         print("  " + m)

@@ -22,8 +22,167 @@ pub const KINDS: &[&str] = &[
     "mark-split",
     "measure-text",
     "outline-moments",
+    "plan",
     "script-ink",
 ];
+
+/// The methods whose verdicts a `plan` case compares: the typographic methods of phase PP.2
+/// (ADR-0017) with the minimum of the harmonized size (ADR-0017 §8), and the geometric ones of
+/// phase PP.3 with the checks that read their grid and rhythm (ADR-0018). Feasibility items decided by another method are left out of the projection.
+pub const PLAN_METHODS: &[&str] = &[
+    lutea_core::plan::TYPE_SCALE_ROLE_SIZE,
+    lutea_core::plan::LINE_HEIGHT_SAFE,
+    lutea_core::plan::HARMONIZATION_INK,
+    lutea_core::plan::MIN_FONT_SIZE_HARMONIZED,
+    lutea_core::plan::LINE_LENGTH,
+    lutea_core::plan::LINE_COUNT,
+    lutea_core::plan::GRID_SOLVE,
+    lutea_core::plan::GRID_ADDS_UP,
+    lutea_core::plan::INTEGER_GRID_DECLARED,
+    lutea_core::plan::SPACING_FROM_BASE,
+    lutea_core::plan::RHYTHM_MULTIPLE_DECLARED,
+];
+
+/// The kinds of unplanned values a `plan` case compares: everything but the rules.
+pub const PLAN_UNPLANNED_KINDS: &[&str] = &[
+    "token",
+    "scale",
+    "harmonization",
+    "spacing",
+    "rhythm",
+    "grid",
+];
+
+/// The output of a `plan` case, projected from a plan report (as JSON): the font size, harmonized
+/// size and line height tokens (`[value, unit]`), the harmonization factor, the facts of every derivation that
+/// has some, the feasibility items of [`PLAN_METHODS`] and the unplanned values of
+/// [`PLAN_UNPLANNED_KINDS`] (each `[constraint, subject, status, reason, value, limit]` and
+/// `[kind, id, reason, method]`), then the geometry: each grid by its id (`[unit, container,
+/// columns, column width, gutter, margin-start, margin-end, method]`), the spacing scale
+/// (`[unit, base, multiples, method]`) and the rhythm (`[unit, step, origin, method]`), `method`
+/// being that of the value's derivation. The numbers are the report's own, so a surface that
+/// projects the same report writes the same bytes.
+pub fn plan_output(report: &Value) -> Value {
+    let null = Value::Null;
+    let contract = &report["contract"];
+    let mut tokens = Map::new();
+    if let Some(map) = contract["tokens"].as_object() {
+        for (path, t) in map {
+            let typographic = path.starts_with("font.size.")
+                || path.starts_with("font.harmonized-size.")
+                || path.starts_with("line-height.");
+            if typographic && t["$type"] == "dimension" {
+                tokens.insert(
+                    path.clone(),
+                    json!([t["$value"]["value"], t["$value"]["unit"]]),
+                );
+            }
+        }
+    }
+    let harmonization = contract["system"]["harmonizations"]
+        .get(0)
+        .map_or(Value::Null, |h| h["factor"].clone());
+    let mut facts = Map::new();
+    for d in contract["derivations"].as_array().into_iter().flatten() {
+        let list = d["facts"].as_array().into_iter().flatten();
+        let named: Map<String, Value> = list
+            .map(|f| {
+                (
+                    f["name"].as_str().unwrap_or("").to_owned(),
+                    f["value"].clone(),
+                )
+            })
+            .collect();
+        if !named.is_empty() {
+            facts.insert(
+                d["id"].as_str().unwrap_or("").to_owned(),
+                Value::Object(named),
+            );
+        }
+    }
+    let quantity = |q: &Value| {
+        if q.is_null() {
+            Value::Null
+        } else {
+            json!([q["value"], q["unit"]])
+        }
+    };
+    let feasibility: Vec<Value> = report["feasibility"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|f| PLAN_METHODS.contains(&f["method"].as_str().unwrap_or("")))
+        .map(|f| {
+            json!([
+                f["constraint"],
+                f.get("subject").unwrap_or(&null),
+                f["status"],
+                f.get("reason").unwrap_or(&null),
+                quantity(f.get("value").unwrap_or(&null)),
+                quantity(f.get("limit").unwrap_or(&null)),
+            ])
+        })
+        .collect();
+    let unplanned: Vec<Value> = report["unplanned"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|u| PLAN_UNPLANNED_KINDS.contains(&u["kind"].as_str().unwrap_or("")))
+        .map(|u| {
+            json!([
+                u["kind"],
+                u["id"],
+                u["reason"],
+                u.get("method").unwrap_or(&null)
+            ])
+        })
+        .collect();
+    let method = |primitive: &Value| {
+        let id = &primitive["provenance"]["derivation"];
+        contract["derivations"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|d| &d["id"] == id)
+            .map_or(Value::Null, |d| d["method"].clone())
+    };
+    let mut grids = Map::new();
+    for g in contract["system"]["grids"].as_array().into_iter().flatten() {
+        grids.insert(
+            g["id"].as_str().unwrap_or("").to_owned(),
+            json!([
+                g["unit"],
+                g["container_inline_size"],
+                g["columns"],
+                g["column_width"],
+                g["gutter"],
+                g["margin_inline_start"],
+                g["margin_inline_end"],
+                method(g),
+            ]),
+        );
+    }
+    let spacing = contract["system"]["spacing"]
+        .get(0)
+        .map_or(Value::Null, |s| {
+            json!([s["unit"], s["base"], s["multiples"], method(s)])
+        });
+    let rhythm = contract["system"]["rhythms"]
+        .get(0)
+        .map_or(Value::Null, |r| {
+            json!([r["unit"], r["step"], r["origin"], method(r)])
+        });
+    json!({
+        "tokens": tokens,
+        "harmonization": harmonization,
+        "facts": facts,
+        "feasibility": feasibility,
+        "unplanned": unplanned,
+        "grids": grids,
+        "spacing": spacing,
+        "rhythm": rhythm,
+    })
+}
 
 /// Where font bytes come from.
 pub trait FontSource {
@@ -120,6 +279,8 @@ impl<S: FontSource> Implementation<S> {
                 .map_err(|e| e.to_string()),
             // A contract on a scene (P2.1): no font either.
             "check" => check(input),
+            // An intent planned under a profile (PP.2), with the fonts its intent names.
+            "plan" => self.plan(input),
             other => Ok(Reply::Unsupported(format!("kind `{other}`"))),
         };
         match outcome {
@@ -286,6 +447,46 @@ impl<S: FontSource> Implementation<S> {
         out.insert("x_height".into(), json!(stats.x_height));
         out.insert("cap_height".into(), json!(stats.cap_height));
         Ok(Reply::Output(Value::Object(out)))
+    }
+}
+
+impl<S: FontSource> Implementation<S> {
+    /// `plan`: the intent planned under the profile, with the fonts the intent names by `file`
+    /// (repository-relative, like every font path of the suite; a declared SHA-256 must match),
+    /// projected by [`plan_output`].
+    fn plan(&mut self, input: &Value) -> Outcome {
+        let intent: lutea_core::intent::Intent =
+            serde_json::from_value(field(input, "intent")?.clone())
+                .map_err(|e| format!("intent: {e}"))?;
+        let profile: lutea_core::profile::Profile =
+            serde_json::from_value(field(input, "profile")?.clone())
+                .map_err(|e| format!("profile: {e}"))?;
+        let mut fonts = lutea_core::plan::FontSet::new();
+        for f in &intent.fonts {
+            let Some(file) = &f.file else { continue };
+            let bytes = self.source.font_bytes(file)?;
+            let actual = lutea_core::typeset::sha256_hex(&bytes);
+            if let Some(declared) = &f.sha256
+                && declared != &actual
+            {
+                return Err(format!(
+                    "font `{}` ({file}): the file's SHA-256 is {actual}, the intent declares {declared}",
+                    f.id
+                ));
+            }
+            let font = Font::from_bytes(bytes).map_err(|e| format!("{file}: {e}"))?;
+            let font = if f.variations.is_empty() {
+                font
+            } else {
+                font.with_variations(&f.variations)
+                    .map_err(|e| format!("{file}: {e}"))?
+            };
+            fonts.insert(f.id.clone(), font);
+        }
+        let report =
+            lutea_core::plan::plan(&intent, &profile, &fonts).map_err(|e| e.to_string())?;
+        let value = serde_json::to_value(&report).map_err(|e| e.to_string())?;
+        Ok(Reply::Output(plan_output(&value)))
     }
 }
 

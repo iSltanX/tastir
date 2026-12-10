@@ -46,6 +46,7 @@ from fontTools.pens.recordingPen import DecomposingRecordingPen  # noqa: E402
 from fontTools.pens.transformPen import TransformPen  # noqa: E402
 
 from lutea_oracle.moments import DEGENERATE_AREA, outline_moments  # noqa: E402
+from lutea_oracle.plan import plan as oracle_plan  # noqa: E402
 from lutea_oracle.text import glyph_bounds, load_font, mark_split, measure_text, script_ink  # noqa: E402
 from run import Impl  # noqa: E402
 
@@ -238,11 +239,13 @@ class RustCheck:
 
     def compare(self, case_id, kind, inp, expected, tolerance):
         self.n += 1
+        self.last = None
         resp = self.impl.ask({"id": case_id, "kind": kind, "input": inp}, 120)
         if "output" not in resp:
             self.problems.append((case_id, f"no output: {resp}"))
             return
         out = resp["output"]
+        self.last = out
         for field, exp in expected.items():
             tol = tolerance.get(field, {}).get("value", 0)
             d = maxdiff(exp, out.get(field))
@@ -269,6 +272,10 @@ def maxdiff(a, b):
         if len(a) != len(b):
             return float("inf")
         return max((maxdiff(x, y) for x, y in zip(a, b)), default=0.0)
+    if isinstance(a, dict) and isinstance(b, dict):
+        if set(a) != set(b):
+            return float("inf")
+        return max((maxdiff(a[k], b[k]) for k in a), default=0.0)
     return 0.0 if a == b else float("inf")
 
 
@@ -497,6 +504,312 @@ def gen_script_ink(w, rust):
             })
             n += 1
     print(f"script-ink: {n} cases")
+
+
+# ---------------------------------------------------------------- plan (PP.2, ADR-0017; PP.3, ADR-0018)
+
+PLAN_CORPUS = ROOT / "conformance/corpus/plan.json"
+TOL_PLAN = {
+    "tokens": {
+        "value": 1e-6, "unit": "token unit",
+        "reason": "a planned size is a rounded scale step and a planned line height a whole number of rhythm steps, "
+        "both exact; without a rhythm the line height is the unrounded sum of two ink extremes scaled to the size and "
+        "the clearance, where the oracle (HarfBuzz + fontTools) and Rust differ by float noise (measured below 1e-10)",
+    },
+    "harmonization": {
+        "value": 1e-9, "unit": "ratio",
+        "reason": "a ratio of two ink measures in em; the measures agree to 1e-12 em between the oracle and Rust, "
+        "the outline areas of ink-area included (fontTools AreaPen against Green's theorem on kurbo paths)",
+    },
+    "facts": {
+        "value": 1e-3, "unit": "font-unit",
+        "reason": "the measured facts are ink extremes and areas in font units, and optical sizes in CSS px; at a "
+        "non-default variation location (wght 700, an opsz the size gives) outline deltas are summed in f32 by the "
+        "core and in f64 by fontTools, as for measure-text (1e-3 font units)",
+    },
+    "feasibility": {
+        "value": 1e-6, "unit": "unit of each value",
+        "reason": "line counts and steps are exact; the measures of line-length are character counts times shaped "
+        "advances, and the safe minimum a sum of scaled ink extremes, where the two implementations differ by float noise",
+    },
+}
+
+PLAN_FONT_KEYS = {name: key for key, (name, _src, _lic, _ls) in FONTS.items()}
+PLAN_SCALE = {"unit": "css-px", "definition": {"method": "modular", "base": 16, "ratio": 1.25, "min_step": -2, "max_step": 4},
+              "rounding": {"step": 1, "mode": "nearest"}}
+PLAN_RHYTHM = {"unit": "css-px", "step": 4, "origin": 0}
+
+
+def plan_font(fid, key, scripts, absolute):
+    """An intent font for an instance: the repo-relative file (or the source file, for the generator's own
+    runs), its fingerprint and its variation location."""
+    font, variations = INSTANCES[key]
+    path = font_source(font)
+    f = {"id": fid, "family": key, "scripts": scripts, "file": str(path) if absolute else font_ref(font),
+         "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+    if variations:
+        f["variations"] = variations
+    return f
+
+
+def plan_intent(name, direction, scripts, fonts, roles, content, choices, constraints, absolute, profile="ui"):
+    return {
+        "format": "lutea.intent/0.1", "id": name, "profile": {"id": profile, "version": "0"}, "medium": "html",
+        "direction": direction,
+        "space": {"kind": "breakpoints", "unit": "css-px",
+                  "entries": [{"id": "narrow", "inline_size": 320}, {"id": "wide", "inline_size": 1024}]},
+        "scripts": scripts,
+        "fonts": [plan_font(fid, key, sc, absolute) for fid, key, sc in fonts],
+        "roles": roles, "content": content, "choices": choices, "constraints": constraints,
+    }
+
+
+def plan_text_intent(key, script, langs, paragraphs, heading_lines, rhythm, clearance, absolute, direction):
+    """A one-script intent of the extended D1 corpus: a body set at step 0 of the scale with the paragraphs
+    as its samples, and a heading at step 2 with short texts of the corpus."""
+    role_samples = [{"role": "body", "lang": p["lang"], "text": p["text"]} for p in paragraphs]
+    role_samples += [{"role": "heading", "lang": langs[0], "text": t} for t in heading_lines]
+    choices = {"type_scale": PLAN_SCALE, "line_height": {"clearance": {"value": clearance, "unit": "css-px"}}}
+    if rhythm:
+        choices["rhythm"] = PLAN_RHYTHM
+    return plan_intent(
+        f"plan-{key}", direction, [{"script": script, "languages": langs}], [("text", key, [script])],
+        [{"id": "body", "select": {"css": ["#body"]}, "type_step": 0},
+         {"id": "heading", "select": {"css": ["#heading"]}, "type_step": 2}],
+        role_samples, choices,
+        [{"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body", "heading"]}},
+         {"id": "body.three-lines", "kind": {"type": "max-lines", "roles": ["body"], "lines": 3,
+                                             "inline_size": {"value": 320, "unit": "px"}}},
+         {"id": "body.line-length", "kind": {"type": "line-length", "roles": ["body"], "min_chars": 30, "max_chars": 70}}],
+        absolute)
+
+
+def plan_cases(absolute, direction):
+    """(name, scripts of the case, source, intent) of every plan case in one direction."""
+    corpus = json.loads(PLAN_CORPUS.read_text(encoding="utf-8"))
+    paras = corpus["paragraphs"]
+    of = lambda *langs: [p for p in paras if p["lang"] in langs]  # noqa: E731
+    out = []
+    # The PP.1 examples, their fonts read from the suite.
+    for name in ("ui-bilingual", "slides-bilingual", "editorial-bilingual", "slides-infeasible"):
+        intent = json.loads((ROOT / f"examples/intent/{name}.intent.json").read_text(encoding="utf-8"))
+        intent["direction"] = direction
+        for f in intent["fonts"]:
+            key = PLAN_FONT_KEYS[Path(f["file"]).name]
+            f["file"] = str(font_source(key)) if absolute else font_ref(key)
+        out.append((name, ["Arab", "Latn"], f"examples/intent/{name}.intent.json", intent))
+    # One script, the extended D1 corpus, a font each.
+    src = "conformance/corpus/plan.json"
+    for key, rhythm, clearance in (("plex_ar", True, 1), ("noto_ar", True, 1), ("noto_ar_w700", True, 0.5), ("amiri", False, 0.5)):
+        out.append((key, ["Arab"], src, plan_text_intent(key, "Arab", ["ar", "fa", "ur"], of("ar", "fa", "ur"),
+                                                         corpus["lines"]["ar"][:3], rhythm, clearance, absolute, direction)))
+    for key, rhythm, clearance in (("plex_la", True, 1), ("noto_sans", True, 1), ("noto_serif", False, 0.5), ("roboto_flex", True, 1)):
+        out.append((key, ["Latn"], src, plan_text_intent(key, "Latn", ["en"], [dict(p, lang="en") for p in of("la")],
+                                                         corpus["lines"]["la"][:3], rhythm, clearance, absolute, direction)))
+    # The scale's aware rounding: steps that round to one size, steps outside the scale, and no clearance.
+    out.append(("scale-edges", ["Arab"], src, plan_intent(
+        "plan-scale-edges", direction, [{"script": "Arab", "languages": ["ar"]}], [("text", "plex_ar", ["Arab"])],
+        [{"id": "body", "select": {"css": ["#body"]}, "type_step": 0},
+         {"id": "note", "select": {"css": ["#note"]}, "type_step": 1},
+         {"id": "big", "type_step": 7}, {"id": "tiny", "type_step": -4}],
+        [{"role": "body", "lang": "ar", "text": p["text"]} for p in of("ar")[:2]]
+        + [{"role": "body", "lang": "ar", "text": "حفظ\nإلغاء\u2029تسجيل الدخول"}],
+        {"type_scale": {"unit": "css-px", "definition": {"method": "modular", "base": 12, "ratio": 1.05, "min_step": -2, "max_step": 3},
+                        "rounding": {"step": 1, "mode": "nearest"}}, "rhythm": PLAN_RHYTHM},
+        [{"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body", "note"]}},
+         {"id": "body.three-lines", "kind": {"type": "max-lines", "roles": ["body"], "lines": 3,
+                                             "inline_size": {"value": 240, "unit": "px"}}},
+         {"id": "body.line-length", "kind": {"type": "line-length", "roles": ["body"], "min_chars": 10, "max_chars": 60}},
+         {"id": "text.min-size", "kind": {"type": "min-font-size", "roles": ["note", "body"], "min": {"value": 11, "unit": "px"}}},
+         {"id": "text.rhythm", "kind": {"type": "rhythm-multiple", "roles": ["body", "note"]}}],
+        absolute)))
+    # A bilingual harmonization on the ink height, the Latin text sized by its factor.
+    out.append(("ink-height", ["Arab", "Latn"], src, plan_intent(
+        "plan-ink-height", direction, [{"script": "Arab", "languages": ["ar"]}, {"script": "Latn", "languages": ["en"]}],
+        [("arabic", "noto_ar", ["Arab"]), ("latin", "noto_sans", ["Latn"])],
+        [{"id": "body", "select": {"css": ["#body"]}, "type_step": 0}],
+        [{"role": "body", "lang": "ar", "text": of("ar")[5]["text"]}, {"role": "body", "lang": "en", "text": of("la")[2]["text"]}],
+        {"type_scale": PLAN_SCALE, "rhythm": PLAN_RHYTHM, "line_height": {"clearance": {"value": 1, "unit": "css-px"}},
+         "harmonization": {"primary_script": "Arab", "secondary_script": "Latn", "target": "ink-height"}},
+        [{"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body"]}},
+         {"id": "body.two-lines", "kind": {"type": "max-lines", "roles": ["body"], "lines": 2,
+                                           "inline_size": {"value": 240, "unit": "px"}}}],
+        absolute)))
+    # The harmonized size of each role (ADR-0017 §8): the role's size times the factor, not rounded, and the
+    # minimum font size held against it; Arabic first with Latin, Latin first with Arabic, a declared factor with
+    # sizes in pt and rem, and a harmonization that is not planned.
+    for name, primary, choices_h, mins, extra in PLAN_HARMONIZED:
+        intent = plan_harmonized_intent(name, primary, choices_h, mins, extra, corpus, absolute, direction)
+        out.append((name, [primary, "Latn" if primary == "Arab" else "Arab"], "conformance/generate.py (PLAN_HARMONIZED)",
+                    intent))
+    for name, key, grids, choices in PLAN_GEOMETRY:
+        intent = plan_geometry_intent(name, key, grids, choices, absolute, direction)
+        scripts = [intent["scripts"][0]["script"]]
+        out.append((name, scripts, "conformance/generate.py (PLAN_GEOMETRY)", intent))
+    return out
+
+
+# The harmonized-size cases: (name, primary script, the harmonization's choices, the min-font-size limit in px,
+# roles beside body (16 px), label (13 px) and heading (25 px), all at steps of PLAN_SCALE).
+PLAN_HARMONIZED = [
+    # Latin at the ink-area factor of Noto Sans against Noto Sans Arabic (0.966): the label's 13 px meets the
+    # minimum, its Latin text (12.56 px) does not.
+    ("harmonized-min", "Arab", {"target": "ink-area"}, 13, []),
+    # The mirror pairing: Arabic set at the factor of a Latin-first page (1.035); the label's Arabic (13.45 px)
+    # is below 15 px.
+    ("harmonized-min-la", "Latn", {"target": "ink-area"}, 15, []),
+    # A declared factor; a size declared in pt (the minimum in px converts) and one in rem (it does not), and a
+    # step outside the scale (no size, so no harmonized size).
+    ("harmonized-declared", "Arab", {"target": "ink-area", "factor": 0.6}, 9,
+     [{"id": "caption", "select": {"css": ["#caption"]}, "font_size": {"value": 12, "unit": "pt"}},
+      {"id": "badge", "select": {"css": ["#badge"]}, "font_size": {"value": 1, "unit": "rem"}},
+      {"id": "huge", "type_step": 9}]),
+    # A harmonization without its target is not planned: no harmonized size, and its minimum abstains.
+    ("harmonized-unplanned", "Arab", {}, 12, []),
+]
+
+
+def plan_harmonized_intent(name, primary, choices_h, mins, extra, corpus, absolute, direction):
+    secondary = "Latn" if primary == "Arab" else "Arab"
+    lang = {"Arab": "ar", "Latn": "en"}
+    para = {"Arab": next(p for p in corpus["paragraphs"] if p["lang"] == "ar")["text"],
+            "Latn": next(p for p in corpus["paragraphs"] if p["lang"] == "la")["text"]}
+    words = {"Arab": ("حفظ", "إعدادات الحساب"), "Latn": ("Save", "Account settings")}
+    roles = [{"id": "body", "select": {"css": ["#body"]}, "type_step": 0},
+             {"id": "label", "select": {"css": ["#label"]}, "type_step": -1},
+             {"id": "heading", "select": {"css": ["#heading"]}, "type_step": 2}] + extra
+    content = []
+    for sc in (primary, secondary):
+        content += [{"role": "body", "lang": lang[sc], "text": para[sc]},
+                    {"role": "label", "lang": lang[sc], "text": words[sc][0]},
+                    {"role": "heading", "lang": lang[sc], "text": words[sc][1]}]
+    sized = [r["id"] for r in roles]
+    return plan_intent(
+        f"plan-{name}", direction,
+        [{"script": primary, "languages": [lang[primary]]}, {"script": secondary, "languages": [lang[secondary]]}],
+        [("first", "noto_ar" if primary == "Arab" else "noto_sans", [primary]),
+         ("second", "noto_sans" if primary == "Arab" else "noto_ar", [secondary])],
+        roles, content,
+        {"type_scale": PLAN_SCALE, "rhythm": PLAN_RHYTHM, "line_height": {"clearance": {"value": 1, "unit": "css-px"}},
+         "harmonization": {"primary_script": primary, "secondary_script": secondary, **choices_h}},
+        [{"id": "text.min-size", "kind": {"type": "min-font-size", "roles": sized, "min": {"value": mins, "unit": "px"}}},
+         {"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body"]}}],
+        absolute)
+
+
+# The geometry cases (PP.3, ADR-0018): per case, the grid of each breakpoint (320 and 1024 px) with
+# the parts it leaves out, and the choices beside the base unit it starts from. `None` removes it.
+PLAN_GEOMETRY = [
+    # (name, font instance, grids {entry: parts}, other choices)
+    # The column width left out; the rhythm and the spacing scale from the base unit.
+    ("grid-width", "plex_ar", {"narrow": {"columns": 4, "gutter": 16, "margin_inline_start": 16, "margin_inline_end": 16},
+                               "wide": {"columns": 12, "gutter": 24, "margin_inline_start": 44, "margin_inline_end": 44}}, {}),
+    # A margin left out, each side in turn, so the margins differ.
+    ("grid-margins", "noto_ar", {"narrow": {"columns": 4, "column_width": 60, "gutter": 16, "margin_inline_start": 24},
+                                 "wide": {"columns": 12, "column_width": 60, "gutter": 20, "margin_inline_end": 40}}, {}),
+    # The number of columns left out, and the gutter.
+    ("grid-columns-gutter", "amiri", {"narrow": {"column_width": 60, "gutter": 16, "margin_inline_start": 16, "margin_inline_end": 16},
+                                      "wide": {"columns": 12, "column_width": 56, "margin_inline_start": 44, "margin_inline_end": 44}},
+     {"base_unit": {"value": 8, "unit": "css-px"}}),
+    # No whole number of pixels, and no whole number of columns.
+    ("grid-not-integer", "plex_ar", {"narrow": {"columns": 5, "gutter": 16, "margin_inline_start": 16, "margin_inline_end": 16},
+                                     "wide": {"column_width": 70, "gutter": 24, "margin_inline_start": 48, "margin_inline_end": 48}}, {}),
+    # The declared parts do not fit: gutters wider than the page, and a negative margin.
+    ("grid-no-fit", "noto_ar", {"narrow": {"columns": 12, "gutter": 40, "margin_inline_start": 16, "margin_inline_end": 16},
+                                "wide": {"columns": 4, "column_width": 300, "gutter": 24, "margin_inline_start": 48}}, {}),
+    # Two parts left out, the gutter of one column, and a rhythm and spacing declared in part,
+    # which the base unit does not complete.
+    ("grid-missing", "amiri", {"narrow": {"columns": 4, "gutter": 16},
+                               "wide": {"columns": 1, "column_width": 928, "margin_inline_start": 48, "margin_inline_end": 48}},
+     {"rhythm": {"unit": "css-px", "origin": 0}, "spacing": {"unit": "css-px", "multiples": [1, 2]}}),
+    # A declared fraction in a grid to solve, and in a grid that adds up.
+    ("grid-fraction", "plex_ar", {"narrow": {"columns": 4, "gutter": 6.5, "margin_inline_start": 16, "margin_inline_end": 16},
+                                  "wide": {"columns": 2, "column_width": 460.5, "gutter": 7, "margin_inline_start": 48,
+                                           "margin_inline_end": 48}}, {}),
+    # An entry's own grid counts even when it declares nothing (the default grid does not fill it
+    # in), and a part written `null` is a part left out.
+    ("grid-empty-and-null", "amiri", {}, {
+        "grid": {"unit": "css-px", "columns": 4, "gutter": 16, "margin_inline_start": 16, "margin_inline_end": 16},
+        "grids": {"narrow": {},
+                  "wide": {"unit": "css-px", "columns": 12, "column_width": None, "gutter": 24,
+                           "margin_inline_start": 44, "margin_inline_end": 44}}}),
+    # A base unit wider than every container: no spacing scale.
+    ("base-too-wide", "noto_ar", {}, {"base_unit": {"value": 1100, "unit": "css-px"}}),
+    ("grid-width-la", "plex_la", {"narrow": {"columns": 4, "gutter": 16, "margin_inline_start": 16, "margin_inline_end": 16},
+                                  "wide": {"columns": 12, "gutter": 24, "margin_inline_start": 44, "margin_inline_end": 44}}, {}),
+    ("grid-columns-gutter-la", "noto_sans", {"narrow": {"column_width": 60, "gutter": 16, "margin_inline_start": 16, "margin_inline_end": 16},
+                                             "wide": {"columns": 12, "column_width": 56, "margin_inline_start": 44, "margin_inline_end": 44}}, {}),
+    ("grid-not-integer-la", "noto_serif", {"narrow": {"columns": 5, "gutter": 16, "margin_inline_start": 16, "margin_inline_end": 16},
+                                           "wide": {"columns": 4, "column_width": 300, "gutter": 24, "margin_inline_start": 48}}, {}),
+    # A base unit so small the scale would hold more values than the method writes.
+    ("base-too-small-la", "plex_la", {}, {"base_unit": {"value": 0.2, "unit": "css-px"}}),
+]
+
+
+def plan_geometry_intent(name, key, grids, choices, absolute, direction):
+    corpus = json.loads(PLAN_CORPUS.read_text(encoding="utf-8"))
+    latin = key in ("plex_la", "noto_sans", "noto_serif", "roboto_flex")
+    script, lang, of = ("Latn", "en", "la") if latin else ("Arab", "ar", "ar")
+    paras = [p for p in corpus["paragraphs"] if p["lang"] == of]
+    all_choices = {"type_scale": PLAN_SCALE, "base_unit": {"value": 4, "unit": "css-px"},
+                   "line_height": {"clearance": {"value": 1, "unit": "css-px"}},
+                   "grids": {e: {"unit": "css-px", **g} for e, g in grids.items()}, **choices}
+    return plan_intent(
+        f"plan-{name}", direction, [{"script": script, "languages": [lang]}], [("text", key, [script])],
+        [{"id": "body", "select": {"css": ["#body"]}, "type_step": 0},
+         {"id": "heading", "select": {"css": ["#heading"]}, "type_step": 2}],
+        [{"role": "body", "lang": lang, "text": p["text"]} for p in paras[:2]]
+        + [{"role": "heading", "lang": lang, "text": corpus["lines"][of][0]}],
+        all_choices,
+        [{"id": "grid.whole", "kind": {"type": "integer-grid"}},
+         {"id": "text.rhythm", "kind": {"type": "rhythm-multiple", "roles": ["body", "heading"]}},
+         {"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body", "heading"]}},
+         {"id": "body.line-length", "kind": {"type": "line-length", "roles": ["body"], "min_chars": 30, "max_chars": 75}}],
+        # The slides profile declares no spacing scale, so it comes from the base unit.
+        absolute, profile="slides")
+
+
+def gen_plan(w, rust):
+    profiles = {}
+    for pid in ("ui", "slides", "editorial"):
+        doc = json.loads((ROOT / f"examples/profiles/{pid}.profile.json").read_text(encoding="utf-8"))
+        profiles[pid] = doc
+        w.json(f"documents/plan-{pid}.profile.json", doc)
+    worst = {}
+    n = 0
+    for direction in ("ltr", "rtl"):
+        rows = zip(plan_cases(True, direction), plan_cases(False, direction))
+        for (name, scripts, source, abs_intent), (_n, _s, _src, intent) in rows:
+            pid = intent["profile"]["id"]
+            expected = oracle_plan({"intent": abs_intent, "profile": profiles[pid]})
+            case_id = f"pl-{name}-{direction}"
+            rust.compare(case_id, "plan", {"intent": abs_intent, "profile": profiles[pid]}, expected, TOL_PLAN)
+            out = rust.last
+            for field in TOL_PLAN:
+                worst[field] = max(worst.get(field, 0.0), maxdiff(expected[field], out.get(field)) if out else 0.0)
+            annotations = {
+                "direction": direction,
+                "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, "
+                           "line-length.estimate/1, line-count.estimate/1 (ADR-0017); harmonization.secondary-size/1, "
+                           "min-font-size.harmonized/1 (ADR-0017 §8); grid.integer-solve/1, "
+                           "rhythm.from-base-unit/1, spacing.from-base-unit/1 (ADR-0018); crates/lutea-core/src/plan",
+                "cross_checked_against": "lutea conformance-impl (Rust)",
+            }
+            if direction == "rtl":
+                annotations["mirror_of"] = f"pl-{name}-ltr"
+            w.json(f"cases/plan/{case_id}.json", {
+                "id": case_id,
+                "kind": "plan",
+                "scripts": scripts,
+                "source": source,
+                "input": {"intent": intent, "profile": {"$ref": f"conformance/documents/plan-{pid}.profile.json"}},
+                "expected": expected,
+                "tolerance": TOL_PLAN,
+                "annotations": annotations,
+            })
+            n += 1
+    print(f"plan: {n} cases; worst oracle-Rust difference per field: "
+          + ", ".join(f"{k} {v:.3g}" for k, v in sorted(worst.items())))
 
 
 # ---------------------------------------------------------------- ink-prediction (D2)
@@ -1645,9 +1958,86 @@ def gen_check_fonts(w):
     return n
 
 
+# ---- size-in-tokens with harmonized values and descendants (contract 0.4, ADR-0017 §8) -------------------
+#
+# A type scale (13, 16, 20, 25, 31 px) and a harmonization whose secondary script is set at 0.84 of the role's
+# size: the harmonized sizes 13.44 (body) and 26.04 (heading) px are tokens. The rule `type.harmonized` judges
+# the runs in the secondary script against those tokens and every other run against the scale, the runs of the
+# elements under a member included; `type.plain` is the same rule without either field (the 0.3 semantics, in a
+# 0.4 contract). In the Arabic page the secondary script is Latin; in the Latin page it is Arabic, so neither
+# direction of the pair is privileged. Expected, per element:
+#   title         own run at 31, a child at the heading's harmonized 26.04: pass / pass (the child is not seen)
+#   title-bad     own run at 31, a child at 31, a step of the scale but not a harmonized size: violation / pass
+#   lead          a run at 16 and a run of the secondary script at 13.44 in the same element: pass / violation
+#   note          only the secondary script, at 13.44: pass / violation
+#   note-scale    only the secondary script, at 16 (a step, not its size): violation / pass
+#   primary-small the primary script at 13.44 (a harmonized size, not a step): violation / violation
+#   empty         no text and no computed size: abstain / abstain
+
+def gen_check_harmonized(w):
+    scale = {"id": "type", "unit": "css-px",
+             "definition": {"method": "modular", "base": 16, "ratio": 1.25, "min_step": -1, "max_step": 3},
+             "rounding": {"step": 1, "mode": "nearest"}}
+    tol_size = {"value": 0.01, "unit": "css-px", "reason": "computed font sizes are reported to 1/64 px; this only absorbs float noise"}
+    tokens = {f"font.harmonized-size.{r}": {"$type": "dimension", "$value": {"value": v, "unit": "px"}}
+              for r, v in (("body", 13.44), ("heading", 26.04))}
+    roles = [{"id": "heading", "select": {"elements": ["title", "title-bad"]}},
+             {"id": "body", "select": {"elements": ["lead", "note", "note-scale", "primary-small", "empty"]}}]
+    rules = [{"id": "type.harmonized", "applies_to": ["heading", "body"],
+              "kind": {"type": "size-in-tokens", "property": "font-size", "allowed": {"scales": ["type"]},
+                       "harmonized": {"tokens": ["font.harmonized-size.body", "font.harmonized-size.heading"]},
+                       "descendants": True}, "tolerance": tol_size},
+             {"id": "type.plain", "applies_to": ["heading", "body"],
+              "kind": {"type": "size-in-tokens", "property": "font-size", "allowed": {"scales": ["type"]}},
+              "tolerance": tol_size}]
+    exp_h = {"title": "pass", "title-bad": "violation", "lead": "pass", "note": "pass", "note-scale": "violation",
+             "primary-small": "violation", "empty": "abstain"}
+    exp_p = {"title": "pass", "title-bad": "pass", "lead": "violation", "note": "violation", "note-scale": "pass",
+             "primary-small": "violation", "empty": "abstain"}
+    exp = {("type.harmonized", e): v for e, v in exp_h.items()}
+    exp.update({("type.plain", e): v for e, v in exp_p.items()})
+    n = 0
+    for lang, other in (("ar", "la"), ("la", "ar")):
+        p, q = WORDS[lang], WORDS[other]
+        contract = contract_doc(
+            f"harmonized-{lang}", f"Sizes on a scale, and the {q['script']} text of a {p['script']}-first page at its "
+            "harmonized sizes (contract 0.4: the harmonized values and the descendants of a size rule).",
+            roles, rules, tokens=tokens,
+            system={"scales": [scale], "harmonizations": [
+                {"id": "harmonization", "primary_script": p["script"], "secondary_script": q["script"],
+                 "target": "ink-area", "factor": 0.84}]})
+        contract["format"] = "lutea.contract/0.4"
+        def own(eid, y, runs, order, parent=None, content=None):
+            content = content or "".join(t for t, _ in runs)
+            spans, at = [], 0
+            for text, (wd, size) in runs:
+                spans.append((at, at + len(text), wd["script"], wd["dir"], "f", size))
+                at += len(text)
+            return element(eid, "text", R(48, y, 480, y + 36), order, parent=parent, tag="p", direction=p["dir"],
+                           text=text_block(content, spans))
+        pt, qt = p["title"], q["title"]
+        els = [
+            own("title", 20, [(pt, (p, 31))], 0),
+            own("title-s", 56, [(qt, (q, 26.04))], 1, parent="title"),
+            own("title-bad", 100, [(pt, (p, 31))], 2),
+            own("title-bad-s", 136, [(qt, (q, 31))], 3, parent="title-bad"),
+            own("lead", 180, [(p["lead"] + " ", (p, 16)), (q["cards"][0], (q, 13.44))], 4),
+            own("note", 230, [(q["lead"], (q, 13.44))], 5),
+            own("note-scale", 280, [(q["lead"], (q, 16))], 6),
+            own("primary-small", 330, [(p["lead"], (p, 13.44))], 7),
+            element("empty", "box", R(48, 380, 480, 382), 8),
+        ]
+        scene = page(f"harmonized-{lang}", 720, 420, els)
+        emit(w, f"harmonized-{lang}", [p["script"], q["script"]],
+             "conformance/generate.py#gen_check_harmonized (constructed)", scene, contract, exp,
+             {"rule_family": "size-in-tokens", "lang": lang, "contract": "0.4: harmonized, descendants (ADR-0017 §8)"})
+        n += 2
+    return n
+
+
 def gen_check_rules(w):
     n = gen_check_align(w) + gen_check_size(w) + gen_check_spacing(w) + gen_check_center(w) + gen_check_center_self(w) + gen_check_buttons(w) \
-        + gen_check_fonts(w)
+        + gen_check_fonts(w) + gen_check_harmonized(w)
     print(f"check (six rules): {n} cases ({n // 2} LTR + {n // 2} RTL mirrors)")
 
 
@@ -1662,6 +2052,7 @@ def generate(out):
         gen_glyph_bounds(w, rust)
         gen_mark_split(w, rust)
         gen_script_ink(w, rust)
+        gen_plan(w, rust)
     finally:
         rust.impl.close()
     rust.finish()

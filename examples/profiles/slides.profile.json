@@ -1,0 +1,91 @@
+{
+  "format": "lutea.profile/0.1",
+  "id": "slides",
+  "version": "0",
+  "description": "Presentations built as HTML slides: a title and points on a fixed slide. Data only: no code in the core is named after this domain.",
+  "sources": [
+    {
+      "id": "powerpoint-16x9",
+      "kind": "guideline",
+      "title": "Microsoft Support: Change the size of your slides",
+      "url": "https://support.microsoft.com/en-us/office/change-the-size-of-your-slides-040a811c-be43-40b9-8d04-0de5ed79987e",
+      "note": "The 16:9 Widescreen setting is PowerPoint's default, 13.333 × 7.5 in."
+    },
+    {
+      "id": "css-values-4",
+      "kind": "standard",
+      "title": "W3C, CSS Values and Units Module Level 4",
+      "url": "https://www.w3.org/TR/css-values-4/",
+      "locator": "Absolute lengths",
+      "note": "1in = 96px = 72pt = 25.4mm, so 13⅓ × 7.5 in is 1280 × 720 CSS px."
+    },
+    {
+      "id": "lutea-d2",
+      "kind": "research",
+      "title": "Lutea, decisive experiment D2: Arabic ink in the browser",
+      "locator": "research/decisive/d2-arabic-ink-in-browser/",
+      "note": "Analytic ink predicts drawn ink to 0.55 px at the 95th percentile, and Arabic ink is not where the box is."
+    },
+    {
+      "id": "lutea-a2",
+      "kind": "assumption",
+      "title": "Lutea charter, assumption ا-2: a default tolerance of 0.5 px is suitable",
+      "locator": "docs/charter.md §12",
+      "note": "An untested assumption, decided by the validity gate V0."
+    }
+  ],
+  "roles": [
+    {
+      "id": "title",
+      "description": "The slide's title."
+    },
+    {
+      "id": "body",
+      "description": "The points of the slide."
+    }
+  ],
+  "rules": [
+    {
+      "id": "text.size",
+      "applies_to": ["title", "body"],
+      "kind": {
+        "type": "size-in-tokens",
+        "property": "font-size",
+        "allowed": { "scales": ["type"] },
+        "harmonized": { "tokens": ["font.harmonized-size.title", "font.harmonized-size.body"] },
+        "descendants": true
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "Assumption ا-2 (0.5 px), to be tested at V0."
+      },
+      "description": "Every text size is a step of the type scale, and text in the harmonization's secondary script is at a harmonized size, inner elements included.",
+      "sources": ["lutea-a2"]
+    },
+    {
+      "id": "text.ink-inside",
+      "applies_to": ["title", "body"],
+      "kind": { "type": "no-overflow", "geometry": "ink" },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "D2: the box does not bound the ink. Ink outside a text block's container on a fixed slide is cut or collides. The 0.5 px is assumption ا-2, to be tested at V0."
+      },
+      "description": "The ink of titles and points, marks included, stays inside their containers.",
+      "sources": ["lutea-d2", "lutea-a2"]
+    }
+  ],
+  "planning": {
+    "sizes": [
+      {
+        "id": "widescreen-16x9",
+        "unit": "css-px",
+        "inline_size": 1280,
+        "block_size": 720,
+        "description": "PowerPoint's default Widescreen slide, 13⅓ × 7.5 in, at 96 CSS px per inch.",
+        "sources": ["powerpoint-16x9", "css-values-4"]
+      }
+    ]
+  }
+}

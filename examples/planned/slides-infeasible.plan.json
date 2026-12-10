@@ -1,0 +1,748 @@
+{
+  "format": "lutea.plan/0.1",
+  "intent": {
+    "uri": "examples/intent/slides-infeasible.intent.json",
+    "sha256": "b961f9b72b794702e0c0213472cbd2c7322cb526893e098f4b1b14f37983b29c"
+  },
+  "profile": {
+    "uri": "examples/profiles/slides.profile.json",
+    "sha256": "c3de6212f15873aa0494c90f0cbb62e5386f8d3a12135735e95b653b77b47368"
+  },
+  "engine": {
+    "name": "lutea",
+    "version": "0.0.0"
+  },
+  "contract": {
+    "format": "lutea.contract/0.4",
+    "id": "slides-infeasible",
+    "description": "The bilingual slide with three declared values that cannot hold: points at 20 px under a 24 px minimum, a 36 px line height on an 8 px rhythm, and a grid whose columns do not fill the slide. `lutea plan` says which, and why, and exits with 1.",
+    "profile": {
+      "id": "slides",
+      "version": "0"
+    },
+    "intent": {
+      "id": "slides-infeasible"
+    },
+    "tokens": {
+      "font.family.arabic": {
+        "$type": "fontFamily",
+        "$value": [
+          "Noto Sans Arabic",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.font.family.arabic"
+            }
+          }
+        }
+      },
+      "font.family.latin": {
+        "$type": "fontFamily",
+        "$value": [
+          "Noto Sans",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.font.family.latin"
+            }
+          }
+        }
+      },
+      "font.harmonized-size.body": {
+        "$type": "dimension",
+        "$value": {
+          "value": 18.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.font.harmonized-size.body"
+            }
+          }
+        }
+      },
+      "font.harmonized-size.title": {
+        "$type": "dimension",
+        "$value": {
+          "value": 36.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.font.harmonized-size.title"
+            }
+          }
+        }
+      },
+      "font.size.body": {
+        "$type": "dimension",
+        "$value": {
+          "value": 20.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.font.size.body"
+            }
+          }
+        }
+      },
+      "font.size.title": {
+        "$type": "dimension",
+        "$value": {
+          "value": 40.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.font.size.title"
+            }
+          }
+        }
+      },
+      "line-height.body": {
+        "$type": "dimension",
+        "$value": {
+          "value": 36.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.line-height.body"
+            }
+          }
+        }
+      },
+      "line-height.title": {
+        "$type": "dimension",
+        "$value": {
+          "value": 56.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.line-height.title"
+            }
+          }
+        }
+      }
+    },
+    "system": {
+      "scales": [
+        {
+          "id": "type",
+          "unit": "css-px",
+          "definition": {
+            "method": "explicit",
+            "values": [
+              20.0,
+              24.0,
+              32.0,
+              40.0,
+              56.0
+            ]
+          },
+          "provenance": {
+            "origin": "planned",
+            "derivation": "scale.type"
+          }
+        }
+      ],
+      "grids": [],
+      "rhythms": [
+        {
+          "id": "rhythm",
+          "unit": "css-px",
+          "step": 8.0,
+          "origin": 0.0,
+          "provenance": {
+            "origin": "planned",
+            "derivation": "rhythm.rhythm"
+          }
+        }
+      ],
+      "spacing": [
+        {
+          "id": "space",
+          "unit": "css-px",
+          "base": 8.0,
+          "multiples": [
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            6.0,
+            8.0
+          ],
+          "provenance": {
+            "origin": "planned",
+            "derivation": "spacing.space"
+          }
+        }
+      ],
+      "harmonizations": [
+        {
+          "id": "harmonization",
+          "primary_script": "Arab",
+          "secondary_script": "Latn",
+          "target": "ink-height",
+          "factor": 0.9,
+          "provenance": {
+            "origin": "planned",
+            "derivation": "harmonization.harmonization"
+          }
+        }
+      ]
+    },
+    "roles": [
+      {
+        "id": "title",
+        "select": {
+          "css": [
+            "#title"
+          ]
+        },
+        "description": "The slide's title."
+      },
+      {
+        "id": "body",
+        "select": {
+          "css": [
+            "#points"
+          ]
+        },
+        "description": "The points of the slide."
+      }
+    ],
+    "rules": [
+      {
+        "id": "text.size",
+        "applies_to": [
+          "title",
+          "body"
+        ],
+        "kind": {
+          "type": "size-in-tokens",
+          "property": "font-size",
+          "allowed": {
+            "scales": [
+              "type"
+            ]
+          },
+          "harmonized": {
+            "tokens": [
+              "font.harmonized-size.title",
+              "font.harmonized-size.body"
+            ]
+          },
+          "descendants": true
+        },
+        "tolerance": {
+          "value": 0.5,
+          "unit": "css-px",
+          "reason": "Assumption ا-2 (0.5 px), to be tested at V0."
+        },
+        "severity": "error",
+        "description": "Every text size is a step of the type scale, and text in the harmonization's secondary script is at a harmonized size, inner elements included.",
+        "provenance": {
+          "origin": "planned",
+          "derivation": "rule.text.size"
+        }
+      },
+      {
+        "id": "text.ink-inside",
+        "applies_to": [
+          "title",
+          "body"
+        ],
+        "kind": {
+          "type": "no-overflow",
+          "geometry": "ink"
+        },
+        "tolerance": {
+          "value": 0.5,
+          "unit": "css-px",
+          "reason": "D2: the box does not bound the ink. Ink outside a text block's container on a fixed slide is cut or collides. The 0.5 px is assumption ا-2, to be tested at V0."
+        },
+        "severity": "error",
+        "description": "The ink of titles and points, marks included, stays inside their containers.",
+        "provenance": {
+          "origin": "planned",
+          "derivation": "rule.text.ink-inside"
+        }
+      }
+    ],
+    "exceptions": [],
+    "derivations": [
+      {
+        "id": "token.font.family.arabic",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "fallback": [
+            "sans-serif"
+          ],
+          "family": "Noto Sans Arabic"
+        },
+        "facts": [],
+        "from": {
+          "fallback": {
+            "intent": "/fonts/0/fallback"
+          },
+          "family": {
+            "intent": "/fonts/0/family"
+          }
+        }
+      },
+      {
+        "id": "token.font.family.latin",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "fallback": [
+            "sans-serif"
+          ],
+          "family": "Noto Sans"
+        },
+        "facts": [],
+        "from": {
+          "fallback": {
+            "intent": "/fonts/1/fallback"
+          },
+          "family": {
+            "intent": "/fonts/1/family"
+          }
+        }
+      },
+      {
+        "id": "scale.type",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "definition": {
+            "method": "explicit",
+            "values": [
+              20.0,
+              24.0,
+              32.0,
+              40.0,
+              56.0
+            ]
+          },
+          "unit": "css-px"
+        },
+        "facts": [],
+        "from": {
+          "definition": {
+            "intent": "/choices/type_scale/definition"
+          },
+          "unit": {
+            "intent": "/choices/type_scale/unit"
+          }
+        }
+      },
+      {
+        "id": "harmonization.harmonization",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "factor": 0.9,
+          "primary_script": "Arab",
+          "secondary_script": "Latn",
+          "target": "ink-height"
+        },
+        "facts": [],
+        "from": {
+          "factor": {
+            "intent": "/choices/harmonization/factor"
+          },
+          "primary_script": {
+            "intent": "/choices/harmonization/primary_script"
+          },
+          "secondary_script": {
+            "intent": "/choices/harmonization/secondary_script"
+          },
+          "target": {
+            "intent": "/choices/harmonization/target"
+          }
+        }
+      },
+      {
+        "id": "token.font.size.title",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "value": {
+            "unit": "px",
+            "value": 40.0
+          }
+        },
+        "facts": [],
+        "from": {
+          "value": {
+            "intent": "/roles/0/font_size"
+          }
+        }
+      },
+      {
+        "id": "token.font.size.body",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "value": {
+            "unit": "px",
+            "value": 20.0
+          }
+        },
+        "facts": [],
+        "from": {
+          "value": {
+            "intent": "/roles/1/font_size"
+          }
+        }
+      },
+      {
+        "id": "token.font.harmonized-size.title",
+        "method": "harmonization.secondary-size/1",
+        "inputs": {
+          "factor": 0.9,
+          "font_size": {
+            "unit": "px",
+            "value": 40.0
+          },
+          "secondary_script": "Latn"
+        },
+        "facts": [],
+        "note": "the size of `Latn` text in the role: 40 px × 0.9 = 36 px; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
+        "from": {
+          "factor": {
+            "derivation": "harmonization.harmonization"
+          },
+          "font_size": {
+            "intent": "/roles/0/font_size"
+          },
+          "secondary_script": {
+            "derivation": "harmonization.harmonization"
+          }
+        }
+      },
+      {
+        "id": "token.font.harmonized-size.body",
+        "method": "harmonization.secondary-size/1",
+        "inputs": {
+          "factor": 0.9,
+          "font_size": {
+            "unit": "px",
+            "value": 20.0
+          },
+          "secondary_script": "Latn"
+        },
+        "facts": [],
+        "note": "the size of `Latn` text in the role: 20 px × 0.9 = 18 px; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
+        "from": {
+          "factor": {
+            "derivation": "harmonization.harmonization"
+          },
+          "font_size": {
+            "intent": "/roles/1/font_size"
+          },
+          "secondary_script": {
+            "derivation": "harmonization.harmonization"
+          }
+        }
+      },
+      {
+        "id": "spacing.space",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "base": 8.0,
+          "multiples": [
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            6.0,
+            8.0
+          ],
+          "unit": "css-px"
+        },
+        "facts": [],
+        "from": {
+          "base": {
+            "intent": "/choices/spacing/base"
+          },
+          "multiples": {
+            "intent": "/choices/spacing/multiples"
+          },
+          "unit": {
+            "intent": "/choices/spacing/unit"
+          }
+        }
+      },
+      {
+        "id": "rhythm.rhythm",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "origin": 0.0,
+          "step": 8.0,
+          "unit": "css-px"
+        },
+        "facts": [],
+        "from": {
+          "origin": {
+            "intent": "/choices/rhythm/origin"
+          },
+          "step": {
+            "intent": "/choices/rhythm/step"
+          },
+          "unit": {
+            "intent": "/choices/rhythm/unit"
+          }
+        }
+      },
+      {
+        "id": "token.line-height.title",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "value": {
+            "unit": "px",
+            "value": 56.0
+          }
+        },
+        "facts": [],
+        "from": {
+          "value": {
+            "intent": "/roles/0/line_height"
+          }
+        }
+      },
+      {
+        "id": "token.line-height.body",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "value": {
+            "unit": "px",
+            "value": 36.0
+          }
+        },
+        "facts": [],
+        "from": {
+          "value": {
+            "intent": "/roles/1/line_height"
+          }
+        }
+      },
+      {
+        "id": "rule.text.size",
+        "method": "profile.rule-binding/1",
+        "inputs": {
+          "rule": "text.size",
+          "select.body": {
+            "css": [
+              "#points"
+            ]
+          },
+          "select.title": {
+            "css": [
+              "#title"
+            ]
+          }
+        },
+        "facts": [],
+        "from": {
+          "rule": {
+            "profile": "/rules/0/id"
+          },
+          "select.body": {
+            "intent": "/roles/1/select"
+          },
+          "select.title": {
+            "intent": "/roles/0/select"
+          }
+        }
+      },
+      {
+        "id": "rule.text.ink-inside",
+        "method": "profile.rule-binding/1",
+        "inputs": {
+          "rule": "text.ink-inside",
+          "select.body": {
+            "css": [
+              "#points"
+            ]
+          },
+          "select.title": {
+            "css": [
+              "#title"
+            ]
+          }
+        },
+        "facts": [],
+        "from": {
+          "rule": {
+            "profile": "/rules/1/id"
+          },
+          "select.body": {
+            "intent": "/roles/1/select"
+          },
+          "select.title": {
+            "intent": "/roles/0/select"
+          }
+        }
+      }
+    ]
+  },
+  "feasibility": [
+    {
+      "constraint": "grid.slide",
+      "subject": "slide",
+      "status": "infeasible",
+      "reason": "does-not-add-up",
+      "method": "grid.adds-up/1",
+      "about": {
+        "intent": "/choices/grid"
+      },
+      "value": {
+        "value": 1352.0,
+        "unit": "css-px"
+      },
+      "limit": {
+        "value": 1280.0,
+        "unit": "css-px"
+      },
+      "detail": "margins + 12 columns + 11 gutters = 1352; the container is 1280"
+    },
+    {
+      "constraint": "body.legible",
+      "subject": "body",
+      "status": "infeasible",
+      "reason": "below-minimum",
+      "method": "min-font-size.declared/1",
+      "about": {
+        "intent": "/constraints/0"
+      },
+      "value": {
+        "value": 20.0,
+        "unit": "css-px"
+      },
+      "limit": {
+        "value": 24.0,
+        "unit": "css-px"
+      },
+      "detail": "declared 20 against a minimum of 24, in the same unit"
+    },
+    {
+      "constraint": "body.legible",
+      "subject": "body",
+      "status": "infeasible",
+      "reason": "below-minimum",
+      "method": "min-font-size.harmonized/1",
+      "about": {
+        "intent": "/constraints/0"
+      },
+      "value": {
+        "value": 18.0,
+        "unit": "css-px"
+      },
+      "limit": {
+        "value": 24.0,
+        "unit": "css-px"
+      },
+      "detail": "the secondary script at its harmonized size (`font.harmonized-size.body`): planned 18 against a minimum of 24, in the same unit"
+    },
+    {
+      "constraint": "text.rhythm",
+      "subject": "title",
+      "status": "feasible",
+      "method": "rhythm-multiple.declared/1",
+      "about": {
+        "intent": "/constraints/1"
+      },
+      "value": {
+        "value": 56.0,
+        "unit": "css-px"
+      },
+      "limit": {
+        "value": 8.0,
+        "unit": "css-px"
+      },
+      "detail": "line height / rhythm step = 7"
+    },
+    {
+      "constraint": "text.rhythm",
+      "subject": "body",
+      "status": "infeasible",
+      "reason": "not-a-multiple",
+      "method": "rhythm-multiple.declared/1",
+      "about": {
+        "intent": "/constraints/1"
+      },
+      "value": {
+        "value": 36.0,
+        "unit": "css-px"
+      },
+      "limit": {
+        "value": 8.0,
+        "unit": "css-px"
+      },
+      "detail": "line height / rhythm step = 4.5"
+    },
+    {
+      "constraint": "title.two-lines",
+      "subject": "title",
+      "status": "feasible",
+      "method": "line-count.estimate/1",
+      "about": {
+        "intent": "/constraints/2"
+      },
+      "value": {
+        "value": 1.0,
+        "unit": "ratio"
+      },
+      "limit": {
+        "value": 2.0,
+        "unit": "ratio"
+      },
+      "detail": "estimated lines of each sample at 1152 css-px: ar 1, en 1; greedy filling at the breaks of line-break/subset-1: after each run of U+0020 and after U+200B, an estimate whose error ADR-0017 declares at one line"
+    },
+    {
+      "constraint": "grid.whole-pixels",
+      "subject": "slide",
+      "status": "abstain",
+      "reason": "not-planned",
+      "method": "integer-grid.declared/1",
+      "about": {
+        "intent": "/constraints/3"
+      },
+      "detail": "the grid was not planned (`unplanned` says why)"
+    }
+  ],
+  "unplanned": [
+    {
+      "kind": "grid",
+      "id": "slide",
+      "reason": "infeasible",
+      "method": "grid.adds-up/1",
+      "detail": "the declared margins, columns and gutters do not add up to the container"
+    }
+  ],
+  "summary": {
+    "planned": 14,
+    "unplanned": 1,
+    "feasible": 2,
+    "infeasible": 4,
+    "abstain": 1
+  }
+}

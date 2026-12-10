@@ -1,0 +1,253 @@
+{
+  "format": "lutea.intent/0.1",
+  "id": "ui-bilingual-ltr",
+  "description": "The LTR mirror of `ui-bilingual`: the same intent with the inline base direction flipped. Planning is logical, so it plans the same contract (crates/lutea-core/tests/plan.rs).",
+  "profile": {
+    "id": "ui",
+    "version": "0"
+  },
+  "medium": "html",
+  "direction": "ltr",
+  "space": {
+    "kind": "breakpoints",
+    "unit": "css-px",
+    "entries": [
+      {
+        "id": "compact",
+        "inline_size": 360
+      },
+      {
+        "id": "wide",
+        "inline_size": 1280,
+        "container_inline_size": 1200
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "script": "Arab",
+      "languages": [
+        "ar"
+      ]
+    },
+    {
+      "script": "Latn",
+      "languages": [
+        "en"
+      ]
+    }
+  ],
+  "fonts": [
+    {
+      "id": "arabic",
+      "family": "IBM Plex Sans Arabic",
+      "fallback": [
+        "sans-serif"
+      ],
+      "scripts": [
+        "Arab"
+      ],
+      "file": "../../conformance/fonts/IBMPlexSansArabic-Regular.otf",
+      "sha256": "43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e"
+    },
+    {
+      "id": "latin",
+      "family": "IBM Plex Sans",
+      "fallback": [
+        "sans-serif"
+      ],
+      "scripts": [
+        "Latn"
+      ],
+      "file": "../../conformance/fonts/IBMPlexSans-Regular.otf",
+      "sha256": "c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203"
+    }
+  ],
+  "roles": [
+    {
+      "id": "body",
+      "select": {
+        "css": [
+          "#intro",
+          "#details"
+        ]
+      },
+      "type_step": 0,
+      "font_size": {
+        "value": 16,
+        "unit": "px"
+      },
+      "line_height": {
+        "value": 28,
+        "unit": "px"
+      }
+    },
+    {
+      "id": "label",
+      "select": {
+        "css": [
+          "#save",
+          "#cancel"
+        ]
+      },
+      "type_step": -1
+    },
+    {
+      "id": "heading",
+      "select": {
+        "css": [
+          "#title"
+        ]
+      },
+      "type_step": 3
+    }
+  ],
+  "content": [
+    {
+      "role": "body",
+      "lang": "ar",
+      "text": "يُخطِّط Lutea النظامَ الطباعيَّ قبل التصميم، فلا تتصادمُ الحركاتُ بين سطرين، ولا يتفاوتُ الحجمُ المرئيُّ بين العربية واللاتينية."
+    },
+    {
+      "role": "body",
+      "lang": "en",
+      "text": "Lutea plans the typographic system before the design, so marks never collide between two lines and the two scripts look the same size."
+    },
+    {
+      "role": "label",
+      "lang": "ar",
+      "text": "حفظ"
+    },
+    {
+      "role": "label",
+      "lang": "ar",
+      "text": "إلغاء"
+    },
+    {
+      "role": "label",
+      "lang": "en",
+      "text": "Save"
+    },
+    {
+      "role": "label",
+      "lang": "en",
+      "text": "Cancel"
+    },
+    {
+      "role": "heading",
+      "lang": "ar",
+      "text": "الإعدادات"
+    },
+    {
+      "role": "heading",
+      "lang": "en",
+      "text": "Settings"
+    }
+  ],
+  "choices": {
+    "type_scale": {
+      "unit": "css-px",
+      "definition": {
+        "method": "modular",
+        "base": 16,
+        "ratio": 1.2,
+        "min_step": -1,
+        "max_step": 4
+      },
+      "rounding": {
+        "step": 1,
+        "mode": "nearest"
+      }
+    },
+    "rhythm": {
+      "unit": "css-px",
+      "step": 4,
+      "origin": 0
+    },
+    "grids": {
+      "compact": {
+        "unit": "css-px",
+        "columns": 4,
+        "column_width": 68,
+        "gutter": 16,
+        "margin_inline_start": 24,
+        "margin_inline_end": 16
+      },
+      "wide": {
+        "unit": "css-px",
+        "columns": 12,
+        "column_width": 70,
+        "gutter": 24,
+        "margin_inline_start": 48,
+        "margin_inline_end": 48
+      }
+    },
+    "harmonization": {
+      "primary_script": "Arab",
+      "secondary_script": "Latn",
+      "target": "x-height-to-arabic-body"
+    },
+    "line_height": {
+      "clearance": {
+        "value": 1,
+        "unit": "css-px"
+      }
+    }
+  },
+  "constraints": [
+    {
+      "id": "text.min-size",
+      "kind": {
+        "type": "min-font-size",
+        "roles": [
+          "body",
+          "label",
+          "heading"
+        ],
+        "min": {
+          "value": 12,
+          "unit": "px"
+        }
+      }
+    },
+    {
+      "id": "body.rhythm",
+      "kind": {
+        "type": "rhythm-multiple",
+        "roles": [
+          "body"
+        ]
+      }
+    },
+    {
+      "id": "text.no-collision",
+      "kind": {
+        "type": "no-ink-collision",
+        "roles": [
+          "body",
+          "heading"
+        ]
+      }
+    },
+    {
+      "id": "label.one-line",
+      "kind": {
+        "type": "max-lines",
+        "roles": [
+          "label"
+        ],
+        "lines": 1,
+        "inline_size": {
+          "value": 120,
+          "unit": "px"
+        }
+      }
+    },
+    {
+      "id": "grid.whole-pixels",
+      "kind": {
+        "type": "integer-grid"
+      }
+    }
+  ]
+}

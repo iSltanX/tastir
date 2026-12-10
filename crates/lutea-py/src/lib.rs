@@ -4,11 +4,13 @@
 //! that the three answer alike. Documents come in as JSON text or as Python objects (anything
 //! `json.dumps` takes) and go out as the same JSON text the command line prints, or, with
 //! `as_object=True`, as the Python object `json.loads` makes of it. Nothing here reads a file
-//! except `measure_text` and `Conformance`, which are given the path of a font.
+//! except `measure_text` and `Conformance`, which are given the path of a font, and `plan`, which
+//! reads the font files its intent names.
 //!
 //! ```python
 //! import lutea
 //! findings = lutea.check(scene, contract)               # str: the lutea.findings/0.2 document
+//! report = lutea.plan(intent, profile)                   # str: the lutea.plan/0.1 report
 //! findings = lutea.check(scene, contract, as_object=True)
 //! short = lutea.check(scene, contract, max_bytes=4000)  # cut explicitly, violations first
 //! ```
@@ -122,6 +124,44 @@ mod lutea {
         )
         .map_err(fail)?;
         let out = budget::finish(lutea_surface::check::render(&run, format), max_bytes);
+        answer(py, out, as_object)
+    }
+
+    /// Plan a contract from an intent under a domain profile (ADR-0016, ADR-0017).
+    ///
+    /// Returns the lutea.plan/0.1 report: the planned lutea.contract/0.4 with a derivation for
+    /// every value, the feasibility of every constraint, and what was not planned and why. The
+    /// intent's font files are read relative to `base` (a directory; the working directory when
+    /// it is None), and a declared SHA-256 must match. `max_bytes` cuts the answer explicitly; 0
+    /// is none. Raises ValueError for documents that are not usable or a font that cannot be read.
+    #[pyfunction]
+    #[pyo3(signature = (intent, profile, *, base=None, max_bytes=0, as_object=false))]
+    fn plan<'py>(
+        py: Python<'py>,
+        intent: &Bound<'py, PyAny>,
+        profile: &Bound<'py, PyAny>,
+        base: Option<std::path::PathBuf>,
+        max_bytes: usize,
+        as_object: bool,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let (intent_text, profile_text) = (text_of(intent)?, text_of(profile)?);
+        let base = base.unwrap_or_default();
+        let (report, _notes) = lutea_surface::plan::plan_reading_fonts(
+            Source {
+                label: "intent",
+                uri: None,
+                text: &intent_text,
+            },
+            Source {
+                label: "profile",
+                uri: None,
+                text: &profile_text,
+            },
+            &base,
+            false,
+        )
+        .map_err(fail)?;
+        let out = budget::finish(lutea_surface::plan::render(&report), max_bytes);
         answer(py, out, as_object)
     }
 

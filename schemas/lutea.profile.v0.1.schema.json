@@ -1,0 +1,1563 @@
+{
+  "$defs": {
+    "AlignTarget": {
+      "description": "What an alignment is measured against.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "All members share one coordinate on the edge.",
+          "properties": {
+            "kind": {
+              "const": "shared",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Each member's edge sits on a column line of a grid.",
+          "properties": {
+            "grid": {
+              "$ref": "#/$defs/SystemId",
+              "description": "The grid."
+            },
+            "kind": {
+              "const": "grid",
+              "type": "string"
+            },
+            "lines": {
+              "$ref": "#/$defs/GridLines",
+              "description": "Which column lines count."
+            }
+          },
+          "required": [
+            "kind",
+            "grid",
+            "lines"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "AllowedValues": {
+      "additionalProperties": false,
+      "description": "A set of allowed values: tokens, or the values of a scale.",
+      "properties": {
+        "scales": {
+          "description": "Scales whose values are allowed: type scales (`system.scales`) or spacing scales\n(`system.spacing`, whose values are `base · m`).",
+          "items": {
+            "$ref": "#/$defs/SystemId"
+          },
+          "type": "array"
+        },
+        "tokens": {
+          "description": "Token paths whose values are allowed.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "Axis": {
+      "description": "Logical axis. Version 0 supports horizontal writing (`horizontal-tb`) only.",
+      "oneOf": [
+        {
+          "const": "inline",
+          "description": "The direction text advances in.",
+          "type": "string"
+        },
+        {
+          "const": "block",
+          "description": "The direction lines stack in.",
+          "type": "string"
+        }
+      ]
+    },
+    "BaseUnitChoice": {
+      "additionalProperties": false,
+      "description": "The base unit of the system.",
+      "properties": {
+        "sources": {
+          "description": "Sources cited.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "Its unit."
+        },
+        "value": {
+          "description": "The value.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "CenterContainer": {
+      "description": "What a centring rule centres the member in (contract 0.3, ADR-0015).",
+      "oneOf": [
+        {
+          "const": "parent",
+          "description": "The member's parent element's layout box (or the root frame's extent without a parent).",
+          "type": "string"
+        },
+        {
+          "const": "self",
+          "description": "The member's own layout box: its own text (`ink` or `baseline`) centred in its own box, the\ncommonest pattern of buttons, badges and chips whose label is direct text. Not with `box`,\nwhich is always centred in itself.",
+          "type": "string"
+        }
+      ]
+    },
+    "CenterTarget": {
+      "description": "The object a centring rule centres by (ADR-0005). No default for Arabic before R1.",
+      "oneOf": [
+        {
+          "const": "box",
+          "description": "The layout box.",
+          "type": "string"
+        },
+        {
+          "const": "ink",
+          "description": "The analytic ink.",
+          "type": "string"
+        },
+        {
+          "const": "baseline",
+          "description": "The baseline of a single-line text element, on the block axis: the baseline sits on the\ncontainer's centre line, shifted by the rule's declared `offset`.",
+          "type": "string"
+        }
+      ]
+    },
+    "Choices": {
+      "additionalProperties": false,
+      "description": "Declared choices, by group. The same shape serves the intent and the profile's defaults.",
+      "properties": {
+        "base_unit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BaseUnitChoice"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The base unit, from which spacing and rhythm can be planned."
+        },
+        "grid": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GridChoice"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The grid for every space entry that has none of its own."
+        },
+        "grids": {
+          "additionalProperties": {
+            "$ref": "#/$defs/GridChoice"
+          },
+          "description": "Grids by space entry id. Intent only: a profile knows no space entries.",
+          "type": "object"
+        },
+        "harmonization": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HarmonizationChoice"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Size harmonization between two scripts. No default target before R3 (ADR-0010)."
+        },
+        "line_height": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LineHeightChoice"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How line heights are planned."
+        },
+        "rhythm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RhythmChoice"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The vertical rhythm."
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpacingChoice"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The spacing scale."
+        },
+        "type_scale": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TypeScaleChoice"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The type scale: its values or its ratio."
+        }
+      },
+      "type": "object"
+    },
+    "Constraint": {
+      "additionalProperties": false,
+      "description": "A constraint the planned system must satisfy.",
+      "properties": {
+        "description": {
+          "description": "Human description.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "Identifier. A profile constraint is replaced by an intent constraint of the same id.",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ConstraintKind",
+          "description": "What it requires."
+        },
+        "sources": {
+          "description": "Sources cited (required in a profile).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "ConstraintKind": {
+      "description": "The constraint types of version 0.1.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "The font size of each role is at least `min`.",
+          "properties": {
+            "min": {
+              "$ref": "#/$defs/Dimension",
+              "description": "The minimum."
+            },
+            "roles": {
+              "description": "The roles.",
+              "items": {
+                "$ref": "#/$defs/RoleId"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "min-font-size",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "roles",
+            "min"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Lines of each role's content hold between `min_chars` and `max_chars` characters.",
+          "properties": {
+            "max_chars": {
+              "description": "Most characters per line.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "min_chars": {
+              "description": "Fewest characters per line.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "roles": {
+              "description": "The roles.",
+              "items": {
+                "$ref": "#/$defs/RoleId"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "line-length",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "roles"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Each content sample of the roles fits in `lines` lines at `inline_size`.",
+          "properties": {
+            "inline_size": {
+              "$ref": "#/$defs/Dimension",
+              "description": "The inline size the lines are set in."
+            },
+            "lines": {
+              "description": "Most lines.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "roles": {
+              "description": "The roles.",
+              "items": {
+                "$ref": "#/$defs/RoleId"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "max-lines",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "roles",
+            "lines",
+            "inline_size"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The ink of two consecutive lines of each role never collides, marks included.",
+          "properties": {
+            "roles": {
+              "description": "The roles.",
+              "items": {
+                "$ref": "#/$defs/RoleId"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "no-ink-collision",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "roles"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The line height of each role is a whole multiple of the rhythm step.",
+          "properties": {
+            "roles": {
+              "description": "The roles.",
+              "items": {
+                "$ref": "#/$defs/RoleId"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "rhythm-multiple",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "roles"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Every grid length (container, columns, gutters, margins) is a whole number of its unit.",
+          "properties": {
+            "type": {
+              "const": "integer-grid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ConventionSource": {
+      "additionalProperties": false,
+      "description": "A source of a convention: where a default, a rule or a constraint comes from.",
+      "properties": {
+        "id": {
+          "description": "Identifier, cited by `sources` lists.",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/SourceKind",
+          "description": "What kind of source."
+        },
+        "locator": {
+          "description": "Section, page or criterion within it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note": {
+          "description": "What it supports, and how far.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "description": "Title.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Where to read it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "title"
+      ],
+      "type": "object"
+    },
+    "Dimension": {
+      "additionalProperties": false,
+      "description": "A dimension value `{value, unit}` (DTCG 2025.10).",
+      "properties": {
+        "unit": {
+          "$ref": "#/$defs/TokenUnit",
+          "description": "Its unit."
+        },
+        "value": {
+          "description": "The number.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "GeometryKind": {
+      "description": "The named geometries of an element (ADR-0005). A comparison never mixes two of them implicitly.",
+      "oneOf": [
+        {
+          "const": "layout",
+          "description": "The box computed by the layout engine.",
+          "type": "string"
+        },
+        {
+          "const": "ink",
+          "description": "Analytic outline bounds after shaping.",
+          "type": "string"
+        },
+        {
+          "const": "control",
+          "description": "Bounds of all outline control points (what font extents report); diagnostic only.",
+          "type": "string"
+        },
+        {
+          "const": "visible",
+          "description": "Presence after compositing (Porter–Duff weight); on demand.",
+          "type": "string"
+        }
+      ]
+    },
+    "GridChoice": {
+      "additionalProperties": false,
+      "description": "A grid choice. Margins are logical. Complete with a unit, the columns, the column width, the\ngutter and both margins; the container is the space entry's.",
+      "properties": {
+        "column_width": {
+          "description": "Column width.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "columns": {
+          "description": "Number of columns.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "gutter": {
+          "description": "Gutter between columns.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "margin_inline_end": {
+          "description": "Margin at the inline-end side.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "margin_inline_start": {
+          "description": "Margin at the inline-start side.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sources": {
+          "description": "Sources cited.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Unit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Unit of the lengths below. Planning passes a grid through only in the space's unit."
+        }
+      },
+      "type": "object"
+    },
+    "GridLines": {
+      "description": "Column lines of a grid.",
+      "oneOf": [
+        {
+          "const": "column-start",
+          "description": "Inline-start lines of columns.",
+          "type": "string"
+        },
+        {
+          "const": "column-end",
+          "description": "Inline-end lines of columns.",
+          "type": "string"
+        }
+      ]
+    },
+    "HarmonizationChoice": {
+      "additionalProperties": false,
+      "description": "The harmonization choice. The target is the user's (no default before R3); the factor is\neither declared or computed from the fonts' ink.",
+      "properties": {
+        "factor": {
+          "description": "A declared factor (secondary size per unit of primary size), used as is.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "primary_script": {
+          "description": "Primary script (ISO 15924).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "secondary_script": {
+          "description": "Secondary script (ISO 15924).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sources": {
+          "description": "Sources cited.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HarmonizationTarget"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The measured quantity the two scripts are matched on."
+        }
+      },
+      "type": "object"
+    },
+    "HarmonizationTarget": {
+      "description": "The measured quantity two scripts are matched on (ADR-0010). No default before R3.",
+      "oneOf": [
+        {
+          "const": "x-height-to-arabic-body",
+          "description": "Latin x-height against the Arabic letter-body band.",
+          "type": "string"
+        },
+        {
+          "const": "ink-height",
+          "description": "Total ink height over a corpus.",
+          "type": "string"
+        },
+        {
+          "const": "ink-area",
+          "description": "Ink area over a corpus.",
+          "type": "string"
+        }
+      ]
+    },
+    "LineHeightChoice": {
+      "additionalProperties": false,
+      "description": "How safe line heights are planned: the declared clearance between the ink of two\nconsecutive lines (charter §7: \"بهامش معلن\").",
+      "properties": {
+        "clearance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Quantity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Clearance kept between the lowest ink of a line and the highest ink of the next."
+        },
+        "sources": {
+          "description": "Sources cited.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "LogicalEdge": {
+      "description": "Logical edge of a box (ADR-0006). Contracts and findings use logical edges only.",
+      "oneOf": [
+        {
+          "const": "inline-start",
+          "description": "Where a line starts: left in LTR, right in RTL.",
+          "type": "string"
+        },
+        {
+          "const": "inline-end",
+          "description": "Where a line ends: right in LTR, left in RTL.",
+          "type": "string"
+        },
+        {
+          "const": "block-start",
+          "description": "Where the first line is: top in horizontal writing.",
+          "type": "string"
+        },
+        {
+          "const": "block-end",
+          "description": "Where the last line is: bottom in horizontal writing.",
+          "type": "string"
+        }
+      ]
+    },
+    "Planning": {
+      "additionalProperties": false,
+      "description": "Planning settings of a domain.",
+      "properties": {
+        "choices": {
+          "$ref": "#/$defs/Choices",
+          "default": {},
+          "description": "Default choices, used for any group the intent does not declare. Each present group cites\nits sources. `grids` stays empty: a profile knows no space entries."
+        },
+        "constraints": {
+          "description": "Default constraints. An intent constraint of the same id replaces one.",
+          "items": {
+            "$ref": "#/$defs/Constraint"
+          },
+          "type": "array"
+        },
+        "sizes": {
+          "description": "Standard sizes an intent's space entry can name as its `preset`.",
+          "items": {
+            "$ref": "#/$defs/SizePreset"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ProfileFormat": {
+      "description": "Format tag of a profile document.",
+      "oneOf": [
+        {
+          "const": "lutea.profile/0.1",
+          "description": "Profile format, major version 0, minor version 1 (ADR-0016).",
+          "type": "string"
+        }
+      ]
+    },
+    "ProfileRole": {
+      "additionalProperties": false,
+      "description": "A role of the domain.",
+      "properties": {
+        "description": {
+          "description": "What plays this role.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/RoleId",
+          "description": "Identifier (kebab-case)."
+        },
+        "sources": {
+          "description": "Sources cited.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "ProfileRule": {
+      "additionalProperties": false,
+      "description": "A rule of the domain: a contract rule without provenance, with the sources it rests on. It\nmay name the primitives `plan` produces: the scales `type` and `space`, the tokens\n`font.size.<role>` and `line-height.<role>`.",
+      "properties": {
+        "applies_to": {
+          "description": "The profile roles it applies to.",
+          "items": {
+            "$ref": "#/$defs/RoleId"
+          },
+          "type": "array"
+        },
+        "description": {
+          "description": "Human description.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/RuleId",
+          "description": "Stable identifier, kept in the planned contract."
+        },
+        "kind": {
+          "$ref": "#/$defs/RuleKind",
+          "description": "What it requires (one of the contract's rule types)."
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity",
+          "default": "error",
+          "description": "Severity."
+        },
+        "sources": {
+          "description": "Sources cited (at least one).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "tolerance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Tolerance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Accepted deviation, with its unit and reason. Required for measured rules."
+        }
+      },
+      "required": [
+        "id",
+        "applies_to",
+        "kind",
+        "sources"
+      ],
+      "type": "object"
+    },
+    "Quantity": {
+      "additionalProperties": false,
+      "description": "A number with its unit.",
+      "properties": {
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "Its unit."
+        },
+        "value": {
+          "description": "The value.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "RhythmChoice": {
+      "additionalProperties": false,
+      "description": "The vertical rhythm choice. Complete with all three fields.",
+      "properties": {
+        "origin": {
+          "description": "Block offset of the first rhythm line from the container's block-start edge.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sources": {
+          "description": "Sources cited.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "step": {
+          "description": "Rhythm step.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Unit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Unit of the lengths."
+        }
+      },
+      "type": "object"
+    },
+    "RoleId": {
+      "description": "Identifier of a role (a named group of elements that play the same part).",
+      "type": "string"
+    },
+    "Rounding": {
+      "additionalProperties": false,
+      "description": "How scale values are rounded when rendered (X1: real systems round to whole pixels).",
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/RoundingMode",
+          "description": "Rounding mode."
+        },
+        "step": {
+          "description": "Rounding step (for example 1 for whole pixels, 0.5 for half pixels).",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "step",
+        "mode"
+      ],
+      "type": "object"
+    },
+    "RoundingMode": {
+      "description": "Rounding mode.",
+      "oneOf": [
+        {
+          "const": "nearest",
+          "description": "To the nearest multiple of the step.",
+          "type": "string"
+        },
+        {
+          "const": "floor",
+          "description": "Down.",
+          "type": "string"
+        },
+        {
+          "const": "ceil",
+          "description": "Up.",
+          "type": "string"
+        }
+      ]
+    },
+    "RuleId": {
+      "description": "Stable identifier of a contract rule. Findings refer to rules by this id.",
+      "type": "string"
+    },
+    "RuleKind": {
+      "description": "The rule types of version 0 (the six rules of P2.1).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Members of the role align on a logical edge.",
+          "properties": {
+            "edge": {
+              "$ref": "#/$defs/LogicalEdge",
+              "description": "The edge."
+            },
+            "geometry": {
+              "$ref": "#/$defs/GeometryKind",
+              "description": "The geometry measured."
+            },
+            "target": {
+              "$ref": "#/$defs/AlignTarget",
+              "description": "What they align to."
+            },
+            "type": {
+              "const": "align-edge",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "edge",
+            "geometry",
+            "target"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A typographic property takes only allowed values.",
+          "properties": {
+            "allowed": {
+              "$ref": "#/$defs/AllowedValues",
+              "description": "The allowed values."
+            },
+            "descendants": {
+              "description": "`font-size` only, contract 0.4: the text of the member's descendant elements in the\nscene is judged with the member's own, so that a run set in an inner element (a Latin\nline in a `<span>` of an Arabic heading) is not left unchecked. Absent: false, the\nmember's own text only, as in 0.3 (ADR-0017 §8).",
+              "type": "boolean"
+            },
+            "harmonized": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/AllowedValues"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`font-size` only, contract 0.4: the values allowed for the text runs in the secondary\nscript of a harmonization of the contract (`system.harmonizations`). Those runs are\njudged against these, every other run against `allowed`. Absent: every run is judged\nagainst `allowed`, as in 0.3 (ADR-0017 §8)."
+            },
+            "property": {
+              "$ref": "#/$defs/TypeProperty",
+              "description": "The property."
+            },
+            "type": {
+              "const": "size-in-tokens",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "property",
+            "allowed"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Consecutive members of the role are separated by a declared spacing.",
+          "properties": {
+            "allowed": {
+              "$ref": "#/$defs/AllowedValues",
+              "description": "The allowed gaps."
+            },
+            "axis": {
+              "$ref": "#/$defs/Axis",
+              "description": "Axis along which the gap is measured."
+            },
+            "geometry": {
+              "$ref": "#/$defs/GeometryKind",
+              "description": "The geometry measured."
+            },
+            "type": {
+              "const": "spacing",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "axis",
+            "geometry",
+            "allowed"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Members are centred in their parent along an axis, by a named target.",
+          "properties": {
+            "axis": {
+              "$ref": "#/$defs/Axis",
+              "description": "Axis."
+            },
+            "container": {
+              "$ref": "#/$defs/CenterContainer",
+              "description": "What the member is centred in: its parent (default) or its own box (`self`, 0.3)."
+            },
+            "offset": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Quantity"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Declared offset of the target from the container's centre line, along the axis and\ntoward its end (`inline-end` or `block-end`). Absent means 0: the target sits on the\ncentre line. For `baseline` this is where the design puts the baseline relative to\nthe centre line (a baseline below the centre of a button is a positive block offset).\nThe measured value compared with the tolerance is `measured − offset`."
+            },
+            "target": {
+              "$ref": "#/$defs/CenterTarget",
+              "description": "What is centred."
+            },
+            "type": {
+              "const": "center",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "axis",
+            "target"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Members' geometry stays inside their parent's layout box and is not clipped.",
+          "properties": {
+            "geometry": {
+              "$ref": "#/$defs/GeometryKind",
+              "description": "The geometry that must stay inside."
+            },
+            "type": {
+              "const": "no-overflow",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "geometry"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Members are set in one of the declared fonts.",
+          "properties": {
+            "families": {
+              "default": [],
+              "description": "Allowed family names.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "sha256": {
+              "description": "Allowed font fingerprints (SHA-256), when the exact files matter.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "font-identity",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ScaleDefinition": {
+      "description": "How a scale's values are defined.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "An explicit list of values.",
+          "properties": {
+            "method": {
+              "const": "explicit",
+              "type": "string"
+            },
+            "values": {
+              "description": "The values, ascending.",
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "method",
+            "values"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "`base · ratio^k` for every integer `k` in `[min_step, max_step]`.",
+          "properties": {
+            "base": {
+              "description": "Value at step 0.",
+              "format": "double",
+              "type": "number"
+            },
+            "max_step": {
+              "description": "Highest step.",
+              "format": "int32",
+              "type": "integer"
+            },
+            "method": {
+              "const": "modular",
+              "type": "string"
+            },
+            "min_step": {
+              "description": "Lowest step.",
+              "format": "int32",
+              "type": "integer"
+            },
+            "ratio": {
+              "description": "Ratio between consecutive steps (> 1).",
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "method",
+            "base",
+            "ratio",
+            "min_step",
+            "max_step"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Severity": {
+      "description": "Severity of a violation.",
+      "oneOf": [
+        {
+          "const": "error",
+          "description": "A defect.",
+          "type": "string"
+        },
+        {
+          "const": "warning",
+          "description": "Worth a look.",
+          "type": "string"
+        },
+        {
+          "const": "review",
+          "description": "Reported for review only (rules that did not pass the validity gate).",
+          "type": "string"
+        }
+      ]
+    },
+    "SizePreset": {
+      "additionalProperties": false,
+      "description": "A standard size of the domain (a slide format, a paper size).",
+      "properties": {
+        "block_size": {
+          "description": "Block size.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "Human description.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "Identifier, named by a space entry's `preset`.",
+          "type": "string"
+        },
+        "inline_size": {
+          "description": "Inline size.",
+          "format": "double",
+          "type": "number"
+        },
+        "sources": {
+          "description": "Sources cited (at least one).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "Unit of the sizes."
+        }
+      },
+      "required": [
+        "id",
+        "unit",
+        "inline_size",
+        "sources"
+      ],
+      "type": "object"
+    },
+    "SourceKind": {
+      "description": "What kind of authority a convention source is.",
+      "oneOf": [
+        {
+          "const": "standard",
+          "description": "A published standard (W3C, ISO).",
+          "type": "string"
+        },
+        {
+          "const": "guideline",
+          "description": "A design system's published guidelines.",
+          "type": "string"
+        },
+        {
+          "const": "reference",
+          "description": "A reference work (a book).",
+          "type": "string"
+        },
+        {
+          "const": "research",
+          "description": "A measured result (one of Lutea's experiments).",
+          "type": "string"
+        },
+        {
+          "const": "assumption",
+          "description": "A stated assumption, not yet tested: it says so, and names the test that will decide it.",
+          "type": "string"
+        }
+      ]
+    },
+    "SpacingChoice": {
+      "additionalProperties": false,
+      "description": "The spacing scale choice: allowed spacings are `base · m`. Complete with all three fields.",
+      "properties": {
+        "base": {
+          "description": "Base spacing.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "multiples": {
+          "description": "Allowed multiples of the base.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "sources": {
+          "description": "Sources cited.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Unit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Unit of the base."
+        }
+      },
+      "type": "object"
+    },
+    "SystemId": {
+      "description": "Identifier of a system primitive (scale, grid, rhythm, spacing scale, harmonization).",
+      "type": "string"
+    },
+    "TokenUnit": {
+      "description": "Units allowed in a dimension token. `px` and `rem` are DTCG; `pt` and `mm` are a Lutea\nextension for print, converted on DTCG export.",
+      "oneOf": [
+        {
+          "const": "px",
+          "description": "CSS pixel.",
+          "type": "string"
+        },
+        {
+          "const": "rem",
+          "description": "Root em.",
+          "type": "string"
+        },
+        {
+          "const": "pt",
+          "description": "Point (Lutea extension).",
+          "type": "string"
+        },
+        {
+          "const": "mm",
+          "description": "Millimetre (Lutea extension).",
+          "type": "string"
+        }
+      ]
+    },
+    "Tolerance": {
+      "additionalProperties": false,
+      "description": "A tolerance, with its unit and the reason it has this value. No magic numbers in code.",
+      "properties": {
+        "reason": {
+          "description": "Why this value.",
+          "type": "string"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "Its unit."
+        },
+        "value": {
+          "description": "Largest accepted deviation.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "unit",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "TypeProperty": {
+      "description": "Typographic properties a size rule can govern.",
+      "oneOf": [
+        {
+          "const": "font-size",
+          "description": "Font size.",
+          "type": "string"
+        },
+        {
+          "const": "line-height",
+          "description": "Line height.",
+          "type": "string"
+        }
+      ]
+    },
+    "TypeScaleChoice": {
+      "additionalProperties": false,
+      "description": "The type scale choice. Complete when it has a unit and a definition.",
+      "properties": {
+        "definition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScaleDefinition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Explicit values, or a base, a ratio and the steps."
+        },
+        "rounding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rounding"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How rendered values are rounded."
+        },
+        "sources": {
+          "description": "Sources cited for this choice (ids of the document's `sources`).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Unit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Unit of the values."
+        }
+      },
+      "type": "object"
+    },
+    "Unit": {
+      "description": "Unit of a length or coordinate. Every number in a Lutea document is in a declared unit.",
+      "oneOf": [
+        {
+          "const": "css-px",
+          "description": "CSS reference pixel (1/96 in).",
+          "type": "string"
+        },
+        {
+          "const": "device-px",
+          "description": "Device pixel: CSS px multiplied by the frame's device pixel ratio.",
+          "type": "string"
+        },
+        {
+          "const": "pt",
+          "description": "PostScript point (1/72 in), as in PDF.",
+          "type": "string"
+        },
+        {
+          "const": "mm",
+          "description": "Millimetre.",
+          "type": "string"
+        },
+        {
+          "const": "font-unit",
+          "description": "Font design unit of the font in context (see `units_per_em`).",
+          "type": "string"
+        },
+        {
+          "const": "ratio",
+          "description": "Dimensionless ratio.",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$id": "urn:lutea:schema:profile:0.1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A domain profile.",
+  "properties": {
+    "description": {
+      "description": "Human description.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "format": {
+      "$ref": "#/$defs/ProfileFormat",
+      "description": "Format tag."
+    },
+    "id": {
+      "description": "Identifier (`ui`, `slides`, `editorial`). Intents and contracts refer to it with `version`.",
+      "type": "string"
+    },
+    "planning": {
+      "$ref": "#/$defs/Planning",
+      "default": {
+        "choices": {}
+      },
+      "description": "Planning settings."
+    },
+    "roles": {
+      "default": [],
+      "description": "The roles of the domain.",
+      "items": {
+        "$ref": "#/$defs/ProfileRole"
+      },
+      "type": "array"
+    },
+    "rules": {
+      "default": [],
+      "description": "The rules of the domain, applied to the roles an intent binds.",
+      "items": {
+        "$ref": "#/$defs/ProfileRule"
+      },
+      "type": "array"
+    },
+    "sources": {
+      "description": "The sources of the conventions below.",
+      "items": {
+        "$ref": "#/$defs/ConventionSource"
+      },
+      "type": "array"
+    },
+    "version": {
+      "description": "Version of the profile's content.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "format",
+    "id",
+    "version",
+    "sources"
+  ],
+  "title": "Profile",
+  "type": "object"
+}

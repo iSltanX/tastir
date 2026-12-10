@@ -1,0 +1,337 @@
+{
+  "id": "pl-base-too-small-la-ltr",
+  "kind": "plan",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/generate.py (PLAN_GEOMETRY)",
+  "input": {
+    "intent": {
+      "format": "lutea.intent/0.1",
+      "id": "plan-base-too-small-la",
+      "profile": {
+        "id": "slides",
+        "version": "0"
+      },
+      "medium": "html",
+      "direction": "ltr",
+      "space": {
+        "kind": "breakpoints",
+        "unit": "css-px",
+        "entries": [
+          {
+            "id": "narrow",
+            "inline_size": 320
+          },
+          {
+            "id": "wide",
+            "inline_size": 1024
+          }
+        ]
+      },
+      "scripts": [
+        {
+          "script": "Latn",
+          "languages": [
+            "en"
+          ]
+        }
+      ],
+      "fonts": [
+        {
+          "id": "text",
+          "family": "plex_la",
+          "scripts": [
+            "Latn"
+          ],
+          "file": "conformance/fonts/IBMPlexSans-Regular.otf",
+          "sha256": "c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203"
+        }
+      ],
+      "roles": [
+        {
+          "id": "body",
+          "select": {
+            "css": [
+              "#body"
+            ]
+          },
+          "type_step": 0
+        },
+        {
+          "id": "heading",
+          "select": {
+            "css": [
+              "#heading"
+            ]
+          },
+          "type_step": 2
+        }
+      ],
+      "content": [
+        {
+          "role": "body",
+          "lang": "en",
+          "text": "Save Cancel Submit Sign in Search Next Back OK Delete Edit Settings"
+        },
+        {
+          "role": "body",
+          "lang": "en",
+          "text": "Share Done View all Add Apply gyp HHH The quick brown fox jumps over the lazy dog"
+        },
+        {
+          "role": "heading",
+          "lang": "en",
+          "text": "Save"
+        }
+      ],
+      "choices": {
+        "type_scale": {
+          "unit": "css-px",
+          "definition": {
+            "method": "modular",
+            "base": 16,
+            "ratio": 1.25,
+            "min_step": -2,
+            "max_step": 4
+          },
+          "rounding": {
+            "step": 1,
+            "mode": "nearest"
+          }
+        },
+        "base_unit": {
+          "value": 0.2,
+          "unit": "css-px"
+        },
+        "line_height": {
+          "clearance": {
+            "value": 1,
+            "unit": "css-px"
+          }
+        },
+        "grids": {}
+      },
+      "constraints": [
+        {
+          "id": "grid.whole",
+          "kind": {
+            "type": "integer-grid"
+          }
+        },
+        {
+          "id": "text.rhythm",
+          "kind": {
+            "type": "rhythm-multiple",
+            "roles": [
+              "body",
+              "heading"
+            ]
+          }
+        },
+        {
+          "id": "text.no-collision",
+          "kind": {
+            "type": "no-ink-collision",
+            "roles": [
+              "body",
+              "heading"
+            ]
+          }
+        },
+        {
+          "id": "body.line-length",
+          "kind": {
+            "type": "line-length",
+            "roles": [
+              "body"
+            ],
+            "min_chars": 30,
+            "max_chars": 75
+          }
+        }
+      ]
+    },
+    "profile": {
+      "$ref": "conformance/documents/plan-slides.profile.json"
+    }
+  },
+  "expected": {
+    "tokens": {
+      "font.size.body": [
+        16,
+        "px"
+      ],
+      "font.size.heading": [
+        25,
+        "px"
+      ],
+      "line-height.body": [
+        22.400000000000002,
+        "px"
+      ],
+      "line-height.heading": [
+        34.4,
+        "px"
+      ]
+    },
+    "harmonization": null,
+    "facts": {
+      "token.line-height.body": {
+        "ink_ascent.text": 1119,
+        "ink_descent.text": -212,
+        "units_per_em.text": 1000
+      },
+      "token.line-height.heading": {
+        "ink_ascent.text": 1119,
+        "ink_descent.text": -212,
+        "units_per_em.text": 1000
+      }
+    },
+    "feasibility": [
+      [
+        "spacing.space",
+        null,
+        "infeasible",
+        "below-minimum",
+        [
+          0.2,
+          "css-px"
+        ],
+        [
+          0.25,
+          "css-px"
+        ]
+      ],
+      [
+        "grid.whole",
+        "narrow",
+        "abstain",
+        "input-missing",
+        null,
+        null
+      ],
+      [
+        "grid.whole",
+        "wide",
+        "abstain",
+        "input-missing",
+        null,
+        null
+      ],
+      [
+        "text.rhythm",
+        "body",
+        "feasible",
+        null,
+        [
+          22.400000000000002,
+          "css-px"
+        ],
+        [
+          0.2,
+          "css-px"
+        ]
+      ],
+      [
+        "text.rhythm",
+        "heading",
+        "feasible",
+        null,
+        [
+          34.4,
+          "css-px"
+        ],
+        [
+          0.2,
+          "css-px"
+        ]
+      ],
+      [
+        "text.no-collision",
+        "body",
+        "feasible",
+        null,
+        [
+          22.400000000000002,
+          "css-px"
+        ],
+        [
+          22.296,
+          "css-px"
+        ]
+      ],
+      [
+        "text.no-collision",
+        "heading",
+        "feasible",
+        null,
+        [
+          34.4,
+          "css-px"
+        ],
+        [
+          34.275000000000006,
+          "css-px"
+        ]
+      ],
+      [
+        "body.line-length",
+        "body",
+        "feasible",
+        null,
+        [
+          320,
+          "css-px"
+        ],
+        [
+          225.17333333333332,
+          "css-px"
+        ]
+      ]
+    ],
+    "unplanned": [
+      [
+        "spacing",
+        "space",
+        "infeasible",
+        "spacing.from-base-unit/1"
+      ]
+    ],
+    "grids": {},
+    "spacing": null,
+    "rhythm": [
+      "css-px",
+      0.2,
+      0,
+      "rhythm.from-base-unit/1"
+    ]
+  },
+  "tolerance": {
+    "tokens": {
+      "value": 1e-06,
+      "unit": "token unit",
+      "reason": "a planned size is a rounded scale step and a planned line height a whole number of rhythm steps, both exact; without a rhythm the line height is the unrounded sum of two ink extremes scaled to the size and the clearance, where the oracle (HarfBuzz + fontTools) and Rust differ by float noise (measured below 1e-10)"
+    },
+    "harmonization": {
+      "value": 1e-09,
+      "unit": "ratio",
+      "reason": "a ratio of two ink measures in em; the measures agree to 1e-12 em between the oracle and Rust, the outline areas of ink-area included (fontTools AreaPen against Green's theorem on kurbo paths)"
+    },
+    "facts": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "the measured facts are ink extremes and areas in font units, and optical sizes in CSS px; at a non-default variation location (wght 700, an opsz the size gives) outline deltas are summed in f32 by the core and in f64 by fontTools, as for measure-text (1e-3 font units)"
+    },
+    "feasibility": {
+      "value": 1e-06,
+      "unit": "unit of each value",
+      "reason": "line counts and steps are exact; the measures of line-length are character counts times shaped advances, and the safe minimum a sum of scaled ink extremes, where the two implementations differ by float noise"
+    }
+  },
+  "annotations": {
+    "direction": "ltr",
+    "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, line-length.estimate/1, line-count.estimate/1 (ADR-0017); harmonization.secondary-size/1, min-font-size.harmonized/1 (ADR-0017 §8); grid.integer-solve/1, rhythm.from-base-unit/1, spacing.from-base-unit/1 (ADR-0018); crates/lutea-core/src/plan",
+    "cross_checked_against": "lutea conformance-impl (Rust)"
+  }
+}
