@@ -83,6 +83,7 @@ check: 0 violation, 11 pass, 0 abstain
 |---|---|
 | دليل الاستعمال، سطحًا سطحًا | [`docs/guide/ar/`](docs/guide/ar/README.md): [سطر الأوامر](docs/guide/ar/cli.md)، و[MCP](docs/guide/ar/mcp.md)، و[Python](docs/guide/ar/python.md)، و[wasm](docs/guide/ar/npm-core.md)، و[المسبار](docs/guide/ar/probe.md)، و[SARIF والميزانية](docs/guide/ar/outputs.md) |
 | ما المستقر وما التجريبي | [مصفوفة القدرات](docs/capabilities.md) |
+| ما تغيّر في كل إصدار | [`CHANGELOG.md`](CHANGELOG.md) |
 | عرض «قبل وبعد» | [`demos/m2-slides/`](demos/m2-slides/README.md) |
 | عرض «من النية إلى الصفحة» | [`demos/mp-intent-to-page/`](demos/mp-intent-to-page/README.md) |
 | مهارة للوكلاء | [`integrations/`](integrations/README.md) |
@@ -197,6 +198,7 @@ The [guide](docs/guide/en/README.md#install-from-packages) shows how to build an
 |---|---|
 | The user guide, surface by surface | [`docs/guide/en/`](docs/guide/en/README.md): [command line](docs/guide/en/cli.md), [MCP](docs/guide/en/mcp.md), [Python](docs/guide/en/python.md), [wasm](docs/guide/en/npm-core.md), [probe](docs/guide/en/probe.md), [SARIF and budgets](docs/guide/en/outputs.md) |
 | What is stable and what is experimental | [Capability matrix](docs/capabilities.en.md) |
+| What changed in each release | [`CHANGELOG.md`](CHANGELOG.md#english) |
 | The before-and-after demo | [`demos/m2-slides/`](demos/m2-slides/README.md#english) |
 | The intent-to-page demo | [`demos/mp-intent-to-page/`](demos/mp-intent-to-page/README.md#english) |
 | An agent skill | [`integrations/`](integrations/README.md#english) |
