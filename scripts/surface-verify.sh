@@ -29,6 +29,13 @@ if [ ! -d "$T/node_modules/@modelcontextprotocol/sdk" ] || [ ! -d "$T/node_modul
 else
   echo "already installed"
 fi
+# The platform packages of the SARIF Multitool ship their native binary without the execute bit, and set it in
+# a postinstall script (`chmod u+x Sarif.Multitool`, in @microsoft/sarif-multitool-darwin 5.10.0 and its Linux
+# twin). `npm ci --ignore-scripts` runs no install script, by design (no package code runs at install), so the
+# same chmod is done here, explicitly, on the platform package npm installed (the Windows one is an .exe).
+for bin in "$T"/node_modules/@microsoft/sarif-multitool-{darwin,linux}/Sarif.Multitool; do
+  if [ -f "$bin" ]; then chmod u+x "$bin"; fi
+done
 
 if [ "$SKIP_BROWSER" != "1" ] && [ ! -d probe/node_modules/playwright-core ]; then
   step "installing the probe's dependency (npm ci in probe/)"
