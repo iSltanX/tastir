@@ -103,8 +103,8 @@ def intent_for(domain, variant, direction):
     if variant == "bilingual":
         # A typographic finding, not a geometric one (ADR-0017 §8): `min-font-size` now holds the Latin text at
         # its harmonized size too, and in the three examples it is under the declared minimum (ui: 16 and 13 px
-        # at the x-height factor 0.583 give 9.3 and 7.6 px against 12; slides: 20 px x 0.9 gives 18 against 24
-        # and 24 x 0.9 gives 21.6; editorial: the caption's Latin below 7 pt). The examples keep the finding;
+        # at the x-height factor 0.583 give 9.3 and 7.6 px against 12; slides: 24 px x the declared 0.9 gives
+        # 21.6 against 24; editorial: the caption's Latin below 7 pt). The examples keep the finding;
         # this gate, which holds the geometry, leaves the minimum out, so the system it draws is the same.
         intent["constraints"] = [c for c in intent["constraints"] if c["kind"]["type"] != "min-font-size"]
     if variant == "arabic":

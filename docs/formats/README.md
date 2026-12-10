@@ -1,7 +1,7 @@
 # صيغ Lutea v0
 
 > الحالة: **v0.1 معتمدة** · 2026-12-09 (اعتمدها سلطان عند نقطة توقف M0). **والمشهد 0.2 والعقد 0.3** · 2026-12-10 بقرار [ADR-0012](../adr/0012-format-0.2-before-the-check-loop.md) و[ADR-0015](../adr/0015-contract-0.3-center-in-own-box.md)، **والنتائج 0.2** بقرار [ADR-0013](../adr/0013-findings-0.2-diagnostics-and-abstain-reasons.md). ولا تتغير إلا بقرار معماري موثّق ([ADR-0004](../adr/0004-scene-format-and-conformance-suite.md)).
-> **ومقترح في PP.1** ([ADR-0016](../adr/0016-intent-profile-derivation.md)، ينتظر اعتماد سلطان): صيغ التخطيط الثلاث (النية، والملف التعريفي، وتقرير التخطيط)، والعقد 0.4 إضافةً خالصة تُبقي قراءة 0.3 كما هي. **وفي PP.2** ([ADR-0017](../adr/0017-typographic-planning.md)، مقترح): سببا الجدوى `above-maximum` و`not-distinct` والبند الضمني `scale.type` في تقرير التخطيط، إضافةً خالصة.
+> **ومقترح في PP.1** ([ADR-0016](../adr/0016-intent-profile-derivation.md)، ينتظر اعتماد سلطان): صيغ التخطيط الثلاث (النية، والملف التعريفي، وتقرير التخطيط)، والعقد 0.4 إضافةً خالصة تُبقي قراءة 0.3 كما هي. **وفي PP.2** ([ADR-0017](../adr/0017-typographic-planning.md)، مقترح): سببا الجدوى `above-maximum` و`not-distinct` والبند الضمني `scale.type` في تقرير التخطيط، إضافةً خالصة. **وفي إصلاح ثغرة بوابة MP** ([ADR-0017 §8](../adr/0017-typographic-planning.md)، مقترح): رمز الحجم المواءَم `font.harmonized-size.<role>`، وحقلا `harmonized` و`descendants` في قاعدة `size-in-tokens` بالعقد 0.4 وحده، إضافةً خالصة.
 
 صيغ JSON، ومخططاتها مولَّدة من أنواع Rust في `crates/lutea-core`، فلا مصدرين للحقيقة:
 
@@ -14,7 +14,7 @@
 | الملف التعريفي | `lutea.profile/0.1` | [`schemas/lutea.profile.v0.1.schema.json`](../../schemas/lutea.profile.v0.1.schema.json) | `profile::Profile` |
 | تقرير التخطيط | `lutea.plan/0.1` | [`schemas/lutea.plan.v0.1.schema.json`](../../schemas/lutea.plan.v0.1.schema.json) | `plan::PlanReport` |
 
-ومخطط العقد 0.3 يُولَّد من النوع نفسه بإسقاط ما أضافه 0.4 (`intent` و`from`)، وبقي متطابقًا بايتًا ببايت مع الملف المعتمد.
+ومخطط العقد 0.3 يُولَّد من النوع نفسه بإسقاط ما أضافه 0.4 (`intent` و`from`، و`harmonized` و`descendants` في قاعدة الحجم)، وبقي متطابقًا بايتًا ببايت مع الملف المعتمد.
 
 ```bash
 cargo run -p lutea-cli -- validate examples/research/drift.scene.json
@@ -54,7 +54,8 @@ cargo run -p lutea-cli -- schema --out schemas
 | `offset-ill-formed` | إزاحة توسيط غير منتهية أو بوحدة ليست طولًا (0.2) |
 | `center-self-box` | `container: self` مع الهدف `box`: الصندوق في نفسه موسّط دائمًا (العقد 0.3) |
 | `summary-mismatch` | خلاصة النتائج (أو تقرير التخطيط) لا تعدّها |
-| `field-not-in-version` | `intent` أو `from` في عقد 0.3 (العقد 0.4) |
+| `field-not-in-version` | `intent` أو `from`، أو `harmonized` أو `descendants` في قاعدة حجم، في عقد 0.3 (العقد 0.4) |
+| `font-size-only` | `harmonized` أو `descendants` في قاعدة `size-in-tokens` لخاصية غير `font-size`: الحقلان يحكمان على مجاري النص، والمجرى يحمل حجمًا لا ارتفاع سطر (العقد 0.4، والملف التعريفي) |
 | `pointer-ill-formed`، `derivation-cycle` | مصدر مدخل ليس مؤشر JSON، أو اشتقاق يعتمد على نفسه (العقد 0.4) |
 | `id-ill-formed`، `reserved-id` | معرّف في النية أو الملف ليس كلمات صغيرة بشرطات، أو مدخل مساحة يأخذ اسم أولية مخطَّطة (`type` و`space` و`rhythm` و`harmonization`) |
 | `size-missing`، `size-ambiguous`، `unit-not-length`، `unit-missing` | مدخل مساحة بلا مقاس أو بمقاسين، ووحدة ليست طولًا، وأطوال شبكة بلا وحدة |
@@ -84,7 +85,7 @@ lutea check examples/research/drift.scene.json examples/research/template.contra
 - **المتوقع أقرب القيم المسموحة. وكسر التعادل** (قيمة في منتصف قيمتين، كـ18 بين 16 و20): القيمة التي يستعملها أكثر أعضاء القاعدة الآخرين، ثم الأصغر، ويُذكر التعادل في الدليل. والحكم لا يتغير بكسر التعادل، فالذي يتغير مرجع `delta` وحده.
 - `allowed.scales` يسمّي سلالم الأحجام (`system.scales`) وسلالم المسافة (`system.spacing`، قيمها `base · m`) معًا.
 
-**القواعد الست:** المحاذاة (`align-edge`) من بداية حاوية الشبكة، وهي أقرب سلف عرضه عرض الشبكة ثم امتداد الإطار الجذر، أو إلى الإحداثي الذي يشترك فيه أكثر الأعضاء (`shared`)؛ وعضوية الحجم (`size-in-tokens`) لكل حجم مختلف في مجاري العنصر؛ والتباعد (`spacing`) بين المتتاليين على المحور؛ والتوسيط (`center`) في صندوق الأب بالهدف المسمّى والإزاحة المعلنة؛ والتجاوز والقص (`no-overflow`) خارج صندوق الأب وخارج قصّ العنصر؛ وهوية الخط (`font-identity`) نسبةً من نص العنصر بنقاط الشيفرة في وجه مسموح، والمتوقع 1. والتفصيل في توثيق `crates/lutea-core/src/check/mod.rs`.
+**القواعد الست:** المحاذاة (`align-edge`) من بداية حاوية الشبكة، وهي أقرب سلف عرضه عرض الشبكة ثم امتداد الإطار الجذر، أو إلى الإحداثي الذي يشترك فيه أكثر الأعضاء (`shared`)؛ وعضوية الحجم (`size-in-tokens`) لكل حجم مختلف في مجاري العنصر، ومنذ العقد 0.4: مجاري الكتابة الثانية لمواءمة في العقد تُحكَم بالقيم `harmonized` وغيرها بـ`allowed`، ومع `descendants` تُحسب مجاري العناصر التي تحت العضو في المشهد معه؛ والتباعد (`spacing`) بين المتتاليين على المحور؛ والتوسيط (`center`) في صندوق الأب بالهدف المسمّى والإزاحة المعلنة؛ والتجاوز والقص (`no-overflow`) خارج صندوق الأب وخارج قصّ العنصر؛ وهوية الخط (`font-identity`) نسبةً من نص العنصر بنقاط الشيفرة في وجه مسموح، والمتوقع 1. والتفصيل في توثيق `crates/lutea-core/src/check/mod.rs`.
 
 **التقارير** (`lutea-core::report`): SARIF يجعل المخالفة `kind: fail` بمستوى شدة القاعدة، والمطابقة `pass`، والامتناع `notApplicable` إن كان العقد هو الذي نحّى القاعدة (استثناء أو اقتراح) و`open` وإلا، وموقع النتيجة مرساة العنصر (`logicalLocations`) في مستند المصدر (`artifactLocation`)، والنتيجة كاملة في `properties.lutea`. والصورة المشروحة تحمل صناديق العناصر، والخط المتوقع (متقطع) والمقيس، والجزء البارز، وتسمية بالقاعدة والفرق.
 
@@ -102,6 +103,7 @@ lutea check examples/research/drift.scene.json examples/research/template.contra
 | العقد 0.3 | 2026-12-10 | `container: self` في قاعدة `center`، وتحقق `center-self-box` ([ADR-0015](../adr/0015-contract-0.3-center-in-own-box.md)) |
 | العقد 0.4، والنية 0.1، والملف التعريفي 0.1، وتقرير التخطيط 0.1 | 2026-12-10 (مقترح) | `intent` ومصادر مدخلات الاشتقاق `from` في العقد، إضافةً خالصة، ويُقرأ 0.3 كما هو؛ وصيغ التخطيط الثلاث ([ADR-0016](../adr/0016-intent-profile-derivation.md)) |
 | تقرير التخطيط 0.1 (تتمّة PP.2) | 2026-12-10 (مقترح) | سببا الجدوى `above-maximum` و`not-distinct`، قبل اعتماد الصيغة، إضافةً خالصة: كل تقرير سابق يُقرأ كما هو ([ADR-0017](../adr/0017-typographic-planning.md)) |
+| العقد 0.4، والملف التعريفي 0.1، وتقرير التخطيط 0.1 (إصلاح ثغرة بوابة MP) | 2026-12-10 (مقترح) | حقلا `harmonized` و`descendants` الاختياريان في قاعدة `size-in-tokens`، في 0.4 وحده؛ ورمز `font.harmonized-size.<role>` بطريقة `harmonization.secondary-size/1`، وبنود `min-font-size.harmonized/1`. إضافة خالصة: مخطط 0.3 لم يتغير بايتًا، وكل عقد أو تقرير سابق يُقرأ كما هو ([ADR-0017 §8](../adr/0017-typographic-planning.md)) |
 | تقرير التخطيط 0.1 (تتمّة PP.3) | 2026-12-10 (مقترح) | لا تغيير في أي مخطط: طرق `grid.integer-solve/1` و`rhythm.from-base-unit/1` و`spacing.from-base-unit/1`، والبند الضمني `spacing.space`، ولم يعد `plan` يخرج `method-pending` ([ADR-0018](../adr/0018-geometric-planning.md)) |
 
 **دلالات تُقرأ مع الأنواع** (موثّقة فيها وفي المخطط المولَّد): `Element.clip` في إطار العنصر؛ و`TextLine.layout` مستطيل السطر كما يبلّغه المحوّل (في HTML صندوق محتوى الخط، لا صندوق السطر في CSS)؛ و`TextRun.origin` الطرف الأيسر البصري للمجرى أيًّا كان اتجاهه؛ و`ShapedGlyph.ink` بوحدات الخط نسبةً إلى أصل الحرف قبل الإزاحات. ولا وحدة مربعة: المساحات تشخيص في واجهة Rust لا في النتائج.
@@ -140,6 +142,7 @@ lutea plan examples/intent/ui-bilingual.intent.json --profile examples/profiles/
   - **`type-scale.role-size/1`:** حجم الدور عند درجته، كما يحسب `check` السلّم ويقرّبه. والدرجة التي يساويها التقريب بجارتها لا تُخطَّط، ويقول البند الضمني `scale.type` السبب (`not-distinct`). وحقيقة `opsz.<font>` للخط المتغير.
   - **`line-height.ink-collision-free/1`:** أعلى حبر وأعمقه على مدوّنات `corpus-ink/v1` لكتابات الدور وعيّناته، بالهامش المعلن `choices.line_height.clearance` (ولا هامش افتراضيًّا)، مقرَّبًا صعودًا إلى خطوات الإيقاع. وحقائقه `ink_ascent.<font>` و`ink_descent.<font>` و`units_per_em.<font>` بوحدات الخط.
   - **`harmonization.ink-match/1`:** معامل يساوي المقياس المعلن في الكتابتين: `x-height-to-arabic-body` أو `ink-height` أو `ink-area`. ولا هدف افتراضيًّا.
+  - **`harmonization.secondary-size/1`** ([ADR-0017 §8](../adr/0017-typographic-planning.md)): لكل دور له حجم، حين تُخطَّط مواءمة، حجمُ الكتابة الثانية رمزًا `font.harmonized-size.<role>`: حجم الدور × المعامل، **بلا تقريب**، ومدخلاه حجم الدور والمعامل بمصدرهما. ومواءمة معلنة لم تُخطَّط تجعله `depends-on-unplanned`.
   - **`line-length.estimate/1` و`line-count.estimate/1`:** التقدّم لكل محرف (`chars/v1`)، والملء الجشع عند فرص الكسر (`line-break/subset-1`)، بخطأ معلن سطرًا واحدًا.
   
   والخط الذي لم يُقرأ لا يُخمَّن: ما يقيسه يُعلن غير مخطَّط بمؤشر ملفه (`/fonts/<i>/file`).
@@ -149,9 +152,9 @@ lutea plan examples/intent/ui-bilingual.intent.json --profile examples/profiles/
   - **`spacing.from-base-unit/1`:** بلا مجموعة `spacing` ومع `base_unit`: كل مضاعف صحيح للوحدة يتسع في أوسع حاوية. ووحدة أعرض من كل حاوية، أو أصغر من أن يُكتب سلّمها (فوق 4096 مضاعفًا)، لا سلّم لها، ويقول البند `spacing.space` السبب.
   
   ومجموعة معلنة ناقصة لا تكمّلها الوحدة الأساسية.
-- **أسماء ما يُخرجه ثابتة:** السلّم `type`، والمسافة `space`، والإيقاع `rhythm`، والمواءمة `harmonization`، وشبكة لكل مدخل مساحة باسمه، والرموز `font.size.<role>` و`line-height.<role>` و`font.family.<font>`.
+- **أسماء ما يُخرجه ثابتة:** السلّم `type`، والمسافة `space`، والإيقاع `rhythm`، والمواءمة `harmonization`، وشبكة لكل مدخل مساحة باسمه، والرموز `font.size.<role>` و`font.harmonized-size.<role>` و`line-height.<role>` و`font.family.<font>`. وقاعدة حجم في الملف تسمّي الرموز المواءَمة في `harmonized` تُربط بلا هذا الحقل حين لا يخطّط العقد مواءمة، ويقول اشتقاقها ذلك.
 - **الجدوى بثلاث حالات** لكل قيد على كل دور أو مدخل: `feasible`، أو `infeasible` بسببه، أو `abstain` بسببه. وتُحسم القيود على القيم المخطَّطة (المعلنة أو المحسوبة):
-  - **الحد الأدنى للحجم، ومضاعف الإيقاع، والشبكة الصحيحة، ومجموع الشبكة.**
+  - **الحد الأدنى للحجم، ومضاعف الإيقاع، والشبكة الصحيحة، ومجموع الشبكة.** والحد الأدنى يُحكم به أيضًا على الحجم المواءَم للدور، في بند ثانٍ للدور نفسه بطريقة `min-font-size.harmonized/1`، فينزل عنه `below-minimum`.
   - **`no-ink-collision`:** الارتفاع والحد الأدنى الآمن، و`below-minimum` لارتفاع معلن دونه.
   - **`line-length`:** أضيق قياس متاح والقياس الذي يحمل `min_chars`، أو الأوسع الذي يُبقي `max_chars`.
   - **`max-lines`:** أسطر أسوأ عيّنة وحدّها بوحدة `ratio`، و`above-maximum` فوقه.
