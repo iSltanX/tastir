@@ -17,12 +17,13 @@
 //! `_meta` is answered in the stateful form, and a method may be called before `initialize`: the
 //! server holds no per-connection state beyond the optional conformance endpoint.
 //!
-//! **Tools.** `validate`, `check`, `verify`, `measure`, `repair`: the verbs of the loop (charter
-//! §5.3), with the same documents and the same answers as the command line. The pure ones
-//! (`validate`, `check`, `verify`) run in this process through `lutea-surface`, the layer all
-//! surfaces share; `measure` and `repair` drive a browser through the probe, so they run this very
+//! **Tools.** `validate`, `plan`, `check`, `verify`, `measure`, `repair`: the verbs of the loop
+//! (charter §5.3), with the same documents and the same answers as the command line. The pure ones
+//! (`validate`, `plan`, `check`, `verify`) run in this process through `lutea-surface`, the layer
+//! all surfaces share (`plan` reads the font files its intent names, relative to the intent file,
+//! or for an intent given inline relative to the working directory and confined to it); `measure` and `repair` drive a browser through the probe, so they run this very
 //! binary's `measure` and `repair` commands (`LUTEA_PROBE` and the working directory are those of
-//! the server). Every result is one text block holding the document, cut to the call's
+//! the server). Every result's first text block holds the document, cut to the call's
 //! `max_bytes` (default 32768) by the explicit truncation of `lutea_surface::budget`.
 //! `repair` writes `<page>.repaired.html` beside the page unless told otherwise, and overwrites
 //! the page itself only with `in_place: true` (ADR-0007).
@@ -30,7 +31,7 @@
 //! `--conformance` adds a tool, `conformance`, that answers one line of the conformance protocol
 //! (`conformance/README.md`) the way `lutea conformance-impl` does: the conformance runner's MCP
 //! adapter (`tools/conformance-mcp.py`) uses it for the kinds that have no public tool, and the
-//! public `check` for the kind that has one.
+//! public `check` and `plan` for the kinds that have one.
 //!
 //! Standard output carries protocol messages only; diagnostics go to standard error.
 
@@ -55,7 +56,7 @@ const META_VERSION: &str = "io.modelcontextprotocol/protocolVersion";
 const META_SERVER: &str = "io.modelcontextprotocol/serverInfo";
 
 const INSTRUCTIONS: &str = "Lutea measures what a page really draws and checks it against a contract, instead of trusting the box. \
-The loop: plan the contract, build the page, `measure` it (a scene), `check` the scene against the contract (findings: violation, pass, abstain), \
+The loop: `plan` the contract from an intent (or write it), build the page, `measure` it (a scene), `check` the scene against the contract (findings: violation, pass, abstain), \
 `repair` the page for the violations the contract settles (it re-measures and refuses an edit that moves a sibling, changes a wrap or adds a clip), then `verify` two scenes. \
 Never trust a repair without its re-measurement. Results are cut to `max_bytes` (default 32768); a `lutea.truncated/0.1` result says exactly what it left out, and `max_bytes: 0` returns the whole document.";
 
@@ -255,6 +256,20 @@ fn tools(conformance: bool) -> Vec<Value> {
                 ("max_bytes", max_bytes()),
             ], &[]),
             "annotations": {"readOnlyHint": true, "idempotentHint": true, "openWorldHint": false}
+        }),
+        json!({
+            "name": "plan",
+            "title": "Plan a contract from an intent",
+            "description": "Plan the typographic and geometric system of a design from an intent under a domain profile (ADR-0016, ADR-0017): a lutea.contract/0.4 whose every value has a derivation (the inputs with where each was declared, the facts measured in the fonts, the named method), the feasibility of every constraint (feasible, infeasible with its reason, or an abstention with its reason), and what was not planned and why. Line heights come from the ink of the script's corpus, never from the declared metrics; a harmonization is computed only for the target the intent declares. Returns the lutea.plan/0.1 report, cut to max_bytes, then a summary. Give exactly one of `intent` and `intent_path`, and one of `profile` and `profile_path`. The intent's font files are read relative to the intent file, or, for an intent given inline, relative to the server's working directory (and must stay inside it).",
+            "inputSchema": schema(vec![
+                ("intent", object("A lutea.intent/0.1 document.")),
+                ("intent_path", string("Path of an intent file; its font files are read relative to it.")),
+                ("profile", object("A lutea.profile/0.1 document.")),
+                ("profile_path", string("Path of a profile file.")),
+                ("contract_out", string("Also write the planned contract alone to this file, ready for `check`.")),
+                ("max_bytes", max_bytes()),
+            ], &[]),
+            "annotations": {"readOnlyHint": false, "idempotentHint": true, "openWorldHint": false}
         }),
         json!({
             "name": "verify",
@@ -471,6 +486,48 @@ fn check_tool(a: &Args) -> Answer {
         );
     }
     Ok(blocks)
+}
+
+fn plan_tool(a: &Args) -> Answer {
+    let (il, iu, it) = a.document("intent", "intent_path")?;
+    let (pl, pu, pt) = a.document("profile", "profile_path")?;
+    // Fonts are read relative to the intent file, or to the working directory for an intent given
+    // inline, where they must stay.
+    let (base, confine) = match &iu {
+        Some(p) => (
+            std::path::Path::new(p)
+                .parent()
+                .unwrap_or(std::path::Path::new(""))
+                .to_path_buf(),
+            false,
+        ),
+        None => (PathBuf::new(), true),
+    };
+    let (report, notes) = lutea_surface::plan::plan_reading_fonts(
+        Source {
+            label: &il,
+            uri: iu.as_deref(),
+            text: &it,
+        },
+        Source {
+            label: &pl,
+            uri: pu.as_deref(),
+            text: &pt,
+        },
+        &base,
+        confine,
+    )?;
+    if let Some(p) = a.str("contract_out") {
+        std::fs::write(p, lutea_surface::plan::render_contract(&report))
+            .map_err(|e| format!("{p}: {e}"))?;
+    }
+    let mut tail: String = notes.iter().map(|n| format!("note: {n}\n")).collect();
+    tail.push_str(&lutea_surface::plan::summary_line(&report));
+    tail.push('\n');
+    Ok(vec![
+        budget::finish(lutea_surface::plan::render(&report), a.max_bytes()),
+        tail,
+    ])
 }
 
 fn verify_tool(a: &Args) -> Answer {
@@ -805,6 +862,7 @@ impl Server {
                 match name {
                     "validate" => validate_tool(&a),
                     "check" => check_tool(&a),
+                    "plan" => plan_tool(&a),
                     "verify" => verify_tool(&a),
                     "measure" => measure_tool(&a),
                     "repair" => repair_tool(&a),
@@ -913,6 +971,66 @@ mod tests {
     const CONTRACT: &str = "../../examples/research/template.contract.json";
 
     #[test]
+    fn plan_answers_the_report_the_command_line_writes() {
+        let mut s = server();
+        let r = tool(
+            &mut s,
+            "plan",
+            json!({
+                "intent_path": "../../examples/intent/ui-bilingual.intent.json",
+                "profile_path": "../../examples/profiles/ui.profile.json",
+                "max_bytes": 0
+            }),
+        );
+        assert_eq!(r["result"]["isError"], false, "{r}");
+        let report: Value = serde_json::from_str(text(&r)).unwrap();
+        assert_eq!(report["format"], "lutea.plan/0.1");
+        let committed: Value = serde_json::from_str(
+            &std::fs::read_to_string("../../examples/planned/ui-bilingual.plan.json").unwrap(),
+        )
+        .unwrap();
+        // The same plan; only the documents' origins differ (the paths it was given).
+        assert_eq!(report["contract"], committed["contract"]);
+        assert_eq!(report["feasibility"], committed["feasibility"]);
+        let summary = r["result"]["content"][1]["text"].as_str().unwrap();
+        assert!(summary.starts_with("plan: 17 planned"), "{summary}");
+        // An intent given inline may not name a font outside the working directory.
+        let mut intent: Value = serde_json::from_str(
+            &std::fs::read_to_string("../../examples/intent/ui-bilingual.intent.json").unwrap(),
+        )
+        .unwrap();
+        let profile: Value = serde_json::from_str(
+            &std::fs::read_to_string("../../examples/profiles/ui.profile.json").unwrap(),
+        )
+        .unwrap();
+        let r = tool(
+            &mut s,
+            "plan",
+            json!({"intent": intent.clone(), "profile": profile.clone()}),
+        );
+        assert_eq!(r["result"]["isError"], true);
+        assert!(text(&r).contains("without `..`"), "{}", text(&r));
+        // Without font files, what measures ink abstains and says which files it lacks.
+        for f in intent["fonts"].as_array_mut().unwrap() {
+            f.as_object_mut().unwrap().remove("file");
+        }
+        let r = tool(
+            &mut s,
+            "plan",
+            json!({"intent": intent, "profile": profile, "max_bytes": 0}),
+        );
+        assert_eq!(r["result"]["isError"], false, "{r}");
+        let report: Value = serde_json::from_str(text(&r)).unwrap();
+        assert!(
+            report["unplanned"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|u| u["id"] == "harmonization" && u["reason"] == "input-missing")
+        );
+    }
+
+    #[test]
     fn the_stateful_handshake_negotiates_a_version() {
         let mut s = server();
         let r = call(
@@ -978,7 +1096,10 @@ mod tests {
             .iter()
             .map(|t| t["name"].as_str().unwrap())
             .collect();
-        assert_eq!(names, ["validate", "check", "verify", "measure", "repair"]);
+        assert_eq!(
+            names,
+            ["validate", "check", "plan", "verify", "measure", "repair"]
+        );
         for t in r["result"]["tools"].as_array().unwrap() {
             assert_eq!(t["inputSchema"]["type"], "object");
             assert_eq!(
@@ -989,7 +1110,7 @@ mod tests {
             assert!(t["description"].as_str().unwrap().len() > 40);
         }
         assert_eq!(
-            r["result"]["tools"][4]["inputSchema"]["required"],
+            r["result"]["tools"][5]["inputSchema"]["required"],
             json!(["page"])
         );
         // The conformance tool exists only when asked for.
@@ -1000,7 +1121,7 @@ mod tests {
             &mut c,
             json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}),
         );
-        assert_eq!(r["result"]["tools"].as_array().unwrap().len(), 6);
+        assert_eq!(r["result"]["tools"].as_array().unwrap().len(), 7);
     }
 
     #[test]

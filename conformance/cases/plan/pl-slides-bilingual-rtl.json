@@ -1,0 +1,289 @@
+{
+  "id": "pl-slides-bilingual-rtl",
+  "kind": "plan",
+  "scripts": [
+    "Arab",
+    "Latn"
+  ],
+  "source": "examples/intent/slides-bilingual.intent.json",
+  "input": {
+    "intent": {
+      "format": "lutea.intent/0.1",
+      "id": "slides-bilingual",
+      "description": "A bilingual slide, Arabic first, on the profile's 16:9 preset. Everything the system needs is declared, the harmonization factor included, so the whole system passes through with its derivation.",
+      "profile": {
+        "id": "slides",
+        "version": "0"
+      },
+      "medium": "html",
+      "direction": "rtl",
+      "space": {
+        "kind": "pages",
+        "unit": "css-px",
+        "entries": [
+          {
+            "id": "slide",
+            "preset": "widescreen-16x9"
+          }
+        ]
+      },
+      "scripts": [
+        {
+          "script": "Arab",
+          "languages": [
+            "ar"
+          ]
+        },
+        {
+          "script": "Latn",
+          "languages": [
+            "en"
+          ]
+        }
+      ],
+      "fonts": [
+        {
+          "id": "arabic",
+          "family": "Noto Sans Arabic",
+          "fallback": [
+            "sans-serif"
+          ],
+          "scripts": [
+            "Arab"
+          ],
+          "file": "conformance/fonts/NotoSansArabic.ttf",
+          "sha256": "930b71f4cb4ae3eebe1efccbd5eecda5dd0c7de642af3f62c838bbdeac7afc18"
+        },
+        {
+          "id": "latin",
+          "family": "Noto Sans",
+          "fallback": [
+            "sans-serif"
+          ],
+          "scripts": [
+            "Latn"
+          ],
+          "file": "conformance/fonts/NotoSans-Regular.ttf",
+          "sha256": "6b04c8dd65af6b73eb4279472ed1580b29102d6496a377340e80a40cdb3b22c9"
+        }
+      ],
+      "roles": [
+        {
+          "id": "title",
+          "select": {
+            "css": [
+              "#title"
+            ]
+          },
+          "font_size": {
+            "value": 40,
+            "unit": "px"
+          },
+          "line_height": {
+            "value": 56,
+            "unit": "px"
+          }
+        },
+        {
+          "id": "body",
+          "select": {
+            "css": [
+              "#points"
+            ]
+          },
+          "font_size": {
+            "value": 24,
+            "unit": "px"
+          },
+          "line_height": {
+            "value": 40,
+            "unit": "px"
+          }
+        }
+      ],
+      "content": [
+        {
+          "role": "title",
+          "lang": "ar",
+          "text": "التخطيطُ قبل التصميم"
+        },
+        {
+          "role": "title",
+          "lang": "en",
+          "text": "Planning before design"
+        },
+        {
+          "role": "body",
+          "lang": "ar",
+          "text": "ارتفاعُ السطرِ يُحسَبُ من حبرِ الخطِّ، لا من مقاييسِه المُعلَنة."
+        },
+        {
+          "role": "body",
+          "lang": "en",
+          "text": "Line height comes from the font's ink, not from its declared metrics."
+        }
+      ],
+      "choices": {
+        "type_scale": {
+          "unit": "css-px",
+          "definition": {
+            "method": "explicit",
+            "values": [
+              20,
+              24,
+              32,
+              40,
+              56
+            ]
+          }
+        },
+        "rhythm": {
+          "unit": "css-px",
+          "step": 8,
+          "origin": 0
+        },
+        "spacing": {
+          "unit": "css-px",
+          "base": 8,
+          "multiples": [
+            1,
+            2,
+            3,
+            4,
+            6,
+            8
+          ]
+        },
+        "grid": {
+          "unit": "css-px",
+          "columns": 12,
+          "column_width": 74,
+          "gutter": 24,
+          "margin_inline_start": 64,
+          "margin_inline_end": 64
+        },
+        "harmonization": {
+          "primary_script": "Arab",
+          "secondary_script": "Latn",
+          "target": "ink-height",
+          "factor": 0.9
+        }
+      },
+      "constraints": [
+        {
+          "id": "body.legible",
+          "kind": {
+            "type": "min-font-size",
+            "roles": [
+              "body"
+            ],
+            "min": {
+              "value": 24,
+              "unit": "px"
+            }
+          }
+        },
+        {
+          "id": "text.rhythm",
+          "kind": {
+            "type": "rhythm-multiple",
+            "roles": [
+              "title",
+              "body"
+            ]
+          }
+        },
+        {
+          "id": "title.two-lines",
+          "kind": {
+            "type": "max-lines",
+            "roles": [
+              "title"
+            ],
+            "lines": 2,
+            "inline_size": {
+              "value": 1152,
+              "unit": "px"
+            }
+          }
+        },
+        {
+          "id": "grid.whole-pixels",
+          "kind": {
+            "type": "integer-grid"
+          }
+        }
+      ]
+    },
+    "profile": {
+      "$ref": "conformance/documents/plan-slides.profile.json"
+    }
+  },
+  "expected": {
+    "tokens": {
+      "font.size.body": [
+        24,
+        "px"
+      ],
+      "font.size.title": [
+        40,
+        "px"
+      ],
+      "line-height.body": [
+        40,
+        "px"
+      ],
+      "line-height.title": [
+        56,
+        "px"
+      ]
+    },
+    "harmonization": 0.9,
+    "facts": {},
+    "feasibility": [
+      [
+        "title.two-lines",
+        "title",
+        "feasible",
+        null,
+        [
+          1.0,
+          "ratio"
+        ],
+        [
+          2.0,
+          "ratio"
+        ]
+      ]
+    ],
+    "unplanned": []
+  },
+  "tolerance": {
+    "tokens": {
+      "value": 1e-06,
+      "unit": "token unit",
+      "reason": "a planned size is a rounded scale step and a planned line height a whole number of rhythm steps, both exact; without a rhythm the line height is the unrounded sum of two ink extremes scaled to the size and the clearance, where the oracle (HarfBuzz + fontTools) and Rust differ by float noise (measured below 1e-10)"
+    },
+    "harmonization": {
+      "value": 1e-09,
+      "unit": "ratio",
+      "reason": "a ratio of two ink measures in em; the measures agree to 1e-12 em between the oracle and Rust, the outline areas of ink-area included (fontTools AreaPen against Green's theorem on kurbo paths)"
+    },
+    "facts": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "the measured facts are ink extremes and areas in font units, and optical sizes in CSS px; at a non-default variation location (wght 700, an opsz the size gives) outline deltas are summed in f32 by the core and in f64 by fontTools, as for measure-text (1e-3 font units)"
+    },
+    "feasibility": {
+      "value": 1e-06,
+      "unit": "unit of each value",
+      "reason": "line counts and steps are exact; the measures of line-length are character counts times shaped advances, and the safe minimum a sum of scaled ink extremes, where the two implementations differ by float noise"
+    }
+  },
+  "annotations": {
+    "direction": "rtl",
+    "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, line-length.estimate/1, line-count.estimate/1 (ADR-0017, crates/lutea-core/src/plan)",
+    "cross_checked_against": "lutea conformance-impl (Rust)",
+    "mirror_of": "pl-slides-bilingual-ltr"
+  }
+}

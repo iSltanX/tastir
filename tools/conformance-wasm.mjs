@@ -3,10 +3,11 @@
 //   node tools/conformance-wasm.mjs target/wasm32-unknown-unknown/release/lutea_wasm.wasm
 //
 // It speaks the same JSON Lines protocol as `lutea conformance-impl`, on stdin/stdout. The module
-// does no I/O: for each request that names a font (`input.font`, a path relative to the working
-// directory, which the runner sets to the repository root), this host reads the file once and hands
-// its bytes to the module (`add_font`), then passes the request line through unchanged and writes the
-// module's answer verbatim. So native and wasm32 answers can be compared byte for byte.
+// does no I/O: for each request that names a font (`input.font`, or for a `plan` case the `file` of
+// each font of `input.intent`; paths relative to the working directory, which the runner sets to the
+// repository root), this host reads the file once and hands its bytes to the module (`add_font`),
+// then passes the request line through unchanged and writes the module's answer verbatim. So native
+// and wasm32 answers can be compared byte for byte.
 import fs from 'node:fs';
 import readline from 'node:readline';
 
@@ -46,7 +47,9 @@ const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity 
 for await (const line of rl) {
   if (!line.trim()) continue;
   try {
-    provideFont(JSON.parse(line)?.input?.font);
+    const input = JSON.parse(line)?.input;
+    provideFont(input?.font);
+    for (const f of input?.intent?.fonts ?? []) provideFont(f?.file);
   } catch {
     // not JSON: the module reports it
   }

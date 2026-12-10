@@ -1,0 +1,349 @@
+{
+  "description": "The D1 corpus extended (research/decisive/d1-kernel-parity/corpus.json, 68 texts, and the P1.1 texts x000-x028 of typeset.json), grouped by language for phase PP.2 (ADR-0017): `lines` holds every text of the corpus, one per line, for the ink collision test; `paragraphs` joins consecutive texts of one language with a space until a paragraph holds at least 60 characters (a short tail joins the last one), for the line estimates. Written once by a script from the two corpora and kept as is; conformance/generate.py and probe/plan read it.",
+  "lines": {
+    "ar": [
+      "حفظ",
+      "إلغاء",
+      "إرسال",
+      "تسجيل الدخول",
+      "بحث",
+      "التالي",
+      "السابق",
+      "موافق",
+      "حذف",
+      "تعديل",
+      "إعدادات",
+      "مشاركة",
+      "تم",
+      "عرض الكل",
+      "إضافة",
+      "رجوع",
+      "ميزان",
+      "مِيزَانٌ",
+      "دفتر القياس",
+      "خ",
+      "٘",
+      "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+      "الله",
+      "لا إله",
+      "لأن الإنسان",
+      "سؤال ومسؤول وشؤون",
+      "ئ ؤ ء أ إ آ",
+      "كتـــاب",
+      "١٢٣٤٥٦٧٨٩٠",
+      "۱۲۳۴۵۶۷۸۹۰",
+      "ما هذا؟ نعم، هذا.",
+      "القِياسُ دَقيقٌ",
+      "مُصَمِّمٌ وَمُطَوِّرٌ",
+      "ﷺ",
+      "ـمـ",
+      "صحيفة الوقائع اليومية",
+      "الهندسة البصرية والطباعة الرقمية",
+      "قِسْ ما تراه العين",
+      "كِتَابًا جَمِيلًا",
+      "أُمٌّ وَإِبِلٌ وَآبَاءٌ",
+      "لِلَّهِ الْأَمْرُ",
+      "طُلَّابٌ كُتَّابٌ",
+      "ظِلٌّ ضَلَّ غُصْنٌ",
+      "شَدَّ وَمَدَّ وَعَدَّ",
+      "إِنَّ الْعِلْمَ نُورٌ",
+      "مَعَهُمْ جِيَمٌ يُعِينُ",
+      "حرف 😀 خارج"
+    ],
+    "fa": [
+      "پژوهش چگونه گفت",
+      "گُلِ پَژمُرده در کوچه",
+      "کتابِ یِکی از دوستان",
+      "چِرا ژاله پیش گرگ نرفت",
+      "خانه‌ای در کنار دریا",
+      "۱۴۰۳ هجری شمسی"
+    ],
+    "ur": [
+      "یہ ایک کتاب ہے",
+      "ٹوپی ڈالی اور گاڑی چلی",
+      "میں نے کہا کہ وہ ٹھیک ہیں",
+      "بچّے گھر میں کھیلتے ہیں",
+      "ۀ ے ں ھ ڑ ڈ ٹ",
+      "پاکستان زندہ باد"
+    ],
+    "la": [
+      "Save",
+      "Cancel",
+      "Submit",
+      "Sign in",
+      "Search",
+      "Next",
+      "Back",
+      "OK",
+      "Delete",
+      "Edit",
+      "Settings",
+      "Share",
+      "Done",
+      "View all",
+      "Add",
+      "Apply",
+      "gyp",
+      "HHH",
+      "The quick brown fox jumps over the lazy dog",
+      "office affine fluffy",
+      "Ægir façade naïve résumé",
+      "Ŵ ő ŧ ñ ü ß",
+      "0123456789",
+      "“Quoted” — dash, (parens) & more!",
+      "Measure what the eye sees.",
+      "WAVE To Ty",
+      "iiiiiiii",
+      "MMMMMMMM",
+      "Hamburgefonstiv",
+      "ÅÉÎÕÜ Ǻǻ Ḗḗ ẞ",
+      "gjpqy (brackets) [{|}]",
+      "office affluent ffi ffl",
+      "Typography: kerning AV To Wa",
+      "q́ ẍ w̧ ŋ̃ b̤",
+      "The 2nd edition, 1984–2024.",
+      "Sphinx of black quartz, judge my vow",
+      "x H x H",
+      "Lutea measures ink"
+    ]
+  },
+  "paragraphs": [
+    {
+      "id": "ar0",
+      "lang": "ar",
+      "text": "حفظ إلغاء إرسال تسجيل الدخول بحث التالي السابق موافق حذف تعديل",
+      "from": [
+        "t000",
+        "t001",
+        "t002",
+        "t003",
+        "t004",
+        "t005",
+        "t006",
+        "t007",
+        "t008",
+        "t009"
+      ]
+    },
+    {
+      "id": "ar1",
+      "lang": "ar",
+      "text": "إعدادات مشاركة تم عرض الكل إضافة رجوع ميزان مِيزَانٌ دفتر القياس",
+      "from": [
+        "t010",
+        "t011",
+        "t012",
+        "t013",
+        "t014",
+        "t015",
+        "t032",
+        "t033",
+        "t034"
+      ]
+    },
+    {
+      "id": "ar2",
+      "lang": "ar",
+      "text": "خ ٘ بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ الله لا إله لأن الإنسان",
+      "from": [
+        "t035",
+        "t036",
+        "t039",
+        "t040",
+        "t041",
+        "t042"
+      ]
+    },
+    {
+      "id": "ar3",
+      "lang": "ar",
+      "text": "سؤال ومسؤول وشؤون ئ ؤ ء أ إ آ كتـــاب ١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰",
+      "from": [
+        "t043",
+        "t044",
+        "t047",
+        "t048",
+        "t049"
+      ]
+    },
+    {
+      "id": "ar4",
+      "lang": "ar",
+      "text": "ما هذا؟ نعم، هذا. القِياسُ دَقيقٌ مُصَمِّمٌ وَمُطَوِّرٌ ﷺ ـمـ",
+      "from": [
+        "t050",
+        "t051",
+        "t052",
+        "t053",
+        "t054"
+      ]
+    },
+    {
+      "id": "ar5",
+      "lang": "ar",
+      "text": "صحيفة الوقائع اليومية الهندسة البصرية والطباعة الرقمية قِسْ ما تراه العين",
+      "from": [
+        "t055",
+        "t056",
+        "t057"
+      ]
+    },
+    {
+      "id": "ar6",
+      "lang": "ar",
+      "text": "كِتَابًا جَمِيلًا أُمٌّ وَإِبِلٌ وَآبَاءٌ لِلَّهِ الْأَمْرُ",
+      "from": [
+        "x000",
+        "x001",
+        "x002"
+      ]
+    },
+    {
+      "id": "ar7",
+      "lang": "ar",
+      "text": "طُلَّابٌ كُتَّابٌ ظِلٌّ ضَلَّ غُصْنٌ شَدَّ وَمَدَّ وَعَدَّ إِنَّ الْعِلْمَ نُورٌ",
+      "from": [
+        "x003",
+        "x004",
+        "x005",
+        "x006"
+      ]
+    },
+    {
+      "id": "ar8",
+      "lang": "ar",
+      "text": "مَعَهُمْ جِيَمٌ يُعِينُ حرف 😀 خارج",
+      "from": [
+        "x007",
+        "x008"
+      ]
+    },
+    {
+      "id": "fa0",
+      "lang": "fa",
+      "text": "پژوهش چگونه گفت گُلِ پَژمُرده در کوچه کتابِ یِکی از دوستان چِرا ژاله پیش گرگ نرفت",
+      "from": [
+        "t045",
+        "x009",
+        "x010",
+        "x011"
+      ]
+    },
+    {
+      "id": "fa1",
+      "lang": "fa",
+      "text": "خانه‌ای در کنار دریا ۱۴۰۳ هجری شمسی",
+      "from": [
+        "x012",
+        "x013"
+      ]
+    },
+    {
+      "id": "ur0",
+      "lang": "ur",
+      "text": "یہ ایک کتاب ہے ٹوپی ڈالی اور گاڑی چلی میں نے کہا کہ وہ ٹھیک ہیں",
+      "from": [
+        "t046",
+        "x014",
+        "x015"
+      ]
+    },
+    {
+      "id": "ur1",
+      "lang": "ur",
+      "text": "بچّے گھر میں کھیلتے ہیں ۀ ے ں ھ ڑ ڈ ٹ پاکستان زندہ باد",
+      "from": [
+        "x016",
+        "x017",
+        "x018"
+      ]
+    },
+    {
+      "id": "la0",
+      "lang": "la",
+      "text": "Save Cancel Submit Sign in Search Next Back OK Delete Edit Settings",
+      "from": [
+        "t016",
+        "t017",
+        "t018",
+        "t019",
+        "t020",
+        "t021",
+        "t022",
+        "t023",
+        "t024",
+        "t025",
+        "t026"
+      ]
+    },
+    {
+      "id": "la1",
+      "lang": "la",
+      "text": "Share Done View all Add Apply gyp HHH The quick brown fox jumps over the lazy dog",
+      "from": [
+        "t027",
+        "t028",
+        "t029",
+        "t030",
+        "t031",
+        "t037",
+        "t038",
+        "t058"
+      ]
+    },
+    {
+      "id": "la2",
+      "lang": "la",
+      "text": "office affine fluffy Ægir façade naïve résumé Ŵ ő ŧ ñ ü ß 0123456789",
+      "from": [
+        "t059",
+        "t060",
+        "t061",
+        "t062"
+      ]
+    },
+    {
+      "id": "la3",
+      "lang": "la",
+      "text": "“Quoted” — dash, (parens) & more! Measure what the eye sees.",
+      "from": [
+        "t063",
+        "t064"
+      ]
+    },
+    {
+      "id": "la4",
+      "lang": "la",
+      "text": "WAVE To Ty iiiiiiii MMMMMMMM Hamburgefonstiv ÅÉÎÕÜ Ǻǻ Ḗḗ ẞ gjpqy (brackets) [{|}]",
+      "from": [
+        "t065",
+        "t066",
+        "t067",
+        "x019",
+        "x020",
+        "x021"
+      ]
+    },
+    {
+      "id": "la5",
+      "lang": "la",
+      "text": "office affluent ffi ffl Typography: kerning AV To Wa q́ ẍ w̧ ŋ̃ b̤",
+      "from": [
+        "x022",
+        "x023",
+        "x024"
+      ]
+    },
+    {
+      "id": "la6",
+      "lang": "la",
+      "text": "The 2nd edition, 1984–2024. Sphinx of black quartz, judge my vow x H x H Lutea measures ink",
+      "from": [
+        "x025",
+        "x026",
+        "x027",
+        "x028"
+      ]
+    }
+  ]
+}

@@ -8,7 +8,7 @@
   "required": ["id", "kind", "scripts", "source", "input", "expected", "tolerance"],
   "properties": {
     "id": { "type": "string", "minLength": 1, "description": "Equal to the file name without .json; unique across the suite." },
-    "kind": { "enum": ["measure-text", "ink-prediction", "glyph-bounds", "mark-split", "script-ink", "check", "outline-moments"], "description": "Equal to the directory the file sits in." },
+    "kind": { "enum": ["measure-text", "ink-prediction", "glyph-bounds", "mark-split", "script-ink", "check", "outline-moments", "plan"], "description": "Equal to the directory the file sits in." },
     "scripts": {
       "type": "array", "minItems": 1, "uniqueItems": true,
       "items": { "type": "string", "pattern": "^[A-Z][a-z]{3}$", "description": "ISO 15924 code (Arab, Latn...)." }
@@ -18,7 +18,7 @@
       "type": "object",
       "description": "Sent to the implementation. Any object of the form {\"$ref\": \"<repo-relative path>\"} is replaced by that JSON document before sending."
     },
-    "expected": { "type": "object", "description": "Per kind: measure-text {glyphs, advance, ink, control}; ink-prediction {ink}; glyph-bounds {ink, control}; mark-split {base_ink, marks_ink}; script-ink {ink_ascent, ink_descent, arabic_body, x_height, cap_height}; check {findings, rule_types}; outline-moments {area, centroid, covariance}." },
+    "expected": { "type": "object", "description": "Per kind: measure-text {glyphs, advance, ink, control}; ink-prediction {ink}; glyph-bounds {ink, control}; mark-split {base_ink, marks_ink}; script-ink {ink_ascent, ink_descent, arabic_body, x_height, cap_height}; check {findings, rule_types}; outline-moments {area, centroid, covariance}; plan {tokens, harmonization, facts, feasibility, unplanned}." },
     "tolerance": {
       "type": "object",
       "description": "Per expected field. A field without an entry is compared exactly.",
@@ -89,6 +89,21 @@
           "findings": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["rule", "element", "status"],
             "properties": { "rule": { "type": "string" }, "element": { "type": "string" }, "status": { "enum": ["violation", "pass", "abstain"] } } } }
         } } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "plan" } } },
+      "then": {
+        "properties": {
+          "input": { "type": "object", "additionalProperties": false, "required": ["intent", "profile"],
+            "properties": { "intent": { "type": "object" }, "profile": { "type": "object" } } },
+          "expected": { "type": "object", "additionalProperties": false, "required": ["tokens", "harmonization", "facts", "feasibility", "unplanned"],
+            "properties": {
+              "tokens": { "type": "object", "additionalProperties": { "type": "array", "prefixItems": [{ "type": "number" }, { "enum": ["px", "pt", "mm", "rem"] }], "items": false } },
+              "harmonization": { "type": ["number", "null"] },
+              "facts": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": { "type": "number" } } },
+              "feasibility": { "type": "array", "items": { "type": "array", "minItems": 6, "maxItems": 6 } },
+              "unplanned": { "type": "array", "items": { "type": "array", "minItems": 4, "maxItems": 4 } }
+            } } } }
     }
   ]
 }

@@ -65,6 +65,45 @@ pub fn load_fonts(
     Ok((set, notes))
 }
 
+/// Check that a font path of an intent given inline (over MCP, or as an object to the Python
+/// binding) stays inside the directory it is read from: relative, with no `..`, root or prefix
+/// component. An intent read from a file names its fonts relative to itself, and may leave its
+/// directory (`../../conformance/fonts`); one handed over by another party may not.
+pub fn confined(file: &str) -> Result<(), String> {
+    use std::path::Component;
+    let p = std::path::Path::new(file);
+    if p.components()
+        .all(|c| matches!(c, Component::Normal(_) | Component::CurDir))
+        && !file.is_empty()
+    {
+        Ok(())
+    } else {
+        Err(format!(
+            "font file `{file}`: an intent given inline names its fonts by a relative path inside the working directory, without `..`"
+        ))
+    }
+}
+
+/// Plan documents given as text, reading the intent's fonts relative to `base` from the file
+/// system. With `confine`, every font path must pass [`confined`]. Returns the report and the
+/// notes of the font loading.
+pub fn plan_reading_fonts(
+    intent: Source<'_>,
+    profile: Source<'_>,
+    base: &std::path::Path,
+    confine: bool,
+) -> Result<(PlanReport, Vec<String>), String> {
+    let i = read_intent(intent.label, intent.text)?;
+    let (fonts, notes) = load_fonts(&i, |file| {
+        if confine {
+            confined(file)?;
+        }
+        let p = base.join(file);
+        std::fs::read(&p).map_err(|e| format!("{}: {e}", p.display()))
+    })?;
+    Ok((plan(intent, profile, &fonts)?, notes))
+}
+
 /// Plan an intent under a profile. The report records both documents by origin and SHA-256.
 pub fn plan(
     intent: Source<'_>,
