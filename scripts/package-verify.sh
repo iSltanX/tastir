@@ -19,6 +19,9 @@
 # ($PYTHON). The network is used for two downloads from the npm registry: playwright-core 1.65.2
 # (the probe's dependency) and typescript 5.9.3 (to check the types).
 #   LUTEA_VERIFY_KEEP=1   keep the temporary directory, and print where it is
+#   LUTEA_VERIFY_REPRO=1  also build everything again from a copy of the sources in the temporary
+#                         directory and require the same SHA-256 of every artifact (a full build:
+#                         about two minutes more; needs what scripts/package.sh needs)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$(pwd -P)"
@@ -187,5 +190,20 @@ echo "accepted by both, identical page and report, sha256 $(sha "$T/repair-insta
 step "@lutea/core in a browser: every conformance request in Chromium, as in Node"
 cp tools/package/browser.mjs "$T/probe/"
 node "$T/probe/browser.mjs" "$T/core/node_modules/@lutea/core" "$T/requests.jsonl" "$T/node-answers.jsonl" "$ROOT"
+
+if [ "${LUTEA_VERIFY_REPRO:-0}" = "1" ]; then
+  step "reproducible: the same sources built in another directory give the same bytes"
+  mkdir "$T/repro"
+  git ls-files -z --cached --others --exclude-standard | tar --null -T - -cf - | tar -xf - -C "$T/repro"
+  PYENV_ABS="$(cd "${LUTEA_PY_ENV:-.venv-py}" && pwd)"
+  (cd "$T/repro" && env -u CARGO_TARGET_DIR LUTEA_PY_ENV="$PYENV_ABS" bash scripts/package.sh > "$T/repro.log" 2>&1) \
+    || { tail -30 "$T/repro.log" >&2; fail "the second build failed"; }
+  diff "$DIST/SHA256SUMS" "$T/repro/target/package/dist/SHA256SUMS" || fail "the SHA-256 of an artifact differs.
+The .tgz files are compressed by Node's zlib and the .tar.gz by Python's: were the artifacts in
+target/package/dist built with this node ($(node --version)) and this $PY?"
+  echo "reproducible: all four artifacts have the same SHA-256 built in another directory (node $(node --version))"
+else
+  printf '\n== reproducibility: NOT checked in this run (LUTEA_VERIFY_REPRO=1 checks it)\n'
+fi
 
 printf '\npackage-verify: all steps passed (version %s; nothing was published)\n' "$VERSION"
