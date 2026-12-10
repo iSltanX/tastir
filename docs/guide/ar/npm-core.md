@@ -2,7 +2,7 @@
 
 [English](../en/npm-core.md) · العربية · [فهرس الدليل](README.md)
 
-النواة نفسها مبنيةً إلى WebAssembly، لـNode 24.16 فأحدث وللمتصفح. حزمة المطابقة تمرّ بها متطابقةً مع سطر الأوامر في Node 24 و26، وأجوبتها في Chromium 159 متطابقة مع Node.
+النواة نفسها مبنيّةً إلى WebAssembly، لـNode 24.16 فأحدث وللمتصفح. وتجتاز اختباراتِ المطابقة بأجوبة مطابقة لأجوبة سطر الأوامر في Node 24 و26، وأجوبتها في Chromium 159 مطابقة لأجوبتها في Node.
 
 **ولا تقرأ ملفًّا ولا تقيس صفحة:** تعطيها المستندات وبايتات الخطوط. وقياس الصفحات يحتاج [المسبار](probe.md).
 
@@ -24,7 +24,7 @@ npm install /path/to/tastir/target/package/dist/tastir-core-0.1.0.tgz
 
 ## مثال
 
-يقرأ المثال ملفاته من المستودع. فاحفظه باسم `demo.mjs` في مشروعك، وغيّر `root` إلى مسار المستودع، ثم `node demo.mjs`:
+يقرأ المثال ملفاته من المستودع. فاحفظه باسم `demo.mjs` في مشروعك، وغيّر `root` إلى مسار المستودع، ثم شغّله بـ`node demo.mjs`:
 
 ```js
 import { readFile } from 'node:fs/promises';
@@ -59,21 +59,21 @@ console.log(word.advance, word.ink);
 1863 [ 50, 0, 1843, 740 ]
 ```
 
-## الواجهة
+## الواجهة البرمجية
 
 `createTastir()` تعيد نسخة من النواة، وفيها:
 
 | الدالة | ما تفعله |
 |---|---|
-| `validate(document)` | تتحقق من مستند |
-| `check(scene, contract, { tokens, format, maxBytes })` | تفحص مشهدًا بعقد. و`format: 'sarif'` لـSARIF |
-| `verify(before, after, { targets, objectives, tolerance, maxBytes })` | تقارن مشهدين |
-| `plan(intent, profile, { maxBytes })` | تخطّط. أعطها قبلها كل خط تسمّيه النية بـ`addFont`، بالاسم نفسه |
-| `measureText(font, text, { variations })` | تشكّل نصًّا بخط أضيف، وتعيد حبره |
-| `truncate(document, maxBytes)` | تقصّر مستندًا إلى ميزانية |
+| `validate(document)` | تتحقق من صحة مستند |
+| `check(scene, contract, { tokens, format, maxBytes })` | تفحص بيانات مشهد بعقد. و`format: 'sarif'` لـSARIF |
+| `verify(before, after, { targets, objectives, tolerance, maxBytes })` | تقارن بيانات مشهدين |
+| `plan(intent, profile, { maxBytes })` | تخطّط من مواصفات التصميم. وأعطها قبلها بـ`addFont` كل خط تسمّيه المواصفات، بالاسم نفسه |
+| `measureText(font, text, { variations })` | تشكّل نصًّا بخط أضفته بـ`addFont`، وتعيد حبره |
+| `truncate(document, maxBytes)` | تقصّر مستندًا إلى سقف |
 | `addFont(name, bytes)` | تعطي النواة خطًّا |
-| `handleLine(line)` | سطر من [ميثاق المطابقة](../../../conformance/README.md#الميثاق-json-lines) |
+| `handleLine(line)` | سطر من [بروتوكول اختبارات المطابقة](../../../conformance/README.md#الميثاق-json-lines) |
 
-وكلها تعيد نص JSON، أو كائنًا بـ`{ asObject: true }`. والفشل `TastirError`. والأنواع في `index.d.ts`.
+وكلها تعيد نص JSON، أو كائنًا بـ`{ asObject: true }`. وتفشل بالخطأ `TastirError`. والأنواع في `index.d.ts`.
 
-**في المتصفح** تجلب `createTastir()` الملف `tastir.wasm` من جانب الوحدة. وإن نقلته أداة التجميع، فمرّر إلى الدالة بايتاته أو `Response`.
+**في المتصفح** تجلب `createTastir()` الملف `tastir.wasm` من جانب الوحدة. فإن نقلته أداة التجميع، فمرّر إلى الدالة بايتاته أو كائن `Response`.

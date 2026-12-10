@@ -80,4 +80,4 @@ tastir plan examples/intent/ui-bilingual.intent.json --profile examples/profiles
 
 It comes back in 32604 bytes with the whole contract, and all fifteen feasibility items are dropped, including the two infeasible ones. `omitted_by_class` counts them, and the summary says `"infeasible": 2`.
 
-The full format is described in [data formats](../../formats/README.md#ميزانية-الحجم-والمغلّف-المقطوع-p23) (in Arabic).
+The full format is described in [data formats](../../formats/README.md#سقف-الحجم-والمغلّف-المقطوع-p23) (in Arabic).
