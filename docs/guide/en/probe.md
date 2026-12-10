@@ -86,7 +86,7 @@ npx playwright-core@1.65.2 install chromium-headless-shell
 npx lutea-probe page.html --out fragment.json
 ```
 
-To have the command line measure pages with it, from your project directory:
+To have the command line measure and repair pages with it, from your project directory:
 
 ```bash
 export LUTEA_PROBE="$PWD/node_modules/@lutea/probe/dist/cli.js"

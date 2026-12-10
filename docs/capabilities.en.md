@@ -23,7 +23,7 @@ English · [العربية](capabilities.md)
 | Test | A test file or function in `crates/` | `cargo test --workspace` |
 | V0, V1, VP, R1, R2, R3 | Gates and experiments of the research track, all of which need human participants | [Roadmap](roadmap.md#المسار-البحثي-الموسّع-بعد-الإصدار-01) (in Arabic) |
 
-The conformance suite, the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptance and the probe tests were re-run on commit `2b3f871` on 2026-12-10, and passed. `scripts/surface-verify.sh` was last run during the surface hardening phase (MR, PR.1), and `scripts/package-verify.sh` during the packaging phase (MR, PR.2).
+On 2026-12-10 the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptance and the probe tests passed on commit `2b3f871`, and the conformance suite passed on it and again on `590ce91`, after the packages landed. `scripts/surface-verify.sh` was last run during the surface hardening phase (MR, PR.1), and `scripts/package-verify.sh` during the packaging phase (MR, PR.2).
 
 ## Measurement and the scene
 
@@ -81,7 +81,7 @@ The conformance suite, the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptanc
 | The core on wasm32, and its package `@lutea/core` ([guide](guide/en/npm-core.md)) | **Stable** | Byte-identical conformance. `scripts/package-verify.sh`: the installed package passes all 953 cases identically to the command line in Node 24.16 and 26.14, and answers in Chromium 159 exactly as in Node | Does not measure pages |
 | SARIF 2.1.0 ([guide](guide/en/outputs.md#sarif)) | **Stable** | `scripts/surface-verify.sh`: whole and truncated output pass the OASIS 2.1.0 schema and Microsoft SARIF Multitool 5.10.0 | Two advisory warnings: `SARIF2005`, `SARIF2017` |
 | Size budget `--max-bytes` ([guide](guide/en/outputs.md#size-budget---max-bytes)) | **Stable** | Tests in `crates/lutea-surface/src/budget.rs` | The contract in a plan report is never cut, so the output can exceed the limit, and says so |
-| Packages: `@lutea/core`, `@lutea/probe`, the Python wheel, the command line binary ([install](guide/en/README.md#install-from-packages)) | **Stable**, not published | `scripts/package.sh` builds them; `scripts/package-verify.sh` installs them outside the repository and compares: the wheel and the binary pass all 953 cases, and the installed probe's fragments match the repository probe's on its 17 pages (but for elapsed time) | macOS arm64 only. The binary is neither code-signed nor notarized. Publishing is a separate decision ([ADR-0009](adr/0009-licensing-and-publication.md)) |
+| Packages: `@lutea/core`, `@lutea/probe`, the Python wheel, the command line binary ([install](guide/en/README.md#install-from-packages)) | **Stable**, not published | `scripts/package.sh` builds them; `scripts/package-verify.sh` installs them outside the repository and compares: the wheel and the binary pass all 953 cases, and the installed probe's fragments match the repository probe's on its 17 pages (but for elapsed time); `lutea measure` and `repair` work with it | macOS arm64 only. The binary is neither code-signed nor notarized. Publishing is a separate decision ([ADR-0009](adr/0009-licensing-and-publication.md)) |
 
 ## Not in 0.1
 

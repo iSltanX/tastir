@@ -86,7 +86,7 @@ npx playwright-core@1.65.2 install chromium-headless-shell
 npx lutea-probe page.html --out fragment.json
 ```
 
-وليقيس سطر الأوامر الصفحات بها، من مجلد مشروعك:
+وليقيس سطر الأوامر الصفحات ويصلحها بها، من مجلد مشروعك:
 
 ```bash
 export LUTEA_PROBE="$PWD/node_modules/@lutea/probe/dist/cli.js"
