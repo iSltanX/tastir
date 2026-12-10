@@ -2,7 +2,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, sans-serif; font-size: 15px; background: #f4f4f6; color: #1c1c1e; }
 header { padding: 10px 16px; background: #fff; border-bottom: 1px solid #d0d0d6; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
-header h1 { font-size: 17px; margin: 0; }
+header h1 { font-size: 20px; margin: 0; }
 main { display: flex; gap: 16px; padding: 16px; align-items: flex-start; }
 #stage { flex: 1 1 auto; overflow: auto; background: #fff; border: 1px solid #d0d0d6; min-height: 200px; }
 #canvas { position: relative; }
