@@ -1,63 +1,128 @@
-# عرض بوابة MP: من النية إلى الصفحة
+# من النية إلى الصفحة
 
-نقطة توقف MP في الخارطة: «نية ثنائية الكتابة ← عقد مخطَّط باشتقاقه ← صفحة يبنيها وكيل ← قياس وفحص بلا مخالفات، وارتفاع سطر آمن تظهر حاجته في مقارنة مع الافتراضي».
+[العربية](#العربية) · [English](#english)
+
+## العربية
+
+**يُظهر الطريق كله:** نية صفحة ثنائية الكتابة ← عقد مخطَّط ولكل قيمة فيه اشتقاق ← صفحة يبنيها وكيل من العقد ← قياس وفحص بلا مخالفة. ثم الصفحة نفسها بارتفاع سطر افتراضي، ليظهر لماذا يلزم الارتفاع المخطَّط.
+
+### إعادة الإنتاج
+
+من جذر المستودع:
 
 ```bash
 bash scripts/mp-gate.sh
 ```
 
-يحتاج اعتمادية المسبار (`npm --prefix probe ci`)، وChromium headless shell بناء 1255، وPython البحثي (Pillow). والمخرجات في `out/`، ومعها نسختا الشاهدين السلبيين. ونسختا ارتفاع السطر الافتراضي بجانب الصفحة (`page.default-*.html`). وكلها خارج التتبع (`.gitignore` في هذا المجلد).
+يحتاج:
+- اعتمادية المسبار (`npm --prefix probe ci`)، وChromium headless shell بناء 1255.
+- Python فيه Pillow، يُسمّى في المتغير `PYTHON` (افتراضه `research/.venv/bin/python`).
 
-## الملفات
+والمخرجات في `out/` بجانب هذا الملف، ونسختا ارتفاع السطر الافتراضي `page.default-*.html`. وكلها خارج التتبع.
+
+### النتيجة
+
+| الصفحة | العرض | مطابقة | مخالفة | امتناع |
+|---|---|---|---|---|
+| صفحة الوكيل | 1280px | 11 | **0** | 0 |
+| صفحة الوكيل | 390px | 11 | **0** | 0 |
+| عيب مزروع: الفقرة الإنجليزية `#note` بحجم 18px (درجة من السلّم، لا حجمها المواءَم) | 1280px | 10 | 1: `text.size` على `#note` | 0 |
+| عيب مزروع: سطر العنوان الإنجليزي بحجم 35px (حجم العنوان العربي) | 1280px | 10 | 1: `text.size` على `#title` | 0 |
+| ارتفاع سطر المتن `1.2` (21.6px) | 390px | 8 | 3: `body.line-height` على فقرات المتن الثلاث | 0 |
+| ارتفاع سطر المتن `normal` | 390px | 8 | 3: `body.line-height` على فقرات المتن الثلاث | 0 |
+
+ومع `normal` يقيس الفحص 31px في `#lead` و31px في `#verse` و20px في `#note`، والعقد يطلب 40. والقيم تختلف لأن `normal` يتبع مقاييس الخط: الفقرتان الأوليان بخط Amiri، والثالثة بخط Noto Serif.
+
+**الصورة** في `out/compare-lead.png` و`out/compare-verse.png`: بالارتفاع المخطَّط تبقى الحركات منفصلة، وبـ`1.2` تتداخل حركات السطر الأول مع شدّات الثاني. وعلى مدوّنة اختبار التخطيط بخط Amiri عند 16px يتصادم 14 زوج أسطر من 56 بـ`1.2`، وزوج واحد بـ`normal`، ولا زوج بالمخطَّط (`scripts/pp2-gate.sh`).
+
+### ما خطّطه `plan`
+
+| القيمة | المخطَّط | من أين |
+|---|---|---|
+| حجم المتن والعنوان والتسمية | 18 و35 و18px | درجات السلّم المعلن (أساس 18 ونسبة 1.25) |
+| ارتفاع سطر المتن | **40px** | أعلى حبر وأعمقه في مدوّنة الحركات المتراكبة لخط Amiri، وهامش 1px، صعودًا إلى الإيقاع |
+| ارتفاع سطر العنوان | 76px | الطريقة نفسها |
+| الشبكة العريضة | 12 عمودًا × **70px** | حُلّت بأعداد صحيحة: 1200 − 48 − 48 − 11 × 24 = 840 = 12 × 70 |
+| الإيقاع والمسافة | 4px ومضاعفاته | من الوحدة الأساسية المعلنة |
+| معامل المواءمة | 0.8402 | بالهدف المعلن `ink-area` |
+| حجم اللاتيني | المتن والتسمية 15.124px، والعنوان 29.408px | حجم الدور × المعامل، بلا تقريب |
+
+> **تجريبي:** المواءمة اختيار معلن لا توصية. فالأهداف الثلاثة تعطي على Amiri معاملات متباعدة: 0.38 و0.84 و1.64. وكفاية الارتفاع 40px جماليًّا لم تُختبر على قرّاء.
+
+**والتخطيط يقول حين يتعذّر.** في مسودة النية الأولى كان هامشا الشبكة الضيقة 20px، فأعلن `plan` تعذّرها: 390 − 40 − 3 × 16 = 302، و302 ÷ 4 ليس عددًا صحيحًا. وصار الهامشان 21px فصار العمود 75px.
+
+### الملفات
 
 | الملف | ما هو | من كتبه |
 |---|---|---|
-| `intent.json` | النية (`lutea.intent/0.1`). هي صفحة قراءة ويب ثنائية الكتابة، العربية فيها أولًا، بخطَّي Amiri وNoto Serif، ونصها عربي مشكول تتراكب فيه الحركات. وتعلن: السلّم (18 بنسبة 1.25)، والشبكتين وقد تركت عرض العمود في العريضة، والوحدة الأساسية 4px، وهامش الحبر 1px، وهدف المواءمة `ink-area`. **وتترك للتخطيط:** ارتفاع سطر المتن، وعرض العمود، والإيقاع، والمسافة | المنسِّقة |
-| `plan.json` و`contract.json` | ناتج `lutea plan` بملف الواجهات (`examples/profiles/ui.profile.json`): 20 قيمة مخطَّطة، كلها باشتقاق، و15 بند جدوى ممكنًا. والسكربت يعيد توليدهما ويطابقهما بايتًا ببايت. وأُعيد توليدهما بعد إصلاح الثغرة أدناه | `lutea plan` |
-| `page.html` | الصفحة | **وكيل فرعي (Sonnet · medium)** أُعطي النية والعقد والخطين وحدها، ومُنع من قراءة مولّد PP.3 وأدوات البوابات. ولم يفتحها في متصفح، ولم تُعدَّل بعده |
+| `intent.json` | النية: صفحة قراءة، العربية فيها أولًا، بخطَّي Amiri وNoto Serif، ونصها عربي مشكول. تعلن السلّم، والشبكتين (وتترك عرض العمود في العريضة)، والوحدة الأساسية، وهامش الحبر، وهدف المواءمة | المنسِّقة |
+| `plan.json` و`contract.json` | ناتج `lutea plan` بملف الواجهات: 20 قيمة مخطَّطة، و15 بند جدوى كلها ممكنة. والسكربت يعيد توليدهما ويطابقهما بايتًا ببايت | `lutea plan` |
+| `page.html` | الصفحة | وكيل فرعي أُعطي النية والعقد والخطين وحدها. ولم تُعدَّل بعده |
 
-## ما خطّطه `plan`
+### ما كشفه العرض، وأين صار
 
-| القيمة | المخطَّط | الاشتقاق |
-|---|---|---|
-| حجم المتن والعنوان والتسمية | 18 و35 و18px | درجات السلّم بتقريب واعٍ (`type-scale.role-size/1`) |
-| ارتفاع سطر المتن | **40px** (2.22 من الحجم) | أعلى حبر وأعمقه في مدوّنة الحركات المتراكبة لخط Amiri، وهامش 1px، مقرَّبًا صعودًا إلى الإيقاع 4px (`line-height.ink-collision-free/1`) |
-| ارتفاع سطر العنوان | 76px | الطريقة نفسها |
-| الشبكة العريضة | 12 عمودًا × **70px** | حلّها بأعداد صحيحة (`grid.integer-solve/1`): 1200 − 48 − 48 − 11 × 24 = 840 = 12 × 70 |
-| الإيقاع والمسافة | 4px ومضاعفاته | من الوحدة الأساسية (`rhythm.from-base-unit/1` و`spacing.from-base-unit/1`) |
-| معامل المواءمة | 0.8402 | `harmonization.ink-match/1` بالهدف المعلن `ink-area` |
-| حجم اللاتيني في كل دور | المتن والتسمية 15.124px، والعنوان 29.408px (`font.harmonized-size.<role>`) | حجم الدور × المعامل، بلا تقريب (`harmonization.secondary-size/1`، [ADR-0017 §8](../../docs/adr/0017-typographic-planning.md)). والحد الأدنى 12px يُحكم به عليه أيضًا (`min-font-size.harmonized/1`) |
+1. **حجم اللاتيني المواءَم لم يكن في العقد.** أُصلح: العقد يحمل الآن `font.harmonized-size.<role>`، وقاعدة `text.size` تحكم به على النص اللاتيني، ومنه ما في عنصر داخلي ([ADR-0017 §8](../../docs/adr/0017-typographic-planning.md)).
+2. **`line-height: normal` كان يُقاس بلا اتساق** (0 في `#lead` لأن عنصرًا داخليًّا يقطع سطره). أُصلح، والقيم أعلاه بعده.
+3. **خطوط الويب عبر `<base>`:** المسبار يقرؤها ببصماتها. والحالة التي ظهرت هنا سببها `<base>` يأتي بعد ورقة الأنماط، فلا يحمّل Chromium خطوطها، وصار المسبار يحذّر من ذلك.
+4. **اللاتيني يرث ارتفاع سطر الدور العربي** (40px على حجم 15.124px)، فيبدو متباعدًا. **لم يُحسم:** الرمز واحد للدور لا لكل كتابة.
 
-**الجدوى في عمل:** في المسودة الأولى للنية كان هامشا الشبكة الضيقة 20px، فأعلن `plan` تعذّرها بسببه: 390 − 40 − 3 × 16 = 302، و302 ÷ 4 = 75.5، وهو ليس عددًا صحيحًا. وصارت 21px فصار العمود 75px.
+---
 
-**أهداف المواءمة متباعدة على Amiri:** المعامل 0.38 بهدف `x-height-to-arabic-body`، و0.84 بهدف `ink-area`، و1.64 بهدف `ink-height`. فاختيار `ink-area` هنا اختيار معلن لا توصية، والحسم لـR3 (ف-10).
+## English
 
-## النتيجة
+**It shows the whole path:** the intent for a bilingual page → a planned contract with a derivation for every value → a page an agent builds from that contract → measured and checked with no violation. Then the same page with a default line height, to show why the planned one is needed.
 
-| الصفحة | الإطار | نجاح | مخالفة | امتناع |
+### Reproduce
+
+From the repository root:
+
+```bash
+bash scripts/mp-gate.sh
+```
+
+You need:
+- The probe's dependency (`npm --prefix probe ci`) and Chromium headless shell build 1255.
+- A Python with Pillow, named in `PYTHON` (default `research/.venv/bin/python`).
+
+Outputs go to `out/` next to this file, plus two copies with default line heights, `page.default-*.html`. None are tracked.
+
+### Result
+
+| Page | Width | Passes | Violations | Abstentions |
 |---|---|---|---|---|
-| صفحة الوكيل | 1280 css px | 11 | **0** | 0 |
-| صفحة الوكيل | 390 css px | 11 | **0** | 0 |
-| شاهد سلبي: `#note` بـ18px (درجة من السلّم، لا حجمه المواءَم) | 1280 css px | 10 | 1: `text.size` على `#note` وحده | 0 |
-| شاهد سلبي: سطر العنوان الإنجليزي بـ35px (حجم العنوان العربي، في عنصر داخلي) | 1280 css px | 10 | 1: `text.size` على `#title` وحده | 0 |
-| ارتفاع سطر المتن `1.2` (21.6px) | 390 css px | 8 | 3: `body.line-height` على `#lead` و`#verse` و`#note` | 0 |
-| ارتفاع سطر المتن `normal` | 390 css px | 8 | 3: `body.line-height` على العناصر الثلاثة | 0 |
+| The agent's page | 1280px | 11 | **0** | 0 |
+| The agent's page | 390px | 11 | **0** | 0 |
+| Planted defect: the English paragraph `#note` at 18px (a step of the scale, not its harmonized size) | 1280px | 10 | 1: `text.size` on `#note` | 0 |
+| Planted defect: the English title line at 35px (the Arabic title's size) | 1280px | 10 | 1: `text.size` on `#title` | 0 |
+| Body line height `1.2` (21.6px) | 390px | 8 | 3: `body.line-height` on the three body paragraphs | 0 |
+| Body line height `normal` | 390px | 8 | 3: `body.line-height` on the three body paragraphs | 0 |
 
-**صفحة الوكيل لم تُعدَّل** بعد الإصلاح: طبّقت حجم اللاتيني `calc(18px * 0.8402…)` بلا تقريب، وهو الرمز المخطَّط نفسه. والشاهدان نسختان منها بقاعدة CSS واحدة (`tools/mp_gate.py witness`)، والفحص يسمّي كلًّا منهما وحده.
+With `normal`, the check measures 31px on `#lead`, 31px on `#verse` and 20px on `#note`, where the contract asks for 40. The values differ because `normal` follows font metrics: the first two paragraphs are set in Amiri, the third in Noto Serif.
 
-**المقارنة المرئية** في `out/compare-lead.png` و`out/compare-verse.png`، والنسخة المحفوظة في `.agent-internal/mp/gate/`. تظهر فيها المسطرة المخطَّطة نظيفة. وبـ`1.2` تتداخل كسرات السطر الأول مع شدّات الثاني وحركاته («السَّطْرِ مِنْ حِبْرِ الحُرُوفِ»، و«فَحَوْمَلِ»). وبـ`normal` تكاد تتلامس. **والأرقام على مدوّنة D1 الموسّعة** من `scripts/pp2-gate.sh`: بـ`1.2` يتصادم 14 زوجًا من 56 في Amiri، وبـ`normal` زوج واحد، وبالمخطَّط صفر.
+**The picture** is in `out/compare-lead.png` and `out/compare-verse.png`: at the planned height the Arabic vowel marks stay apart; at `1.2` the marks of one line run into those of the next. On the planning test corpus set in Amiri at 16px, 14 of 56 line pairs collide at `1.2`, one at `normal`, and none at the planned height (`scripts/pp2-gate.sh`).
 
-## ما كشفه العرض
+### What `plan` planned
 
-1. **حجم الكتابة المواءَمة لم يكن في العقد. وقد أُصلح** ([ADR-0017 §8](../../docs/adr/0017-typographic-planning.md)، مقترح).
-   - **كان:** `plan` يضع اللاتيني بحجم الدور × المعامل (18 × 0.8402 = 15.124px) ولا يكتبه رمزًا، فسمّت قاعدة `text.size` («كل حجم درجة من السلّم») الفقرة الإنجليزية `#note` مخالفة، مع أن الوكيل طبّق العقد بأمانة. واللاتيني داخل عنصر دور عربي (سطر العنوان الإنجليزي، و«Lutea» في المتن) لم يكن يُفحص أصلًا.
-   - **صار:**
-     - `plan` يكتب لكل دور `font.harmonized-size.<role>` باشتقاقه، بلا تقريب.
-     - قاعدة `text.size` في الملف تحكم على مجاري الكتابة الثانية بهذه الرموز (`harmonized`)، وعلى نص العناصر الداخلية مع العضو (`descendants`).
-     - والحد الأدنى للحجم يشمل الحجم المواءَم.
-   - **وما بقي:**
-     - عنصر داخلي هو نفسه عضو دور آخر يُحكَم مرتين.
-     - والقيم المواءَمة اتحاد عبر أدوار القاعدة، كما السلّم.
-2. **`line-height: normal` يُقاس بلا اتساق:** 0.0 في `#lead`، و31 في `#verse`، و20 في `#note`، والقيمة المحسوبة في الثلاثة `normal`. والصحيح امتناع بسبب مسمّى أو قياس واحد.
-3. **المسبار لا يقرأ خطوط الويب عبر `<base>`:** صفحة فيها `<base href>` تُرسم بخطوطها، لكن المسبار يحلّ مساراتها من موضع الملف، فلا يجد بايتاتها ويمتنع الفحص. ولذلك تُكتب نسختا الافتراضي بجانب الصفحة.
-4. **اللاتيني يرث ارتفاع سطر الدور العربي:** الفقرة الإنجليزية بحجم 15.124px وارتفاع سطر 40px (2.6 من الحجم)، فتبدو متباعدة. فالرمز واحد للدور لا لكل كتابة. وهو سؤال لـVP (ف-11) ولصيغة العقد.
+| Value | Planned | From |
+|---|---|---|
+| Body, title and label size | 18, 35 and 18px | Steps of the declared scale (base 18, ratio 1.25) |
+| Body line height | **40px** | The highest and lowest ink in Amiri's stacked-mark corpus, plus 1px clearance, rounded up to the rhythm |
+| Title line height | 76px | Same method |
+| Wide grid | 12 columns × **70px** | Solved in whole numbers: 1200 − 48 − 48 − 11 × 24 = 840 = 12 × 70 |
+| Rhythm and spacing | 4px and its multiples | From the declared base unit |
+| Harmonization factor | 0.8402 | For the declared target, `ink-area` |
+| Latin size | 15.124px for body and labels, 29.408px for titles | Role size × factor, not rounded |
+
+> **Experimental:** the harmonization target is a declared choice, not a recommendation: on Amiri the three targets give factors far apart (0.38, 0.84, 1.64). Whether 40px looks right has not been tested with readers.
+
+**Planning also says when something cannot be done.** In the first draft of the intent, the narrow grid had 20px margins, and `plan` declared it infeasible: 390 − 40 − 3 × 16 = 302, and 302 ÷ 4 is not a whole number. With 21px margins the column became 75px.
+
+### Files
+
+| File | What it is | Written by |
+|---|---|---|
+| `intent.json` | The intent: an Arabic-first reading page in Amiri and Noto Serif, with fully vowelled Arabic text. It declares the scale, two grids (leaving the wide column width open), the base unit, the ink clearance and the harmonization target | The coordinator |
+| `plan.json`, `contract.json` | `lutea plan` output with the UI profile: 20 planned values, 15 feasibility items, all feasible. The script regenerates them and compares them byte for byte | `lutea plan` |
+| `page.html` | The page | A subagent given only the intent, the contract and the two fonts. Not edited since |
+
+One question the demo raised is still open: Latin text inherits the Arabic role's line height (40px on a 15.124px size) and looks loose, because there is one line-height token per role, not per script.
