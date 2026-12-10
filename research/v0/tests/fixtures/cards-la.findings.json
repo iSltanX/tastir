@@ -1,0 +1,1767 @@
+{
+ "format": "lutea.findings/0.2",
+ "scene": {
+  "uri": "cards-la.scene.json (reduced)",
+  "sha256": "24116a31db34456133ef91f9fa8954f9166a3ca8128466b0e5638e656db5b527"
+ },
+ "contract": {
+  "uri": "research/v0/tests/pages/cards-la.contract.json",
+  "sha256": "9af35a2fdd10952fa6e792c94f10cd98afc9a180979d4dcd9118b469bb2b6fec"
+ },
+ "engine": {
+  "name": "lutea",
+  "version": "lutea-core 0.0.0"
+ },
+ "findings": [
+  {
+   "rule": "grid.cards",
+   "rule_type": "align-edge",
+   "elements": [
+    "#c1"
+   ],
+   "geometry": "layout",
+   "axis": "inline",
+   "edge": "inline-start",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 64.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      64.0,
+      456.0,
+      848.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "inline-start edge of `#c1` (layout) is 64 css-px from the inline-start of its grid container, `html > body > div`",
+     "data": {
+      "grid": "page",
+      "lines": [
+       64.0,
+       456.0,
+       848.0
+      ]
+     }
+    },
+    {
+     "kind": "peers",
+     "description": "other members: #c2 at 456, #c3 at 848"
+    }
+   ]
+  },
+  {
+   "rule": "grid.cards",
+   "rule_type": "align-edge",
+   "elements": [
+    "#c2"
+   ],
+   "geometry": "layout",
+   "axis": "inline",
+   "edge": "inline-start",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 456.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      64.0,
+      456.0,
+      848.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "inline-start edge of `#c2` (layout) is 456 css-px from the inline-start of its grid container, `html > body > div`",
+     "data": {
+      "grid": "page",
+      "lines": [
+       64.0,
+       456.0,
+       848.0
+      ]
+     }
+    },
+    {
+     "kind": "peers",
+     "description": "other members: #c1 at 64, #c3 at 848"
+    }
+   ]
+  },
+  {
+   "rule": "grid.cards",
+   "rule_type": "align-edge",
+   "elements": [
+    "#c3"
+   ],
+   "geometry": "layout",
+   "axis": "inline",
+   "edge": "inline-start",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 848.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      64.0,
+      456.0,
+      848.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "inline-start edge of `#c3` (layout) is 848 css-px from the inline-start of its grid container, `html > body > div`",
+     "data": {
+      "grid": "page",
+      "lines": [
+       64.0,
+       456.0,
+       848.0
+      ]
+     }
+    },
+    {
+     "kind": "peers",
+     "description": "other members: #c1 at 64, #c2 at 456"
+    }
+   ]
+  },
+  {
+   "rule": "align.head",
+   "rule_type": "align-edge",
+   "elements": [
+    "#title"
+   ],
+   "geometry": "layout",
+   "axis": "inline",
+   "edge": "inline-start",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 64.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 64.0,
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "inline-start edge of `#title` (layout) at 64 css-px"
+    },
+    {
+     "kind": "peers",
+     "description": "the reference 64 is the coordinate most members share; other members: #lede at 64, #c1 at 64"
+    }
+   ]
+  },
+  {
+   "rule": "align.head",
+   "rule_type": "align-edge",
+   "elements": [
+    "#lede"
+   ],
+   "geometry": "layout",
+   "axis": "inline",
+   "edge": "inline-start",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 64.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 64.0,
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "inline-start edge of `#lede` (layout) at 64 css-px"
+    },
+    {
+     "kind": "peers",
+     "description": "the reference 64 is the coordinate most members share; other members: #title at 64, #c1 at 64"
+    }
+   ]
+  },
+  {
+   "rule": "align.head",
+   "rule_type": "align-edge",
+   "elements": [
+    "#c1"
+   ],
+   "geometry": "layout",
+   "axis": "inline",
+   "edge": "inline-start",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 64.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 64.0,
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "inline-start edge of `#c1` (layout) at 64 css-px"
+    },
+    {
+     "kind": "peers",
+     "description": "the reference 64 is the coordinate most members share; other members: #title at 64, #lede at 64"
+    }
+   ]
+  },
+  {
+   "rule": "type.sizes",
+   "rule_type": "size-in-tokens",
+   "elements": [
+    "#title"
+   ],
+   "geometry": "layout",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 40.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      14.0,
+      16.0,
+      20.0,
+      24.0,
+      40.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.01,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "font-size of `#title` from text runs (or the computed font-size): [40.0] css-px",
+     "data": {
+      "values": [
+       40.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "rule": "type.sizes",
+   "rule_type": "size-in-tokens",
+   "elements": [
+    "#lede"
+   ],
+   "geometry": "layout",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 20.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      14.0,
+      16.0,
+      20.0,
+      24.0,
+      40.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.01,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "font-size of `#lede` from text runs (or the computed font-size): [20.0] css-px",
+     "data": {
+      "values": [
+       20.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "rule": "type.sizes",
+   "rule_type": "size-in-tokens",
+   "elements": [
+    "#c1-title"
+   ],
+   "geometry": "layout",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 24.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      14.0,
+      16.0,
+      20.0,
+      24.0,
+      40.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.01,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "font-size of `#c1-title` from text runs (or the computed font-size): [24.0] css-px",
+     "data": {
+      "values": [
+       24.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "rule": "type.sizes",
+   "rule_type": "size-in-tokens",
+   "elements": [
+    "#c1-text"
+   ],
+   "geometry": "layout",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 16.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      14.0,
+      16.0,
+      20.0,
+      24.0,
+      40.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.01,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "font-size of `#c1-text` from text runs (or the computed font-size): [16.0] css-px",
+     "data": {
+      "values": [
+       16.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "rule": "type.sizes",
+   "rule_type": "size-in-tokens",
+   "elements": [
+    "#c1-btn"
+   ],
+   "geometry": "layout",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 16.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      14.0,
+      16.0,
+      20.0,
+      24.0,
+      40.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.01,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "font-size of `#c1-btn` from text runs (or the computed font-size): [16.0] css-px",
+     "data": {
+      "values": [
+       16.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "rule": "type.sizes",
+   "rule_type": "size-in-tokens",
+   "elements": [
+    "#c2-title"
+   ],
+   "geometry": "layout",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 24.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      14.0,
+      16.0,
+      20.0,
+      24.0,
+      40.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.01,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "font-size of `#c2-title` from text runs (or the computed font-size): [24.0] css-px",
+     "data": {
+      "values": [
+       24.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "rule": "type.sizes",
+   "rule_type": "size-in-tokens",
+   "elements": [
+    "#c2-text"
+   ],
+   "geometry": "layout",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 16.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      14.0,
+      16.0,
+      20.0,
+      24.0,
+      40.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.01,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "font-size of `#c2-text` from text runs (or the computed font-size): [16.0] css-px",
+     "data": {
+      "values": [
+       16.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "rule": "type.sizes",
+   "rule_type": "size-in-tokens",
+   "elements": [
+    "#c2-btn"
+   ],
+   "geometry": "layout",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 16.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      14.0,
+      16.0,
+      20.0,
+      24.0,
+      40.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.01,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "font-size of `#c2-btn` from text runs (or the computed font-size): [16.0] css-px",
+     "data": {
+      "values": [
+       16.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "rule": "type.sizes",
+   "rule_type": "size-in-tokens",
+   "elements": [
+    "#c3-title"
+   ],
+   "geometry": "layout",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 24.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      14.0,
+      16.0,
+      20.0,
+      24.0,
+      40.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.01,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "font-size of `#c3-title` from text runs (or the computed font-size): [24.0] css-px",
+     "data": {
+      "values": [
+       24.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "rule": "type.sizes",
+   "rule_type": "size-in-tokens",
+   "elements": [
+    "#c3-text"
+   ],
+   "geometry": "layout",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 16.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      14.0,
+      16.0,
+      20.0,
+      24.0,
+      40.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.01,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "font-size of `#c3-text` from text runs (or the computed font-size): [16.0] css-px",
+     "data": {
+      "values": [
+       16.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "rule": "type.sizes",
+   "rule_type": "size-in-tokens",
+   "elements": [
+    "#c3-btn"
+   ],
+   "geometry": "layout",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 16.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      14.0,
+      16.0,
+      20.0,
+      24.0,
+      40.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.01,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "font-size of `#c3-btn` from text runs (or the computed font-size): [16.0] css-px",
+     "data": {
+      "values": [
+       16.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "rule": "type.sizes",
+   "rule_type": "size-in-tokens",
+   "elements": [
+    "#foot"
+   ],
+   "geometry": "layout",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 14.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      14.0,
+      16.0,
+      20.0,
+      24.0,
+      40.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.01,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "font-size of `#foot` from text runs (or the computed font-size): [14.0] css-px",
+     "data": {
+      "values": [
+       14.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "rule": "spacing.cards",
+   "rule_type": "spacing",
+   "elements": [
+    "#c2",
+    "#c1"
+   ],
+   "geometry": "layout",
+   "axis": "inline",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 24.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 24.0,
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "gap between `#c1` and `#c2` along the inline axis (layout): 24 css-px"
+    }
+   ]
+  },
+  {
+   "rule": "spacing.cards",
+   "rule_type": "spacing",
+   "elements": [
+    "#c3",
+    "#c2"
+   ],
+   "geometry": "layout",
+   "axis": "inline",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 24.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 24.0,
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "gap between `#c2` and `#c3` along the inline axis (layout): 24 css-px"
+    }
+   ]
+  },
+  {
+   "rule": "spacing.stack-1",
+   "rule_type": "spacing",
+   "elements": [
+    "#c1-text",
+    "#c1-title"
+   ],
+   "geometry": "layout",
+   "axis": "block",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 8.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      8.0,
+      16.0,
+      24.0,
+      40.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "gap between `#c1-title` and `#c1-text` along the block axis (layout): 8 css-px"
+    }
+   ]
+  },
+  {
+   "rule": "spacing.stack-1",
+   "rule_type": "spacing",
+   "elements": [
+    "#c1-btn",
+    "#c1-text"
+   ],
+   "geometry": "layout",
+   "axis": "block",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 24.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      8.0,
+      16.0,
+      24.0,
+      40.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "gap between `#c1-text` and `#c1-btn` along the block axis (layout): 24 css-px"
+    }
+   ]
+  },
+  {
+   "rule": "spacing.stack-2",
+   "rule_type": "spacing",
+   "elements": [
+    "#c2-text",
+    "#c2-title"
+   ],
+   "geometry": "layout",
+   "axis": "block",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 8.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      8.0,
+      16.0,
+      24.0,
+      40.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "gap between `#c2-title` and `#c2-text` along the block axis (layout): 8 css-px"
+    }
+   ]
+  },
+  {
+   "rule": "spacing.stack-2",
+   "rule_type": "spacing",
+   "elements": [
+    "#c2-btn",
+    "#c2-text"
+   ],
+   "geometry": "layout",
+   "axis": "block",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 24.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      8.0,
+      16.0,
+      24.0,
+      40.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "gap between `#c2-text` and `#c2-btn` along the block axis (layout): 24 css-px"
+    }
+   ]
+  },
+  {
+   "rule": "spacing.stack-3",
+   "rule_type": "spacing",
+   "elements": [
+    "#c3-text",
+    "#c3-title"
+   ],
+   "geometry": "layout",
+   "axis": "block",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 8.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      8.0,
+      16.0,
+      24.0,
+      40.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "gap between `#c3-title` and `#c3-text` along the block axis (layout): 8 css-px"
+    }
+   ]
+  },
+  {
+   "rule": "spacing.stack-3",
+   "rule_type": "spacing",
+   "elements": [
+    "#c3-btn",
+    "#c3-text"
+   ],
+   "geometry": "layout",
+   "axis": "block",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 24.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "one-of",
+     "values": [
+      8.0,
+      16.0,
+      24.0,
+      40.0
+     ],
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "gap between `#c3-text` and `#c3-btn` along the block axis (layout): 24 css-px"
+    }
+   ]
+  },
+  {
+   "rule": "center.button",
+   "rule_type": "center",
+   "elements": [
+    "#c1-btn",
+    "#c1"
+   ],
+   "geometry": "layout",
+   "axis": "inline",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": -0.0078125,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 0.0,
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "the box of `#c1-btn` is -0.0078125 css-px from the centre line of `#c1` (layout) toward the inline end; the contract puts it at 0",
+     "data": {
+      "offset": 0.0,
+      "target": "box"
+     }
+    }
+   ]
+  },
+  {
+   "rule": "center.button",
+   "rule_type": "center",
+   "elements": [
+    "#c2-btn",
+    "#c2"
+   ],
+   "geometry": "layout",
+   "axis": "inline",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": -0.0078125,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 0.0,
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "the box of `#c2-btn` is -0.0078125 css-px from the centre line of `#c2` (layout) toward the inline end; the contract puts it at 0",
+     "data": {
+      "offset": 0.0,
+      "target": "box"
+     }
+    }
+   ]
+  },
+  {
+   "rule": "center.button",
+   "rule_type": "center",
+   "elements": [
+    "#c3-btn",
+    "#c3"
+   ],
+   "geometry": "layout",
+   "axis": "inline",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": -0.0078125,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 0.0,
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "the box of `#c3-btn` is -0.0078125 css-px from the centre line of `#c3` (layout) toward the inline end; the contract puts it at 0",
+     "data": {
+      "offset": 0.0,
+      "target": "box"
+     }
+    }
+   ]
+  },
+  {
+   "rule": "center.label.ink",
+   "rule_type": "center",
+   "elements": [
+    "#c1-btn"
+   ],
+   "geometry": "ink",
+   "axis": "block",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": -0.3808750000000032,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 0.0,
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.75,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "the ink of `#c1-btn` is -0.3808750000000032 css-px from the centre line of its own layout box toward the block end; the contract puts it at 0",
+     "data": {
+      "container": "self",
+      "offset": 0.0,
+      "target": "ink"
+     }
+    }
+   ]
+  },
+  {
+   "rule": "center.label.ink",
+   "rule_type": "center",
+   "elements": [
+    "#c2-btn"
+   ],
+   "geometry": "ink",
+   "axis": "block",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": -0.28487499999999955,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 0.0,
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.75,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "the ink of `#c2-btn` is -0.28487499999999955 css-px from the centre line of its own layout box toward the block end; the contract puts it at 0",
+     "data": {
+      "container": "self",
+      "offset": 0.0,
+      "target": "ink"
+     }
+    }
+   ]
+  },
+  {
+   "rule": "center.label.ink",
+   "rule_type": "center",
+   "elements": [
+    "#c3-btn"
+   ],
+   "geometry": "ink",
+   "axis": "block",
+   "outcome": {
+    "status": "violation",
+    "measured": {
+     "value": 0.8831250000000068,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 0.0,
+     "unit": "css-px"
+    },
+    "delta": {
+     "value": 0.8831250000000068,
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.75,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "the ink of `#c3-btn` is 0.8831250000000068 css-px from the centre line of its own layout box toward the block end; the contract puts it at 0",
+     "data": {
+      "container": "self",
+      "offset": 0.0,
+      "target": "ink"
+     }
+    }
+   ]
+  },
+  {
+   "rule": "no-overflow.cards",
+   "rule_type": "no-overflow",
+   "elements": [
+    "#c1-title",
+    "#c1"
+   ],
+   "geometry": "ink",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 0.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 0.0,
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "the ink of `#c1-title` stays inside `#c1` (layout) and is not clipped",
+     "data": {
+      "outside_container": {
+       "block-end": 0.0,
+       "block-start": 0.0,
+       "inline-end": 0.0,
+       "inline-start": 0.0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rule": "no-overflow.cards",
+   "rule_type": "no-overflow",
+   "elements": [
+    "#c1-text",
+    "#c1"
+   ],
+   "geometry": "ink",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 0.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 0.0,
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "the ink of `#c1-text` stays inside `#c1` (layout) and is not clipped",
+     "data": {
+      "outside_container": {
+       "block-end": 0.0,
+       "block-start": 0.0,
+       "inline-end": 0.0,
+       "inline-start": 0.0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rule": "no-overflow.cards",
+   "rule_type": "no-overflow",
+   "elements": [
+    "#c2-title",
+    "#c2"
+   ],
+   "geometry": "ink",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 0.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 0.0,
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "the ink of `#c2-title` stays inside `#c2` (layout) and is not clipped",
+     "data": {
+      "outside_container": {
+       "block-end": 0.0,
+       "block-start": 0.0,
+       "inline-end": 0.0,
+       "inline-start": 0.0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rule": "no-overflow.cards",
+   "rule_type": "no-overflow",
+   "elements": [
+    "#c2-text",
+    "#c2"
+   ],
+   "geometry": "ink",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 0.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 0.0,
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "the ink of `#c2-text` stays inside `#c2` (layout) and is not clipped",
+     "data": {
+      "outside_container": {
+       "block-end": 0.0,
+       "block-start": 0.0,
+       "inline-end": 0.0,
+       "inline-start": 0.0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rule": "no-overflow.cards",
+   "rule_type": "no-overflow",
+   "elements": [
+    "#c3-title",
+    "#c3"
+   ],
+   "geometry": "ink",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 0.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 0.0,
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "the ink of `#c3-title` stays inside `#c3` (layout) and is not clipped",
+     "data": {
+      "outside_container": {
+       "block-end": 0.0,
+       "block-start": 0.0,
+       "inline-end": 0.0,
+       "inline-start": 0.0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rule": "no-overflow.cards",
+   "rule_type": "no-overflow",
+   "elements": [
+    "#c3-text",
+    "#c3"
+   ],
+   "geometry": "ink",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 0.0,
+     "unit": "css-px"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 0.0,
+     "unit": "css-px"
+    },
+    "tolerance": {
+     "value": 0.5,
+     "unit": "css-px"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "the ink of `#c3-text` stays inside `#c3` (layout) and is not clipped",
+     "data": {
+      "outside_container": {
+       "block-end": 0.0,
+       "block-start": 0.0,
+       "inline-end": 0.0,
+       "inline-start": 0.0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rule": "fonts.text",
+   "rule_type": "font-identity",
+   "elements": [
+    "#c1-title"
+   ],
+   "geometry": "layout",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 1.0,
+     "unit": "ratio"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 1.0,
+     "unit": "ratio"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "faces of `#c1-title`'s runs, against families [\"IBM Plex Sans\"] and fingerprints []",
+     "data": {
+      "runs": [
+       {
+        "face": "font-0",
+        "family": "IBM Plex Sans",
+        "run": [
+         0,
+         13
+        ],
+        "sha256": "c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "rule": "fonts.text",
+   "rule_type": "font-identity",
+   "elements": [
+    "#c1-text"
+   ],
+   "geometry": "layout",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 1.0,
+     "unit": "ratio"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 1.0,
+     "unit": "ratio"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "faces of `#c1-text`'s runs, against families [\"IBM Plex Sans\"] and fingerprints []",
+     "data": {
+      "runs": [
+       {
+        "face": "font-0",
+        "family": "IBM Plex Sans",
+        "run": [
+         0,
+         37
+        ],
+        "sha256": "c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203"
+       },
+       {
+        "face": "font-0",
+        "family": "IBM Plex Sans",
+        "run": [
+         37,
+         72
+        ],
+        "sha256": "c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "rule": "fonts.text",
+   "rule_type": "font-identity",
+   "elements": [
+    "#c2-title"
+   ],
+   "geometry": "layout",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 1.0,
+     "unit": "ratio"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 1.0,
+     "unit": "ratio"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "faces of `#c2-title`'s runs, against families [\"IBM Plex Sans\"] and fingerprints []",
+     "data": {
+      "runs": [
+       {
+        "face": "font-0",
+        "family": "IBM Plex Sans",
+        "run": [
+         0,
+         15
+        ],
+        "sha256": "c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "rule": "fonts.text",
+   "rule_type": "font-identity",
+   "elements": [
+    "#c2-text"
+   ],
+   "geometry": "layout",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 1.0,
+     "unit": "ratio"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 1.0,
+     "unit": "ratio"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "faces of `#c2-text`'s runs, against families [\"IBM Plex Sans\"] and fingerprints []",
+     "data": {
+      "runs": [
+       {
+        "face": "font-0",
+        "family": "IBM Plex Sans",
+        "run": [
+         0,
+         44
+        ],
+        "sha256": "c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203"
+       },
+       {
+        "face": "font-0",
+        "family": "IBM Plex Sans",
+        "run": [
+         44,
+         75
+        ],
+        "sha256": "c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "rule": "fonts.text",
+   "rule_type": "font-identity",
+   "elements": [
+    "#c3-title"
+   ],
+   "geometry": "layout",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 1.0,
+     "unit": "ratio"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 1.0,
+     "unit": "ratio"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "faces of `#c3-title`'s runs, against families [\"IBM Plex Sans\"] and fingerprints []",
+     "data": {
+      "runs": [
+       {
+        "face": "font-0",
+        "family": "IBM Plex Sans",
+        "run": [
+         0,
+         12
+        ],
+        "sha256": "c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "rule": "fonts.text",
+   "rule_type": "font-identity",
+   "elements": [
+    "#c3-text"
+   ],
+   "geometry": "layout",
+   "outcome": {
+    "status": "pass",
+    "measured": {
+     "value": 1.0,
+     "unit": "ratio"
+    },
+    "expected": {
+     "kind": "value",
+     "value": 1.0,
+     "unit": "ratio"
+    }
+   },
+   "evidence": [
+    {
+     "kind": "measurement",
+     "description": "faces of `#c3-text`'s runs, against families [\"IBM Plex Sans\"] and fingerprints []",
+     "data": {
+      "runs": [
+       {
+        "face": "font-0",
+        "family": "IBM Plex Sans",
+        "run": [
+         0,
+         41
+        ],
+        "sha256": "c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203"
+       },
+       {
+        "face": "font-0",
+        "family": "IBM Plex Sans",
+        "run": [
+         41,
+         72
+        ],
+        "sha256": "c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "violation": 1,
+  "pass": 43,
+  "abstain": 0
+ }
+}

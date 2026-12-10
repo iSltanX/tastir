@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lutea.invalid/research/v0/labels.schema.json",
+  "title": "lutea-v0.labels/0.1",
+  "description": "One rater's (or the reconciliation's) answers to a V0 packet. Written by annotators/viewer.html; validated by `v0.py labels-check`. Pseudonymous: `rater` is a code, never a name.",
+  "type": "object",
+  "required": ["format", "packet", "rater", "created_by", "labels"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"const": "lutea-v0.labels/0.1"},
+    "packet": {
+      "type": "object",
+      "required": ["key_sha256"],
+      "properties": {
+        "id": {"type": "string"},
+        "key_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$|^k$"}
+      }
+    },
+    "rater": {"type": "string", "minLength": 1, "description": "pseudonym"},
+    "created_by": {"enum": ["human-rater", "consensus", "synthetic"]},
+    "synthetic": {"type": "boolean", "description": "true only for synthetic test data, which must also say created_by: synthetic"},
+    "exported_at": {"type": "string"},
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item", "answer"],
+        "additionalProperties": false,
+        "properties": {
+          "item": {"type": "string"},
+          "answer": {"enum": ["yes", "no", "other", "cannot-judge"]},
+          "visibility": {"enum": ["visible", "zoom-only", null], "description": "required with answer yes"},
+          "reason": {"enum": ["deliberate", "no-deviation", "not-applicable", null], "description": "required with answer no"},
+          "confidence": {"enum": [1, 2, 3, null], "description": "required unless cannot-judge"},
+          "note": {"type": "string"},
+          "time_ms": {"type": "integer", "minimum": 0},
+          "answered_at": {"type": "string"}
+        }
+      }
+    }
+  }
+}

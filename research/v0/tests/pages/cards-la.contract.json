@@ -1,0 +1,361 @@
+{
+ "format": "lutea.contract/0.3",
+ "id": "v0-test-cards-la",
+ "description": "V0 pipeline-test contract for tests/pages/cards-la.html. WRITTEN BY AN AGENT to exercise the tooling: it is not a template owner's or an independent designer's contract and is never counted in V0.",
+ "profile": {
+  "id": "ui",
+  "version": "0"
+ },
+ "system": {
+  "scales": [
+   {
+    "id": "type",
+    "unit": "css-px",
+    "definition": {
+     "method": "explicit",
+     "values": [
+      14,
+      16,
+      20,
+      24,
+      40
+     ]
+    }
+   }
+  ],
+  "grids": [
+   {
+    "id": "page",
+    "unit": "css-px",
+    "container_inline_size": 1280,
+    "columns": 3,
+    "column_width": 368,
+    "gutter": 24,
+    "margin_inline_start": 64,
+    "margin_inline_end": 64
+   }
+  ],
+  "spacing": [
+   {
+    "id": "space",
+    "unit": "css-px",
+    "base": 8,
+    "multiples": [
+     1,
+     2,
+     3,
+     5
+    ]
+   },
+   {
+    "id": "gutter",
+    "unit": "css-px",
+    "base": 24,
+    "multiples": [
+     1
+    ]
+   }
+  ]
+ },
+ "roles": [
+  {
+   "id": "card",
+   "select": {
+    "elements": [
+     "#c1",
+     "#c2",
+     "#c3"
+    ]
+   }
+  },
+  {
+   "id": "head",
+   "select": {
+    "elements": [
+     "#title",
+     "#lede",
+     "#c1"
+    ]
+   },
+   "description": "The title, the lede and the first card start on the same inline-start edge."
+  },
+  {
+   "id": "text",
+   "select": {
+    "elements": [
+     "#title",
+     "#lede",
+     "#c1-title",
+     "#c1-text",
+     "#c1-btn",
+     "#c2-title",
+     "#c2-text",
+     "#c2-btn",
+     "#c3-title",
+     "#c3-text",
+     "#c3-btn",
+     "#foot"
+    ]
+   }
+  },
+  {
+   "id": "card-text",
+   "select": {
+    "elements": [
+     "#c1-title",
+     "#c1-text",
+     "#c2-title",
+     "#c2-text",
+     "#c3-title",
+     "#c3-text"
+    ]
+   }
+  },
+  {
+   "id": "button",
+   "select": {
+    "elements": [
+     "#c1-btn",
+     "#c2-btn",
+     "#c3-btn"
+    ]
+   }
+  },
+  {
+   "id": "stack-1",
+   "select": {
+    "elements": [
+     "#c1-title",
+     "#c1-text",
+     "#c1-btn"
+    ]
+   }
+  },
+  {
+   "id": "stack-2",
+   "select": {
+    "elements": [
+     "#c2-title",
+     "#c2-text",
+     "#c2-btn"
+    ]
+   }
+  },
+  {
+   "id": "stack-3",
+   "select": {
+    "elements": [
+     "#c3-title",
+     "#c3-text",
+     "#c3-btn"
+    ]
+   }
+  }
+ ],
+ "rules": [
+  {
+   "id": "grid.cards",
+   "applies_to": [
+    "card"
+   ],
+   "kind": {
+    "type": "align-edge",
+    "edge": "inline-start",
+    "geometry": "layout",
+    "target": {
+     "kind": "grid",
+     "grid": "page",
+     "lines": "column-start"
+    }
+   },
+   "tolerance": {
+    "value": 0.5,
+    "unit": "css-px",
+    "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2"
+   }
+  },
+  {
+   "id": "align.head",
+   "applies_to": [
+    "head"
+   ],
+   "kind": {
+    "type": "align-edge",
+    "edge": "inline-start",
+    "geometry": "layout",
+    "target": {
+     "kind": "shared"
+    }
+   },
+   "tolerance": {
+    "value": 0.5,
+    "unit": "css-px",
+    "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2"
+   }
+  },
+  {
+   "id": "type.sizes",
+   "applies_to": [
+    "text"
+   ],
+   "kind": {
+    "type": "size-in-tokens",
+    "property": "font-size",
+    "allowed": {
+     "scales": [
+      "type"
+     ]
+    }
+   },
+   "tolerance": {
+    "value": 0.01,
+    "unit": "css-px",
+    "reason": "computed font sizes are exact; this absorbs float noise"
+   }
+  },
+  {
+   "id": "spacing.cards",
+   "applies_to": [
+    "card"
+   ],
+   "kind": {
+    "type": "spacing",
+    "axis": "inline",
+    "geometry": "layout",
+    "allowed": {
+     "scales": [
+      "gutter"
+     ]
+    }
+   },
+   "tolerance": {
+    "value": 0.5,
+    "unit": "css-px",
+    "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2"
+   }
+  },
+  {
+   "id": "spacing.stack-1",
+   "applies_to": [
+    "stack-1"
+   ],
+   "kind": {
+    "type": "spacing",
+    "axis": "block",
+    "geometry": "layout",
+    "allowed": {
+     "scales": [
+      "space"
+     ]
+    }
+   },
+   "tolerance": {
+    "value": 0.5,
+    "unit": "css-px",
+    "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2"
+   }
+  },
+  {
+   "id": "spacing.stack-2",
+   "applies_to": [
+    "stack-2"
+   ],
+   "kind": {
+    "type": "spacing",
+    "axis": "block",
+    "geometry": "layout",
+    "allowed": {
+     "scales": [
+      "space"
+     ]
+    }
+   },
+   "tolerance": {
+    "value": 0.5,
+    "unit": "css-px",
+    "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2"
+   }
+  },
+  {
+   "id": "spacing.stack-3",
+   "applies_to": [
+    "stack-3"
+   ],
+   "kind": {
+    "type": "spacing",
+    "axis": "block",
+    "geometry": "layout",
+    "allowed": {
+     "scales": [
+      "space"
+     ]
+    }
+   },
+   "tolerance": {
+    "value": 0.5,
+    "unit": "css-px",
+    "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2"
+   }
+  },
+  {
+   "id": "center.button",
+   "applies_to": [
+    "button"
+   ],
+   "kind": {
+    "type": "center",
+    "axis": "inline",
+    "target": "box"
+   },
+   "tolerance": {
+    "value": 0.5,
+    "unit": "css-px",
+    "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2"
+   }
+  },
+  {
+   "id": "center.label.ink",
+   "applies_to": [
+    "button"
+   ],
+   "kind": {
+    "type": "center",
+    "axis": "block",
+    "target": "ink",
+    "container": "self"
+   },
+   "tolerance": {
+    "value": 0.75,
+    "unit": "css-px",
+    "reason": "D2: analytic ink edges within 0.62 px of the Chromium raster"
+   }
+  },
+  {
+   "id": "no-overflow.cards",
+   "applies_to": [
+    "card-text"
+   ],
+   "kind": {
+    "type": "no-overflow",
+    "geometry": "ink"
+   },
+   "tolerance": {
+    "value": 0.5,
+    "unit": "css-px",
+    "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2"
+   }
+  },
+  {
+   "id": "fonts.text",
+   "applies_to": [
+    "card-text"
+   ],
+   "kind": {
+    "type": "font-identity",
+    "families": [
+     "IBM Plex Sans"
+    ]
+   }
+  }
+ ]
+}

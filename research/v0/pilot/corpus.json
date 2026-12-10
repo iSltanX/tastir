@@ -1,0 +1,16 @@
+{
+ "format": "lutea-v0.corpus/0.1",
+ "label": "PIPELINE TEST — اختبار أنبوب على مادة محلية، لا نتيجة. الصفحات والعقود كتبها وكلاء، لا أصحاب قوالب ولا مصمم مستقل",
+ "description": "Pilot material for the V0 pipeline: two mirrored test pages an agent wrote for this purpose, and the M2 gate deck (an agent-generated page with a contract the M2 coordinator wrote). None of it is a real template; nothing measured on it is a V0 result.",
+ "templates": [
+  {"id": "pilot-cards-ar", "family": "v0-test-pages", "script": "arabic", "split": "eval",
+   "entry": "../tests/pages/cards-ar.html", "contract": "../tests/pages/cards-ar.contract.json",
+   "viewport": [1280, 800], "source": {"kind": "agent-written test page", "license": "MIT OR Apache-2.0 (this repository)"}},
+  {"id": "pilot-cards-la", "family": "v0-test-pages", "script": "latin", "split": "eval",
+   "entry": "../tests/pages/cards-la.html", "contract": "../tests/pages/cards-la.contract.json",
+   "viewport": [1280, 800], "source": {"kind": "agent-written test page (mirror of pilot-cards-ar)", "license": "MIT OR Apache-2.0 (this repository)"}},
+  {"id": "pilot-m2-deck", "family": "m2-demo", "script": "bidi", "split": "eval",
+   "entry": "../../../demos/m2-slides/deck.html", "contract": "../../../demos/m2-slides/deck.contract.json",
+   "viewport": [1280, 2880], "source": {"kind": "agent-generated deck (M2 gate demo); contract by the M2 coordinator (an agent)", "license": "MIT OR Apache-2.0 (this repository)"}}
+ ]
+}
