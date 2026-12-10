@@ -7,9 +7,12 @@
 //   2. the same SDK, its initialize request rewritten by a transport shim to ask for 2025-06-18.
 //   3. @modelcontextprotocol/client 2.5.0 pinned to the stateless 2026-07-28 (no initialize).
 //   4. @modelcontextprotocol/client 2.5.0 in `auto` mode (probes server/discover, falls back to initialize).
-// Sessions 1 and 3 call every tool; 2 and 4 call the pure ones. SKIP_BROWSER=1 leaves out `measure` and
-// `repair` (they need Node, the probe's dependencies and Chromium) and says so.
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+// Sessions 1 and 3 call every tool; 2 and 4 call the pure ones (and `measure` of a fragment, which needs no
+// browser). SKIP_BROWSER=1 leaves out `measure` of a page and `repair` (they need Node, the probe's
+// dependencies and Chromium) and says so.
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { Client as ClientV1 } from '@modelcontextprotocol/sdk/client/index.js';
@@ -29,6 +32,23 @@ const EXPECTED_TOOLS = ['check', 'measure', 'plan', 'repair', 'validate', 'verif
 const SCENE = 'examples/research/drift.scene.json';
 const CLEAN = 'examples/research/clean.scene.json';
 const CONTRACT = 'examples/research/template.contract.json';
+
+/**
+ * A fragment the probe wrote of an Arabic page (conformance/corpus/fragments), with each face pointed at
+ * the suite's font of the same SHA-256 (`bytes_path`), as the probe points it at the fonts it saved.
+ * Returns its path; the fonts directory is conformance/fonts.
+ */
+function fragmentWithFonts() {
+  const path = join(work, 'arabic-wrap.fragment.json');
+  if (existsSync(path)) return path;
+  const fonts = join(ROOT, 'conformance/fonts');
+  const bySha = Object.fromEntries(readdirSync(fonts).filter((f) => /\.(otf|ttf)$/.test(f))
+    .map((f) => [createHash('sha256').update(readFileSync(join(fonts, f))).digest('hex'), f]));
+  const fragment = JSON.parse(readFileSync(join(ROOT, 'conformance/corpus/fragments/arabic-wrap.json'), 'utf8'));
+  for (const face of fragment.fonts) if (bySha[face.sha256]) face.bytes_path = bySha[face.sha256];
+  writeFileSync(path, JSON.stringify(fragment));
+  return path;
+}
 
 /** Records every JSON-RPC message of a transport (and can rewrite what goes out), without subclassing it. */
 function tap(transport, log, rewrite) {
@@ -123,6 +143,23 @@ async function exercise(client, label, { pure, browser }) {
     r = await call(client, 'verify', { before_path: SCENE, after_path: CLEAN, max_bytes: 0 });
     d = parse(`${label}: verify`, r);
     checks.ok(`${label}: verify isError false, tastir.verify/0.1, not accepted`, r.isError !== true && d?.format === 'tastir.verify/0.1' && d?.verdict?.accepted === false, textOf(r).slice(0, 200));
+
+    // measure of a fragment the probe already wrote: converted in the server, without a browser, into the
+    // scene `tastir measure --fragment` prints.
+    const fragment = fragmentWithFonts();
+    const fontsDir = join(ROOT, 'conformance/fonts');
+    r = await call(client, 'measure', { fragment, fonts_dir: fontsDir, max_bytes: 0 });
+    d = parse(`${label}: measure fragment`, r);
+    const inked = (d?.elements ?? []).filter((e) => e.text && e.geometry?.ink?.rect).map((e) => e.id);
+    checks.ok(`${label}: measure of a fragment isError false, tastir.scene/0.2, the Arabic paragraphs inked`,
+      r.isError !== true && d?.format === 'tastir.scene/0.2' && inked.includes('#plex') && inked.includes('#noto'),
+      `${textOf(r).slice(0, 200)} inked: ${inked.join(',')}`);
+    const cli = execFileSync(TASTIR, ['measure', '--fragment', fragment, '--fonts-dir', fontsDir], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    checks.ok(`${label}: measure of a fragment answers the command line's scene, byte for byte`, textOf(r) === cli,
+      `${textOf(r).length} vs ${cli.length} bytes`);
+    r = await call(client, 'measure', { fragment, fonts_dir: fontsDir, screenshot: join(work, 'x.png') });
+    checks.ok(`${label}: measure of a fragment with a screenshot is isError true (a screenshot needs a page)`,
+      r.isError === true && /screenshot/.test(textOf(r)), textOf(r).slice(0, 200));
 
     // Errors: bad arguments are tool errors (isError true), not protocol errors.
     r = await call(client, 'check', { scene_path: SCENE, contract_path: CONTRACT, extra: 1 });

@@ -19,6 +19,10 @@ raster. The expected statuses of `check` come from the research labels, never fr
 The expected values of `outline-moments` come from the oracle and are checked against exact rational
 arithmetic (and, for the hand-made paths, against closed forms worked out on paper); that kind reads only
 the fonts under conformance/fonts, not the research archive.
+The expected values of `fragment-scene` come from the oracle and are compared with Rust like the text
+kinds. Their fragments are the probe's, kept under conformance/corpus/fragments (captured once, in
+Chromium, by `--capture-fragments`, which needs Node, probe/node_modules and the browser), and fragments
+built here for the edges of the conversion.
 """
 import argparse
 import hashlib
