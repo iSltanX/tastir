@@ -9,7 +9,8 @@
 # against its pinned SHA-256), and for `measure` and `repair` the probe's dependency (npm --prefix probe ci) and
 # Chromium headless shell build 1255.
 #   LUTEA_SURFACE_VERIFY_SKIP_BROWSER=1  leaves out `measure` and `repair` (no browser): they are reported SKIPPED, not passed
-# Writes nothing in the repository (temporary files in a mktemp directory, removed on exit).
+# Writes nothing tracked in the repository: temporary files go to a mktemp directory, removed on exit, and the
+# OASIS schema is cached under tools/surface-verify/node_modules/.cache/, which git ignores.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

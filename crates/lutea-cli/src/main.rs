@@ -71,25 +71,6 @@ yet calibrated with people, and stays the user's to declare:
   check, plan the 0.5 px tolerance of the shipped profiles' rules (assumption A-2: V0)
   repair      --target for Arabic text (no default before R1)";
 
-#[cfg(test)]
-mod tests {
-    /// The experimental capabilities of docs/capabilities.md are labelled in the help (MR, PR.1).
-    #[test]
-    fn the_help_labels_what_is_experimental() {
-        for needle in [
-            "experimental (docs/capabilities.md)",
-            "the harmonization (no default target before R3",
-            "aesthetic adequacy of the planned line heights",
-            "0.5 px tolerance",
-            "--target for Arabic text (no default before R1)",
-            "lutea plan <intent.json> --profile <profile.json> [--out plan.json] [--contract contract.json]",
-            "[--max-bytes n|agent]",
-        ] {
-            assert!(super::USAGE.contains(needle), "{needle}");
-        }
-    }
-}
-
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
@@ -225,4 +206,23 @@ fn conformance_impl() -> ExitCode {
         }
     }
     ExitCode::SUCCESS
+}
+
+#[cfg(test)]
+mod tests {
+    /// The experimental capabilities of docs/capabilities.md are labelled in the help (MR, PR.1).
+    #[test]
+    fn the_help_labels_what_is_experimental() {
+        for needle in [
+            "experimental (docs/capabilities.md)",
+            "the harmonization (no default target before R3",
+            "aesthetic adequacy of the planned line heights",
+            "0.5 px tolerance",
+            "--target for Arabic text (no default before R1)",
+            "lutea plan <intent.json> --profile <profile.json> [--out plan.json] [--contract contract.json]",
+            "[--max-bytes n|agent]",
+        ] {
+            assert!(super::USAGE.contains(needle), "{needle}");
+        }
+    }
 }

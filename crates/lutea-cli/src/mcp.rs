@@ -68,6 +68,23 @@ const META_SERVER: &str = "io.modelcontextprotocol/serverInfo";
 pub const DEFAULT_TIMEOUT_S: u64 = 120;
 /// What a tool driving a subprocess is given beyond the limit to stop it and say so itself.
 const KILL_GRACE: Duration = Duration::from_secs(2);
+/// The most workers abandoned at their limit that may still be computing: past it a new call is
+/// refused with a `busy:` error, rather than share the processor with them and time out in turn.
+const MAX_ABANDONED: usize = 2;
+/// Tool workers abandoned at their limit and still computing.
+static ABANDONED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// The meeting point of a worker and the call that waits for it: whichever of the two comes
+/// second (the worker ending, or the call giving up on it) finds the flag set. A call that gives
+/// up first counts the worker abandoned; the worker, ending after that, uncounts itself.
+struct Handover(std::sync::Arc<std::sync::atomic::AtomicBool>);
+impl Drop for Handover {
+    fn drop(&mut self) {
+        if self.0.swap(true, Ordering::SeqCst) {
+            ABANDONED.fetch_sub(1, Ordering::SeqCst);
+        }
+    }
+}
 
 const INSTRUCTIONS: &str = "Lutea measures what a page really draws and checks it against a contract, instead of trusting the box. \
 The loop: `plan` the contract from an intent (or write it), build the page, `measure` it (a scene), `check` the scene against the contract (findings: violation, pass, abstain), \
@@ -275,7 +292,7 @@ fn tools(conformance: bool) -> Vec<Value> {
         json!({
             "name": "plan",
             "title": "Plan a contract from an intent",
-            "description": "Plan the typographic and geometric system of a design from an intent under a domain profile (ADR-0016, ADR-0017): a lutea.contract/0.4 whose every value has a derivation (the inputs with where each was declared, the facts measured in the fonts, the named method), the feasibility of every constraint (feasible, infeasible with its reason, or an abstention with its reason), and what was not planned and why. Line heights come from the ink of the script's corpus, never from the declared metrics; a harmonization is computed only for the target the intent declares. Experimental (docs/capabilities.md): the harmonization (no default target before experiment R3, and its factor is not a recommendation), the aesthetic adequacy of the planned line heights (the collision-free guarantee is computed; the Arabic ratios of about 2.0-2.25 of the size are untested before VP), and the 0.5 px tolerance of the shipped profiles' rules (assumption A-2, V0). A content sample over 4096 code points is not measured: what would measure it abstains with `sample-too-long`. Returns the lutea.plan/0.1 report, cut to max_bytes, then a summary. Give exactly one of `intent` and `intent_path`, and one of `profile` and `profile_path`. The intent's font files are read relative to the intent file, or, for an intent given inline, relative to the server's working directory (and must stay inside it). The contract's `intent` records the SHA-256 of the intent file's bytes; an intent given inline has no original bytes, and the digest is omitted.",
+            "description": "Plan the typographic and geometric system of a design from an intent under a domain profile (ADR-0016, ADR-0017): a lutea.contract/0.4 whose every value has a derivation (the inputs with where each was declared, the facts measured in the fonts, the named method), the feasibility of every constraint (feasible, infeasible with its reason, or an abstention with its reason), and what was not planned and why. Line heights come from the ink of the script's corpus, never from the declared metrics; a harmonization is computed only for the target the intent declares. Experimental (docs/capabilities.md): the harmonization (no default target before experiment R3, and its factor is not a recommendation), the aesthetic adequacy of the planned line heights (the collision-free guarantee is computed; the Arabic ratios of about 2.0-2.25 of the size are untested before VP), and the 0.5 px tolerance of the shipped profiles' rules (assumption A-2, V0). A content sample over 4096 code points is not measured: what would measure it abstains with `sample-too-long`. Returns the lutea.plan/0.1 report, cut to max_bytes (infeasible items first; the contract is never cut, and `contract_out` writes it alone), then a summary. Give exactly one of `intent` and `intent_path`, and one of `profile` and `profile_path`. The intent's font files are read relative to the intent file, or, for an intent given inline, relative to the server's working directory (and must stay inside it). The contract's `intent` records the SHA-256 of the intent file's bytes; an intent given inline has no original bytes, and the digest is omitted.",
             "inputSchema": schema(vec![
                 ("intent", object("A lutea.intent/0.1 document.")),
                 ("intent_path", string("Path of an intent file; its font files are read relative to it.")),
@@ -602,6 +619,37 @@ fn run_self(args: &[String], tool: &str, limit: Option<Duration>) -> Result<(i32
     run_limited(cmd, tool, limit)
 }
 
+/// Kill the process `pid`, its process group and every descendant (Unix): the group is the
+/// child's own (`process_group(0)`), and the descendants are listed with `pgrep -P` first, in case
+/// one (a browser) runs in a group of its own. `kill` and `pgrep` are the system's; when they are
+/// missing, the caller's `Child::kill` still stops the child.
+#[cfg(unix)]
+fn kill_tree(pid: u32) {
+    let mut all = vec![pid];
+    let mut i = 0;
+    while i < all.len() && all.len() < 4096 {
+        if let Ok(out) = Command::new("pgrep")
+            .args(["-P", &all[i].to_string()])
+            .stderr(Stdio::null())
+            .output()
+        {
+            all.extend(
+                String::from_utf8_lossy(&out.stdout)
+                    .split_whitespace()
+                    .filter_map(|p| p.parse::<u32>().ok()),
+            );
+        }
+        i += 1;
+    }
+    let mut args = vec!["-KILL".to_owned(), format!("-{pid}")];
+    args.extend(all.iter().map(u32::to_string));
+    let _ = Command::new("kill")
+        .args(&args)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
+}
+
 /// The error of a call that outlived its limit: the same words on every path.
 fn timeout_error(tool: &str, limit: Duration, what: &str) -> String {
     format!(
@@ -643,14 +691,7 @@ fn run_limited(
         }
         if deadline.is_some_and(|d| Instant::now() >= d) {
             #[cfg(unix)]
-            {
-                // The group's id is the child's (process_group(0)); `kill -KILL -<pgid>`.
-                let _ = Command::new("kill")
-                    .args(["-KILL", &format!("-{}", child.id())])
-                    .stdout(Stdio::null())
-                    .stderr(Stdio::null())
-                    .status();
-            }
+            kill_tree(child.id());
             let _ = child.kill();
             let _ = child.wait();
             return Err(timeout_error(
@@ -832,6 +873,16 @@ fn run_tool(name: &str, a: &Args, limit: Option<Duration>) -> Answer {
     }
 }
 
+/// The `busy:` error when `abandoned` workers, past their limit, are still computing.
+fn refuse_if_busy(abandoned: usize) -> Result<(), String> {
+    if abandoned >= MAX_ABANDONED {
+        return Err(format!(
+            "busy: {abandoned} earlier calls that outlived the time limit are still computing; try again when they end (their results are discarded)"
+        ));
+    }
+    Ok(())
+}
+
 /// Run the public tool `name` on a worker thread and wait for it at most `limit` (beyond it, a
 /// tool that drives a subprocess gets [`KILL_GRACE`] to stop it and answer itself). A call over
 /// the limit is answered with the `timeout:` error, and the worker is abandoned: its result, when
@@ -840,11 +891,15 @@ fn run_tool_limited(name: &str, args: Map<String, Value>, limit: Option<Duration
     let Some(limit) = limit else {
         return run_tool(name, &args_of(&args), None);
     };
+    refuse_if_busy(ABANDONED.load(Ordering::SeqCst))?;
     let (tx, rx) = std::sync::mpsc::channel();
+    let flag = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let handover = Handover(flag.clone());
     let owned = name.to_owned();
     std::thread::Builder::new()
         .name(format!("lutea-mcp-{name}"))
         .spawn(move || {
+            let _handover = handover;
             let _ = tx.send(run_tool(&owned, &args_of(&args), Some(limit)));
         })
         .map_err(|e| format!("cannot start the `{name}` tool: {e}"))?;
@@ -855,11 +910,16 @@ fn run_tool_limited(name: &str, args: Map<String, Value>, limit: Option<Duration
     };
     match rx.recv_timeout(wait) {
         Ok(answer) => answer,
-        Err(std::sync::mpsc::RecvTimeoutError::Timeout) => Err(timeout_error(
-            name,
-            limit,
-            "the computation was abandoned, and its result will be discarded",
-        )),
+        Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
+            if !flag.swap(true, Ordering::SeqCst) {
+                ABANDONED.fetch_add(1, Ordering::SeqCst);
+            }
+            Err(timeout_error(
+                name,
+                limit,
+                "the computation was abandoned, and its result will be discarded",
+            ))
+        }
         Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
             Err(format!("the `{name}` tool stopped without an answer"))
         }
@@ -1134,6 +1194,16 @@ mod tests {
         assert_eq!(r["result"]["isError"], false, "{r}");
     }
 
+    /// Workers abandoned at their limit are bounded: past `MAX_ABANDONED` a call is refused
+    /// with a named `busy:` error rather than compete with them (MR, PR.1, review).
+    #[test]
+    fn abandoned_workers_are_bounded() {
+        assert!(refuse_if_busy(0).is_ok());
+        assert!(refuse_if_busy(MAX_ABANDONED - 1).is_ok());
+        let e = refuse_if_busy(MAX_ABANDONED).unwrap_err();
+        assert!(e.starts_with("busy: 2 earlier calls"), "{e}");
+    }
+
     /// A subprocess over the limit is killed with its process group, and the error says so.
     #[cfg(unix)]
     #[test]
@@ -1189,32 +1259,53 @@ mod tests {
 
     /// The plan report is cut to `max_bytes` like every other document (MR, PR.1): before, the
     /// budget had no sections for `lutea.plan`, so the agent default (32768) returned the whole
-    /// 37 KB report of the example, over its budget.
+    /// 37 KB report of the example, over its budget. The contract is never cut (a contract
+    /// without some of its derivations is not valid): under the agent default the example's
+    /// contract and summary leave no room for an item, and the envelope counts what it left out
+    /// by class; a little more room keeps the infeasible items first.
     #[test]
     fn plan_is_cut_to_the_budget_with_infeasible_items_first() {
         let mut s = server();
-        let r = tool(
-            &mut s,
-            "plan",
+        let args = |max: usize| {
             json!({
                 "intent_path": "../../examples/intent/ui-bilingual.intent.json",
-                "profile_path": "../../examples/profiles/ui.profile.json"
-            }),
-        );
+                "profile_path": "../../examples/profiles/ui.profile.json",
+                "max_bytes": max
+            })
+        };
+        let whole = tool(&mut s, "plan", args(0));
+        let full: Value = serde_json::from_str(text(&whole)).unwrap();
+        let full_len = text(&whole).len();
+        // The agent default: the contract whole, every item left out and counted by class.
+        let r = tool(&mut s, "plan", args(AGENT_MAX_BYTES));
         assert_eq!(r["result"]["isError"], false, "{r}");
+        assert!(text(&r).len() <= AGENT_MAX_BYTES);
+        let v: Value = serde_json::from_str(text(&r)).unwrap();
+        assert_eq!(v["format"], budget::TRUNCATED_FORMAT);
+        assert_eq!(v["document"]["contract"], full["contract"]);
+        assert_eq!(
+            v["budget"]["omitted"][0]["omitted_by_class"]["infeasible"],
+            2
+        );
+        // Some room: both infeasible items of the example are kept, before any feasible one.
+        let max = full_len - 1500;
+        let r = tool(&mut s, "plan", args(max));
         let t = text(&r);
-        assert!(t.len() <= AGENT_MAX_BYTES, "{} bytes", t.len());
+        assert!(t.len() <= max, "{} bytes", t.len());
         let v: Value = serde_json::from_str(t).unwrap();
         assert_eq!(v["format"], budget::TRUNCATED_FORMAT);
-        assert_eq!(v["document"]["format"], "lutea.plan/0.1");
-        // Both infeasible items of the example are kept; the summary is whole.
-        let infeasible = v["document"]["feasibility"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .filter(|f| f["status"] == "infeasible")
-            .count();
-        assert_eq!(infeasible, 2);
+        assert!(
+            v["budget"].get("below_minimum").is_none(),
+            "{}",
+            v["budget"]
+        );
+        assert_eq!(v["document"]["contract"], full["contract"]);
+        let kept = v["document"]["feasibility"].as_array().unwrap();
+        assert_eq!(
+            kept.iter().filter(|f| f["status"] == "infeasible").count(),
+            2
+        );
+        assert!(kept.len() < full["feasibility"].as_array().unwrap().len());
         assert_eq!(v["document"]["summary"]["infeasible"], 2);
     }
 

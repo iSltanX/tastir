@@ -110,10 +110,10 @@ function validateOne(label, text) {
   return log;
 }
 
-// `mixed` has violations, passes and abstentions; `drift` has violations and passes. `mixed-pathuri` is `mixed` with
-// its source.uri replaced by a path: the shipped scene's source.uri is prose ("conformance/generate.py: constructed
-// page `asym-ar-clean`"), which `check` copies into SARIF artifactLocation.uri, where it is not a URI reference.
-// Validating both isolates that field as the only difference.
+// `mixed` has violations, passes and abstentions; `drift` has violations and passes. The shipped scene's source.uri
+// is prose ("conformance/generate.py: constructed page `asym-ar-clean`"), which `check` percent-encodes into the
+// SARIF artifactLocation.uri, a URI reference (MR, PR.1: these validators found it copied verbatim, which is not
+// one). `mixed-pathuri` is `mixed` with a path for its source.uri: both forms of source are validated.
 const mixedPath = 'conformance/documents/asym-ar-clean.scene.json';
 const mixed = JSON.parse(readFileSync(join(ROOT, mixedPath), 'utf8'));
 mixed.source.uri = 'conformance/documents/asym-ar-clean.html';

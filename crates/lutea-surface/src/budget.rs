@@ -159,13 +159,10 @@ const PLAN: Spec = Spec {
             rank: Rank::Const(1),
             class: Some("/reason"),
         },
-        Section {
-            path: "/contract/derivations",
-            rank: Rank::Const(3),
-            class: None,
-        },
     ],
-    order: "infeasible constraints, then abstentions and unplanned values, then feasible constraints, then the contract's derivations; the document's order within each",
+    // The contract is never cut: a contract without some of its derivations is not a valid
+    // contract (`dangling-ref`), and an agent may hand it to `check` as it comes.
+    order: "infeasible constraints, then abstentions and unplanned values, then feasible constraints; the document's order within each; the contract is whole",
 };
 
 const SARIF: Spec = Spec {
@@ -442,8 +439,8 @@ mod tests {
     }
 
     /// A plan report (MR, PR.1): infeasible items first, then abstentions and unplanned values,
-    /// then feasible items, then the contract's derivations; the summary and the contract's
-    /// tokens stay whole.
+    /// then feasible items; the summary and the contract stay whole (a contract cut of its
+    /// derivations would not be valid).
     #[test]
     fn a_plan_report_keeps_infeasible_items_first() {
         let mut feasibility = Vec::new();
@@ -465,8 +462,8 @@ mod tests {
             "summary": {"planned": 1, "unplanned": 1, "feasible": 20, "infeasible": 1, "abstain": 0}});
         let mut text = serde_json::to_string_pretty(&doc).unwrap();
         text.push('\n');
-        let out = finish(text.clone(), 2000);
-        assert!(out.len() <= 2000, "{} bytes", out.len());
+        let out = finish(text.clone(), 4500);
+        assert!(out.len() <= 4500, "{} bytes", out.len());
         let v: Value = serde_json::from_str(&out).unwrap();
         assert_eq!(v["format"], TRUNCATED_FORMAT);
         let kept = v["document"]["feasibility"].as_array().unwrap();
@@ -478,14 +475,17 @@ mod tests {
         assert!(kept.iter().any(|f| f["status"] == "infeasible"));
         assert_eq!(v["document"]["unplanned"].as_array().unwrap().len(), 1);
         assert_eq!(v["document"]["summary"]["infeasible"], 1);
-        assert_eq!(v["document"]["contract"]["tokens"]["a"], 1);
+        assert_eq!(
+            v["document"]["contract"], doc["contract"],
+            "the contract is whole"
+        );
         let paths: Vec<&str> = v["budget"]["omitted"]
             .as_array()
             .unwrap()
             .iter()
             .map(|o| o["path"].as_str().unwrap())
             .collect();
-        assert!(paths.contains(&"/contract/derivations"), "{paths:?}");
+        assert_eq!(paths, ["/feasibility"]);
         assert_eq!(finish(text.clone(), 0), text);
     }
 

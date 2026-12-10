@@ -103,14 +103,17 @@ pub fn message(f: &Finding) -> String {
     }
 }
 
-/// `uri` as an RFC 3986 URI reference: the bytes of unreserved and reserved characters, and `%`
-/// that begins a valid percent-encoding, are kept; every other byte is percent-encoded.
+/// `uri` as an RFC 3986 URI reference: the bytes of unreserved characters, of the reserved ones
+/// a path, query or fragment may hold (not `[` and `]`, which only an IPv6 host may), and `%`
+/// that begins a valid percent-encoding, are kept; every other byte is percent-encoded. A source
+/// URI is taken as written: a `%20` in it already means a space, and `?` and `#` keep their
+/// meaning.
 pub fn uri_reference(uri: &str) -> String {
     let b = uri.as_bytes();
     let mut out = String::with_capacity(uri.len());
     for (i, &c) in b.iter().enumerate() {
         let keep = c.is_ascii_alphanumeric()
-            || b"-._~:/?#[]@!$&'()*+,;=".contains(&c)
+            || b"-._~:/?#@!$&'()*+,;=".contains(&c)
             || (c == b'%'
                 && b.get(i + 1).is_some_and(u8::is_ascii_hexdigit)
                 && b.get(i + 2).is_some_and(u8::is_ascii_hexdigit));
@@ -250,6 +253,7 @@ mod tests {
         );
         assert_eq!(uri_reference("a\\b 100%.html"), "a%5Cb%20100%25.html");
         assert_eq!(uri_reference("x%20y"), "x%20y");
+        assert_eq!(uri_reference("page[1].html"), "page%5B1%5D.html");
         assert_eq!(uri_reference("صفحة.html"), "%D8%B5%D9%81%D8%AD%D8%A9.html");
     }
 }

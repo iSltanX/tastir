@@ -642,11 +642,52 @@ def plan_cases(absolute, direction):
         intent = plan_harmonized_intent(name, primary, choices_h, mins, extra, corpus, absolute, direction)
         out.append((name, [primary, "Latn" if primary == "Arab" else "Arab"], "conformance/generate.py (PLAN_HARMONIZED)",
                     intent))
+    # The limit on a sample's length (MR, PR.1): a label sample at MAX_SAMPLE_CHARS code points is measured, one
+    # code point more is not, and what would measure it abstains with `sample-too-long` (its safe line height, the
+    # ink-area harmonization over the samples, its line length), in Arabic and in Latin.
+    for lang in ("ar", "la"):
+        # `over-lh`: no harmonization, so the label's safe line height reaches the sample and abstains on it.
+        for name, chars, harmonize in (("at", PLAN_SAMPLE_LIMIT, True), ("over", PLAN_SAMPLE_LIMIT + 1, True),
+                                       ("over-lh", PLAN_SAMPLE_LIMIT + 1, False)):
+            out.append((f"sample-{name}-{lang}", ["Arab", "Latn"], "conformance/generate.py (sample limit, MR PR.1)",
+                        plan_sample_limit_intent(f"sample-{name}-{lang}", lang, chars, harmonize, corpus, absolute,
+                                                 direction)))
     for name, key, grids, choices in PLAN_GEOMETRY:
         intent = plan_geometry_intent(name, key, grids, choices, absolute, direction)
         scripts = [intent["scripts"][0]["script"]]
         out.append((name, scripts, "conformance/generate.py (PLAN_GEOMETRY)", intent))
     return out
+
+
+PLAN_SAMPLE_LIMIT = 4096  # lutea_core::plan::MAX_SAMPLE_CHARS, in code points
+
+
+def plan_sample_limit_intent(name, lang, chars, harmonize, corpus, absolute, direction):
+    """A bilingual intent whose `label` sample in `lang` is `chars` code points long, from the corpus paragraphs."""
+    of = "ar" if lang == "ar" else "la"
+    words = " ".join(p["text"] for p in corpus["paragraphs"] if p["lang"] == of)
+    long = (words + " ") * (chars // len(words) + 2)
+    long = long[:chars - 1] + ("ق" if lang == "ar" else "q")
+    assert len(long) == chars
+    para = {"ar": next(p for p in corpus["paragraphs"] if p["lang"] == "ar")["text"],
+            "en": next(p for p in corpus["paragraphs"] if p["lang"] == "la")["text"]}
+    long_lang = "ar" if lang == "ar" else "en"
+    short = {"ar": "حفظ", "en": "Save"}
+    content = [{"role": "body", "lang": "ar", "text": para["ar"]}, {"role": "body", "lang": "en", "text": para["en"]},
+               {"role": "label", "lang": long_lang, "text": long},
+               {"role": "label", "lang": "en" if long_lang == "ar" else "ar", "text": short["en" if long_lang == "ar" else "ar"]}]
+    return plan_intent(
+        f"plan-{name}", direction, [{"script": "Arab", "languages": ["ar"]}, {"script": "Latn", "languages": ["en"]}],
+        [("arabic", "noto_ar", ["Arab"]), ("latin", "noto_sans", ["Latn"])],
+        [{"id": "body", "select": {"css": ["#body"]}, "type_step": 0},
+         {"id": "label", "select": {"css": ["#label"]}, "type_step": -1}],
+        content,
+        {"type_scale": PLAN_SCALE, "rhythm": PLAN_RHYTHM, "line_height": {"clearance": {"value": 1, "unit": "css-px"}},
+         **({"harmonization": {"primary_script": "Arab", "secondary_script": "Latn", "target": "ink-area"}}
+            if harmonize else {})},
+        [{"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body", "label"]}},
+         {"id": "label.line-length", "kind": {"type": "line-length", "roles": ["label"], "max_chars": 40}}],
+        absolute)
 
 
 # The harmonized-size cases: (name, primary script, the harmonization's choices, the min-font-size limit in px,
