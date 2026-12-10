@@ -54,6 +54,15 @@ def main():
     for manifest in sorted(ROOT.glob("crates/*/Cargo.toml")):
         if manifest.parent.name != "tastir-py" and not re.search(r"^version\.workspace\s*=\s*true", manifest.read_text(encoding="utf-8"), re.M):
             found.append((str(manifest.relative_to(ROOT)), "(does not inherit version.workspace)"))
+    # A published crate names its siblings by version; they are released together, so exactly.
+    siblings = re.findall(r'^(tastir-[a-z]+)\s*=\s*\{[^}\n]*\bpath\s*=[^}\n]*\}',
+                          table((ROOT / "Cargo.toml").read_text(encoding="utf-8"), "workspace.dependencies"), re.M)
+    if not siblings:
+        sys.exit("Cargo.toml: no tastir path dependency in [workspace.dependencies]")
+    for name in siblings:
+        line = re.search(rf'^{name}\s*=.*$', (ROOT / "Cargo.toml").read_text(encoding="utf-8"), re.M).group(0)
+        pinned = re.search(r'\bversion\s*=\s*"=([^"]+)"', line)
+        found.append((f"Cargo.toml: the dependency {name}", pinned.group(1) if pinned else "(no exact version)"))
     bad = [f"{where}: {v}" for where, v in found if v != version]
     if bad:
         print(f"versions differ from the workspace's {version}:", *bad, sep="\n  ", file=sys.stderr)

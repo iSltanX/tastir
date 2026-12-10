@@ -1,6 +1,8 @@
 [package]
 name = "tastir-cli"
-description = "The `tastir` command line: schema generation, document validation, page measurement (`tastir measure`), contract checking (`tastir check`), repair and verification, the MCP server (`tastir mcp`), and the conformance-suite implementation."
+description = "The `tastir` command line: measure an HTML page, check it against a declared contract, repair and verify it, plan from intent, and serve it all over MCP."
+keywords = ["typography", "layout", "linter", "arabic", "mcp"]
+categories = ["command-line-utilities", "development-tools::testing", "text-processing"]
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,6 +10,8 @@ license.workspace = true
 repository.workspace = true
 homepage.workspace = true
 publish.workspace = true
+include = ["src/**/*.rs", "README.md", "LICENSE-MIT", "LICENSE-APACHE"]
+readme = "../../packages/cli/README.md"
 
 [[bin]]
 name = "tastir"
