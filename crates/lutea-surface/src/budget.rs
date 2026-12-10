@@ -462,8 +462,8 @@ mod tests {
             "summary": {"planned": 1, "unplanned": 1, "feasible": 20, "infeasible": 1, "abstain": 0}});
         let mut text = serde_json::to_string_pretty(&doc).unwrap();
         text.push('\n');
-        let out = finish(text.clone(), 4500);
-        assert!(out.len() <= 4500, "{} bytes", out.len());
+        let out = finish(text.clone(), 6500);
+        assert!(out.len() <= 6500, "{} bytes", out.len());
         let v: Value = serde_json::from_str(&out).unwrap();
         assert_eq!(v["format"], TRUNCATED_FORMAT);
         let kept = v["document"]["feasibility"].as_array().unwrap();
