@@ -193,7 +193,7 @@ fn tools(conformance: bool) -> Vec<Value> {
         (
             "centers",
             json!({"type": "array", "description": "Elements to centre; needs `axis`, `target` and `tolerance`.",
-            "items": {"type": "object", "properties": {"element": {"type": "string", "description": "The element to centre (its id in the scene)."}, "container": {"type": "string", "description": "The element to centre it in (default: its parent)."}},
+            "items": {"type": "object", "properties": {"element": {"type": "string", "description": "The element to centre (its id in the scene)."}, "container": {"type": "string", "description": "The element to centre it in (default: its parent). The element itself is refused: moving it moves its box with its text; give an explicit edit (padding) instead."}},
                       "required": ["element"], "additionalProperties": false}}),
         ),
         (
@@ -266,7 +266,7 @@ fn tools(conformance: bool) -> Vec<Value> {
         json!({
             "name": "validate",
             "title": "Validate a Lutea document",
-            "description": "Read a Lutea document (a scene, a contract or findings) and check it against its format. Returns {format, valid, issues}. Give exactly one of `document` and `path`.",
+            "description": "Read a Lutea document (a scene, a contract (0.3 or 0.4), findings, an intent, a domain profile or a plan report) and check it against its format. Returns {format, valid, issues}. Give exactly one of `document` and `path`.",
             "inputSchema": schema(vec![
                 ("document", object("The document itself.")),
                 ("path", string("Path of a document file.")),
@@ -1224,6 +1224,50 @@ mod tests {
         cmd.args(["-c", "echo note >&2; exit 3"]);
         let (code, err) = run_limited(cmd, "measure", Some(Duration::from_secs(10))).unwrap();
         assert_eq!((code, err.as_str()), (3, "note\n"));
+    }
+
+    /// `validate` reads every document format, and its description says so (MR, PR.1: it named
+    /// scenes, contracts and findings only).
+    #[test]
+    fn validate_reads_and_names_every_format() {
+        let listed = tools(false);
+        let d = listed.iter().find(|t| t["name"] == "validate").unwrap()["description"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        for name in [
+            "scene",
+            "contract",
+            "findings",
+            "intent",
+            "profile",
+            "plan report",
+        ] {
+            assert!(d.contains(name), "{name}: {d}");
+        }
+        let mut s = server();
+        for (path, format) in [
+            (
+                "../../examples/intent/ui-bilingual.intent.json",
+                "lutea.intent/0.1",
+            ),
+            (
+                "../../examples/profiles/ui.profile.json",
+                "lutea.profile/0.1",
+            ),
+            (
+                "../../examples/planned/ui-bilingual.plan.json",
+                "lutea.plan/0.1",
+            ),
+        ] {
+            let r = tool(&mut s, "validate", json!({"path": path}));
+            let v: Value = serde_json::from_str(text(&r)).unwrap();
+            assert_eq!(
+                (v["format"].as_str(), v["valid"].as_bool()),
+                (Some(format), Some(true)),
+                "{v}"
+            );
+        }
     }
 
     /// The experimental capabilities of docs/capabilities.md are labelled where an agent reads
