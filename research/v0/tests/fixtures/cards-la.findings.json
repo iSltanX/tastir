@@ -2,7 +2,7 @@
  "format": "lutea.findings/0.2",
  "scene": {
   "uri": "cards-la.scene.json (reduced)",
-  "sha256": "24116a31db34456133ef91f9fa8954f9166a3ca8128466b0e5638e656db5b527"
+  "sha256": "55122e0bd4ece104be7f2e36cb4d2d7a2952e71b4a262c62be218150193d99c6"
  },
  "contract": {
   "uri": "research/v0/tests/pages/cards-la.contract.json",

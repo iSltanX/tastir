@@ -192,9 +192,9 @@ def _plant(a) -> int:
                                  encoding="utf-8")
             pl["mutant_html"] = html_path.name
             if tools:
-                vw = int(ctx.scene["frames"][0]["extent"]["x1"])
-                vh = int(ctx.scene["frames"][0]["extent"]["y1"])
-                m = pipeline.measure(html_path, out, pid, tools, viewport=(vw, vh))
+                from .evaluate import root_viewport
+
+                m = pipeline.measure(html_path, out, pid, tools, viewport=root_viewport(ctx.scene))
                 if m.ok:
                     c = pipeline.check(m.scene, a.contract, out / f"{pid}.findings.json", tools)
                     pl["verification"] = P.verify(pl, ctx.idx, SceneIndex(read_json(m.scene)))

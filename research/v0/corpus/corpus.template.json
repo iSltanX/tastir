@@ -1,0 +1,25 @@
+{
+ "format": "lutea-v0.corpus/0.1",
+ "label": "V0 evaluation corpus (fill in; no template is real until downloaded with approval)",
+ "description": "One entry per template. Paths are relative to this file. `split` is assigned by the seeded family draw of PREREGISTRATION §3, never by hand.",
+ "templates": [
+  {
+   "id": "t01",
+   "family": "<family id>",
+   "script": "arabic | bidi | latin",
+   "split": "dev | eval",
+   "entry": "<path to the page's HTML>",
+   "contract": "<path to the contract>",
+   "contract_meta": "<path to the .meta.json>",
+   "viewport": [1280, 2400],
+   "source": {
+    "url": "<where it was obtained>",
+    "license": "<SPDX id or text>",
+    "license_url": "<the page the license was read on>",
+    "retrieved": "<date>",
+    "sha256": "<of the archive or file as downloaded>"
+   },
+   "notes": ""
+  }
+ ]
+}

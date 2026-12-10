@@ -14,7 +14,7 @@ from pathlib import Path
 from . import labels as L
 from . import stats
 from .common import RULE_TYPES, SCRIPTS, provenance, read_json, sha256_file
-from .evaluate import recall_table
+from .evaluate import COUNTED, outcome, recall_table
 
 RESULTS_FORMAT = "lutea-v0.results/0.1"
 
@@ -126,7 +126,7 @@ def analyze(run_dir: str, key_path: str, label_paths: list[str], *, consensus: s
                 agreement[rt].setdefault(sc, {})[scope] = k
 
     # recall (label-free) and the manipulation check -----------------------------------------------
-    valid = [p for p in plants if p.get("state") == "valid"]
+    valid = [p for p in plants if p.get("state") in COUNTED]
     recall, manipulation, boundary = {}, {}, {}
     for rt in RULE_TYPES:
         recall[rt], manipulation[rt], boundary[rt] = {}, {}, {}
@@ -164,7 +164,7 @@ def analyze(run_dir: str, key_path: str, label_paths: list[str], *, consensus: s
                    and delta_of.get(k.get("uid")) is not None and abs(delta_of[k["uid"]]) > t]
             tp = sum(1 for i in sel if final(i, "primary"))
             pl = [p for p in valid if p["rule_type"] == rt]
-            det = [p for p in pl if p["detection"]["outcome"] == "detected"
+            det = [p for p in pl if outcome(p) == "detected"
                    and p["detection"].get("delta") is not None and abs(p["detection"]["delta"]) > t]
             rows.append({"tolerance_px": t, "alarms": len(sel), "true_alarms": tp,
                          "precision": (tp / len(sel)) if sel else None,

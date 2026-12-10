@@ -226,8 +226,7 @@ def _fill_slot(ctx, rule_type, script, k, level, candidates, out, tools, seed, m
         )
         pl["mutant_html"] = _rel(str(html_path), out)
         pl["mutant_sha256"] = sha256_file(html_path)
-        vp = (ctx.scene["frames"][0]["extent"]["x1"], ctx.scene["frames"][0]["extent"]["y1"])
-        m = pipeline.measure(html_path, d, pid, tools, viewport=(int(vp[0]), int(vp[1])),
+        m = pipeline.measure(html_path, d, pid, tools, viewport=root_viewport(ctx.scene),
                              screenshot=pl["manipulation_check"])
         pl["measure_seconds"] = round(m.seconds, 3)
         shutil.rmtree(d / f"{pid}.fonts", ignore_errors=True)
@@ -255,6 +254,14 @@ def _fill_slot(ctx, rule_type, script, k, level, candidates, out, tools, seed, m
         attempts.append(pl)
         break
     return {"attempts": attempts}
+
+
+def root_viewport(scene: dict) -> tuple[int, int]:
+    """The viewport the original was measured at (its root frame's extent): mutants are measured at
+    the same one."""
+    root = next(f for f in scene["frames"] if f["id"] == scene["root_frame"])
+    e = root["extent"]
+    return (int(round(e["x1"] - e["x0"])), int(round(e["y1"] - e["y0"])))
 
 
 def _contract_path(ctx: P.Context) -> str:
@@ -358,35 +365,46 @@ def _abstention(contexts: dict[str, P.Context]) -> dict:
 
 
 def _plant_tables(plants: list, target: int) -> dict:
-    valid = [p for p in plants if p.get("state") == "valid"]
+    valid = [p for p in plants if p.get("state") in COUNTED]
     states = Counter(p.get("state") for p in plants)
     out = {"attempts": len(plants), "states": dict(states), "rules": {}}
     for rt in RULE_TYPES:
         row = {}
         for sc in SCRIPTS + ("all",):
             sel = [p for p in valid if p["rule_type"] == rt and (sc == "all" or p["script"] == sc)]
-            failed = [p for p in plants if p["rule_type"] == rt and (sc == "all" or p["script"] == sc)
-                      and p.get("state") in ("measure-failed", "check-failed")]
+            failed = [p for p in sel if p.get("state") in ("measure-failed", "check-failed")]
             row[sc] = {
-                "valid": len(sel),
+                "valid": len(sel) - len(failed),
                 "target": target if sc != "all" else 2 * target,
                 "measurement_failures": len(failed),
                 "primary": recall_table([p for p in sel if p["level"] in ("L2", "L3", "single")]),
                 "boundary_L1": recall_table([p for p in sel if p["level"] == "L1"]),
-                "outcomes": dict(Counter(p["detection"]["outcome"] for p in sel)),
+                "outcomes": dict(Counter(outcome(p) for p in sel)),
                 "abstain_reasons": dict(Counter(p["detection"]["reason"] for p in sel
-                                                if p["detection"]["outcome"] == "abstain")),
+                                                if outcome(p) == "abstain")),
             }
         out["rules"][rt] = row
     return out
 
 
+# The plants recall counts (PREREGISTRATION §5.5): valid ones, and those whose mutant could not be
+# measured or checked (a failure is not detected; it is not replaced). Invalid plants are replaced.
+COUNTED = ("valid", "measure-failed", "check-failed")
+
+
+def outcome(p: dict) -> str:
+    if p.get("state") in ("measure-failed", "check-failed"):
+        return p["state"]
+    return p["detection"]["outcome"]
+
+
 def recall_table(plants: list) -> dict:
-    """Recall of valid plants: detected / all (a miss, an abstention and an absent finding all count
-    as not detected), with plain and design-effect-adjusted Wilson intervals (clusters: templates)."""
+    """Recall of the counted plants: detected / all (a miss, an abstention, an absent finding and a
+    failed measurement all count as not detected), with plain and design-effect-adjusted Wilson
+    intervals (clusters: templates)."""
     groups = defaultdict(list)
     for p in plants:
-        groups[p["template"]].append(1 if p["detection"]["outcome"] == "detected" else 0)
+        groups[p["template"]].append(1 if outcome(p) == "detected" else 0)
     return stats.clustered_proportion(list(groups.values()))
 
 
