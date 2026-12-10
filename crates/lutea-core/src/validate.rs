@@ -296,7 +296,8 @@ pub(crate) fn grid_adds_up(g: &Grid) -> bool {
 }
 
 /// What only a 0.4 contract may hold (ADR-0016): the intent reference and the sources of
-/// derivation inputs; and whether those sources resolve.
+/// derivation inputs, and the harmonized values and descendants of a size rule (ADR-0017 §8);
+/// and whether those sources resolve.
 fn contract_0_4(o: &mut Out, c: &Contract) {
     let v0_3 = c.format == ContractFormat::V0_3;
     if v0_3 && c.intent.is_some() {
@@ -305,6 +306,30 @@ fn contract_0_4(o: &mut Out, c: &Contract) {
             "field-not-in-version",
             "`intent` is a field of contract 0.4; a 0.3 document does not hold it",
         );
+    }
+    for (i, r) in c.rules.iter().enumerate() {
+        if let RuleKind::SizeInTokens {
+            harmonized,
+            descendants,
+            ..
+        } = &r.kind
+            && v0_3
+        {
+            for (field, present) in [
+                ("harmonized", harmonized.is_some()),
+                ("descendants", *descendants),
+            ] {
+                if present {
+                    o.push(
+                        format!("/rules/{i}/kind/{field}"),
+                        "field-not-in-version",
+                        format!(
+                            "`{field}` is a field of contract 0.4; a 0.3 document does not hold it"
+                        ),
+                    );
+                }
+            }
+        }
     }
     let ids: BTreeSet<&str> = c.derivations.iter().map(|d| d.id.as_str()).collect();
     for (i, d) in c.derivations.iter().enumerate() {
@@ -609,7 +634,27 @@ pub fn contract(c: &Contract) -> Vec<Issue> {
                 "dangling-ref",
                 format!("no grid `{grid}`"),
             ),
-            RuleKind::SizeInTokens { allowed, .. } | RuleKind::Spacing { allowed, .. } => {
+            RuleKind::SizeInTokens {
+                property,
+                allowed,
+                harmonized,
+                descendants,
+            } => {
+                check_allowed(&mut o, format!("{p}/kind/allowed"), allowed);
+                if let Some(h) = harmonized {
+                    check_allowed(&mut o, format!("{p}/kind/harmonized"), h);
+                }
+                if *property != crate::contract::TypeProperty::FontSize
+                    && (harmonized.is_some() || *descendants)
+                {
+                    o.push(
+                        format!("{p}/kind"),
+                        "font-size-only",
+                        "`harmonized` and `descendants` judge text runs, which carry a font size; a line height belongs to the element that sets it",
+                    );
+                }
+            }
+            RuleKind::Spacing { allowed, .. } => {
                 check_allowed(&mut o, format!("{p}/kind/allowed"), allowed)
             }
             RuleKind::Center {

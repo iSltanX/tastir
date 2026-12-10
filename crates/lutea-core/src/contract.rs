@@ -530,6 +530,18 @@ pub enum RuleKind {
         property: TypeProperty,
         /// The allowed values.
         allowed: AllowedValues,
+        /// `font-size` only, contract 0.4: the values allowed for the text runs in the secondary
+        /// script of a harmonization of the contract (`system.harmonizations`). Those runs are
+        /// judged against these, every other run against `allowed`. Absent: every run is judged
+        /// against `allowed`, as in 0.3 (ADR-0017 §8).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        harmonized: Option<AllowedValues>,
+        /// `font-size` only, contract 0.4: the text of the member's descendant elements in the
+        /// scene is judged with the member's own, so that a run set in an inner element (a Latin
+        /// line in a `<span>` of an Arabic heading) is not left unchecked. Absent: false, the
+        /// member's own text only, as in 0.3 (ADR-0017 §8).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        descendants: bool,
     },
     /// Consecutive members of the role are separated by a declared spacing.
     Spacing {

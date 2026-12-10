@@ -1,0 +1,102 @@
+{
+  "id": "ck-harmonized-ar-rtl",
+  "kind": "check",
+  "scripts": [
+    "Arab",
+    "Latn"
+  ],
+  "source": "conformance/generate.py#gen_check_harmonized (constructed)",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/harmonized-ar.rtl.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/harmonized-ar.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "size-in-tokens"
+    ],
+    "findings": [
+      {
+        "rule": "type.harmonized",
+        "element": "empty",
+        "status": "abstain"
+      },
+      {
+        "rule": "type.harmonized",
+        "element": "lead",
+        "status": "pass"
+      },
+      {
+        "rule": "type.harmonized",
+        "element": "note",
+        "status": "pass"
+      },
+      {
+        "rule": "type.harmonized",
+        "element": "note-scale",
+        "status": "violation"
+      },
+      {
+        "rule": "type.harmonized",
+        "element": "primary-small",
+        "status": "violation"
+      },
+      {
+        "rule": "type.harmonized",
+        "element": "title",
+        "status": "pass"
+      },
+      {
+        "rule": "type.harmonized",
+        "element": "title-bad",
+        "status": "violation"
+      },
+      {
+        "rule": "type.plain",
+        "element": "empty",
+        "status": "abstain"
+      },
+      {
+        "rule": "type.plain",
+        "element": "lead",
+        "status": "violation"
+      },
+      {
+        "rule": "type.plain",
+        "element": "note",
+        "status": "violation"
+      },
+      {
+        "rule": "type.plain",
+        "element": "note-scale",
+        "status": "pass"
+      },
+      {
+        "rule": "type.plain",
+        "element": "primary-small",
+        "status": "violation"
+      },
+      {
+        "rule": "type.plain",
+        "element": "title",
+        "status": "pass"
+      },
+      {
+        "rule": "type.plain",
+        "element": "title-bad",
+        "status": "pass"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "rule_family": "size-in-tokens",
+    "lang": "ar",
+    "contract": "0.4: harmonized, descendants (ADR-0017 §8)",
+    "direction": "rtl",
+    "mirror_of": "ck-harmonized-ar-ltr"
+  }
+}

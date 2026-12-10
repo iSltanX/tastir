@@ -1,0 +1,474 @@
+{
+  "format": "lutea.scene/0.2",
+  "source": {
+    "media": "html",
+    "uri": "conformance/generate.py: constructed page `harmonized-ar` (synthetic RTL mirror)"
+  },
+  "adapter": {
+    "name": "conformance/generate.py mirror of: conformance/generate.py (geometry constructed, not measured)",
+    "version": "P0.2"
+  },
+  "root_frame": "page",
+  "frames": [
+    {
+      "id": "page",
+      "unit": "css-px",
+      "y_axis": "down",
+      "direction": "rtl",
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "device_pixel_ratio": 1,
+      "extent": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 720,
+        "y1": 420
+      }
+    }
+  ],
+  "fonts": [
+    {
+      "id": "f",
+      "requested": "system-ui",
+      "family": {
+        "unknown": "not-computed"
+      },
+      "file": {
+        "kind": "unresolved"
+      },
+      "sha256": {
+        "unknown": "font-file-unavailable"
+      },
+      "units_per_em": {
+        "unknown": "font-file-unavailable"
+      }
+    }
+  ],
+  "elements": [
+    {
+      "id": "title",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#title"
+      },
+      "frame": "page",
+      "paint_order": 0,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 240,
+            "y0": 20,
+            "x1": 672,
+            "y1": 56
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "هندسة الصفحة",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 12,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "f",
+            "font_size": 31,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "title-s",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#title-s"
+      },
+      "frame": "page",
+      "parent": "title",
+      "paint_order": 1,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 240,
+            "y0": 56,
+            "x1": 672,
+            "y1": 92
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "Geometry of a page",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 18,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 26.04,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "title-bad",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#title-bad"
+      },
+      "frame": "page",
+      "paint_order": 2,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 240,
+            "y0": 100,
+            "x1": 672,
+            "y1": 136
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "هندسة الصفحة",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 12,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "f",
+            "font_size": 31,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "title-bad-s",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#title-bad-s"
+      },
+      "frame": "page",
+      "parent": "title-bad",
+      "paint_order": 3,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 240,
+            "y0": 136,
+            "x1": 672,
+            "y1": 172
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "Geometry of a page",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 18,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 31,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lead",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#lead"
+      },
+      "frame": "page",
+      "paint_order": 4,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 240,
+            "y0": 180,
+            "x1": 672,
+            "y1": 216
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "قياس الحواف والمسافات على الصفحة Edges",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 33,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          },
+          {
+            "range": {
+              "start": 33,
+              "end": 38,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 13.44,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "note",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#note"
+      },
+      "frame": "page",
+      "paint_order": 5,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 240,
+            "y0": 230,
+            "x1": 672,
+            "y1": 266
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "Measuring edges and intervals",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 29,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 13.44,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "note-scale",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#note-scale"
+      },
+      "frame": "page",
+      "paint_order": 6,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 240,
+            "y0": 280,
+            "x1": 672,
+            "y1": 316
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "Measuring edges and intervals",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 29,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "primary-small",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#primary-small"
+      },
+      "frame": "page",
+      "paint_order": 7,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 240,
+            "y0": 330,
+            "x1": 672,
+            "y1": 366
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "قياس الحواف والمسافات على الصفحة",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 32,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "f",
+            "font_size": 13.44,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "empty",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#empty"
+      },
+      "frame": "page",
+      "paint_order": 8,
+      "tag": "div",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 240,
+            "y0": 380,
+            "x1": 672,
+            "y1": 382
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    }
+  ]
+}

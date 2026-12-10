@@ -801,6 +801,21 @@
               "$ref": "#/$defs/AllowedValues",
               "description": "The allowed values."
             },
+            "descendants": {
+              "description": "`font-size` only, contract 0.4: the text of the member's descendant elements in the\nscene is judged with the member's own, so that a run set in an inner element (a Latin\nline in a `<span>` of an Arabic heading) is not left unchecked. Absent: false, the\nmember's own text only, as in 0.3 (ADR-0017 §8).",
+              "type": "boolean"
+            },
+            "harmonized": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/AllowedValues"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`font-size` only, contract 0.4: the values allowed for the text runs in the secondary\nscript of a harmonization of the contract (`system.harmonizations`). Those runs are\njudged against these, every other run against `allowed`. Absent: every run is judged\nagainst `allowed`, as in 0.3 (ADR-0017 §8)."
+            },
             "property": {
               "$ref": "#/$defs/TypeProperty",
               "description": "The property."

@@ -994,7 +994,7 @@ mod tests {
         assert_eq!(report["contract"], committed["contract"]);
         assert_eq!(report["feasibility"], committed["feasibility"]);
         let summary = r["result"]["content"][1]["text"].as_str().unwrap();
-        assert!(summary.starts_with("plan: 17 planned"), "{summary}");
+        assert!(summary.starts_with("plan: 20 planned"), "{summary}");
         // An intent given inline may not name a font outside the working directory.
         let mut intent: Value = serde_json::from_str(
             &std::fs::read_to_string("../../examples/intent/ui-bilingual.intent.json").unwrap(),

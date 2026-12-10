@@ -27,12 +27,13 @@ pub const KINDS: &[&str] = &[
 ];
 
 /// The methods whose verdicts a `plan` case compares: the typographic methods of phase PP.2
-/// (ADR-0017), and the geometric ones of phase PP.3 with the checks that read their grid and
-/// rhythm (ADR-0018). Feasibility items decided by another method are left out of the projection.
+/// (ADR-0017) with the minimum of the harmonized size (ADR-0017 §8), and the geometric ones of
+/// phase PP.3 with the checks that read their grid and rhythm (ADR-0018). Feasibility items decided by another method are left out of the projection.
 pub const PLAN_METHODS: &[&str] = &[
     lutea_core::plan::TYPE_SCALE_ROLE_SIZE,
     lutea_core::plan::LINE_HEIGHT_SAFE,
     lutea_core::plan::HARMONIZATION_INK,
+    lutea_core::plan::MIN_FONT_SIZE_HARMONIZED,
     lutea_core::plan::LINE_LENGTH,
     lutea_core::plan::LINE_COUNT,
     lutea_core::plan::GRID_SOLVE,
@@ -52,8 +53,8 @@ pub const PLAN_UNPLANNED_KINDS: &[&str] = &[
     "grid",
 ];
 
-/// The output of a `plan` case, projected from a plan report (as JSON): the font size and line
-/// height tokens (`[value, unit]`), the harmonization factor, the facts of every derivation that
+/// The output of a `plan` case, projected from a plan report (as JSON): the font size, harmonized
+/// size and line height tokens (`[value, unit]`), the harmonization factor, the facts of every derivation that
 /// has some, the feasibility items of [`PLAN_METHODS`] and the unplanned values of
 /// [`PLAN_UNPLANNED_KINDS`] (each `[constraint, subject, status, reason, value, limit]` and
 /// `[kind, id, reason, method]`), then the geometry: each grid by its id (`[unit, container,
@@ -67,7 +68,9 @@ pub fn plan_output(report: &Value) -> Value {
     let mut tokens = Map::new();
     if let Some(map) = contract["tokens"].as_object() {
         for (path, t) in map {
-            let typographic = path.starts_with("font.size.") || path.starts_with("line-height.");
+            let typographic = path.starts_with("font.size.")
+                || path.starts_with("font.harmonized-size.")
+                || path.starts_with("line-height.");
             if typographic && t["$type"] == "dimension" {
                 tokens.insert(
                     path.clone(),

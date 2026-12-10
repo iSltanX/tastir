@@ -1,4 +1,5 @@
-"""`check` (status only) for the six rule types of contract 0.2, written from the contract semantics
+"""`check` (status only) for the six rule types of contract 0.2 (and the harmonized values and descendants of a
+0.4 size rule, ADR-0017 §8), written from the contract semantics
 (docs/formats/README.md, crates/lutea-core/src/check/mod.rs documentation), not translated from the Rust.
 
 Output: {"findings": [{"rule", "element", "status"}]}, one entry per finding, keyed by the finding's
@@ -337,18 +338,48 @@ def px(s):
     return None
 
 
+def below(page, eid, top):
+    """True when the element `eid` is under `top` in the scene's tree (not `top` itself). A cycle of
+    parents (which scene validation does not refuse) is walked at most once round."""
+    p, seen = page.els[eid].get("parent"), set()
+    while p and p not in seen:
+        if p == top:
+            return eid != top
+        seen.add(p)
+        p = page.els[p].get("parent")
+    return False
+
+
 def size_in_tokens(page, contract, kind, members, state, tol):
     res, active = inactive(members, state)
+    # Contract 0.4 (ADR-0017 §8): runs in a harmonization's secondary script are judged against
+    # `harmonized`, the others against `allowed`; with `descendants`, the runs of the elements under
+    # the member count as its own.
+    font_size = kind["property"] == "font-size"
+    secondary = {h["secondary_script"] for h in contract.get("system", {}).get("harmonizations", [])} \
+        if font_size and kind.get("harmonized") else set()
     for e in active:
         el = page.els[e]
-        runs = (el.get("text") or {}).get("runs") or []
-        sizes = sorted({r["font_size"] for r in runs})
-        if not sizes and px((el.get("computed") or {}).get("font-size")) is not None:
-            sizes = [px(el["computed"]["font-size"])]
-        sizes = [convert(s, "css-px", page.unit, page.dpr) if not runs else s for s in sizes]
-        if kind["property"] == "font-size":
-            values = sizes
-            base = None
+        runs = list((el.get("text") or {}).get("runs") or [])
+        if font_size and kind.get("descendants"):
+            for other in page.order:
+                if below(page, other, e):
+                    runs += (page.els[other].get("text") or {}).get("runs") or []
+        sizes = sorted({r["font_size"] for r in runs if r["script"] not in secondary})
+        second = sorted({r["font_size"] for r in runs if r["script"] in secondary})
+        if not runs and px((el.get("computed") or {}).get("font-size")) is not None:
+            sizes = [convert(px(el["computed"]["font-size"]), "css-px", page.unit, page.dpr)]
+        if font_size:
+            if not sizes and not second:
+                res.append((e, "abstain"))
+                continue
+            allowed = allowed_values(contract, kind["allowed"], page.unit, page.dpr, None)
+            verdicts = [judge(v, allowed, tol) for v in sizes]
+            if second:
+                harmonized = allowed_values(contract, kind["harmonized"], page.unit, page.dpr, None)
+                verdicts += [judge(v, harmonized, tol) for v in second]
+            res.append((e, "violation" if "violation" in verdicts else "abstain" if "abstain" in verdicts else "pass"))
+            continue
         else:
             base = sizes[0] if sizes else None
             lh = px((el.get("computed") or {}).get("line-height"))

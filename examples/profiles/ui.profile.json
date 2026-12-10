@@ -55,14 +55,16 @@
       "kind": {
         "type": "size-in-tokens",
         "property": "font-size",
-        "allowed": { "scales": ["type"] }
+        "allowed": { "scales": ["type"] },
+        "harmonized": { "tokens": ["font.harmonized-size.body", "font.harmonized-size.label", "font.harmonized-size.heading"] },
+        "descendants": true
       },
       "tolerance": {
         "value": 0.5,
         "unit": "css-px",
         "reason": "Assumption ا-2 (0.5 px), to be tested at V0. Sizes on the scale are whole pixels once rounded, so a smaller deviation is not a different step."
       },
-      "description": "Every text size is a step of the type scale.",
+      "description": "Every text size is a step of the type scale, and text in the harmonization's secondary script is at a harmonized size, inner elements included.",
       "sources": ["lutea-a2"]
     },
     {

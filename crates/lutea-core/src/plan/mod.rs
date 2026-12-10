@@ -24,6 +24,7 @@
 //! | [`TYPE_SCALE_ROLE_SIZE`] | a role's font size from its scale step, rounded as `check` rounds the scale, the steps kept distinct, with the `opsz` each variable font takes | `typography` | PP.2 |
 //! | [`LINE_HEIGHT_SAFE`] | the least line height whose ink never collides over the script's corpus and the samples, with the declared clearance, snapped up to the rhythm | `typography` | PP.2 |
 //! | [`HARMONIZATION_INK`] | the secondary script's size factor that matches the declared ink measure | `typography` | PP.2 |
+//! | [`HARMONIZED_SIZE`] | each role's size for the secondary script: its size times the factor, not rounded | `typography` | MP (ADR-0017 §8) |
 //! | [`LINE_LENGTH`] | the measures that hold the declared characters per line, from the shaped advance of the samples | `feasibility` | PP.2 |
 //! | [`LINE_COUNT`] | lines of each sample at an inline size, by greedy filling, with a declared error | `feasibility` | PP.2 |
 //! | [`GRID_SOLVE`] | the part a grid leaves out (columns, column width, gutter or a margin), in whole numbers, for each space entry | `geometry` | PP.3 |
@@ -33,7 +34,8 @@
 //! The names of what `plan` produces are fixed, so that a profile's rules can name them: the type
 //! scale [`TYPE_SCALE_ID`], the spacing scale [`SPACING_ID`], the rhythm [`RHYTHM_ID`], the
 //! harmonization [`HARMONIZATION_ID`], one grid per space entry named by the entry's id, and the
-//! tokens [`font_size_token`], [`line_height_token`] and [`font_family_token`].
+//! tokens [`font_size_token`], [`harmonized_size_token`], [`line_height_token`] and
+//! [`font_family_token`].
 
 mod audit;
 mod bind;
@@ -62,6 +64,8 @@ use crate::validate::Issue;
 /// The method of a value that is a declared input, unchanged.
 pub const PASSTHROUGH: &str = "declared.passthrough/1";
 /// The method of a contract rule that is a profile rule, unchanged, bound to the intent's roles.
+/// One exception (ADR-0017 §8): a size rule's `harmonized` values are left out when the contract
+/// plans no harmonization, and the derivation's note says so.
 pub const RULE_BINDING: &str = "profile.rule-binding/1";
 /// A role's font size from its type scale step (PP.2).
 pub const TYPE_SCALE_ROLE_SIZE: &str = "type-scale.role-size/1";
@@ -69,6 +73,9 @@ pub const TYPE_SCALE_ROLE_SIZE: &str = "type-scale.role-size/1";
 pub const LINE_HEIGHT_SAFE: &str = "line-height.ink-collision-free/1";
 /// The harmonization factor from the fonts' ink (PP.2).
 pub const HARMONIZATION_INK: &str = "harmonization.ink-match/1";
+/// A role's size for the harmonization's secondary script: the role's size times the factor, not
+/// rounded (ADR-0017 §8).
+pub const HARMONIZED_SIZE: &str = "harmonization.secondary-size/1";
 /// Characters per line from the shaped samples (PP.2).
 pub const LINE_LENGTH: &str = "line-length.estimate/1";
 /// Lines of a sample at an inline size (PP.2).
@@ -81,6 +88,9 @@ pub const RHYTHM_FROM_BASE: &str = "rhythm.from-base-unit/1";
 pub const SPACING_FROM_BASE: &str = "spacing.from-base-unit/1";
 /// Feasibility: declared font sizes against a minimum.
 pub const MIN_FONT_SIZE_DECLARED: &str = "min-font-size.declared/1";
+/// Feasibility: a role's harmonized size (the secondary script's) against the same minimum
+/// (ADR-0017 §8).
+pub const MIN_FONT_SIZE_HARMONIZED: &str = "min-font-size.harmonized/1";
 /// Feasibility: declared line heights against the rhythm step.
 pub const RHYTHM_MULTIPLE_DECLARED: &str = "rhythm-multiple.declared/1";
 /// Feasibility: the lengths of a planned grid are whole numbers.
@@ -107,6 +117,13 @@ pub const RESERVED_SYSTEM_IDS: &[&str] = &[TYPE_SCALE_ID, SPACING_ID, RHYTHM_ID,
 /// The font size token of a role.
 pub fn font_size_token(role: &str) -> String {
     format!("font.size.{role}")
+}
+
+/// The token of a role's size for the harmonization's secondary script (ADR-0017 §8). Its own
+/// group, `font.harmonized-size`, so that no path is both a token and a group (`font.size.body`
+/// is a token).
+pub fn harmonized_size_token(role: &str) -> String {
+    format!("font.harmonized-size.{role}")
 }
 
 /// The line height token of a role.

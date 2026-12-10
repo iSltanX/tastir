@@ -635,11 +635,66 @@ def plan_cases(absolute, direction):
          {"id": "body.two-lines", "kind": {"type": "max-lines", "roles": ["body"], "lines": 2,
                                            "inline_size": {"value": 240, "unit": "px"}}}],
         absolute)))
+    # The harmonized size of each role (ADR-0017 §8): the role's size times the factor, not rounded, and the
+    # minimum font size held against it; Arabic first with Latin, Latin first with Arabic, a declared factor with
+    # sizes in pt and rem, and a harmonization that is not planned.
+    for name, primary, choices_h, mins, extra in PLAN_HARMONIZED:
+        intent = plan_harmonized_intent(name, primary, choices_h, mins, extra, corpus, absolute, direction)
+        out.append((name, [primary, "Latn" if primary == "Arab" else "Arab"], "conformance/generate.py (PLAN_HARMONIZED)",
+                    intent))
     for name, key, grids, choices in PLAN_GEOMETRY:
         intent = plan_geometry_intent(name, key, grids, choices, absolute, direction)
         scripts = [intent["scripts"][0]["script"]]
         out.append((name, scripts, "conformance/generate.py (PLAN_GEOMETRY)", intent))
     return out
+
+
+# The harmonized-size cases: (name, primary script, the harmonization's choices, the min-font-size limit in px,
+# roles beside body (16 px), label (13 px) and heading (25 px), all at steps of PLAN_SCALE).
+PLAN_HARMONIZED = [
+    # Latin at the ink-area factor of Noto Sans against Noto Sans Arabic (0.966): the label's 13 px meets the
+    # minimum, its Latin text (12.56 px) does not.
+    ("harmonized-min", "Arab", {"target": "ink-area"}, 13, []),
+    # The mirror pairing: Arabic set at the factor of a Latin-first page (1.035); the label's Arabic (13.45 px)
+    # is below 15 px.
+    ("harmonized-min-la", "Latn", {"target": "ink-area"}, 15, []),
+    # A declared factor; a size declared in pt (the minimum in px converts) and one in rem (it does not), and a
+    # step outside the scale (no size, so no harmonized size).
+    ("harmonized-declared", "Arab", {"target": "ink-area", "factor": 0.6}, 9,
+     [{"id": "caption", "select": {"css": ["#caption"]}, "font_size": {"value": 12, "unit": "pt"}},
+      {"id": "badge", "select": {"css": ["#badge"]}, "font_size": {"value": 1, "unit": "rem"}},
+      {"id": "huge", "type_step": 9}]),
+    # A harmonization without its target is not planned: no harmonized size, and its minimum abstains.
+    ("harmonized-unplanned", "Arab", {}, 12, []),
+]
+
+
+def plan_harmonized_intent(name, primary, choices_h, mins, extra, corpus, absolute, direction):
+    secondary = "Latn" if primary == "Arab" else "Arab"
+    lang = {"Arab": "ar", "Latn": "en"}
+    para = {"Arab": next(p for p in corpus["paragraphs"] if p["lang"] == "ar")["text"],
+            "Latn": next(p for p in corpus["paragraphs"] if p["lang"] == "la")["text"]}
+    words = {"Arab": ("حفظ", "إعدادات الحساب"), "Latn": ("Save", "Account settings")}
+    roles = [{"id": "body", "select": {"css": ["#body"]}, "type_step": 0},
+             {"id": "label", "select": {"css": ["#label"]}, "type_step": -1},
+             {"id": "heading", "select": {"css": ["#heading"]}, "type_step": 2}] + extra
+    content = []
+    for sc in (primary, secondary):
+        content += [{"role": "body", "lang": lang[sc], "text": para[sc]},
+                    {"role": "label", "lang": lang[sc], "text": words[sc][0]},
+                    {"role": "heading", "lang": lang[sc], "text": words[sc][1]}]
+    sized = [r["id"] for r in roles]
+    return plan_intent(
+        f"plan-{name}", direction,
+        [{"script": primary, "languages": [lang[primary]]}, {"script": secondary, "languages": [lang[secondary]]}],
+        [("first", "noto_ar" if primary == "Arab" else "noto_sans", [primary]),
+         ("second", "noto_sans" if primary == "Arab" else "noto_ar", [secondary])],
+        roles, content,
+        {"type_scale": PLAN_SCALE, "rhythm": PLAN_RHYTHM, "line_height": {"clearance": {"value": 1, "unit": "css-px"}},
+         "harmonization": {"primary_script": primary, "secondary_script": secondary, **choices_h}},
+        [{"id": "text.min-size", "kind": {"type": "min-font-size", "roles": sized, "min": {"value": mins, "unit": "px"}}},
+         {"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body"]}}],
+        absolute)
 
 
 # The geometry cases (PP.3, ADR-0018): per case, the grid of each breakpoint (320 and 1024 px) with
@@ -735,7 +790,8 @@ def gen_plan(w, rust):
             annotations = {
                 "direction": direction,
                 "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, "
-                           "line-length.estimate/1, line-count.estimate/1 (ADR-0017); grid.integer-solve/1, "
+                           "line-length.estimate/1, line-count.estimate/1 (ADR-0017); harmonization.secondary-size/1, "
+                           "min-font-size.harmonized/1 (ADR-0017 §8); grid.integer-solve/1, "
                            "rhythm.from-base-unit/1, spacing.from-base-unit/1 (ADR-0018); crates/lutea-core/src/plan",
                 "cross_checked_against": "lutea conformance-impl (Rust)",
             }
@@ -1902,9 +1958,86 @@ def gen_check_fonts(w):
     return n
 
 
+# ---- size-in-tokens with harmonized values and descendants (contract 0.4, ADR-0017 §8) -------------------
+#
+# A type scale (13, 16, 20, 25, 31 px) and a harmonization whose secondary script is set at 0.84 of the role's
+# size: the harmonized sizes 13.44 (body) and 26.04 (heading) px are tokens. The rule `type.harmonized` judges
+# the runs in the secondary script against those tokens and every other run against the scale, the runs of the
+# elements under a member included; `type.plain` is the same rule without either field (the 0.3 semantics, in a
+# 0.4 contract). In the Arabic page the secondary script is Latin; in the Latin page it is Arabic, so neither
+# direction of the pair is privileged. Expected, per element:
+#   title         own run at 31, a child at the heading's harmonized 26.04: pass / pass (the child is not seen)
+#   title-bad     own run at 31, a child at 31, a step of the scale but not a harmonized size: violation / pass
+#   lead          a run at 16 and a run of the secondary script at 13.44 in the same element: pass / violation
+#   note          only the secondary script, at 13.44: pass / violation
+#   note-scale    only the secondary script, at 16 (a step, not its size): violation / pass
+#   primary-small the primary script at 13.44 (a harmonized size, not a step): violation / violation
+#   empty         no text and no computed size: abstain / abstain
+
+def gen_check_harmonized(w):
+    scale = {"id": "type", "unit": "css-px",
+             "definition": {"method": "modular", "base": 16, "ratio": 1.25, "min_step": -1, "max_step": 3},
+             "rounding": {"step": 1, "mode": "nearest"}}
+    tol_size = {"value": 0.01, "unit": "css-px", "reason": "computed font sizes are reported to 1/64 px; this only absorbs float noise"}
+    tokens = {f"font.harmonized-size.{r}": {"$type": "dimension", "$value": {"value": v, "unit": "px"}}
+              for r, v in (("body", 13.44), ("heading", 26.04))}
+    roles = [{"id": "heading", "select": {"elements": ["title", "title-bad"]}},
+             {"id": "body", "select": {"elements": ["lead", "note", "note-scale", "primary-small", "empty"]}}]
+    rules = [{"id": "type.harmonized", "applies_to": ["heading", "body"],
+              "kind": {"type": "size-in-tokens", "property": "font-size", "allowed": {"scales": ["type"]},
+                       "harmonized": {"tokens": ["font.harmonized-size.body", "font.harmonized-size.heading"]},
+                       "descendants": True}, "tolerance": tol_size},
+             {"id": "type.plain", "applies_to": ["heading", "body"],
+              "kind": {"type": "size-in-tokens", "property": "font-size", "allowed": {"scales": ["type"]}},
+              "tolerance": tol_size}]
+    exp_h = {"title": "pass", "title-bad": "violation", "lead": "pass", "note": "pass", "note-scale": "violation",
+             "primary-small": "violation", "empty": "abstain"}
+    exp_p = {"title": "pass", "title-bad": "pass", "lead": "violation", "note": "violation", "note-scale": "pass",
+             "primary-small": "violation", "empty": "abstain"}
+    exp = {("type.harmonized", e): v for e, v in exp_h.items()}
+    exp.update({("type.plain", e): v for e, v in exp_p.items()})
+    n = 0
+    for lang, other in (("ar", "la"), ("la", "ar")):
+        p, q = WORDS[lang], WORDS[other]
+        contract = contract_doc(
+            f"harmonized-{lang}", f"Sizes on a scale, and the {q['script']} text of a {p['script']}-first page at its "
+            "harmonized sizes (contract 0.4: the harmonized values and the descendants of a size rule).",
+            roles, rules, tokens=tokens,
+            system={"scales": [scale], "harmonizations": [
+                {"id": "harmonization", "primary_script": p["script"], "secondary_script": q["script"],
+                 "target": "ink-area", "factor": 0.84}]})
+        contract["format"] = "lutea.contract/0.4"
+        def own(eid, y, runs, order, parent=None, content=None):
+            content = content or "".join(t for t, _ in runs)
+            spans, at = [], 0
+            for text, (wd, size) in runs:
+                spans.append((at, at + len(text), wd["script"], wd["dir"], "f", size))
+                at += len(text)
+            return element(eid, "text", R(48, y, 480, y + 36), order, parent=parent, tag="p", direction=p["dir"],
+                           text=text_block(content, spans))
+        pt, qt = p["title"], q["title"]
+        els = [
+            own("title", 20, [(pt, (p, 31))], 0),
+            own("title-s", 56, [(qt, (q, 26.04))], 1, parent="title"),
+            own("title-bad", 100, [(pt, (p, 31))], 2),
+            own("title-bad-s", 136, [(qt, (q, 31))], 3, parent="title-bad"),
+            own("lead", 180, [(p["lead"] + " ", (p, 16)), (q["cards"][0], (q, 13.44))], 4),
+            own("note", 230, [(q["lead"], (q, 13.44))], 5),
+            own("note-scale", 280, [(q["lead"], (q, 16))], 6),
+            own("primary-small", 330, [(p["lead"], (p, 13.44))], 7),
+            element("empty", "box", R(48, 380, 480, 382), 8),
+        ]
+        scene = page(f"harmonized-{lang}", 720, 420, els)
+        emit(w, f"harmonized-{lang}", [p["script"], q["script"]],
+             "conformance/generate.py#gen_check_harmonized (constructed)", scene, contract, exp,
+             {"rule_family": "size-in-tokens", "lang": lang, "contract": "0.4: harmonized, descendants (ADR-0017 §8)"})
+        n += 2
+    return n
+
+
 def gen_check_rules(w):
     n = gen_check_align(w) + gen_check_size(w) + gen_check_spacing(w) + gen_check_center(w) + gen_check_center_self(w) + gen_check_buttons(w) \
-        + gen_check_fonts(w)
+        + gen_check_fonts(w) + gen_check_harmonized(w)
     print(f"check (six rules): {n} cases ({n // 2} LTR + {n // 2} RTL mirrors)")
 
 

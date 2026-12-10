@@ -6,7 +6,7 @@
   },
   "profile": {
     "uri": "examples/profiles/ui.profile.json",
-    "sha256": "2dcaead3e2d73fac0b482fca5a010888e837d0a22cb69d6cc3b5ee4751251aa8"
+    "sha256": "3eab5512d17053da48243f8af348bf960aadad4dc9542b014596f5e30eaf85d1"
   },
   "engine": {
     "name": "lutea",
@@ -50,6 +50,51 @@
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.family.latin"
+            }
+          }
+        }
+      },
+      "font.harmonized-size.body": {
+        "$type": "dimension",
+        "$value": {
+          "value": 9.333333333333332,
+          "unit": "px"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.font.harmonized-size.body"
+            }
+          }
+        }
+      },
+      "font.harmonized-size.heading": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16.333333333333332,
+          "unit": "px"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.font.harmonized-size.heading"
+            }
+          }
+        }
+      },
+      "font.harmonized-size.label": {
+        "$type": "dimension",
+        "$value": {
+          "value": 7.583333333333332,
+          "unit": "px"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.font.harmonized-size.label"
             }
           }
         }
@@ -295,7 +340,15 @@
             "scales": [
               "type"
             ]
-          }
+          },
+          "harmonized": {
+            "tokens": [
+              "font.harmonized-size.body",
+              "font.harmonized-size.label",
+              "font.harmonized-size.heading"
+            ]
+          },
+          "descendants": true
         },
         "tolerance": {
           "value": 0.5,
@@ -303,7 +356,7 @@
           "reason": "Assumption ا-2 (0.5 px), to be tested at V0. Sizes on the scale are whole pixels once rounded, so a smaller deviation is not a different step."
         },
         "severity": "error",
-        "description": "Every text size is a step of the type scale.",
+        "description": "Every text size is a step of the type scale, and text in the harmonization's secondary script is at a harmonized size, inner elements included.",
         "provenance": {
           "origin": "planned",
           "derivation": "rule.text.size"
@@ -523,6 +576,81 @@
           },
           "type_step": {
             "intent": "/roles/2/type_step"
+          }
+        }
+      },
+      {
+        "id": "token.font.harmonized-size.body",
+        "method": "harmonization.secondary-size/1",
+        "inputs": {
+          "factor": 0.5833333333333333,
+          "font_size": {
+            "unit": "px",
+            "value": 16.0
+          },
+          "secondary_script": "Latn"
+        },
+        "facts": [],
+        "note": "the size of `Latn` text in the role: 16 px × 0.5833333333333333 = 9.333333333333332 px; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
+        "from": {
+          "factor": {
+            "derivation": "harmonization.harmonization"
+          },
+          "font_size": {
+            "intent": "/roles/0/font_size"
+          },
+          "secondary_script": {
+            "derivation": "harmonization.harmonization"
+          }
+        }
+      },
+      {
+        "id": "token.font.harmonized-size.label",
+        "method": "harmonization.secondary-size/1",
+        "inputs": {
+          "factor": 0.5833333333333333,
+          "font_size": {
+            "unit": "px",
+            "value": 13.0
+          },
+          "secondary_script": "Latn"
+        },
+        "facts": [],
+        "note": "the size of `Latn` text in the role: 13 px × 0.5833333333333333 = 7.583333333333332 px; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
+        "from": {
+          "factor": {
+            "derivation": "harmonization.harmonization"
+          },
+          "font_size": {
+            "derivation": "token.font.size.label"
+          },
+          "secondary_script": {
+            "derivation": "harmonization.harmonization"
+          }
+        }
+      },
+      {
+        "id": "token.font.harmonized-size.heading",
+        "method": "harmonization.secondary-size/1",
+        "inputs": {
+          "factor": 0.5833333333333333,
+          "font_size": {
+            "unit": "px",
+            "value": 28.0
+          },
+          "secondary_script": "Latn"
+        },
+        "facts": [],
+        "note": "the size of `Latn` text in the role: 28 px × 0.5833333333333333 = 16.333333333333332 px; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
+        "from": {
+          "factor": {
+            "derivation": "harmonization.harmonization"
+          },
+          "font_size": {
+            "derivation": "token.font.size.heading"
+          },
+          "secondary_script": {
+            "derivation": "harmonization.harmonization"
           }
         }
       },
@@ -990,6 +1118,25 @@
     },
     {
       "constraint": "text.min-size",
+      "subject": "body",
+      "status": "infeasible",
+      "reason": "below-minimum",
+      "method": "min-font-size.harmonized/1",
+      "about": {
+        "intent": "/constraints/0"
+      },
+      "value": {
+        "value": 9.333333333333332,
+        "unit": "css-px"
+      },
+      "limit": {
+        "value": 12.0,
+        "unit": "css-px"
+      },
+      "detail": "the secondary script at its harmonized size (`font.harmonized-size.body`): planned 9.333333333333332 against a minimum of 12, in the same unit"
+    },
+    {
+      "constraint": "text.min-size",
       "subject": "label",
       "status": "feasible",
       "method": "min-font-size.declared/1",
@@ -1008,6 +1155,25 @@
     },
     {
       "constraint": "text.min-size",
+      "subject": "label",
+      "status": "infeasible",
+      "reason": "below-minimum",
+      "method": "min-font-size.harmonized/1",
+      "about": {
+        "intent": "/constraints/0"
+      },
+      "value": {
+        "value": 7.583333333333332,
+        "unit": "css-px"
+      },
+      "limit": {
+        "value": 12.0,
+        "unit": "css-px"
+      },
+      "detail": "the secondary script at its harmonized size (`font.harmonized-size.label`): planned 7.583333333333332 against a minimum of 12, in the same unit"
+    },
+    {
+      "constraint": "text.min-size",
       "subject": "heading",
       "status": "feasible",
       "method": "min-font-size.declared/1",
@@ -1023,6 +1189,24 @@
         "unit": "css-px"
       },
       "detail": "declared 28 against a minimum of 12, in the same unit"
+    },
+    {
+      "constraint": "text.min-size",
+      "subject": "heading",
+      "status": "feasible",
+      "method": "min-font-size.harmonized/1",
+      "about": {
+        "intent": "/constraints/0"
+      },
+      "value": {
+        "value": 16.333333333333332,
+        "unit": "css-px"
+      },
+      "limit": {
+        "value": 12.0,
+        "unit": "css-px"
+      },
+      "detail": "the secondary script at its harmonized size (`font.harmonized-size.heading`): planned 16.333333333333332 against a minimum of 12, in the same unit"
     },
     {
       "constraint": "body.rhythm",
@@ -1119,10 +1303,10 @@
   ],
   "unplanned": [],
   "summary": {
-    "planned": 17,
+    "planned": 20,
     "unplanned": 0,
-    "feasible": 12,
-    "infeasible": 0,
+    "feasible": 13,
+    "infeasible": 2,
     "abstain": 0
   }
 }

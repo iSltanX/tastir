@@ -51,7 +51,17 @@ pub(super) fn fonts(ctx: &Ctx<'_>, out: &mut Out) {
 fn references(kind: &RuleKind) -> (Vec<String>, Vec<String>, Vec<String>) {
     let (mut scales, mut tokens, mut grids) = (Vec::new(), Vec::new(), Vec::new());
     match kind {
-        RuleKind::SizeInTokens { allowed, .. } | RuleKind::Spacing { allowed, .. } => {
+        RuleKind::SizeInTokens {
+            allowed,
+            harmonized,
+            ..
+        } => {
+            for a in std::iter::once(allowed).chain(harmonized) {
+                scales.extend(a.scales.iter().map(|s| s.as_str().to_owned()));
+                tokens.extend(a.tokens.iter().cloned());
+            }
+        }
+        RuleKind::Spacing { allowed, .. } => {
             scales.extend(allowed.scales.iter().map(|s| s.as_str().to_owned()));
             tokens.extend(allowed.tokens.iter().cloned());
         }
@@ -115,7 +125,46 @@ pub(super) fn roles_and_rules(ctx: &Ctx<'_>, out: &mut Out) {
             );
             continue;
         }
-        let (scales, tokens, grids) = references(&rule.kind);
+        // The values a size rule allows for harmonized text apply to the runs in a secondary
+        // script of the contract's harmonizations. Without a planned harmonization the rule is
+        // bound without them; with one, a harmonized size that was not planned is left out of
+        // them. Either way the derivation's note says so (ADR-0017 §8).
+        let mut kind = rule.kind.clone();
+        let mut note = None;
+        if let RuleKind::SizeInTokens { harmonized, .. } = &mut kind
+            && let Some(h) = harmonized
+        {
+            if out.system.harmonizations.is_empty() {
+                // No run is in a secondary script of the contract's harmonizations: there are none.
+                *harmonized = None;
+                let declared =
+                    resolve::group(ctx, "harmonization", |c| c.harmonization.as_ref()).is_some();
+                note = Some(if declared {
+                    "the profile's `harmonized` values are left out: the declared harmonization was not planned (`unplanned` says why), so the contract has none, and every text run is judged against `allowed`".to_owned()
+                } else {
+                    "the profile's `harmonized` values are left out: the intent declares no harmonization, so no text run is in a secondary script".to_owned()
+                });
+            } else {
+                // A harmonized size that was not planned (a role without a size) leaves out its
+                // own value, not the rule: the scale still holds every other run.
+                let (kept, left): (Vec<String>, Vec<String>) =
+                    h.tokens.iter().cloned().partition(|t| out.has_token(t));
+                if !left.is_empty() {
+                    note = Some(format!(
+                        "harmonized sizes not planned, left out of the rule: {}",
+                        left.iter()
+                            .map(|t| format!("`{t}`"))
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    ));
+                    h.tokens = kept;
+                    if h.tokens.is_empty() && h.scales.is_empty() {
+                        *harmonized = None;
+                    }
+                }
+            }
+        }
+        let (scales, tokens, grids) = references(&kind);
         let absent: Vec<String> = scales
             .iter()
             .filter(|s| !out.has_scale(s))
@@ -156,10 +205,13 @@ pub(super) fn roles_and_rules(ctx: &Ctx<'_>, out: &mut Out) {
             inputs.push(Input::new(format!("select.{role}"), select, from));
         }
         let provenance = out.derive(format!("rule.{}", rule.id), RULE_BINDING, inputs);
+        if note.is_some() {
+            out.annotate(&provenance, Vec::new(), note);
+        }
         out.rules.push(Rule {
             id: RuleId(rule.id.as_str().to_owned()),
             applies_to: rule.applies_to.clone(),
-            kind: rule.kind.clone(),
+            kind,
             tolerance: rule.tolerance.clone(),
             severity: rule.severity,
             description: rule.description.clone(),

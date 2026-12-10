@@ -101,6 +101,7 @@ def check_response(mcp, request):
 # ---------------------------------------------------------------- plan: the report projected as Rust projects it
 
 PLAN_METHODS = ("type-scale.role-size/1", "line-height.ink-collision-free/1", "harmonization.ink-match/1",
+                "min-font-size.harmonized/1",
                 "line-length.estimate/1", "line-count.estimate/1", "grid.integer-solve/1", "grid.adds-up/1",
                 "integer-grid.declared/1", "spacing.from-base-unit/1", "rhythm-multiple.declared/1")
 PLAN_UNPLANNED_KINDS = ("token", "scale", "harmonization", "spacing", "rhythm", "grid")
@@ -134,7 +135,7 @@ def plan_output(report):
     its documentation: the same selection, the report's own numbers)."""
     contract = report["contract"]
     tokens = {path: [t["$value"]["value"], t["$value"]["unit"]] for path, t in contract.get("tokens", {}).items()
-              if (path.startswith("font.size.") or path.startswith("line-height.")) and t["$type"] == "dimension"}
+              if path.startswith(("font.size.", "font.harmonized-size.", "line-height.")) and t["$type"] == "dimension"}
     harms = contract.get("system", {}).get("harmonizations", [])
     facts = {}
     for d in contract.get("derivations", []):

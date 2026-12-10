@@ -17,6 +17,11 @@
 //! - [`HARMONIZATION_INK`]: the factor (secondary size per unit of primary size) that gives the
 //!   two scripts the same value of the declared ink measure. The target is the user's: there is
 //!   no default, and the factor is not a recommendation (charter ف-10, R3).
+//! - [`HARMONIZED_SIZE`] (ADR-0017 §8): when a harmonization is planned, each role that has a
+//!   size gets the size of the secondary script as its own token, [`harmonized_size_token`]: the
+//!   role's size times the factor, the very number the line heights and the estimates are measured
+//!   at. Not rounded: the scale's rounding is declared for its steps, and this is not one; a page
+//!   that rounds it by hand stays within the size rule's tolerance.
 
 use std::collections::BTreeMap;
 
@@ -34,8 +39,9 @@ use super::resolve::{self, Ctx};
 use super::text::{self, Text};
 use super::{
     Feasibility, FeasibilityItem, FeasibilityReason, HARMONIZATION_ID, HARMONIZATION_INK,
-    LINE_HEIGHT_SAFE, PASSTHROUGH, RHYTHM_ID, TYPE_SCALE_CONSTRAINT, TYPE_SCALE_ID,
-    TYPE_SCALE_ROLE_SIZE, TargetKind, UnplannedReason, font_size_token, line_height_token,
+    HARMONIZED_SIZE, LINE_HEIGHT_SAFE, PASSTHROUGH, RHYTHM_ID, TYPE_SCALE_CONSTRAINT,
+    TYPE_SCALE_ID, TYPE_SCALE_ROLE_SIZE, TargetKind, UnplannedReason, font_size_token,
+    harmonized_size_token, line_height_token,
 };
 use crate::common::Quantity;
 
@@ -47,6 +53,9 @@ pub(super) fn sizes(ctx: &Ctx<'_>, out: &mut Out) {
     harmonization(ctx, out);
     for (i, role) in ctx.intent.roles.iter().enumerate() {
         role_size(ctx, i, role, out);
+    }
+    for (i, role) in ctx.intent.roles.iter().enumerate() {
+        harmonized_size(ctx, i, role, out);
     }
 }
 
@@ -401,6 +410,88 @@ fn role_size(ctx: &Ctx<'_>, i: usize, role: &IntentRole, out: &mut Out) {
     );
     out.tokens
         .insert(size, dimension_token(Dimension { value, unit }, provenance));
+}
+
+/// A role's size for the harmonization's secondary script (see the module documentation). Every
+/// role that has a size gets one when a harmonization is planned, whatever scripts its samples
+/// write: which text goes where is composition, which planning does not know.
+fn harmonized_size(ctx: &Ctx<'_>, i: usize, role: &IntentRole, out: &mut Out) {
+    if role.font_size.is_none() && role.type_step.is_none() {
+        return;
+    }
+    let path = harmonized_size_token(role.id.as_str());
+    let Some(h) = out.system.harmonizations.first().cloned() else {
+        if resolve::group(ctx, "harmonization", |c| c.harmonization.as_ref()).is_some() {
+            out.unplanned(
+                TargetKind::Token,
+                path,
+                UnplannedReason::DependsOnUnplanned,
+                None,
+                Vec::new(),
+                "the harmonization is declared and was not planned (`unplanned` says why)",
+            );
+        }
+        return;
+    };
+    let Some((size, size_from)) = role_size_of(out, i, role) else {
+        out.unplanned(
+            TargetKind::Token,
+            path,
+            UnplannedReason::DependsOnUnplanned,
+            None,
+            Vec::new(),
+            "the role's font size was not planned",
+        );
+        return;
+    };
+    // The same product `text::setting` sets the secondary script at, bit for bit.
+    let value = size.value * h.factor;
+    if !(value.is_finite() && value > 0.0) {
+        out.unplanned(
+            TargetKind::Token,
+            path,
+            UnplannedReason::Infeasible,
+            None,
+            Vec::new(),
+            format!(
+                "{} times the factor {} is not a positive finite size",
+                size.value, h.factor
+            ),
+        );
+        return;
+    }
+    let from = InputSource::Derivation(DerivationId(format!("harmonization.{HARMONIZATION_ID}")));
+    let provenance = out.derive(
+        format!("token.{path}"),
+        HARMONIZED_SIZE,
+        vec![
+            Input::new("font_size", size, size_from),
+            Input::new("factor", h.factor, from.clone()),
+            Input::new("secondary_script", &h.secondary_script, from),
+        ],
+    );
+    let unit = serde_json::to_value(size.unit)
+        .ok()
+        .and_then(|v| v.as_str().map(str::to_owned))
+        .unwrap_or_default();
+    out.annotate(
+        &provenance,
+        Vec::new(),
+        Some(format!(
+            "the size of `{}` text in the role: {} {unit} × {} = {value} {unit}; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
+            h.secondary_script, size.value, h.factor
+        )),
+    );
+    out.tokens.insert(
+        path,
+        dimension_token(
+            Dimension {
+                value,
+                unit: size.unit,
+            },
+            provenance,
+        ),
+    );
 }
 
 /// Why a safe line height could not be measured: the reason of the unplanned entry and of the
