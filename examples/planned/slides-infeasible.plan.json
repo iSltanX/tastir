@@ -320,6 +320,31 @@
         }
       },
       {
+        "id": "harmonization.harmonization",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "factor": 0.9,
+          "primary_script": "Arab",
+          "secondary_script": "Latn",
+          "target": "ink-height"
+        },
+        "facts": [],
+        "from": {
+          "factor": {
+            "intent": "/choices/harmonization/factor"
+          },
+          "primary_script": {
+            "intent": "/choices/harmonization/primary_script"
+          },
+          "secondary_script": {
+            "intent": "/choices/harmonization/secondary_script"
+          },
+          "target": {
+            "intent": "/choices/harmonization/target"
+          }
+        }
+      },
+      {
         "id": "token.font.size.title",
         "method": "declared.passthrough/1",
         "inputs": {
@@ -348,31 +373,6 @@
         "from": {
           "value": {
             "intent": "/roles/1/font_size"
-          }
-        }
-      },
-      {
-        "id": "harmonization.harmonization",
-        "method": "declared.passthrough/1",
-        "inputs": {
-          "factor": 0.9,
-          "primary_script": "Arab",
-          "secondary_script": "Latn",
-          "target": "ink-height"
-        },
-        "facts": [],
-        "from": {
-          "factor": {
-            "intent": "/choices/harmonization/factor"
-          },
-          "primary_script": {
-            "intent": "/choices/harmonization/primary_script"
-          },
-          "secondary_script": {
-            "intent": "/choices/harmonization/secondary_script"
-          },
-          "target": {
-            "intent": "/choices/harmonization/target"
           }
         }
       },

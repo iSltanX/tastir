@@ -103,6 +103,22 @@ def runs(text, start, end):
     return out
 
 
+PARAGRAPH_SEPARATORS = "\n\r\x1c\x1d\x1e\x85\u2029"
+
+
+def paragraphs(text):
+    """Code point ranges between paragraph separators (bidi class B), empty ones left out."""
+    out, start = [], 0
+    for i, ch in enumerate(text):
+        if ch in PARAGRAPH_SEPARATORS:
+            if i > start:
+                out.append((start, i))
+            start = i + 1
+    if len(text) > start:
+        out.append((start, len(text)))
+    return out
+
+
 # ---------------------------------------------------------------- shaping and ink
 
 def shape(font, text, start, end, script, lang):
@@ -241,7 +257,7 @@ class Plan:
                 if v is not None:
                     v = min(max(v, axes["opsz"].minValue), axes["opsz"].maxValue)
                     font = load_font(path, {**variations, "opsz": v})
-                    facts[f"opsz.{f['id']}"] = v
+                    facts.setdefault(f"opsz.{f['id']}", v)
             faces[s] = (f["id"], font, sz)
         if missing:
             return None, missing
@@ -281,9 +297,9 @@ class Plan:
     # -- the stages
     def run(self):
         self.type_scale()
+        self.plan_harmonization()
         for i, role in enumerate(self.intent.get("roles", [])):
             self.role_size(i, role)
-        self.plan_harmonization()
         self.plan_rhythm()
         for i, role in enumerate(self.intent.get("roles", [])):
             self.role_line_height(i, role)
@@ -312,7 +328,7 @@ class Plan:
                 raw.append((k, v))
         out = []
         for k, v in raw:
-            if r and r["step"] > 0:
+            if r and r["step"] > 0 and math.isfinite(v):
                 q = v / r["step"]
                 n = {"nearest": math.floor(q + 0.5), "floor": math.floor(q), "ceil": math.ceil(q)}[r["mode"]]
                 out.append((k, n * r["step"]))
@@ -350,6 +366,12 @@ class Plan:
             return
         at = ks.index(step)
         value = steps[at][1]
+        if not (math.isfinite(value) and value > 0):
+            self.feasibility.append(["scale.type", role["id"], "infeasible",
+                                     "below-minimum" if math.isfinite(value) else "above-maximum",
+                                     [value, unit] if math.isfinite(value) else None, None])
+            self.unplanned.append(["token", path, "infeasible", None])
+            return
         for j in (at - 1, at + 1):
             if 0 <= j < len(steps) and same(steps[j][1], value):
                 self.feasibility.append(["scale.type", role["id"], "infeasible", "not-distinct",
@@ -357,7 +379,9 @@ class Plan:
                 self.unplanned.append(["token", path, "infeasible", None])
                 return
         self.tokens[path] = (value, UNIT_TO_TOKEN[unit])
-        found, _missing = self.setting(self.role_scripts(role["id"]), value, unit, {})
+        scripts = self.role_scripts(role["id"])
+        factors, _err = self.factors(scripts)
+        found, _missing = self.setting(scripts, value, unit, factors or {})
         if found and found[1]:
             self.facts[f"token.{path}"] = dict(found[1])
 
@@ -483,12 +507,14 @@ class Plan:
         texts = [(t, s, None) for s in scripts for name in self.corpora(s) for t in CORPORA[name]]
         texts += [(text, script, lang) for _k, text, script, lang in self.samples(role["id"])]
         asc, desc, per = self.ink(faces, texts)
+        if asc is None or desc is None:
+            return None, ("input-missing", "input-missing")
         facts = dict(facts)
         for fid, (top, bottom, upem) in per.items():
             facts[f"ink_ascent.{fid}"] = top
             facts[f"ink_descent.{fid}"] = bottom
             facts[f"units_per_em.{fid}"] = upem
-        return (max(asc or 0.0, 0.0) + max(desc or 0.0, 0.0) + clear, unit, facts), None
+        return (max(asc, 0.0) + max(desc, 0.0) + clear, unit, facts), None
 
     def role_line_height(self, i, role):
         path = f"line-height.{role['id']}"
@@ -511,7 +537,8 @@ class Plan:
             self.tokens[path] = (steps * r["step"], UNIT_TO_TOKEN[r["unit"]])
         else:
             self.tokens[path] = (minimum, UNIT_TO_TOKEN[unit])
-        self.facts[f"token.{path}"] = facts
+        if facts:
+            self.facts[f"token.{path}"] = facts
 
     # -- feasibility
     def constraint_list(self):
@@ -579,10 +606,11 @@ class Plan:
         space = self.intent["space"]["unit"]
         per = []
         for _k, text, script, lang in samples:
-            n = sum(1 for ch in text if unicodedata.category(ch) not in ("Mn", "Me", "Cf"))
+            n = sum(1 for ch in text if unicodedata.category(ch) not in ("Mn", "Me", "Cf", "Cc"))
             if n == 0:
                 continue
-            a = convert(self.advance(faces, text, script, lang, 0, len(text)) / n, unit, space)
+            adv = sum(self.advance(faces, text, script, lang, a, b) for a, b in paragraphs(text))
+            a = convert(adv / n, unit, space)
             if a is not None:
                 per.append(a)
         if not per:
@@ -606,18 +634,20 @@ class Plan:
             self.item(c, role["id"], "feasible", None, None, [hi, space] if hi is not None else None)
 
     def line_count(self, faces, text, script, lang, width):
-        n = len(text)
-        brk = [i + 1 for i, ch in enumerate(text)
-               if ch in (" ", "​") and i + 1 < n and not (ch == " " and text[i + 1] == " ")] + [n]
-        start = 0
-        while start < n and text[start] in (" ", "​"):
+        return sum(self.paragraph_lines(faces, text, script, lang, width, a, b) for a, b in paragraphs(text))
+
+    def paragraph_lines(self, faces, text, script, lang, width, first, n):
+        brk = [i + 1 for i in range(first, n)
+               if text[i] in (" ", "\u200b") and i + 1 < n and not (text[i] == " " and text[i + 1] == " ")] + [n]
+        start = first
+        while start < n and text[start] in (" ", "\u200b"):
             start += 1
         lines = 0
         while start < n:
             end = None
             for b in (b for b in brk if b > start):
                 e = b
-                while e > start and text[e - 1] in (" ", "​"):
+                while e > start and text[e - 1] in (" ", "\u200b"):
                     e -= 1
                 w = self.advance(faces, text, script, lang, start, e)
                 if w <= width or same(w, width):

@@ -314,56 +314,6 @@
         }
       },
       {
-        "id": "token.font.size.body",
-        "method": "declared.passthrough/1",
-        "inputs": {
-          "value": {
-            "unit": "pt",
-            "value": 10.5
-          }
-        },
-        "facts": [],
-        "from": {
-          "value": {
-            "intent": "/roles/0/font_size"
-          }
-        }
-      },
-      {
-        "id": "token.font.size.heading",
-        "method": "type-scale.role-size/1",
-        "inputs": {
-          "scale": "type",
-          "type_step": 3
-        },
-        "facts": [],
-        "note": "step 3 of the type scale is 20.5078125 pt before rounding, rounded to 20.5; the steps beside it stay distinct",
-        "from": {
-          "scale": {
-            "derivation": "scale.type"
-          },
-          "type_step": {
-            "intent": "/roles/1/type_step"
-          }
-        }
-      },
-      {
-        "id": "token.font.size.caption",
-        "method": "declared.passthrough/1",
-        "inputs": {
-          "value": {
-            "unit": "pt",
-            "value": 8.0
-          }
-        },
-        "facts": [],
-        "from": {
-          "value": {
-            "intent": "/roles/2/font_size"
-          }
-        }
-      },
-      {
         "id": "harmonization.harmonization",
         "method": "harmonization.ink-match/1",
         "inputs": {
@@ -435,6 +385,56 @@
           },
           "target": {
             "intent": "/choices/harmonization/target"
+          }
+        }
+      },
+      {
+        "id": "token.font.size.body",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "value": {
+            "unit": "pt",
+            "value": 10.5
+          }
+        },
+        "facts": [],
+        "from": {
+          "value": {
+            "intent": "/roles/0/font_size"
+          }
+        }
+      },
+      {
+        "id": "token.font.size.heading",
+        "method": "type-scale.role-size/1",
+        "inputs": {
+          "scale": "type",
+          "type_step": 3
+        },
+        "facts": [],
+        "note": "step 3 of the type scale is 20.5078125 pt before rounding, rounded to 20.5; the steps beside it stay distinct",
+        "from": {
+          "scale": {
+            "derivation": "scale.type"
+          },
+          "type_step": {
+            "intent": "/roles/1/type_step"
+          }
+        }
+      },
+      {
+        "id": "token.font.size.caption",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "value": {
+            "unit": "pt",
+            "value": 8.0
+          }
+        },
+        "facts": [],
+        "from": {
+          "value": {
+            "intent": "/roles/2/font_size"
           }
         }
       },
@@ -669,7 +669,7 @@
         "value": 62.878590901692704,
         "unit": "mm"
       },
-      "detail": "the advance per character (chars/v1: code points not of General Category Mn, Me or Cf (Unicode 16.0)) of each sample is ar 1.3219770951704546 mm, fa 1.3973020200376156 mm, en 1.3068831033197332 mm; lines hold the declared characters in a measure between 62.878590901692704 and 98.01623274897999 mm; the narrowest measure of the space is 210 mm"
+      "detail": "the advance per character (chars/v1: code points not of General Category Mn, Me, Cf or Cc (Unicode 16.0)) of each sample is ar 1.3219770951704546 mm, fa 1.3973020200376156 mm, en 1.3068831033197332 mm; lines hold the declared characters in a measure between 62.878590901692704 and 98.01623274897999 mm; the narrowest measure of the space is 210 mm"
     },
     {
       "constraint": "caption.legible",

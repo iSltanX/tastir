@@ -18,7 +18,7 @@ use super::typography::{self, token_unit};
 use super::{
     Feasibility, FeasibilityItem, FeasibilityReason, INTEGER_GRID_DECLARED, LINE_COUNT,
     LINE_HEIGHT_SAFE, LINE_LENGTH, MIN_FONT_SIZE_DECLARED, RHYTHM_ID, RHYTHM_MULTIPLE_DECLARED,
-    TYPE_SCALE_ROLE_SIZE, TargetKind, UnplannedReason, line_height_token,
+    TargetKind, UnplannedReason, line_height_token,
 };
 
 /// The constraints in force: the profile's, each replaced by the intent's of the same id, then
@@ -304,8 +304,7 @@ fn line_length(
             if n == 0 {
                 return None;
             }
-            let len = t.text.chars().count() as u32;
-            let adv = text::advance(&m.setting, t, crate::text::TextRange::codepoints(0, len));
+            let adv = text::text_advance(&m.setting, t);
             super::convert(adv / n as f64, m.unit, space)
                 .map(|a| (t.lang.unwrap_or("").to_owned(), a))
         })
@@ -565,7 +564,7 @@ fn min_font_size(ctx: &Ctx<'_>, out: &mut Out, item: &Item<'_>, role: &str, min:
                 out,
                 Some(role),
                 Err(FeasibilityReason::NotPlanned),
-                TYPE_SCALE_ROLE_SIZE,
+                MIN_FONT_SIZE_DECLARED,
                 (None, limit),
                 "the role's size at its type scale step was not planned (`unplanned` says why)",
             );
@@ -690,7 +689,7 @@ fn rhythm_multiple(ctx: &Ctx<'_>, out: &mut Out, item: &Item<'_>, role: &str) {
     };
     let Some(lh) = lh else {
         let (reason, method) = if r.font_size.is_some() || r.type_step.is_some() {
-            (FeasibilityReason::NotPlanned, LINE_HEIGHT_SAFE)
+            (FeasibilityReason::NotPlanned, RHYTHM_MULTIPLE_DECLARED)
         } else {
             (FeasibilityReason::InputMissing, RHYTHM_MULTIPLE_DECLARED)
         };

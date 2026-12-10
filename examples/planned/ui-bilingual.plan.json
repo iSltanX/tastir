@@ -428,6 +428,53 @@
         }
       },
       {
+        "id": "harmonization.harmonization",
+        "method": "harmonization.ink-match/1",
+        "inputs": {
+          "primary_script": "Arab",
+          "secondary_script": "Latn",
+          "target": "x-height-to-arabic-body"
+        },
+        "facts": [
+          {
+            "name": "arabic_body.Arab",
+            "value": 301.0,
+            "unit": "font-unit",
+            "source": "sha256:43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e; arabic-body/v1: ink band of the medial seen, the glyphs of cluster 1 when shaping U+0640 U+0633 U+0640 (top − bottom)"
+          },
+          {
+            "name": "units_per_em.Arab",
+            "value": 1000.0,
+            "unit": "font-unit",
+            "source": "sha256:43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e; head.unitsPerEm"
+          },
+          {
+            "name": "x_height.Latn",
+            "value": 516.0,
+            "unit": "font-unit",
+            "source": "sha256:c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203; x-height/v1: ink top of the cmap glyph of U+0078 'x'"
+          },
+          {
+            "name": "units_per_em.Latn",
+            "value": 1000.0,
+            "unit": "font-unit",
+            "source": "sha256:c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203; head.unitsPerEm"
+          }
+        ],
+        "note": "the Latn size that gives the declared measure the value it has in Arab: 0.301 em against 0.516 em at one em; the target is the user's choice and the factor is not a recommendation (R3)",
+        "from": {
+          "primary_script": {
+            "intent": "/choices/harmonization/primary_script"
+          },
+          "secondary_script": {
+            "intent": "/choices/harmonization/secondary_script"
+          },
+          "target": {
+            "intent": "/choices/harmonization/target"
+          }
+        }
+      },
+      {
         "id": "token.font.size.body",
         "method": "declared.passthrough/1",
         "inputs": {
@@ -476,53 +523,6 @@
           },
           "type_step": {
             "intent": "/roles/2/type_step"
-          }
-        }
-      },
-      {
-        "id": "harmonization.harmonization",
-        "method": "harmonization.ink-match/1",
-        "inputs": {
-          "primary_script": "Arab",
-          "secondary_script": "Latn",
-          "target": "x-height-to-arabic-body"
-        },
-        "facts": [
-          {
-            "name": "arabic_body.Arab",
-            "value": 301.0,
-            "unit": "font-unit",
-            "source": "sha256:43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e; arabic-body/v1: ink band of the medial seen, the glyphs of cluster 1 when shaping U+0640 U+0633 U+0640 (top − bottom)"
-          },
-          {
-            "name": "units_per_em.Arab",
-            "value": 1000.0,
-            "unit": "font-unit",
-            "source": "sha256:43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e; head.unitsPerEm"
-          },
-          {
-            "name": "x_height.Latn",
-            "value": 516.0,
-            "unit": "font-unit",
-            "source": "sha256:c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203; x-height/v1: ink top of the cmap glyph of U+0078 'x'"
-          },
-          {
-            "name": "units_per_em.Latn",
-            "value": 1000.0,
-            "unit": "font-unit",
-            "source": "sha256:c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203; head.unitsPerEm"
-          }
-        ],
-        "note": "the Latn size that gives the declared measure the value it has in Arab: 0.301 em against 0.516 em at one em; the target is the user's choice and the factor is not a recommendation (R3)",
-        "from": {
-          "primary_script": {
-            "intent": "/choices/harmonization/primary_script"
-          },
-          "secondary_script": {
-            "intent": "/choices/harmonization/secondary_script"
-          },
-          "target": {
-            "intent": "/choices/harmonization/target"
           }
         }
       },
@@ -968,7 +968,7 @@
         "value": 336.69094527363177,
         "unit": "css-px"
       },
-      "detail": "the advance per character (chars/v1: code points not of General Category Mn, Me or Cf (Unicode 16.0)) of each sample is ar 5.986011494252874 css-px, en 4.208636815920397 css-px; lines hold the declared characters in a measure of at most 336.69094527363177 css-px"
+      "detail": "the advance per character (chars/v1: code points not of General Category Mn, Me, Cf or Cc (Unicode 16.0)) of each sample is ar 5.986011494252874 css-px, en 4.208636815920397 css-px; lines hold the declared characters in a measure of at most 336.69094527363177 css-px"
     },
     {
       "constraint": "text.min-size",

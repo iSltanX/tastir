@@ -612,12 +612,16 @@ def plan_cases(absolute, direction):
         [{"id": "body", "select": {"css": ["#body"]}, "type_step": 0},
          {"id": "note", "select": {"css": ["#note"]}, "type_step": 1},
          {"id": "big", "type_step": 7}, {"id": "tiny", "type_step": -4}],
-        [{"role": "body", "lang": "ar", "text": p["text"]} for p in of("ar")[:2]],
+        [{"role": "body", "lang": "ar", "text": p["text"]} for p in of("ar")[:2]]
+        + [{"role": "body", "lang": "ar", "text": "حفظ\nإلغاء\u2029تسجيل الدخول"}],
         {"type_scale": {"unit": "css-px", "definition": {"method": "modular", "base": 12, "ratio": 1.05, "min_step": -2, "max_step": 3},
                         "rounding": {"step": 1, "mode": "nearest"}}, "rhythm": PLAN_RHYTHM},
         [{"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body", "note"]}},
          {"id": "body.three-lines", "kind": {"type": "max-lines", "roles": ["body"], "lines": 3,
-                                             "inline_size": {"value": 240, "unit": "px"}}}],
+                                             "inline_size": {"value": 240, "unit": "px"}}},
+         {"id": "body.line-length", "kind": {"type": "line-length", "roles": ["body"], "min_chars": 10, "max_chars": 60}},
+         {"id": "text.min-size", "kind": {"type": "min-font-size", "roles": ["note", "body"], "min": {"value": 11, "unit": "px"}}},
+         {"id": "text.rhythm", "kind": {"type": "rhythm-multiple", "roles": ["body", "note"]}}],
         absolute)))
     # A bilingual harmonization on the ink height, the Latin text sized by its factor.
     out.append(("ink-height", ["Arab", "Latn"], src, plan_intent(

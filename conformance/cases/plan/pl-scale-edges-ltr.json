@@ -86,6 +86,11 @@
           "role": "body",
           "lang": "ar",
           "text": "إعدادات مشاركة تم عرض الكل إضافة رجوع ميزان مِيزَانٌ دفتر القياس"
+        },
+        {
+          "role": "body",
+          "lang": "ar",
+          "text": "حفظ\nإلغاء تسجيل الدخول"
         }
       ],
       "choices": {
@@ -132,6 +137,41 @@
               "value": 240,
               "unit": "px"
             }
+          }
+        },
+        {
+          "id": "body.line-length",
+          "kind": {
+            "type": "line-length",
+            "roles": [
+              "body"
+            ],
+            "min_chars": 10,
+            "max_chars": 60
+          }
+        },
+        {
+          "id": "text.min-size",
+          "kind": {
+            "type": "min-font-size",
+            "roles": [
+              "note",
+              "body"
+            ],
+            "min": {
+              "value": 11,
+              "unit": "px"
+            }
+          }
+        },
+        {
+          "id": "text.rhythm",
+          "kind": {
+            "type": "rhythm-multiple",
+            "roles": [
+              "body",
+              "note"
+            ]
           }
         }
       ]
@@ -197,9 +237,12 @@
         "body",
         "feasible",
         null,
-        null,
         [
-          390.216393442623,
+          320,
+          "css-px"
+        ],
+        [
+          52.83428571428571,
           "css-px"
         ]
       ],
@@ -225,7 +268,7 @@
         "feasible",
         null,
         [
-          2.0,
+          3.0,
           "ratio"
         ],
         [

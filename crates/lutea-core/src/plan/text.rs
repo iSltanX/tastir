@@ -30,7 +30,36 @@ pub const BREAK_RULE: &str = "line-break/subset-1: after each run of U+0020 and 
 /// (non-spacing marks, the harakat among them), Me and Cf (format controls such as ZWNJ and the
 /// bidi marks). Spaces count, as in Bringhurst's and WCAG's characters per line.
 pub const CHAR_RULE: &str =
-    "chars/v1: code points not of General Category Mn, Me or Cf (Unicode 16.0)";
+    "chars/v1: code points not of General Category Mn, Me, Cf or Cc (Unicode 16.0)";
+
+/// Paragraph separators (bidi class B): a text is measured paragraph by paragraph, each one a
+/// line or more of its own; the separators themselves are neither characters nor advance.
+pub(super) fn is_paragraph_separator(c: char) -> bool {
+    matches!(
+        c,
+        '\n' | '\r' | '\u{1C}' | '\u{1D}' | '\u{1E}' | '\u{85}' | '\u{2029}'
+    )
+}
+
+/// The paragraphs of a text, as code point ranges without their separators; empty ones left out.
+pub(super) fn paragraphs(text: &str) -> Vec<(u32, u32)> {
+    let mut out = Vec::new();
+    let mut start = 0u32;
+    let mut n = 0u32;
+    for c in text.chars() {
+        if is_paragraph_separator(c) {
+            if n > start {
+                out.push((start, n));
+            }
+            start = n + 1;
+        }
+        n += 1;
+    }
+    if n > start {
+        out.push((start, n));
+    }
+    out
+}
 
 /// One face of a role's setting: an intent font, loaded (at the optical size of its runs when it
 /// has an `opsz` axis the intent does not set), and the size of the runs set in it.
@@ -141,7 +170,7 @@ pub(super) fn optical_size(font: &Font, medium: Medium, size: f64, unit: Unit) -
         Medium::Pdf => Unit::Pt,
     };
     let v = super::convert(size, unit, to)?;
-    Some(v.clamp(axis.min, axis.max))
+    Some(v.max(axis.min).min(axis.max))
 }
 
 /// The unit an optical size is in, for a medium.
@@ -340,6 +369,14 @@ pub(super) fn advance(setting: &Setting<'_>, t: &Text<'_>, range: TextRange) -> 
     total
 }
 
+/// The shaped advance of a whole text, paragraph by paragraph (each one set as a line).
+pub(super) fn text_advance(setting: &Setting<'_>, t: &Text<'_>) -> f64 {
+    paragraphs(t.text)
+        .into_iter()
+        .map(|(a, b)| advance(setting, t, TextRange::codepoints(a, b)))
+        .sum()
+}
+
 /// Characters of a text per [`CHAR_RULE`].
 pub(super) fn chars(text: &str) -> usize {
     text.chars()
@@ -349,6 +386,7 @@ pub(super) fn chars(text: &str) -> usize {
                 GeneralCategory::NonspacingMark
                     | GeneralCategory::EnclosingMark
                     | GeneralCategory::Format
+                    | GeneralCategory::Control
             )
         })
         .count()
@@ -358,18 +396,17 @@ fn is_break_space(c: char) -> bool {
     c == ' ' || c == '\u{200B}'
 }
 
-/// The break positions of a text per [`BREAK_RULE`], in code points, ascending, the end of the
-/// text last.
-fn breaks(chars: &[char]) -> Vec<u32> {
-    let n = chars.len();
+/// The break positions of the code points `[start, end)` of a text per [`BREAK_RULE`], ascending,
+/// `end` last.
+fn breaks(chars: &[char], start: usize, end: usize) -> Vec<u32> {
     let mut out = Vec::new();
-    for i in 0..n {
-        let next_is_space = chars.get(i + 1).is_some_and(|c| *c == ' ');
-        if is_break_space(chars[i]) && !(chars[i] == ' ' && next_is_space) && i + 1 < n {
+    for i in start..end {
+        let next_is_space = i + 1 < end && chars[i + 1] == ' ';
+        if is_break_space(chars[i]) && !(chars[i] == ' ' && next_is_space) && i + 1 < end {
             out.push((i + 1) as u32);
         }
     }
-    out.push(n as u32);
+    out.push(end as u32);
     out
 }
 
@@ -384,11 +421,25 @@ pub(super) fn same(a: f64, b: f64) -> bool {
 /// whose end, trailing spaces left out, still fits; a word wider than the line takes a line of
 /// its own. An estimate: the declared error of [`super::LINE_COUNT`] covers what it does not
 /// model (UAX #14 in full, the browser's own breaking and justification).
+/// A paragraph separator starts a new line, as a forced break does.
 pub(super) fn line_count(setting: &Setting<'_>, t: &Text<'_>, width: f64) -> u32 {
     let cs: Vec<char> = t.text.chars().collect();
-    let n = cs.len() as u32;
-    let br = breaks(&cs);
-    let mut start = 0u32;
+    paragraphs(t.text)
+        .into_iter()
+        .map(|(a, b)| paragraph_lines(setting, t, &cs, a, b, width))
+        .sum()
+}
+
+fn paragraph_lines(
+    setting: &Setting<'_>,
+    t: &Text<'_>,
+    cs: &[char],
+    first: u32,
+    n: u32,
+    width: f64,
+) -> u32 {
+    let br = breaks(cs, first as usize, n as usize);
+    let mut start = first;
     // Leading spaces draw nothing at the start of a paragraph (white-space: normal).
     while start < n && is_break_space(cs[start as usize]) {
         start += 1;
@@ -422,8 +473,13 @@ mod tests {
     #[test]
     fn breaks_follow_space_runs_and_zwsp() {
         let cs: Vec<char> = "ab  cd\u{200B}ef g".chars().collect();
-        assert_eq!(breaks(&cs), vec![4, 7, 10, 11]);
-        assert_eq!(breaks(&[]), vec![0]);
+        assert_eq!(breaks(&cs, 0, cs.len()), vec![4, 7, 10, 11]);
+        assert_eq!(breaks(&cs, 7, 9), vec![9]);
+        assert_eq!(breaks(&[], 0, 0), vec![0]);
+        assert_eq!(
+            paragraphs("ab\ncd\r\n\u{2029}e"),
+            vec![(0, 2), (3, 5), (8, 9)]
+        );
     }
 
     #[test]

@@ -42,10 +42,12 @@ use crate::common::Quantity;
 /// The sizes: the type scale, each role's font size, and the harmonization.
 pub(super) fn sizes(ctx: &Ctx<'_>, out: &mut Out) {
     type_scale(ctx, out);
+    // The harmonization first: it measures the fonts at one em, and the optical sizes of a role's
+    // secondary script follow its harmonized size.
+    harmonization(ctx, out);
     for (i, role) in ctx.intent.roles.iter().enumerate() {
         role_size(ctx, i, role, out);
     }
-    harmonization(ctx, out);
 }
 
 /// The line heights, after the rhythm is planned.
@@ -302,6 +304,34 @@ fn role_size(ctx: &Ctx<'_>, i: usize, role: &IntentRole, out: &mut Out) {
         return;
     };
     let (_, raw, value) = steps[at];
+    if !(value.is_finite() && value > 0.0) {
+        scale_item(
+            out,
+            role.id.as_str(),
+            if value.is_finite() {
+                FeasibilityReason::BelowMinimum
+            } else {
+                FeasibilityReason::AboveMaximum
+            },
+            (
+                value.is_finite().then_some(Quantity {
+                    value,
+                    unit: scale.unit,
+                }),
+                None,
+            ),
+            format!("step {step} of the type scale is {value}, not a positive size"),
+        );
+        out.unplanned(
+            TargetKind::Token,
+            size,
+            UnplannedReason::Infeasible,
+            None,
+            Vec::new(),
+            format!("step {step} of the type scale is not a positive finite size"),
+        );
+        return;
+    }
     let neighbour = [at.checked_sub(1), Some(at + 1)]
         .into_iter()
         .flatten()
@@ -352,7 +382,8 @@ fn role_size(ctx: &Ctx<'_>, i: usize, role: &IntentRole, out: &mut Out) {
     );
     // The optical size each variable font of the role takes at this size.
     let scripts = text::role_scripts(ctx, role.id.as_str());
-    let facts = match text::setting(ctx, &scripts, value, scale.unit, &BTreeMap::new()) {
+    let factors = factors(ctx, out, &scripts).map(|f| f.0).unwrap_or_default();
+    let facts = match text::setting(ctx, &scripts, value, scale.unit, &factors) {
         Ok((_, facts)) => facts,
         Err(_) => Vec::new(),
     };
@@ -544,8 +575,15 @@ pub(super) fn safe_minimum(
     }
     texts.extend(samples.iter().map(|(_, t)| *t));
     let ink = text::ink(&setting, &texts);
-    let ascent = ink.ascent.unwrap_or(0.0).max(0.0);
-    let descent = ink.descent.unwrap_or(0.0).max(0.0);
+    let (Some(ascent), Some(descent)) = (ink.ascent, ink.descent) else {
+        return Err(no_minimum(
+            UnplannedReason::InputMissing,
+            FeasibilityReason::InputMissing,
+            vec![InputSource::Intent("/content".into())],
+            "no ink was measured: the role's scripts have no corpus and the role no sample, or nothing could be shaped; a line height is not guessed",
+        ));
+    };
+    let (ascent, descent) = (ascent.max(0.0), descent.max(0.0));
     let source = |sha: &str| {
         format!(
             "sha256:{sha}; corpus-ink/v1 over {} and {} sample(s) of the role",

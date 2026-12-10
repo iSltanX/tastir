@@ -266,7 +266,7 @@ fn tools(conformance: bool) -> Vec<Value> {
                 ("intent_path", string("Path of an intent file; its font files are read relative to it.")),
                 ("profile", object("A lutea.profile/0.1 document.")),
                 ("profile_path", string("Path of a profile file.")),
-                ("contract_out", string("Also write the planned contract alone to this file, ready for `check`.")),
+                ("contract_out", string("Also write the planned contract alone to this file, ready for `check`: a relative path inside the server's working directory.")),
                 ("max_bytes", max_bytes()),
             ], &[]),
             "annotations": {"readOnlyHint": false, "idempotentHint": true, "openWorldHint": false}
@@ -518,6 +518,7 @@ fn plan_tool(a: &Args) -> Answer {
         confine,
     )?;
     if let Some(p) = a.str("contract_out") {
+        lutea_surface::plan::confined(p)?;
         std::fs::write(p, lutea_surface::plan::render_contract(&report))
             .map_err(|e| format!("{p}: {e}"))?;
     }

@@ -70,6 +70,8 @@ pub fn load_fonts(
 /// component. An intent read from a file names its fonts relative to itself, and may leave its
 /// directory (`../../conformance/fonts`); one handed over by another party may not.
 pub fn confined(file: &str) -> Result<(), String> {
+    // A lexical check: a symbolic link inside the directory can still lead out of it (named in
+    // the PP.2 report as a known limit).
     use std::path::Component;
     let p = std::path::Path::new(file);
     if p.components()
@@ -79,7 +81,7 @@ pub fn confined(file: &str) -> Result<(), String> {
         Ok(())
     } else {
         Err(format!(
-            "font file `{file}`: an intent given inline names its fonts by a relative path inside the working directory, without `..`"
+            "`{file}`: a path given to the MCP server is relative and inside the working directory, without `..`"
         ))
     }
 }
