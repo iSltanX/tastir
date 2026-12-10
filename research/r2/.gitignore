@@ -1,0 +1,10 @@
+# R2: what stays out of version control.
+# Captured pages (scenes, fragments, screenshots, web-font bytes): third-party content, kept local
+# until a licence review (see candidates/CANDIDATES.md). Tasks and labels follow their captures.
+corpus/
+tasks/
+labels/
+# scratch output of ad-hoc runs
+out/
+__pycache__/
+*.pyc
