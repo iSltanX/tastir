@@ -20,7 +20,7 @@ REQUIRED = {"LICENSE-MIT", "LICENSE-APACHE", "THIRD-PARTY-NOTICES.md"}
 def main():
     dist, out, forbidden = Path(sys.argv[1]), Path(sys.argv[2]), [s.encode() for s in sys.argv[3:] if s]
     problems = []
-    sums = dict(reversed(line.split("  ", 1)) for line in (dist / "SHA256SUMS").read_text().splitlines())
+    sums = dict(reversed(line.split("  ", 1)) for line in (dist / "SHA256SUMS").read_text(encoding="utf-8").splitlines())
     files = {f.name for f in dist.iterdir() if f.name != "SHA256SUMS"}
     if files != set(sums):
         problems.append(f"SHA256SUMS names {sorted(sums)}, the directory holds {sorted(files)}")
@@ -51,7 +51,7 @@ def main():
                 if s in data:
                     problems.append(f"{kind}: {f.relative_to(target)} contains the local path {s.decode()}")
         if kind in ("core", "probe"):
-            manifest = json.loads((target / "package" / "package.json").read_text())
+            manifest = json.loads((target / "package" / "package.json").read_text(encoding="utf-8"))
             if manifest.get("private") is not True:
                 problems.append(f"{kind}: package.json is not private")
         print(f"{kind}: {found[0].name}, {len(inside)} files, licenses and notices present")

@@ -81,7 +81,7 @@ def metadata(manifest=None):
     cmd = ["cargo", "metadata", "--format-version", "1", "--locked"]
     if manifest:
         cmd += ["--manifest-path", manifest]
-    out = subprocess.run(cmd, cwd=ROOT, check=True, capture_output=True, text=True).stdout
+    out = subprocess.run(cmd, cwd=ROOT, check=True, capture_output=True, encoding="utf-8").stdout
     return json.loads(out)
 
 
@@ -126,8 +126,8 @@ def write_notices(pkgs):
                        and not re.search(r"(?i)(mit|apache)", f.name))
         parts.append(f"\n## {p['name']} {p['version']}\n\n`{p['license']}` · {p.get('repository') or ''}\n")
         for f in files:
-            parts.append(f"\n### {f.name}\n\n```text\n{f.read_text().rstrip()}\n```\n")
-    NOTICES.write_text("".join(parts))
+            parts.append(f"\n### {f.name}\n\n```text\n{f.read_text(encoding='utf-8').rstrip()}\n```\n")
+    NOTICES.write_bytes("".join(parts).encode("utf-8"))
     print(f"wrote {NOTICES.relative_to(ROOT)} ({len(pkgs)} packages)")
 
 
@@ -154,7 +154,7 @@ def main():
     noticed = needs_notice([p for p, _ in found.values()])
     if "--write-notices" in sys.argv:
         write_notices(noticed)
-    text = NOTICES.read_text() if NOTICES.exists() else ""
+    text = NOTICES.read_text(encoding="utf-8") if NOTICES.exists() else ""
     missing = [f"{p['name']} {p['version']}" for p in noticed
                if f"## {p['name']} {p['version']}\n" not in text]
     for b in bad:

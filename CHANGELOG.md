@@ -1,0 +1,155 @@
+# Changelog · سجل التغييرات
+
+[العربية](#العربية) · [English](#english)
+
+## العربية
+
+### 0.1.0 (لم يُنشر بعد)
+
+أول إصدار من Lutea. تخطّط النظام الطباعي والهندسي لصفحة قبل تصميمها، ثم تقيس ما رسمه المتصفح من صفحة HTML وتفحصه بعقد يعلنه المصمم.
+
+كل قدرة هنا **مستقرة** (يثبتها الحساب والقياس) أو **تجريبية** (تقوم على حكم لم يُعايَر على بشر). ودليل كل واحدة وحدودها في [مصفوفة القدرات](docs/capabilities.md).
+
+#### المستقر
+
+**القياس**
+
+- `lutea measure` يرسم الصفحة في Chromium ويكتب «المشهد»: صناديق عناصرها، وأسطر نصها، وحدود حبرها. وعلى 576 حافة من أزرار الاختبار، كان خطأ حواف الحبر عن رسم Chromium 0.08px في الوسيط، و0.55px في المئين 95.
+- حبر النص يُحسب من ملف الخط بعد التشكيل، وتُفصل الحركات عن الحروف.
+
+**الفحص والإصلاح**
+
+- `lutea check` يفحص المشهد بست قواعد: محاذاة حافة البداية، وعضوية أحجام الخط في رموز العقد، والتباعد، والتوسيط، والتجاوز والقص، وهوية الخط. ولكل نتيجة حالة من ثلاث: مخالفة، أو مطابقة، أو امتناع بسببه.
+- التوسيط يُقاس بهدف تسمّيه أنت: الصندوق، أو الحبر، أو خط الأساس.
+- استيراد رموز DTCG 2025.10، وصورة SVG مشروحة.
+- `lutea verify` يقارن مشهدين ويكشف الآثار الجانبية للتعديل.
+- `lutea repair` يعدّل نسخة من الصفحة بطلبك، ويعيد قياسها، ويرفض التعديل الذي يحرّك عنصرًا آخر أو يغيّر التفاف النص.
+
+**التخطيط**
+
+- `lutea plan` يحوّل نيتك إلى عقد، ويذكر لكل قيمة فيه من أين جاءت، وأي قيودك متعذّر قبل أن تبني.
+- سلّم أحجام مقرَّب إلى البكسل مع محور `opsz`، وشبكة بأعداد صحيحة، وإيقاع رأسي، ووحدة مسافة.
+- ارتفاع سطر لا يتصادم عنده حبر سطرين متتاليين. قيس ذلك على مدوّنة الاختبار عند 16px، للحروف التي يغطيها الخط.
+- تقدير عدد أسطر الفقرة بخطأ سطر واحد: جاءت 348 فقرة من 348 ضمنه، منها 345 مطابقة تمامًا.
+- ثلاثة ملفات تعريفية مرفقة: الواجهات، والعروض، والتحريري.
+- عيّنة النص الأطول من 4096 نقطة رمزية لا تُقدَّر، ويُذكر السبب (`sample-too-long`).
+
+**الأسطح والمخرجات**
+
+| السطح | ما هو |
+|---|---|
+| `lutea` | سطر الأوامر |
+| `lutea mcp` | خادم MCP بست أدوات، ومهلة لكل استدعاء (120 ثانية، وتغيّرها بـ`--timeout`) |
+| Python `lutea` | يفحص ويتحقق ويخطّط |
+| `@lutea/core` | النواة على wasm32 لـNode والمتصفح |
+| `@lutea/probe` | المسبار الذي يقرأ الصفحة في Chromium |
+
+- مخرج `check` بصيغة JSON أو SARIF 2.1.0.
+- `--max-bytes` يضع حدًّا لحجم المخرج، ويذكر ما اقتُطع منه. أما العقد داخل تقرير التخطيط فلا يُقتطع، فقد يتجاوز المخرج الحد، ويذكر ذلك.
+- النواة الأصلية وwasm32 وخادم MCP وPython تعطي أجوبة متطابقة بايتًا ببايت على حزمة المطابقة: 953 حالة، منها 623 عربية اجتازت كلها.
+
+#### التجريبي
+
+الآلية تعمل، أما صحة الحكم أو القيمة الافتراضية فلم تُختبر على بشر:
+
+- دقة القواعد على قوالب حقيقية (الإنذار الكاذب، وما يفوتها): لم تُقَس.
+- التسامح 0.5px في الملفات التعريفية المرفقة: افتراض، وتغيّره في العقد.
+- هدف توسيط النص العربي: لا هدف افتراضيًّا، فتسمّيه أنت.
+- المواءمة بين العربية واللاتينية: لا هدف افتراضيًّا.
+- ملاءمة ارتفاع السطر المخطَّط للعين: لم تُختبر على قرّاء. وهو للعربية في خطوط الاختبار نحو 2.0–2.25 من حجم الخط.
+- نفع حلقة الفحص لوكلاء الذكاء الاصطناعي: لم يُقَس.
+
+#### حدود معروفة
+
+- **المنصات:** بُني الإصدار وجُرِّب على macOS (معالج Apple، arm64) وحده، بـChromium 159.0.8154.6. ولم يُختبر على Linux ولا Windows.
+- **الملف التنفيذي** غير موقّع ولا موثَّق من Apple.
+- **Python:** تعلن الحزمة 3.10 فأحدث، وجُرِّبت على 3.12 وحده.
+- **Node:** حزمتا npm تحتاجان 24.16 أو أحدث.
+- **المسبار** لا يقرأ `iframe` ولا Shadow DOM ولا النص المولَّد من CSS، ولا يعرف أسطر النص المدوَّر أو العمودي.
+- **قياس الصفحات وإصلاحها** من سطر الأوامر وخادم MCP وحدهما، ويحتاجان فوق الملف التنفيذي Node 24.16 أو أحدث والمسبار `@lutea/probe` وChromium. أما Python و`@lutea/core` فيعملان على مشهد مقيس.
+- **الإصلاح** تعديل CSS موضعي في HTML وحده.
+- **SARIF:** يمرّ بمخطط OASIS وأداة Microsoft، مع تحذيرين إرشاديين (`SARIF2005` و`SARIF2017`).
+
+#### ليس في هذا الإصدار
+
+- الإصلاح الآلي بلا طلب.
+- استنتاج عقد من صفحة قائمة.
+- قراءة SVG وPDF، والاتساق عبر الصفحات.
+- الشبكات الكسرية للمطبوعات.
+
+---
+
+## English
+
+### 0.1.0 (unreleased)
+
+The first release of Lutea. It plans a page's typographic and geometric system before the page is designed, then measures what the browser drew from the HTML and checks it against a contract the designer declared.
+
+Every capability below is either **stable** (established by computation and measurement) or **experimental** (it rests on a judgement not yet calibrated with people). The [capability matrix](docs/capabilities.en.md) gives the evidence and the limits of each.
+
+#### Stable
+
+**Measuring**
+
+- `lutea measure` renders a page in Chromium and writes a *scene*: element boxes, text lines and ink bounds. Over 576 edges of the test buttons, ink edges differ from Chromium's raster by 0.08px at the median and 0.55px at the 95th percentile.
+- Text ink is computed from the font file after shaping, with marks separated from base letters.
+
+**Checking and repairing**
+
+- `lutea check` applies six rules to a scene: start-edge alignment, font sizes belonging to the contract's tokens, spacing, centring, overflow and clipping, and font identity. Every finding is a violation, a pass, or an abstention with its reason.
+- Centring is measured against a target you name: box, ink or baseline.
+- DTCG 2025.10 token import, and an annotated SVG.
+- `lutea verify` compares two scenes and reports the side effects of an edit.
+- `lutea repair` edits a copy of the page when you ask, measures it again, and rejects an edit that moves another element or changes how text wraps.
+
+**Planning**
+
+- `lutea plan` turns your intent into a contract, says where each value came from, and tells you which constraints cannot be met before you build.
+- A pixel-aware type scale with the `opsz` axis, an integer grid, a vertical rhythm and a spacing unit.
+- A line height at which the ink of consecutive lines does not collide, as measured on the test corpus at 16px for the characters the font covers.
+- Line count estimates with a stated error of one line: 348 of 348 test paragraphs fall within it, 345 exactly.
+- Three bundled profiles: UI, slides and editorial.
+- A text sample longer than 4096 code points is not estimated, and the output says why (`sample-too-long`).
+
+**Surfaces and outputs**
+
+| Surface | What it is |
+|---|---|
+| `lutea` | The command line |
+| `lutea mcp` | An MCP server with six tools and a per-call time limit (120 s, change it with `--timeout`) |
+| Python `lutea` | Checks, verifies and plans |
+| `@lutea/core` | The core as wasm32, for Node and the browser |
+| `@lutea/probe` | The probe that reads a page in Chromium |
+
+- `check` writes JSON or SARIF 2.1.0.
+- `--max-bytes` sets a size budget for the output and says what was left out. The contract inside a plan report is never cut, so that output can exceed the budget, and says so.
+- The native core, wasm32, the MCP server and Python give byte-identical answers on the conformance suite: 953 cases, including 623 Arabic ones, all passing.
+
+#### Experimental
+
+The mechanism works; whether the judgement or the default is right has not been tested with people:
+
+- How precise the rules are on real templates (false alarms and misses): not measured.
+- The 0.5px tolerance in the bundled profiles: an assumption, which you can change in the contract.
+- The centring target for Arabic text: no default, so you name it.
+- Harmonizing Arabic with Latin: no default target.
+- Whether the planned line heights look right: not tested with readers. For Arabic they come to about 2.0–2.25 times the font size in the test fonts.
+- Whether the check loop helps AI agents: not measured.
+
+#### Known limitations
+
+- **Platforms:** built and tested on macOS (Apple silicon, arm64) only, with Chromium 159.0.8154.6. Not tested on Linux or Windows.
+- **The binary** is neither code-signed nor notarized by Apple.
+- **Python:** the package declares 3.10 and later, and has been tested on 3.12 only.
+- **Node:** both npm packages need 24.16 or later.
+- **The probe** does not read `iframe`, shadow DOM or CSS generated content, and does not know the lines of rotated or vertical text.
+- **Measuring and repairing pages** is available from the command line and the MCP server only, and needs, besides the binary, Node 24.16 or later, the probe (`@lutea/probe`) and Chromium. Python and `@lutea/core` work on an already measured scene.
+- **Repair** makes local CSS edits in HTML only.
+- **SARIF:** passes the OASIS schema and Microsoft's validator, with two advisory warnings (`SARIF2005`, `SARIF2017`).
+
+#### Not in this release
+
+- Automatic repair without a request.
+- Inferring a contract from an existing page.
+- Reading SVG or PDF, and consistency across pages.
+- Fractional grids for print.
