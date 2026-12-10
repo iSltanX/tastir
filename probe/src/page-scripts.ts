@@ -345,7 +345,7 @@ export function measureBaselines(input: { requests: BaselineRequest[]; options: 
       s.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
       return s;
     }
-    const m = document.createElement('lutea-mark');
+    const m = document.createElement('tastir-mark');
     const props: [string, string][] = [
       ['display', 'inline-block'], ['position', 'static'], ['float', 'none'], ['width', '0'], ['height', '0'],
       ['margin', '0'], ['padding', '0'], ['border', '0'], ['vertical-align', 'baseline'], ['overflow', 'visible'],
@@ -356,7 +356,7 @@ export function measureBaselines(input: { requests: BaselineRequest[]; options: 
     return m;
   };
   const makeWrapper = () => {
-    const w = document.createElement('lutea-wrap');
+    const w = document.createElement('tastir-wrap');
     w.style.setProperty('all', 'unset', 'important');
     w.style.setProperty('display', 'block', 'important');
     return w;
@@ -503,7 +503,7 @@ export type WrapRequest = { domIndex: number; childIndex: number; clusters: [num
 export function wrapClusters(reqs: WrapRequest[]): { count: number } {
   const all = Array.from(document.querySelectorAll('*'));
   const reg: { el: Element; original: Text; spans: HTMLElement[] }[] = [];
-  (window as any).__luteaSegs = { before: document.documentElement.outerHTML, reg };
+  (window as any).__tastirSegs = { before: document.documentElement.outerHTML, reg };
   let count = 0;
   // Resolve every target text node before changing anything: wrapping one text node replaces it with
   // several nodes, which shifts the child indices of the element's later text nodes (an <li> with text,
@@ -520,8 +520,8 @@ export function wrapClusters(reqs: WrapRequest[]): { count: number } {
     const spans: HTMLElement[] = [];
     const frag = document.createDocumentFragment();
     r.clusters.forEach(([s, e], k) => {
-      const sp = document.createElement('lutea-seg');
-      sp.setAttribute('data-lutea-seg', String(r.firstId + k));
+      const sp = document.createElement('tastir-seg');
+      sp.setAttribute('data-tastir-seg', String(r.firstId + k));
       sp.style.setProperty('all', 'unset', 'important');
       sp.style.setProperty('display', 'inline', 'important');
       sp.appendChild(document.createTextNode(data.slice(s, e)));
@@ -538,12 +538,12 @@ export function wrapClusters(reqs: WrapRequest[]): { count: number } {
 }
 
 export function unwrapClusters(): { restored: boolean } {
-  const st = (window as any).__luteaSegs as { before: string; reg: { el: Element; original: Text; spans: HTMLElement[] }[] } | undefined;
+  const st = (window as any).__tastirSegs as { before: string; reg: { el: Element; original: Text; spans: HTMLElement[] }[] } | undefined;
   if (!st) return { restored: true };
   for (const r of st.reg) {
     r.el.insertBefore(r.original, r.spans[0]);
     for (const s of r.spans) s.remove();
   }
-  delete (window as any).__luteaSegs;
+  delete (window as any).__tastirSegs;
   return { restored: document.documentElement.outerHTML === st.before };
 }

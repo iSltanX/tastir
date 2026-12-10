@@ -8,7 +8,7 @@ English · [العربية](../ar/outputs.md) · [Guide index](README.md)
 
 ```bash
 mkdir -p build
-lutea check examples/research/drift.scene.json examples/research/template.contract.json \
+tastir check examples/research/drift.scene.json examples/research/template.contract.json \
   --format sarif > build/drift.sarif
 ```
 
@@ -16,14 +16,14 @@ Over MCP: `"format": "sarif"`. In Python: `format="sarif"`.
 
 **How findings map:**
 
-| In Lutea | In SARIF |
+| In Tastir | In SARIF |
 |---|---|
 | Violation | `kind: "fail"`, at the rule's severity level |
 | Pass | `kind: "pass"` |
 | Abstain because the contract set the rule aside (an exception, or a proposed value) | `kind: "notApplicable"` |
 | Abstain for any other reason | `kind: "open"` |
 
-Each result is located by the element's anchor (`logicalLocations`) in the source document, and the complete finding is in `properties.lutea`.
+Each result is located by the element's anchor (`logicalLocations`) in the source document, and the complete finding is in `properties.tastir`.
 
 **Validation:** the output, whole and truncated, passes the OASIS 2.1.0 schema and Microsoft SARIF Multitool 5.10.0 (`scripts/surface-verify.sh`). Two advisory Multitool warnings remain: `SARIF2005` (no `informationUri`) and `SARIF2017` (no `region`).
 
@@ -40,14 +40,14 @@ A single scene can run to hundreds of kilobytes, and an agent's context is limit
 `agent` means 32768 bytes, and `0` means no limit. **Files you ask to have written** (`--out`, `--contract`, `--report`…) **are always whole.**
 
 ```bash
-lutea check examples/research/drift.scene.json examples/research/template.contract.json --max-bytes 3000
+tastir check examples/research/drift.scene.json examples/research/template.contract.json --max-bytes 3000
 ```
 
-The full document is 20456 bytes, so it comes back in a `lutea.truncated/0.1` envelope. Its start, abridged:
+The full document is 20456 bytes, so it comes back in a `tastir.truncated/0.1` envelope. Its start, abridged:
 
 ```json
 {
-  "format": "lutea.truncated/0.1",
+  "format": "tastir.truncated/0.1",
   "budget": {
     "complete": false,
     "full_bytes": 20456,
@@ -75,7 +75,7 @@ The full document is 20456 bytes, so it comes back in a `lutea.truncated/0.1` en
 The UI example under `--max-bytes agent`:
 
 ```bash
-lutea plan examples/intent/ui-bilingual.intent.json --profile examples/profiles/ui.profile.json --max-bytes agent
+tastir plan examples/intent/ui-bilingual.intent.json --profile examples/profiles/ui.profile.json --max-bytes agent
 ```
 
 It comes back in 32604 bytes with the whole contract, and all fifteen feasibility items are dropped, including the two infeasible ones. `omitted_by_class` counts them, and the summary says `"infeasible": 2`.

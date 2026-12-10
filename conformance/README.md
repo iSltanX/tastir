@@ -1,13 +1,13 @@
-# حزمة المطابقة v0 (Lutea conformance suite)
+# حزمة المطابقة v0 (Tastir conformance suite)
 
-حالات (مدخل ← مخرج متوقع) يجتازها **أي** تنفيذ لـLutea، ومشغّل واحد يكلّم التنفيذ بميثاق لا يعرف لغته ([ADR-0004](../docs/adr/0004-scene-format-and-conformance-suite.md)). ولها ثلاثة تنفيذات: المرجع `oracle/` (Python، مستقل عن شيفرة Rust)، والنواة Rust أصليةً (`lutea conformance-impl`)، والنواة نفسها مبنيةً إلى wasm32 تحت Node (`tools/conformance-wasm.mjs`). وإجابات الأصلي وwasm32 تُقارَن بايتًا ببايت على الحزمة كلها.
+حالات (مدخل ← مخرج متوقع) يجتازها **أي** تنفيذ لتسطير (Tastir)، ومشغّل واحد يكلّم التنفيذ بميثاق لا يعرف لغته ([ADR-0004](../docs/adr/0004-scene-format-and-conformance-suite.md)). ولها ثلاثة تنفيذات: المرجع `oracle/` (Python، مستقل عن شيفرة Rust)، والنواة Rust أصليةً (`tastir conformance-impl`)، والنواة نفسها مبنيةً إلى wasm32 تحت Node (`tools/conformance-wasm.mjs`). وإجابات الأصلي وwasm32 تُقارَن بايتًا ببايت على الحزمة كلها.
 
 ## المحتوى
 
 | المسار | ما فيه |
 |---|---|
 | `cases/<kind>/<case-id>.json` | الحالات، ملف لكل حالة (953 حالة في ثمانية أنواع) |
-| `documents/` | مستندات Scene وContract صالحة تستعملها حالات `check`، والملفات التعريفية الثلاثة التي تستعملها حالات `plan` (نسخ حرفية من `examples/profiles`)، وكلها يتحقق منها `lutea validate` |
+| `documents/` | مستندات Scene وContract صالحة تستعملها حالات `check`، والملفات التعريفية الثلاثة التي تستعملها حالات `plan` (نسخ حرفية من `examples/profiles`)، وكلها يتحقق منها `tastir validate` |
 | `fonts/` | ثمانية خطوط (SIL OFL 1.1)، منها خطان متغيران، ونصوص ترخيصها وبصماتها ومصادرها: انظر `fonts/README.md` |
 | `corpus/typeset.json` | مدخل المولّد لأنواع P1.1: نصوص عربية وفارسية وأردية ولاتينية، ومدوّنات الحبر (مكتوب يدويًّا، ومطابق لثوابت `typeset::metrics` باختبار) |
 | `corpus/plan.json` | **مدوّنة D1 الموسّعة** مجمّعة باللغة لـPP.2: كل نصوص D1 الـ68 ونصوص P1.1 `x000`–`x028`، سطرًا سطرًا (`lines`)، وفقرات من نصوص لغة واحدة متتالية (`paragraphs`، 20 فقرة). كُتبت مرة بسكربت وتبقى كما هي، ويقرؤها المولّد و`tools/pp2_gate.py` |
@@ -71,7 +71,7 @@
 
 ### `script-ink` (23 حالة: 15 عربية و8 لاتينية)
 
-المدخل `{font, variations?, texts}`، والمخرج إحصاءات حبر الكتابة على المدوّنة ومقاييس الخط المقيسة، بوحدات الخط وبطرق مسمّاة (`crates/lutea-core/src/typeset/metrics.rs`):
+المدخل `{font, variations?, texts}`، والمخرج إحصاءات حبر الكتابة على المدوّنة ومقاييس الخط المقيسة، بوحدات الخط وبطرق مسمّاة (`crates/tastir-core/src/typeset/metrics.rs`):
 
 | الحقل | الطريقة |
 |---|---|
@@ -86,7 +86,7 @@
 
 المدخل `{scene, contract}`. واتجاه **الحاوية** يُقرأ من المشهد: اتجاه العنصر الأب، أو اتجاه الإطار الجذر (`frames[root].direction`، وهو إلزامي فيه) للعنصر بلا أب، لا من اتجاه نص العنصر نفسه. و`annotations.direction` في ملف الحالة لحساب أزواج المرايا وحدها. المخرج `{findings: [{rule, element, status}]}`: نتيجة لكل عنصر تغطيه القاعدة، و`element` **موضوع النتيجة** (أول عناصرها؛ وفي `spacing` العضو اللاحق من كل زوج متتالٍ، فلا نتيجة لأول الأعضاء على المحور). والحالة `violation` أو `pass` أو `abstain`. حالات الحالة فقط، بلا قيم قيست، والمشغّل لا يقارن إلا أنواع القواعد المذكورة في `expected.rule_types`.
 
-الدلالة كاملة (P2.1) موثّقة في `crates/lutea-core/src/check/mod.rs` وفي `docs/formats/README.md` (قسم «الفحص»)، والمرجع `oracle/lutea_oracle/check.py` يكتبها مستقلًّا. وأهم ما تعتمد عليه الحالات:
+الدلالة كاملة (P2.1) موثّقة في `crates/tastir-core/src/check/mod.rs` وفي `docs/formats/README.md` (قسم «الفحص»)، والمرجع `oracle/tastir_oracle/check.py` يكتبها مستقلًّا. وأهم ما تعتمد عليه الحالات:
 
 - **الأعضاء:** `select.elements` ثم ما يطابقه `select.css` بترتيب المستند، بلا تكرار. والمحدد CSS يُحلّ على **مرساة العنصر في المشهد** (`anchor.selector`) بمجموعة فرعية معلنة: سلاسل خطوات بالمركّب `>`، والخطوة `#id` أو `tag` أو `*` أو `tag:nth-of-type(n)` أو `tag:nth-child(n)`، وطول السلسلة مساوٍ لطول المرساة، و`tag` وحده يطابق صيغ `nth` للوسم نفسه. وما خرج عنها لا يُخمَّن: لا يختار شيئًا، ويُعلن في ملاحظات الأمر. والمعرّف الذي ليس في المشهد ← `abstain`.
 - **الاستثناء** في `exceptions` للقاعدة ← `abstain` للعنصر، ولا يُعدّ قرينًا لغيره. وفي `spacing` كل زوج يمسّ عنصرًا مستثنى ← `abstain`. والقاعدة المقترحة (`proposed`) ← `abstain` لكل أعضائها، والقيمة التي لا تطابق إلا قيمة مقترحة ← `abstain`.
@@ -132,7 +132,7 @@
 
 ### `plan` (74 حالة = 37 LTR + 37 مرآة RTL، PP.2 وPP.3 وMR)
 
-المدخل `{intent, profile}`: نية `lutea.intent/0.1` ومعها ملفها التعريفي (`{"$ref": "conformance/documents/plan-<id>.profile.json"}`). و`file` كل خط في النية **مسار نسبي إلى جذر المستودع** كسائر خطوط الحزمة، وبصمته `sha256` يجب أن تطابق. والمخرج إسقاط من تقرير التخطيط (`lutea_conformance::plan_output`، وتعريف الطرق في [ADR-0017](../docs/adr/0017-typographic-planning.md) و[ADR-0018](../docs/adr/0018-geometric-planning.md)):
+المدخل `{intent, profile}`: نية `tastir.intent/0.1` ومعها ملفها التعريفي (`{"$ref": "conformance/documents/plan-<id>.profile.json"}`). و`file` كل خط في النية **مسار نسبي إلى جذر المستودع** كسائر خطوط الحزمة، وبصمته `sha256` يجب أن تطابق. والمخرج إسقاط من تقرير التخطيط (`tastir_conformance::plan_output`، وتعريف الطرق في [ADR-0017](../docs/adr/0017-typographic-planning.md) و[ADR-0018](../docs/adr/0018-geometric-planning.md)):
 
 | الحقل | ما فيه |
 |---|---|
@@ -177,12 +177,12 @@
 
 والمولّد قاس أسوأ فرق بين المرجع وRust: 1.25e-5 في الحقائق، و1.16e-7 في الجدوى، وصفرًا في الرموز والمعامل والشبكات والمسافة والإيقاع.
 
-**المرجع المستقل** `oracle/lutea_oracle/plan.py`: HarfBuzz وfontTools، وكتابة المحرف من كتلته في Unicode، ومعادلة الشبكة تُحل بكسور دقيقة (`Fraction`)، والطرق كما يعرّفها ADR-0017 وADR-0018.
+**المرجع المستقل** `oracle/tastir_oracle/plan.py`: HarfBuzz وfontTools، وكتابة المحرف من كتلته في Unicode، ومعادلة الشبكة تُحل بكسور دقيقة (`Fraction`)، والطرق كما يعرّفها ADR-0017 وADR-0018.
 
 **وأسطح Rust تُسقط التقرير نفسه:**
 - **الأصلي وwasm32:** من نوع البروتوكول. ومشغّل wasm32 يمرّر للوحدة بايتات خطوط النية.
 - **MCP:** من أداة `plan` العامة.
-- **Python:** من `lutea.plan`.
+- **Python:** من `tastir.plan`.
 
 ومحوّلا MCP وPython يُبقيان أرقام التقرير بنصّها الحرفي، فلا يكتبان رقمًا بأنفسهما، والإجابات تُقارَن بايتًا ببايت.
 
@@ -201,7 +201,7 @@
 
 الحالات: 9 مسارات مركّبة بقيم مغلقة معروفة (مربع، ومستطيل مع عقارب الساعة، ومثلث قائم، وقطع مكافئ من تربيعي واحد، ومربع بثقب، ودائرة من أربعة تكعيبات، ومحيط مفتوح، ومسار مساحته صفر مستقيم، ومسار «ربطة عنق» يتلاغى فيه الفصّان) تتحقق منها `generate.py` بنفسها؛ و40 حالة من **مخططات حروف حقيقية** (`DecomposingRecordingPen` من fontTools بعد تشكيل HarfBuzz، ويُزاح كل حرف إلى موضع قلمه): 32 عربية (عشر كلمات بحركات وشدّة وفتحة وتنوين ومدّة وحروف فارسية وأردية، وستة حروف مفردة، في Plex العربي وNoto العربي) و8 لاتينية. وتحمل `annotations` صندوق الحبر ومركز الكتلة ناقص مركز الصندوق بالـem.
 
-منفّذ Rust للميثاق (`lutea conformance-impl` ووحدة wasm32) يجيب هذا النوع منذ دمج M1 عبر `geom::segments::outline_moments_output`، ويقرأ `crates/lutea-core/tests/moments_conformance.rs` الحالات نفسها اختبارًا للنواة وحدها.
+منفّذ Rust للميثاق (`tastir conformance-impl` ووحدة wasm32) يجيب هذا النوع منذ دمج M1 عبر `geom::segments::outline_moments_output`، ويقرأ `crates/tastir-core/tests/moments_conformance.rs` الحالات نفسها اختبارًا للنواة وحدها.
 
 ## الميثاق (JSON Lines)
 
@@ -223,15 +223,15 @@
 ```bash
 # المرجع Python (من جذر المستودع). -I يعزل البيئة؛ المجلد oracle هو نقطة الدخول:
 python3 conformance/run.py --impl "python3 -I oracle"
-# أو كوحدة:  --impl "PYTHONPATH=oracle python3 -m lutea_oracle"
+# أو كوحدة:  --impl "PYTHONPATH=oracle python3 -m tastir_oracle"
 python3 conformance/run.py --impl "python3 -I oracle" --kind check
 python3 conformance/run.py --impl "python3 -I oracle" --case 'ck-challenge-ar-*'
 python3 conformance/run.py --impl "python3 -I conformance/impls/broken.py"   # يجب أن يفشل (الخروج 1)
 # النواة Rust أصليةً، ثم مبنيةً إلى wasm32 تحت Node، وكل منهما يسجّل إجاباته حرفيًّا (--record):
-cargo build --release -p lutea-cli
-cargo build --release -p lutea-wasm --target wasm32-unknown-unknown
-python3 conformance/run.py --impl "target/release/lutea conformance-impl" --record /tmp/native.jsonl
-python3 conformance/run.py --impl "node tools/conformance-wasm.mjs target/wasm32-unknown-unknown/release/lutea_wasm.wasm" --record /tmp/wasm.jsonl
+cargo build --release -p tastir-cli
+cargo build --release -p tastir-wasm --target wasm32-unknown-unknown
+python3 conformance/run.py --impl "target/release/tastir conformance-impl" --record /tmp/native.jsonl
+python3 conformance/run.py --impl "node tools/conformance-wasm.mjs target/wasm32-unknown-unknown/release/tastir_wasm.wasm" --record /tmp/wasm.jsonl
 cmp /tmp/native.jsonl /tmp/wasm.jsonl                                         # بايتًا ببايت
 bash scripts/conformance.sh                                                   # الحزمة كلها (PYTHON=... لتحديد المفسّر)
 ```
@@ -246,7 +246,7 @@ bash scripts/conformance.sh                                                   # 
 
 ## كيف وُلّدت الحالات
 
-`research/.venv/bin/python conformance/generate.py` (يقرأ الأرشيف البحثي للقراءة فقط ويكتب `cases/` و`documents/` و`fonts/`؛ حتمي: لا مسارات مطلقة ولا أزمنة). و`--check` يولّد في مجلد مؤقت ويقارن بلا إعادة كتابة. والأرشيف يُقرأ من `research/` أو من المجلد الذي يسمّيه `LUTEA_RESEARCH_ROOT` (شجرة عمل git بلا أرشيف). وكل متوقَّع نصي من المرجع **يُقارَن إلزاميًّا بتنفيذ Rust** (`lutea conformance-impl`، يبنيه المولّد، أو الأمر في `LUTEA_RUST_IMPL`): يفشل المولّد إن اختلفت الحروف أو التقدّم، أو زاد فرق رقم على تسامح حالته، ويطبع أسوأ فرق لكل نوع وتسامح.
+`research/.venv/bin/python conformance/generate.py` (يقرأ الأرشيف البحثي للقراءة فقط ويكتب `cases/` و`documents/` و`fonts/`؛ حتمي: لا مسارات مطلقة ولا أزمنة). و`--check` يولّد في مجلد مؤقت ويقارن بلا إعادة كتابة. والأرشيف يُقرأ من `research/` أو من المجلد الذي يسمّيه `TASTIR_RESEARCH_ROOT` (شجرة عمل git بلا أرشيف). وكل متوقَّع نصي من المرجع **يُقارَن إلزاميًّا بتنفيذ Rust** (`tastir conformance-impl`، يبنيه المولّد، أو الأمر في `TASTIR_RUST_IMPL`): يفشل المولّد إن اختلفت الحروف أو التقدّم، أو زاد فرق رقم على تسامح حالته، ويطبع أسوأ فرق لكل نوع وتسامح.
 
 | النوع | المصدر | المتوقع من |
 |---|---|---|

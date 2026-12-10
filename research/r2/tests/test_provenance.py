@@ -12,17 +12,17 @@ MARKER = b'# --- verbatim below ---\n'
 
 class Provenance(unittest.TestCase):
     def body(self):
-        b = (R2 / 'lutea_r2/lattice_b.py').read_bytes()
+        b = (R2 / 'tastir_r2/lattice_b.py').read_bytes()
         return b[b.index(MARKER) + len(MARKER):]
 
     def test_verbatim_hash(self):
         self.assertEqual(hashlib.sha256(self.body()).hexdigest(), ORIGINAL_SHA256)
 
     def test_same_bytes_as_archive_when_present(self):
-        root = Path(os.environ.get('LUTEA_RESEARCH_ROOT', R2.parents[0]))
+        root = Path(os.environ.get('TASTIR_RESEARCH_ROOT', R2.parents[0]))
         src = root / 'archive/study-b/lattice.py'
         if not src.exists():
-            self.skipTest('research archive not present (set LUTEA_RESEARCH_ROOT)')
+            self.skipTest('research archive not present (set TASTIR_RESEARCH_ROOT)')
         self.assertEqual(src.read_bytes(), self.body())
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # P2.2 acceptance (docs/roadmap.md §M2), runnable locally: the repair loop on the product path.
-#   1. It restores the reference image in HTML: the research drift page, repaired by `lutea repair`,
+#   1. It restores the reference image in HTML: the research drift page, repaired by `tastir repair`,
 #      renders 0 pixels away from the clean page (7,933 before), as the cross-format experiment did.
 #   2. It rejects an edit that moves a sibling, changes a wrap or clips (conformance/repair/cases.json,
 #      Arabic cases no fewer than Latin ones), and accepts the repairs that move the text alone.
@@ -12,7 +12,7 @@
 # Usage: bash scripts/m2-repair.sh [<directory for the summaries>]
 set -euo pipefail
 cd "$(dirname "$0")/.."
-RESEARCH="${LUTEA_RESEARCH_ROOT:-research}"
+RESEARCH="${TASTIR_RESEARCH_ROOT:-research}"
 PY="${PYTHON:-$RESEARCH/.venv/bin/python}"
 OUT="${1:-}"
 work="$(mktemp -d)"
@@ -21,8 +21,8 @@ trap 'rm -rf "$work"' EXIT
 
 step() { printf '\n== %s\n' "$*"; }
 
-cargo build -q --locked -p lutea-cli
-L=./target/debug/lutea
+cargo build -q --locked -p tastir-cli
+L=./target/debug/tastir
 
 step "1. the research drift page, repaired in HTML, renders as the reference (research: 7,933 -> 0 pixels)"
 VG="$RESEARCH/archive/visual-geometry"
@@ -38,7 +38,7 @@ echo "before the repair:"
 node probe/tools/pixel-diff.ts "$work/clean.png" "$work/drift.png" --expect 7933
 echo "after the repair:"
 node probe/tools/pixel-diff.ts "$work/clean.png" "$work/repaired.png" --expect 0
-echo "and lutea verify on the two scenes: the three edited elements changed, nothing else"
+echo "and tastir verify on the two scenes: the three edited elements changed, nothing else"
 $L verify "$work/drift.scene.json" "$work/repaired.scene.json" \
   --target '#panel-1' --target '#title' --target '#label-2' --out "$work/research.verify.json"
 if $L verify "$work/drift.scene.json" "$work/repaired.scene.json" --out "$work/no-targets.verify.json"; then

@@ -32,8 +32,8 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import archive  # noqa: E402
 import numpy as np  # noqa: E402
-from lutea_r2 import edges, nfa  # noqa: E402
-from lutea_r2 import lattice_b as B  # noqa: E402
+from tastir_r2 import edges, nfa  # noqa: E402
+from tastir_r2 import lattice_b as B  # noqa: E402
 
 LABEL = 'exploratory, on data the design has seen (X2 archive); not a test of F-4'
 TOL = 0.5

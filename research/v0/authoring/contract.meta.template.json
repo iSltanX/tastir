@@ -1,5 +1,5 @@
 {
- "format": "lutea-v0.contract-meta/0.1",
+ "format": "tastir-v0.contract-meta/0.1",
  "template": "<template id from the corpus manifest>",
  "author_role": "owner | independent-designer",
  "author": "<pseudonym>",

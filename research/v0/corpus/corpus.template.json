@@ -1,5 +1,5 @@
 {
- "format": "lutea-v0.corpus/0.1",
+ "format": "tastir-v0.corpus/0.1",
  "label": "V0 evaluation corpus (fill in; no template is real until downloaded with approval)",
  "description": "One entry per template. Paths are relative to this file. `split` is assigned by the seeded family draw of PREREGISTRATION §3, never by hand.",
  "templates": [

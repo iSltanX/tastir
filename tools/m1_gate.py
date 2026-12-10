@@ -1,9 +1,9 @@
-"""M1 gate: `lutea measure` on the D2 buttons page must reproduce D2 from the product path.
+"""M1 gate: `tastir measure` on the D2 buttons page must reproduce D2 from the product path.
 
 roadmap §M1: the 95th percentile of the ink edge error is <= 0.6 px against the Chromium raster,
 and the Arabic ink scatter is the same.
 
-Inputs: a scene written by `lutea measure` on research/decisive/d2-arabic-ink-in-browser/results/
+Inputs: a scene written by `tastir measure` on research/decisive/d2-arabic-ink-in-browser/results/
 page.html (viewport 2440x900, DPR 4, as D2), and the saved raster `page@4x.png` with D2's own
 summary. The raster is measured exactly as D2's analyze.py does (luminance < 128, pixel i covers
 [i, i+1), 4 px padding around the button box). Nothing in the research archive is written.
@@ -89,14 +89,14 @@ def main():
             d2g = summary["groups"][f"{key}@{size}"]
             groups[f"{key}@{size}"] = {
                 "n": len(g),
-                "ink_centre_spread_lutea_measure": round(ours, 3),
+                "ink_centre_spread_tastir_measure": round(ours, 3),
                 "ink_centre_spread_raster": round(raster, 3),
                 "ink_centre_spread_d2_measured": d2g["v_offset_measured"]["spread"],
                 "ink_centre_spread_d2_predicted": d2g["v_offset_predicted"]["spread"],
                 "max_abs_edge_err": round(max(abs(e) for r in g for e in r["edge_err"]), 3),
             }
     arabic = {k: v for k, v in groups.items() if not k.startswith("plex_la")}
-    scatter_dev = max(abs(v["ink_centre_spread_lutea_measure"] - v["ink_centre_spread_d2_measured"])
+    scatter_dev = max(abs(v["ink_centre_spread_tastir_measure"] - v["ink_centre_spread_d2_measured"])
                       for v in arabic.values()) if arabic else float("inf")
     p95 = float(np.percentile(errs, 95)) if errs else float("inf")
     out = {

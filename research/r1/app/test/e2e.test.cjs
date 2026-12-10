@@ -12,8 +12,8 @@ const FIXTURE = path.resolve(APP, "../tests/fixtures/app-simulated-session.json"
 
 let pw = null, skipReason = null;
 try {
-  pw = require(process.env.LUTEA_PLAYWRIGHT_CORE || path.resolve(APP, "../../../probe/node_modules/playwright-core"));
-} catch (e) { skipReason = "playwright-core not found (set LUTEA_PLAYWRIGHT_CORE): e2e skipped"; }
+  pw = require(process.env.TASTIR_PLAYWRIGHT_CORE || path.resolve(APP, "../../../probe/node_modules/playwright-core"));
+} catch (e) { skipReason = "playwright-core not found (set TASTIR_PLAYWRIGHT_CORE): e2e skipped"; }
 
 global.window = {};
 require("../texts.js"); require("../r1-data.js");
@@ -213,7 +213,7 @@ test("resume: reload mid-session continues from the saved trials", { skip: skipR
 function validate(x) {
   const keys = (o, ks, what) => assert.deepEqual(Object.keys(o).sort(), ks.slice().sort(), what);
   keys(x, ["format", "simulation", "app", "collection", "participant", "consent", "device", "session", "practice", "trials", "estimates"], "top level");
-  assert.equal(x.format, "lutea.r1.session/0.1");
+  assert.equal(x.format, "tastir.r1.session/0.1");
   assert.equal(x.simulation, true);
   assert.deepEqual(x.app, { version: "r1-app/0.1", protocol: D.protocol.version, data_format: D.format, stimuli_sha256: D.stimuli_sha256, consent_version: T.CONSENT_VERSION });
   keys(x.collection, ["approved", "preregistration"], "collection");

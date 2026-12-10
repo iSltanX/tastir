@@ -1,8 +1,8 @@
 """R1 — the Arabic centring target (charter hypothesis H-3, roadmap «R1»).
 
 Modules:
-  stimuli      the stimulus generator: real Chromium buttons measured with `lutea measure`, and the
-               box, ink, baseline and teeth-band geometry of every label, from the Lutea core
+  stimuli      the stimulus generator: real Chromium buttons measured with `tastir measure`, and the
+               box, ink, baseline and teeth-band geometry of every label, from the Tastir core
   normal       the standard normal CDF, one algorithm shared with the experiment app (JavaScript)
   questplus    QUEST+ (Watson 2017) on a fixed grid: the reference the app's port is tested against
   observers    synthetic observers for simulation only (never data)

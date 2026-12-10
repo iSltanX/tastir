@@ -21,7 +21,7 @@
 
 | الجزء | الحالة |
 |---|---|
-| الطريقتان الجديدتان (`lutea_r2/`) | مبنيّتان، ومعهما 37 اختبار وحدة |
+| الطريقتان الجديدتان (`tastir_r2/`) | مبنيّتان، ومعهما 37 اختبار وحدة |
 | التحليل التطويري على X1 وX2 | **استكشافي، على بيانات رآها التصميم.** أُعيدت أرقام الأرشيف أولًا ثم قورن الجديد بالقديم. **لا يحسم ف-4 ولا ف-5** |
 | التسجيل المسبق للاختبار المؤكِّد | **مسودة تنتظر اعتماد سلطان** |
 | أدوات الجمع والوسم (`collect/`) | مبنية ومختبرة على صفحات محلية فقط |
@@ -32,10 +32,10 @@
 
 | المسار | المحتوى |
 |---|---|
-| [`lutea_r2/bayes.py`](lutea_r2/bayes.py) | عامل بايز على الشبكة الأحادية **باحتمال يراعي التقريب**: كل قيمة خلية التقريب التي جاءت منها (px صحيحة ثم نصف px)، وكتلة أسنان الشبكة داخل الخلية محسوبة بدقة. ومعه نموذج المزيج (`rounding_mix`)، ولم تختره قاعدة التطوير. خطيًّا ولوغاريتميًّا: السلّم (`type_scale`)، والخطوة الخطية (`type_step`)، ووحدة المسافة (`spacing_unit`)، والسلّم الهندسي للمسافات (`spacing_ratio`)، والشبكة (`grid_pitch`) |
-| [`lutea_r2/nfa.py`](lutea_r2/nfa.py) | اختبار a contrario للمحاذاة **بفرضية عدم محلية الكثافة**: ذيل ثنائي شرطي على عدد الحواف في نافذة محلية، على كل مقياس من (16، 32، 64) px، وتُؤخذ أكبر قيمة p (اختبار تقاطع-اتحاد). ثم **Benjamini–Hochberg** داخل الصفحة أو عبر الصفحات (وBenjamini–Yekutieli للاعتماد الاعتباطي) |
-| [`lutea_r2/lattice_b.py`](lutea_r2/lattice_b.py) | **نسخة حرفية** من نواة الدراسة B (`research/archive/study-b/lattice.py`، sha256 `e2b7a80c…`)، والمصدر موثّق في رأس الملف. هي «الطريقة القديمة» في المقارنة، ولا تُعدَّل |
-| [`lutea_r2/edges.py`](lutea_r2/edges.py) | حافة البداية المنطقية (اليسرى لـLTR، واليمنى لـRTL) كما في X2، والمرآة RTL |
+| [`tastir_r2/bayes.py`](tastir_r2/bayes.py) | عامل بايز على الشبكة الأحادية **باحتمال يراعي التقريب**: كل قيمة خلية التقريب التي جاءت منها (px صحيحة ثم نصف px)، وكتلة أسنان الشبكة داخل الخلية محسوبة بدقة. ومعه نموذج المزيج (`rounding_mix`)، ولم تختره قاعدة التطوير. خطيًّا ولوغاريتميًّا: السلّم (`type_scale`)، والخطوة الخطية (`type_step`)، ووحدة المسافة (`spacing_unit`)، والسلّم الهندسي للمسافات (`spacing_ratio`)، والشبكة (`grid_pitch`) |
+| [`tastir_r2/nfa.py`](tastir_r2/nfa.py) | اختبار a contrario للمحاذاة **بفرضية عدم محلية الكثافة**: ذيل ثنائي شرطي على عدد الحواف في نافذة محلية، على كل مقياس من (16، 32، 64) px، وتُؤخذ أكبر قيمة p (اختبار تقاطع-اتحاد). ثم **Benjamini–Hochberg** داخل الصفحة أو عبر الصفحات (وBenjamini–Yekutieli للاعتماد الاعتباطي) |
+| [`tastir_r2/lattice_b.py`](tastir_r2/lattice_b.py) | **نسخة حرفية** من نواة الدراسة B (`research/archive/study-b/lattice.py`، sha256 `e2b7a80c…`)، والمصدر موثّق في رأس الملف. هي «الطريقة القديمة» في المقارنة، ولا تُعدَّل |
+| [`tastir_r2/edges.py`](tastir_r2/edges.py) | حافة البداية المنطقية (اليسرى لـLTR، واليمنى لـRTL) كما في X2، والمرآة RTL |
 | [`tests/`](tests/) | اختبارات الوحدات، ومنها الثبات تحت المرآة RTL والإزاحة والتكبير، وحالات عربية وثنائية الاتجاه لا تقل عن اللاتينية |
 | [`dev/`](dev/) | التحليل التطويري: `reproduce_archive.py` (إعادة X1 وX2 من الأرشيف)، و`dev_nfa_x2.py` (ف-4)، و`dev_bayes_x1.py` (ف-5) |
 | [`results/dev/`](results/dev/) | **النتائج الخام** للتحليل التطويري (JSON)، ومعها [`DEV-ANALYSIS.md`](results/dev/DEV-ANALYSIS.md) |
@@ -47,14 +47,14 @@
 
 ## إعادة الإنتاج
 
-البيئة: `research/.venv` في النسخة الرئيسية (Python 3.12.16، وnumpy 2.5.5، وscipy 1.18.1: `research/env/requirements-research.txt`). والأرشيف غير متتبَّع، فيُعطى مكانه بـ`LUTEA_RESEARCH_ROOT`.
+البيئة: `research/.venv` في النسخة الرئيسية (Python 3.12.16، وnumpy 2.5.5، وscipy 1.18.1: `research/env/requirements-research.txt`). والأرشيف غير متتبَّع، فيُعطى مكانه بـ`TASTIR_RESEARCH_ROOT`.
 
 ```bash
 export PY=/Volumes/iSltanXx/Projects/Lutea/research/.venv/bin/python
 ```
 
 ```bash
-export LUTEA_RESEARCH_ROOT=/Volumes/iSltanXx/Projects/Lutea/research
+export TASTIR_RESEARCH_ROOT=/Volumes/iSltanXx/Projects/Lutea/research
 ```
 
 اختبارات الوحدات (37 اختبارًا، بين 30 و60 ثانية بحسب حمل الجهاز):
@@ -85,10 +85,10 @@ $PY research/r2/dev/dev_bayes_x1.py
 R2_VARIANTS=new,new_mix0.5 R2_OUT=bayes_x1_mix.json $PY research/r2/dev/dev_bayes_x1.py
 ```
 
-اختبارات أدوات الجمع (تحتاج Node 24 و`probe/node_modules` وثنائي `lutea`):
+اختبارات أدوات الجمع (تحتاج Node 24 و`probe/node_modules` وثنائي `tastir`):
 
 ```bash
-LUTEA_BIN=/Volumes/iSltanXx/Projects/Lutea/target/release/lutea PYTHON=$PY bash research/r2/collect/run_tests.sh
+TASTIR_BIN=/Volumes/iSltanXx/Projects/Lutea/target/release/tastir PYTHON=$PY bash research/r2/collect/run_tests.sh
 ```
 
 كل التحليلات حتمية: بذور معلنة في الشيفرة، والعيّنات المأخوذة من X1 وX2 تُسحب بترتيب سحبهما الأصلي نفسه، ويُتحقق من ذلك بمقارنة أرقام الطريقة القديمة بالأرشيف قبل أي مقارنة.

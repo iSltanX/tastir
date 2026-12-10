@@ -1,11 +1,11 @@
-"""P2.2 repair cases (conformance/repair/cases.json): run `lutea repair` on each page and check the
+"""P2.2 repair cases (conformance/repair/cases.json): run `tastir repair` on each page and check the
 verdict, its reasons and the elements they name, and what happened to the user's file.
 
 roadmap §M2, P2.2: "rejects an edit that moves a sibling or changes the wrap", with Arabic cases no
 fewer than Latin ones. Every case runs on a copy of the pages (the caller gives a work directory
 holding `conformance/repair` and `conformance/fonts` side by side), never on the repository's files.
 
-Usage: python3 -I tools/m2_repair_cases.py <lutea binary> <work>/conformance/repair [--out summary.json]
+Usage: python3 -I tools/m2_repair_cases.py <tastir binary> <work>/conformance/repair [--out summary.json]
 Exit 0 when every case meets its expectation.
 """
 import hashlib
@@ -20,7 +20,7 @@ def sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
-def run_case(lutea, root, case, work):
+def run_case(tastir, root, case, work):
     page = root / case["page"]
     if case.get("in_place"):
         # In place edits a page of its own, beside the others (relative font URLs still resolve).
@@ -32,7 +32,7 @@ def run_case(lutea, root, case, work):
         args = [str(page), "--out", str(page.with_name(f"{case['id']}.repaired.html"))]
     report_path = work / f"{case['id']}.report.json"
     before_sha = sha(target)
-    p = subprocess.run([lutea, "repair", *args, *case["args"], "--report", str(report_path)],
+    p = subprocess.run([tastir, "repair", *args, *case["args"], "--report", str(report_path)],
                        capture_output=True, text=True)
     exp = case["expect"]
     problems = []
@@ -63,7 +63,7 @@ def run_case(lutea, root, case, work):
             problems.append("no backup of the page as it was")
     if len(report["trials"]) < exp.get("min_trials", 1):
         problems.append(f"{len(report['trials'])} render(s), expected at least {exp['min_trials']}")
-    if case.get("in_place") and list(target.parent.glob(f".{target.stem}.lutea-trial-*")):
+    if case.get("in_place") and list(target.parent.glob(f".{target.stem}.tastir-trial-*")):
         problems.append("a trial copy was left beside the page")
     v = report["verification"]
     return {
@@ -80,12 +80,12 @@ def run_case(lutea, root, case, work):
 
 
 def main():
-    lutea, root = sys.argv[1], Path(sys.argv[2])
+    tastir, root = sys.argv[1], Path(sys.argv[2])
     out = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else None
     cases = json.loads((root / "cases.json").read_text())["cases"]
     work = root / "reports"
     work.mkdir(exist_ok=True)
-    results = [run_case(lutea, root, c, work) for c in cases]
+    results = [run_case(tastir, root, c, work) for c in cases]
     for r in results:
         print(f"{'ok ' if r['ok'] else 'FAIL'} {r['id']:<20} accepted={r['accepted']!s:<5} "
               f"reasons={r.get('reasons')} {'; '.join(r['problems'])}")

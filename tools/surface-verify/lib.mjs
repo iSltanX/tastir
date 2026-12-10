@@ -1,4 +1,4 @@
-// Shared helpers of the surface checks: a tiny assertion recorder, the repository root and the lutea binary.
+// Shared helpers of the surface checks: a tiny assertion recorder, the repository root and the tastir binary.
 // Development tooling only: nothing here is a dependency of the product.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 export const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = resolve(HERE, '..', '..');
-export const LUTEA = resolve(ROOT, process.env.LUTEA_BIN ?? 'target/release/lutea');
+export const TASTIR = resolve(ROOT, process.env.TASTIR_BIN ?? 'target/release/tastir');
 
 export function sha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
@@ -47,10 +47,10 @@ export class Checks {
   }
 }
 
-/** Runs the lutea binary from the repository root; returns status, stdout and stderr as text. */
-export function lutea(args) {
-  if (!existsSync(LUTEA)) throw new Error(`${LUTEA} not found: build it with cargo build --release -p lutea-cli`);
-  const r = spawnSync(LUTEA, args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+/** Runs the tastir binary from the repository root; returns status, stdout and stderr as text. */
+export function tastir(args) {
+  if (!existsSync(TASTIR)) throw new Error(`${TASTIR} not found: build it with cargo build --release -p tastir-cli`);
+  const r = spawnSync(TASTIR, args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
   return { status: r.status, stdout: r.stdout, stderr: r.stderr };
 }
 

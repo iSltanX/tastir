@@ -1,16 +1,16 @@
 {
-  "format": "lutea.findings/0.2",
+  "format": "tastir.findings/0.2",
   "scene": {
     "uri": "examples/research/drift.scene.json",
-    "sha256": "39bf45d7f4ee26e53e3b6cb006cc33f93c734041c5a880aca6238345e836f03b"
+    "sha256": "b42816f17f74e66fb6a6ff2f5f5f35a0e4218a61fbd121b29ffb00918d69796b"
   },
   "contract": {
     "uri": "examples/research/template.contract.json",
-    "sha256": "526bf6f996d33e83caac1ab253652f2531268359202ef8747dfc43c8b6216068"
+    "sha256": "5ebfa3ebade24b533cdfa0b5f001fc625d062cff8831400fe0749f794abb010a"
   },
   "engine": {
-    "name": "lutea",
-    "version": "lutea-core 0.1.0"
+    "name": "tastir",
+    "version": "tastir-core 0.1.0"
   },
   "findings": [
     {

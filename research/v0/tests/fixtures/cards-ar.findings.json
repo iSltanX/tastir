@@ -1,16 +1,16 @@
 {
- "format": "lutea.findings/0.2",
+ "format": "tastir.findings/0.2",
  "scene": {
   "uri": "cards-ar.scene.json (reduced)",
   "sha256": "754ec6418d40b4d0be65d12ba74afa45110cb9c0f5fd8ef2c5f8eb4b29c0209b"
  },
  "contract": {
   "uri": "research/v0/tests/pages/cards-ar.contract.json",
-  "sha256": "b9af1a92c5fcdcbab3f16a438e639b19aec6f02368939d1e2307e83f3a245e19"
+  "sha256": "385839a929312daac7c85feff0fa3896b9917c3cce5ee18df01400e9722e34fe"
  },
  "engine": {
-  "name": "lutea",
-  "version": "lutea-core 0.0.0"
+  "name": "tastir",
+  "version": "tastir-core 0.0.0"
  },
  "findings": [
   {

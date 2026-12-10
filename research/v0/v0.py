@@ -2,7 +2,7 @@
 """Gate V0 tooling (research/v0/README.md). Standard library only; run with `python3 -I`.
 
   v0.py run       --corpus corpus.json --out DIR [--split eval|dev|all] [--seed S] [--target N]
-                  [--workers N] [--lutea PATH] [--no-system-fonts] [--label TEXT]
+                  [--workers N] [--tastir PATH] [--no-system-fonts] [--label TEXT]
   v0.py plant     --html page.html --scene s.json --fragment f.json --findings f.json
                   --contract c.json --out DIR [--seed S] [--per-rule N] [--template ID]
   v0.py kit       --run DIR --out DIR [--seed S] [--raters 2] [--decoy-rate R] [--alarm-cap N]
@@ -22,7 +22,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from lutea_v0 import cli  # noqa: E402
+from tastir_v0 import cli  # noqa: E402
 
 if __name__ == "__main__":
     sys.exit(cli.main(sys.argv[1:], argparse))

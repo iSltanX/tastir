@@ -1,4 +1,4 @@
-// Validates Lutea's SARIF 2.1.0 output with two official validators:
+// Validates Tastir's SARIF 2.1.0 output with two official validators:
 //   * the OASIS JSON Schema sarif-schema-2.1.0.json (errata01), through Ajv (draft-04), and
 //   * Microsoft's SARIF Multitool `validate`, which checks the schema AND the SARIF spec's rules.
 //
@@ -6,7 +6,7 @@
 //
 // The schema is downloaded once from docs.oasis-open.org and checked against the pinned SHA-256 before every use:
 // it is not stored in the repository (OASIS's licence for the file is not the project's).
-// Inputs: `lutea check --format sarif` whole and cut with --max-bytes (the lutea.truncated/0.1 envelope's
+// Inputs: `tastir check --format sarif` whole and cut with --max-bytes (the tastir.truncated/0.1 envelope's
 // `document` is what is validated), plus every `mcp-*.sarif.json` the MCP client left in the work directory.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ import { join, resolve } from 'node:path';
 import Ajv04 from 'ajv-draft-04';
 import addFormats from 'ajv-formats';
 
-import { Checks, HERE, ROOT, lutea, sha256 } from './lib.mjs';
+import { Checks, HERE, ROOT, tastir, sha256 } from './lib.mjs';
 
 const SCHEMA_URL = 'https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json';
 const SCHEMA_SHA256 = 'c3b4bb2d6093897483348925aaa73af03b3e3f4bd4ca38cef26dcb4212a2682e';
@@ -128,7 +128,7 @@ const CONTRACT = 'examples/research/template.contract.json';
 let cutPartial = false;
 let cutBelowMinimum = false;
 for (const [name, scene] of SCENES) {
-  const whole = lutea(['check', scene, CONTRACT, '--format', 'sarif', '--max-bytes', '0']);
+  const whole = tastir(['check', scene, CONTRACT, '--format', 'sarif', '--max-bytes', '0']);
   const log = validateOne(`cli-${name}-whole`, whole.stdout);
   if (log) {
     const kinds = Object.keys(mix(log));
@@ -137,7 +137,7 @@ for (const [name, scene] of SCENES) {
   }
   // Cut: a budget that keeps some results, and one below the minimum that keeps none.
   for (const budget of [20000, 12000, 3000]) {
-    const cut = lutea(['check', scene, CONTRACT, '--format', 'sarif', '--max-bytes', String(budget)]);
+    const cut = tastir(['check', scene, CONTRACT, '--format', 'sarif', '--max-bytes', String(budget)]);
     let envelope;
     try {
       envelope = JSON.parse(cut.stdout);
@@ -145,7 +145,7 @@ for (const [name, scene] of SCENES) {
       checks.ok(`cli-${name}-cut-${budget}: output is JSON`, false, String(e));
       continue;
     }
-    checks.ok(`cli-${name}-cut-${budget}: lutea.truncated/0.1 envelope with a document`, envelope.format === 'lutea.truncated/0.1' && envelope.document, envelope.format);
+    checks.ok(`cli-${name}-cut-${budget}: tastir.truncated/0.1 envelope with a document`, envelope.format === 'tastir.truncated/0.1' && envelope.document, envelope.format);
     const kept = envelope.document?.runs?.[0]?.results?.length ?? 0;
     const total = envelope.budget?.omitted?.[0]?.total ?? kept;
     checks.note(`cli-${name}-cut-${budget}: ${kept} of ${total} results kept, below_minimum ${envelope.budget?.below_minimum}`);

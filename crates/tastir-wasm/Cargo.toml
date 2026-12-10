@@ -1,0 +1,29 @@
+[package]
+name = "tastir-wasm"
+description = "The Tastir core for wasm32 hosts: the conformance protocol and the surface tools behind a raw memory ABI (no wasm-bindgen). Shipped as the npm package @tastir/core."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+tastir-conformance.workspace = true
+tastir-core.workspace = true
+tastir-surface.workspace = true
+serde_json.workspace = true
+
+# The workspace forbids `unsafe`. This crate alone needs it: a wasm32 module without
+# wasm-bindgen exchanges bytes with its host through raw pointers into linear memory
+# (`#[unsafe(no_mangle)]` exports and `slice::from_raw_parts`). So `unsafe_code` is `deny`
+# here, not `forbid`, and only the ABI module allows it, with its reason written there.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+float_cmp = "allow"

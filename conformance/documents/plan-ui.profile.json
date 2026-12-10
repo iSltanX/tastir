@@ -1,5 +1,5 @@
 {
-  "format": "lutea.profile/0.1",
+  "format": "tastir.profile/0.1",
   "id": "ui",
   "version": "0",
   "description": "Screen interfaces (HTML): running text, direct-text labels of buttons, badges and chips, and headings. Data only: no code in the core is named after this domain. No centring rule: the centring target for Arabic is not chosen before R1 (ADR-0005, ADR-0015).",
@@ -20,16 +20,16 @@
       "note": "Lines of a block of text are no wider than 80 characters (40 for CJK). Level AAA: a ceiling a profile may adopt, not a level-A requirement."
     },
     {
-      "id": "lutea-d2",
+      "id": "tastir-d2",
       "kind": "research",
-      "title": "Lutea, decisive experiment D2: Arabic ink in the browser",
+      "title": "Tastir, decisive experiment D2: Arabic ink in the browser",
       "locator": "research/decisive/d2-arabic-ink-in-browser/",
       "note": "In buttons with identical boxes the vertical ink centre of Arabic labels scatters 3.3–6.0 px (Latin 1.4–2.0 px), and the core predicts the drawn ink edges to 0.55 px at the 95th percentile: the box does not tell where the ink is."
     },
     {
-      "id": "lutea-a2",
+      "id": "tastir-a2",
       "kind": "assumption",
-      "title": "Lutea charter, assumption ا-2: a default tolerance of 0.5 px is suitable",
+      "title": "Tastir charter, assumption ا-2: a default tolerance of 0.5 px is suitable",
       "locator": "docs/charter.md §12",
       "note": "An untested assumption, decided by the validity gate V0. Every tolerance of this profile that rests on it says so."
     }
@@ -80,7 +80,7 @@
       },
       "description": "Every text size is a step of the type scale, and text in the harmonization's secondary script is at a harmonized size, inner elements included.",
       "sources": [
-        "lutea-a2"
+        "tastir-a2"
       ]
     },
     {
@@ -104,7 +104,7 @@
       },
       "description": "Running text uses the planned line height.",
       "sources": [
-        "lutea-a2"
+        "tastir-a2"
       ]
     },
     {
@@ -123,8 +123,8 @@
       },
       "description": "The ink of a label, marks included, stays inside its container.",
       "sources": [
-        "lutea-d2",
-        "lutea-a2"
+        "tastir-d2",
+        "tastir-a2"
       ]
     }
   ],

@@ -1,5 +1,5 @@
 {
-  "format": "lutea.intent/0.1",
+  "format": "tastir.intent/0.1",
   "id": "slides-infeasible-ltr",
   "description": "The LTR mirror of `slides-infeasible`.",
   "profile": {

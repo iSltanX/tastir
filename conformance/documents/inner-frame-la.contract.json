@@ -1,5 +1,5 @@
 {
-  "format": "lutea.contract/0.4",
+  "format": "tastir.contract/0.4",
   "id": "inner-frame-la",
   "description": "Sizes on a scale, the Arab text of a Latn-first page at its harmonized sizes, and the inner elements of the members in an inset frame measured in points (contract 0.4: descendants across frames).",
   "profile": {

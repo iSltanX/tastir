@@ -2,7 +2,7 @@
 
     research/.venv/bin/python -m r1.analysis data/raw/*.json --out results/   (from research/r1/)
 
-Input: exported sessions (`lutea.r1.session/0.1`). The analysis
+Input: exported sessions (`tastir.r1.session/0.1`). The analysis
   1. checks every file (format, stimuli fingerprint, consent, eligibility) and refuses to mix
      simulated sessions with human ones;
   2. recomputes every cell's QUEST+ posterior from the raw trials with the reference
@@ -34,7 +34,7 @@ from . import questplus as qp
 
 TARGETS = ("ink", "band", "box")          # the contract targets the decision is about
 EXPLORATORY = ("mass",)                   # reported, never decisive
-SESSION_FORMAT = "lutea.r1.session/0.1"
+SESSION_FORMAT = "tastir.r1.session/0.1"
 
 
 # ----------------------------------------------------------------------------- cells
@@ -276,7 +276,7 @@ def analyse_sessions(paths, cells: Cells | None = None) -> dict:
             measures.append(m)
         participants.append(row)
     return {
-        "format": "lutea.r1.results/0.1",
+        "format": "tastir.r1.results/0.1",
         "simulation": simulation,
         "label": "SIMULATION — not human data" if simulation else "human data",
         "stimuli_sha256": cells.sha256,

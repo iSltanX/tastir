@@ -1,5 +1,5 @@
 {
-  "format": "lutea.profile/0.1",
+  "format": "tastir.profile/0.1",
   "id": "slides",
   "version": "0",
   "description": "Presentations built as HTML slides: a title and points on a fixed slide. Data only: no code in the core is named after this domain.",
@@ -20,16 +20,16 @@
       "note": "1in = 96px = 72pt = 25.4mm, so 13⅓ × 7.5 in is 1280 × 720 CSS px."
     },
     {
-      "id": "lutea-d2",
+      "id": "tastir-d2",
       "kind": "research",
-      "title": "Lutea, decisive experiment D2: Arabic ink in the browser",
+      "title": "Tastir, decisive experiment D2: Arabic ink in the browser",
       "locator": "research/decisive/d2-arabic-ink-in-browser/",
       "note": "Analytic ink predicts drawn ink to 0.55 px at the 95th percentile, and Arabic ink is not where the box is."
     },
     {
-      "id": "lutea-a2",
+      "id": "tastir-a2",
       "kind": "assumption",
-      "title": "Lutea charter, assumption ا-2: a default tolerance of 0.5 px is suitable",
+      "title": "Tastir charter, assumption ا-2: a default tolerance of 0.5 px is suitable",
       "locator": "docs/charter.md §12",
       "note": "An untested assumption, decided by the validity gate V0."
     }
@@ -74,7 +74,7 @@
       },
       "description": "Every text size is a step of the type scale, and text in the harmonization's secondary script is at a harmonized size, inner elements included.",
       "sources": [
-        "lutea-a2"
+        "tastir-a2"
       ]
     },
     {
@@ -94,8 +94,8 @@
       },
       "description": "The ink of titles and points, marks included, stays inside their containers.",
       "sources": [
-        "lutea-d2",
-        "lutea-a2"
+        "tastir-d2",
+        "tastir-a2"
       ]
     }
   ],

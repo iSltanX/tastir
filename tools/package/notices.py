@@ -1,6 +1,6 @@
 """THIRD-PARTY-NOTICES.md of one distributed artifact: every third-party crate compiled into it.
 
-  python3 tools/package/notices.py --manifest Cargo.toml --package lutea-cli \\
+  python3 tools/package/notices.py --manifest Cargo.toml --package tastir-cli \\
       --target aarch64-apple-darwin --out <file>
 
 The crates are those `--package` reaches through normal dependencies on `--target` (procedural
@@ -65,7 +65,7 @@ def main():
 
     out = [
         "# Third-party notices\n\n",
-        "Lutea is licensed `MIT OR Apache-2.0` (LICENSE-MIT, LICENSE-APACHE). This artifact\n",
+        "Tastir is licensed `MIT OR Apache-2.0` (LICENSE-MIT, LICENSE-APACHE). This artifact\n",
         f"(`{args.package}`, built for `{args.target}`) has the {len(crates)} third-party Rust crates below\n",
         "compiled into it, and the Rust standard library (`MIT OR Apache-2.0`,\n",
         "https://github.com/rust-lang/rust). Their license texts are reproduced from each crate's own\n",

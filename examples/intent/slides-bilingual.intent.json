@@ -1,5 +1,5 @@
 {
-  "format": "lutea.intent/0.1",
+  "format": "tastir.intent/0.1",
   "id": "slides-bilingual",
   "description": "A bilingual slide, Arabic first, on the profile's 16:9 preset. Everything the system needs is declared, the harmonization factor included, so the whole system passes through with its derivation.",
   "profile": { "id": "slides", "version": "0" },

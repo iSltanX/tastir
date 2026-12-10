@@ -152,6 +152,6 @@
   },
   "annotations": {
     "note": "marks over tall letters (tah, lam, kaf)",
-    "cross_checked_against": "lutea conformance-impl (Rust)"
+    "cross_checked_against": "tastir conformance-impl (Rust)"
   }
 }

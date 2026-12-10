@@ -1,8 +1,8 @@
-// Drives `lutea mcp` with the official MCP SDK clients and checks what comes back.
+// Drives `tastir mcp` with the official MCP SDK clients and checks what comes back.
 //
 //   node tools/surface-verify/mcp-client.mjs <work-dir>
 //
-// Four sessions, each a fresh `lutea mcp` child process on standard input and output:
+// Four sessions, each a fresh `tastir mcp` child process on standard input and output:
 //   1. @modelcontextprotocol/sdk 1.32.2, as shipped: the SDK asks for its newest stateful version.
 //   2. the same SDK, its initialize request rewritten by a transport shim to ask for 2025-06-18.
 //   3. @modelcontextprotocol/client 2.5.0 pinned to the stateless 2026-07-28 (no initialize).
@@ -17,13 +17,13 @@ import { StdioClientTransport as StdioV1, getDefaultEnvironment } from '@modelco
 import { Client as ClientV2 } from '@modelcontextprotocol/client';
 import { StdioClientTransport as StdioV2 } from '@modelcontextprotocol/client/stdio';
 
-import { Checks, LUTEA, ROOT, sha256 } from './lib.mjs';
+import { Checks, TASTIR, ROOT, sha256 } from './lib.mjs';
 
 const work = resolve(process.argv[2] ?? '');
 if (!process.argv[2]) throw new Error('usage: mcp-client.mjs <work-dir>');
 mkdirSync(work, { recursive: true });
 const SKIP_BROWSER = process.env.SKIP_BROWSER === '1';
-const checks = new Checks('lutea mcp with the official clients');
+const checks = new Checks('tastir mcp with the official clients');
 
 const EXPECTED_TOOLS = ['check', 'measure', 'plan', 'repair', 'validate', 'verify'];
 const SCENE = 'examples/research/drift.scene.json';
@@ -55,7 +55,7 @@ function tap(transport, log, rewrite) {
 
 const env = { ...getDefaultEnvironment() };
 function serverParams() {
-  return { command: LUTEA, args: ['mcp'], cwd: ROOT, env, stderr: 'pipe' };
+  return { command: TASTIR, args: ['mcp'], cwd: ROOT, env, stderr: 'pipe' };
 }
 
 function textOf(result) {
@@ -91,15 +91,15 @@ async function exercise(client, label, { pure, browser }) {
   if (pure) {
     let r = await call(client, 'validate', { path: 'conformance/documents/size-ar.scene.json' });
     let d = parse(`${label}: validate`, r);
-    checks.ok(`${label}: validate isError false, valid scene`, r.isError !== true && d?.valid === true && /^lutea\.scene\//.test(d?.format), textOf(r).slice(0, 200));
+    checks.ok(`${label}: validate isError false, valid scene`, r.isError !== true && d?.valid === true && /^tastir\.scene\//.test(d?.format), textOf(r).slice(0, 200));
 
-    r = await call(client, 'validate', { document: { format: 'lutea.scene/9' } });
+    r = await call(client, 'validate', { document: { format: 'tastir.scene/9' } });
     d = parse(`${label}: validate (bad document)`, r);
     checks.ok(`${label}: validate reports an invalid document as a result, valid false`, r.isError !== true && d?.valid === false);
 
     r = await call(client, 'check', { scene_path: SCENE, contract_path: CONTRACT, max_bytes: 0 });
     d = parse(`${label}: check`, r);
-    checks.ok(`${label}: check isError false, lutea.findings/0.2`, r.isError !== true && d?.format === 'lutea.findings/0.2', textOf(r).slice(0, 200));
+    checks.ok(`${label}: check isError false, tastir.findings/0.2`, r.isError !== true && d?.format === 'tastir.findings/0.2', textOf(r).slice(0, 200));
     checks.ok(`${label}: check summary 3 violation, 17 pass`, d?.summary?.violation === 3 && d?.summary?.pass === 17, JSON.stringify(d?.summary));
 
     // The whole SARIF log, for the SARIF validators (kept in the work directory), and a cut one.
@@ -109,7 +109,7 @@ async function exercise(client, label, { pure, browser }) {
     if (d?.version === '2.1.0') writeFileSync(join(work, `mcp-${label}.check.sarif.json`), textOf(r));
     r = await call(client, 'check', { scene_path: SCENE, contract_path: CONTRACT, format: 'sarif', max_bytes: 12000 });
     d = parse(`${label}: check sarif cut`, r);
-    checks.ok(`${label}: check sarif cut to 12000 bytes is the lutea.truncated/0.1 envelope around a SARIF document`, r.isError !== true && d?.format === 'lutea.truncated/0.1' && d?.document?.version === '2.1.0' && d?.budget?.complete === false, textOf(r).slice(0, 200));
+    checks.ok(`${label}: check sarif cut to 12000 bytes is the tastir.truncated/0.1 envelope around a SARIF document`, r.isError !== true && d?.format === 'tastir.truncated/0.1' && d?.document?.version === '2.1.0' && d?.budget?.complete === false, textOf(r).slice(0, 200));
     if (d?.document?.version === '2.1.0') writeFileSync(join(work, `mcp-${label}.check.truncated.sarif.json`), JSON.stringify(d.document));
 
     r = await call(client, 'plan', {
@@ -118,11 +118,11 @@ async function exercise(client, label, { pure, browser }) {
       max_bytes: 0,
     });
     d = parse(`${label}: plan`, r);
-    checks.ok(`${label}: plan isError false, lutea.plan/0.1`, r.isError !== true && d?.format === 'lutea.plan/0.1', textOf(r).slice(0, 200));
+    checks.ok(`${label}: plan isError false, tastir.plan/0.1`, r.isError !== true && d?.format === 'tastir.plan/0.1', textOf(r).slice(0, 200));
 
     r = await call(client, 'verify', { before_path: SCENE, after_path: CLEAN, max_bytes: 0 });
     d = parse(`${label}: verify`, r);
-    checks.ok(`${label}: verify isError false, lutea.verify/0.1, not accepted`, r.isError !== true && d?.format === 'lutea.verify/0.1' && d?.verdict?.accepted === false, textOf(r).slice(0, 200));
+    checks.ok(`${label}: verify isError false, tastir.verify/0.1, not accepted`, r.isError !== true && d?.format === 'tastir.verify/0.1' && d?.verdict?.accepted === false, textOf(r).slice(0, 200));
 
     // Errors: bad arguments are tool errors (isError true), not protocol errors.
     r = await call(client, 'check', { scene_path: SCENE, contract_path: CONTRACT, extra: 1 });
@@ -150,7 +150,7 @@ async function exercise(client, label, { pure, browser }) {
     const out = join(work, `${label}.measured.scene.json`);
     let r = await call(client, 'measure', { page: 'conformance/repair/pages/buttons-ar.html', out, max_bytes: 0 });
     let d = parse(`${label}: measure`, r);
-    checks.ok(`${label}: measure isError false, lutea.scene/0.2`, r.isError !== true && /^lutea\.scene\/0\.2$/.test(d?.format ?? ''), textOf(r).slice(0, 300));
+    checks.ok(`${label}: measure isError false, tastir.scene/0.2`, r.isError !== true && /^tastir\.scene\/0\.2$/.test(d?.format ?? ''), textOf(r).slice(0, 300));
     checks.ok(`${label}: measure wrote the whole scene to out`, existsSync(out));
 
     // repair on a copy in the work directory, never on a tracked file.
@@ -168,8 +168,8 @@ async function exercise(client, label, { pure, browser }) {
     });
     d = parse(`${label}: repair (rejected)`, r);
     checks.ok(
-      `${label}: repair of an edit that moves a sibling is rejected with sibling-moved, lutea.repair-report/0.1`,
-      r.isError !== true && d?.format === 'lutea.repair-report/0.1' && d?.output?.is_a_repair === false && String(d?.summary).includes('sibling-moved'),
+      `${label}: repair of an edit that moves a sibling is rejected with sibling-moved, tastir.repair-report/0.1`,
+      r.isError !== true && d?.format === 'tastir.repair-report/0.1' && d?.output?.is_a_repair === false && String(d?.summary).includes('sibling-moved'),
       textOf(r).slice(0, 400),
     );
     // The tool's description says a rejected edit "writes nothing"; the report says the rejected copy is written
@@ -196,7 +196,7 @@ async function exercise(client, label, { pure, browser }) {
       max_bytes: 0,
     });
     d = parse(`${label}: repair (accepted)`, r);
-    checks.ok(`${label}: repair that centres the ink is accepted, lutea.repair-report/0.1`, r.isError !== true && d?.format === 'lutea.repair-report/0.1' && d?.output?.is_a_repair === true, textOf(r).slice(0, 400));
+    checks.ok(`${label}: repair that centres the ink is accepted, tastir.repair-report/0.1`, r.isError !== true && d?.format === 'tastir.repair-report/0.1' && d?.output?.is_a_repair === true, textOf(r).slice(0, 400));
     checks.ok(`${label}: an accepted repair wrote <page>.repaired.html beside the copy and left the page alone`, existsSync(page.replace(/\.html$/, '.repaired.html')) && sha256(readFileSync(page)) === before);
   }
 }
@@ -214,7 +214,7 @@ async function session(label, build, verifyVersion, scope) {
     await client.connect(transport);
     verifyVersion(client, log);
     const info = client.getServerVersion?.();
-    checks.ok(`${label}: serverInfo is lutea`, info?.name === 'lutea', JSON.stringify(info));
+    checks.ok(`${label}: serverInfo is tastir`, info?.name === 'tastir', JSON.stringify(info));
     await exercise(client, label, scope);
     // The wire evidence of the session: methods sent, in order.
     const methods = log.filter((m) => m.dir === 'out' && m.message.method).map((m) => m.message.method);

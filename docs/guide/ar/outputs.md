@@ -8,7 +8,7 @@
 
 ```bash
 mkdir -p build
-lutea check examples/research/drift.scene.json examples/research/template.contract.json \
+tastir check examples/research/drift.scene.json examples/research/template.contract.json \
   --format sarif > build/drift.sarif
 ```
 
@@ -16,14 +16,14 @@ lutea check examples/research/drift.scene.json examples/research/template.contra
 
 **كيف تقابل النتائج:**
 
-| في Lutea | في SARIF |
+| في تسطير (Tastir) | في SARIF |
 |---|---|
 | مخالفة | `kind: "fail"`، ومستواها شدة القاعدة |
 | مطابقة | `kind: "pass"` |
 | امتناع لأن العقد نحّى القاعدة (استثناء، أو قيمة مقترحة) | `kind: "notApplicable"` |
 | امتناع لسبب آخر | `kind: "open"` |
 
-وموقع كل نتيجة مرساة العنصر (`logicalLocations`) في مستند المصدر، والنتيجة كاملة في `properties.lutea`.
+وموقع كل نتيجة مرساة العنصر (`logicalLocations`) في مستند المصدر، والنتيجة كاملة في `properties.tastir`.
 
 **التحقق:** اجتاز المخرج، كاملًا ومقصَّرًا، مخطط OASIS 2.1.0 وMicrosoft SARIF Multitool 5.10.0 (`scripts/surface-verify.sh`). ويبقى تحذيران إرشاديان من الـMultitool: `SARIF2005` (لا `informationUri`) و`SARIF2017` (لا `region`).
 
@@ -40,14 +40,14 @@ lutea check examples/research/drift.scene.json examples/research/template.contra
 و`agent` تعني 32768 بايتًا. والصفر بلا حد. **والملفات التي تطلب كتابتها** (`--out` و`--contract` و`--report`…) **كاملة دائمًا.**
 
 ```bash
-lutea check examples/research/drift.scene.json examples/research/template.contract.json --max-bytes 3000
+tastir check examples/research/drift.scene.json examples/research/template.contract.json --max-bytes 3000
 ```
 
-المستند الكامل 20456 بايتًا، فيعود مغلّفًا `lutea.truncated/0.1`. أوله، مختصرًا:
+المستند الكامل 20456 بايتًا، فيعود مغلّفًا `tastir.truncated/0.1`. أوله، مختصرًا:
 
 ```json
 {
-  "format": "lutea.truncated/0.1",
+  "format": "tastir.truncated/0.1",
   "budget": {
     "complete": false,
     "full_bytes": 20456,
@@ -75,7 +75,7 @@ lutea check examples/research/drift.scene.json examples/research/template.contra
 مثال الواجهات تحت `--max-bytes agent`:
 
 ```bash
-lutea plan examples/intent/ui-bilingual.intent.json --profile examples/profiles/ui.profile.json --max-bytes agent
+tastir plan examples/intent/ui-bilingual.intent.json --profile examples/profiles/ui.profile.json --max-bytes agent
 ```
 
 يعود في 32604 بايتات بالعقد كاملًا، وتُحذف بنود الجدوى الخمسة عشر كلها، ومنها المتعذّران. و`omitted_by_class` يعدّهما، والخلاصة تقول `"infeasible": 2`.

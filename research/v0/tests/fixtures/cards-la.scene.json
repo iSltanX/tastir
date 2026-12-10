@@ -1,5 +1,5 @@
 {
- "format": "lutea.scene/0.2",
+ "format": "tastir.scene/0.2",
  "root_frame": "page",
  "frames": [
   {
@@ -779,5 +779,5 @@
    }
   }
  ],
- "_note": "reduced for tests (research/v0/tests/make_fixtures.py); not a valid lutea.scene document"
+ "_note": "reduced for tests (research/v0/tests/make_fixtures.py); not a valid tastir.scene document"
 }

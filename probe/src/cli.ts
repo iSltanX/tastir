@@ -4,7 +4,7 @@
 import { basename, dirname, join, resolve } from 'node:path';
 import { probe, writeFragment } from './probe.ts';
 
-const HELP = `lutea-probe: a browser page to a probe fragment (lutea.probe-fragment/0.1)
+const HELP = `tastir-probe: a browser page to a probe fragment (tastir.probe-fragment/0.1)
 
 usage: node probe/src/cli.ts <page.html|url> [options]
 

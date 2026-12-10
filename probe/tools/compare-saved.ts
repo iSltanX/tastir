@@ -20,9 +20,9 @@ const opt = (name: string) => { const i = args.indexOf(name); return i >= 0 ? ar
 // Absolute, always: the E4 page names its fonts by `file://` URLs built from this path, and a relative
 // one (`scripts/probe.sh` passes `research` by default) makes a URL whose host is "research", so the
 // fonts do not load and every E4 box differs.
-const RESEARCH = resolve(opt('--research') ?? process.env.LUTEA_RESEARCH ?? join(dirname(fileURLToPath(import.meta.url)), '../../research'));
+const RESEARCH = resolve(opt('--research') ?? process.env.TASTIR_RESEARCH ?? join(dirname(fileURLToPath(import.meta.url)), '../../research'));
 if (!existsSync(join(RESEARCH, 'archive')) || !existsSync(join(RESEARCH, 'decisive'))) {
-  console.error(`no research archive at ${RESEARCH} (give --research <dir> or LUTEA_RESEARCH)`);
+  console.error(`no research archive at ${RESEARCH} (give --research <dir> or TASTIR_RESEARCH)`);
   process.exit(2);
 }
 const only = opt('--only');
@@ -46,7 +46,7 @@ const notes: string[] = [];
 const byId = (f: Frag) => new Map<string, any>(f.elements.map((e) => [e.id, e]));
 const layout = (e: any) => e.geometry.layout.rect as { x0: number; y0: number; x1: number; y1: number };
 
-async function tmp(): Promise<string> { return mkdtemp(join(tmpdir(), 'lutea-probe-compare-')); }
+async function tmp(): Promise<string> { return mkdtemp(join(tmpdir(), 'tastir-probe-compare-')); }
 
 async function runD2() {
   const saved = JSON.parse(await readFile(join(RESEARCH, 'decisive/d2-arabic-ink-in-browser/results/probe.json'), 'utf8'));

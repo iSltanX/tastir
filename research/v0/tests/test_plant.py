@@ -12,8 +12,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from lutea_v0 import plant as P  # noqa: E402
-from lutea_v0.common import RULE_TYPES, SceneIndex, read_json  # noqa: E402
+from tastir_v0 import plant as P  # noqa: E402
+from tastir_v0.common import RULE_TYPES, SceneIndex, read_json  # noqa: E402
 
 PAGES = ("ar", "la")
 
@@ -207,7 +207,7 @@ class Mutant(unittest.TestCase):
             self.assertTrue(out.endswith(body))
             self.assertIn('<base href="' + path.resolve().parent.as_uri() + '/">', out)
             self.assertLess(out.index("<base"), out.index("<style>"))
-            self.assertLess(out.index('data-lutea-v0-plant="x"'), out.index("</head>"))
+            self.assertLess(out.index('data-tastir-v0-plant="x"'), out.index("</head>"))
 
     def test_existing_relative_base_is_made_absolute(self):
         path = HERE / "pages" / "cards-ar.html"

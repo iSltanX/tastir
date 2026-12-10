@@ -21,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "oracle"))
 
-from lutea_oracle import __main__ as oracle  # noqa: E402
+from tastir_oracle import __main__ as oracle  # noqa: E402
 
 
 def broken_measure_text(inp):

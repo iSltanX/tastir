@@ -1,5 +1,5 @@
 {
- "format": "lutea.r2.candidate-pool/0.1",
+ "format": "tastir.r2.candidate-pool/0.1",
  "status": "candidates only: nothing here has been captured; selection happens after Sultan approves the preregistration",
  "written": "2026-12-10",
  "exclusion_rule": "No page whose registrable domain (eTLD+1; the full host under public suffixes such as gov.uk) appears in X1 or X2, captured or failed: the design has seen those layouts. Wikipedia is excluded entirely (X2 read an English and an Arabic article; one skin). X1's seven published ramps are excluded from the ramp set.",

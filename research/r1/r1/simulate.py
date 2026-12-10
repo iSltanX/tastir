@@ -166,7 +166,7 @@ def convergence(rep: dict) -> dict:
 
 def synthetic_session(sc: Scenario, cells: A.Cells, rng: np.random.Generator, code: str,
                       trials_per_cell: int = P.TRIALS_PER_CELL) -> dict:
-    """One whole session in the app's export format (lutea.r1.session/0.1), answered by one synthetic
+    """One whole session in the app's export format (tastir.r1.session/0.1), answered by one synthetic
     observer through the reference QUEST+, marked `"simulation": true`. For testing the analysis
     end to end; never a stand-in for a participant."""
     obs = observers(sc, cells, 1, rng)
@@ -202,7 +202,7 @@ def synthetic_session(sc: Scenario, cells: A.Cells, rng: np.random.Generator, co
                     "sigma_mean": e["sigma_mean"], "lambda_mean": e["lambda_mean"], "pse_e": cells.anchor[cid] + e["mu_mean"]}
     return {
         "format": A.SESSION_FORMAT, "simulation": True,
-        "app": {"version": "r1-simulate", "protocol": P.PROTOCOL_VERSION, "data_format": "lutea.r1.app-data/0.1",
+        "app": {"version": "r1-simulate", "protocol": P.PROTOCOL_VERSION, "data_format": "tastir.r1.app-data/0.1",
                 "stimuli_sha256": cells.sha256, "consent_version": "r1-consent/0.1"},
         "collection": {"approved": False, "preregistration": None},
         "participant": {"code": code, "age_band": "no-answer", "arabic": "first", "design": "none",
@@ -228,7 +228,7 @@ def main(argv=None) -> int:
     cells = A.Cells()
     chosen = [s for s in SCENARIOS if args.scenarios is None or s.name in args.scenarios]
     args.out.mkdir(parents=True, exist_ok=True)
-    results = {"format": "lutea.r1.simulation/0.1", "simulation": True,
+    results = {"format": "tastir.r1.simulation/0.1", "simulation": True,
                "label": "SIMULATION — synthetic observers, not human data",
                "seed": args.seed, "reps": args.reps, "participants_generated": args.participants,
                "trials": list(RECORD), "ns": list(NS), "stimuli_sha256": cells.sha256,

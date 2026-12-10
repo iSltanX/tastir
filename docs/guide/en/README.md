@@ -1,8 +1,8 @@
-# Lutea user guide
+# Tastir user guide
 
 English · [العربية](../ar/README.md)
 
-Lutea measures what a browser actually draws from an HTML page, checks it against a contract the designer declared, and plans a typographic and geometric system from an intent before the page is built. This guide shows how to use it from each surface.
+Tastir measures what a browser actually draws from an HTML page, checks it against a contract the designer declared, and plans a typographic and geometric system from an intent before the page is built. This guide shows how to use it from each surface.
 
 > **Version 0.1 is not published yet.** Today you install from source. The package commands below are marked "after publication" and do not work yet.
 
@@ -10,26 +10,26 @@ Lutea measures what a browser actually draws from an HTML page, checks it agains
 
 | Surface | Use it for | Measures pages? | Page |
 |---|---|---|---|
-| `lutea` command line | Terminal, scripts, CI | Yes, through the probe | [cli.md](cli.md) |
-| `lutea mcp` server | AI agents | Yes, through the probe | [mcp.md](mcp.md) |
+| `tastir` command line | Terminal, scripts, CI | Yes, through the probe | [cli.md](cli.md) |
+| `tastir mcp` server | AI agents | Yes, through the probe | [mcp.md](mcp.md) |
 | Python | Calling the core from Python | No. It checks a measured scene, and plans | [python.md](python.md) |
-| npm `@lutea/core` (wasm32) | Node and the browser | No | [npm-core.md](npm-core.md) |
-| `@lutea/probe` | Reading a page in Chromium | It reads the page; the core builds the scene | [probe.md](probe.md) |
+| npm `@tastir/core` (wasm32) | Node and the browser | No | [npm-core.md](npm-core.md) |
+| `@tastir/probe` | Reading a page in Chromium | It reads the page; the core builds the scene | [probe.md](probe.md) |
 
 SARIF output and the `--max-bytes` size budget are shared across surfaces: [outputs.md](outputs.md).
 
 ## The loop in four lines
 
-1. **Plan:** `lutea plan` turns an intent (`intent.json`) into a contract in which every value has a derivation.
+1. **Plan:** `tastir plan` turns an intent (`intent.json`) into a contract in which every value has a derivation.
 2. **Build** the page with the contract's values.
-3. **Measure:** `lutea measure` renders the page in Chromium and writes the *scene*.
-4. **Check:** `lutea check` judges the scene against the contract: violation, pass, or abstain.
+3. **Measure:** `tastir measure` renders the page in Chromium and writes the *scene*.
+4. **Check:** `tastir check` judges the scene against the contract: violation, pass, or abstain.
 
-For a violation the contract settles, `lutea repair` edits a **copy** of the page, measures it again, and accepts the edit or rejects it with a reason.
+For a violation the contract settles, `tastir repair` edits a **copy** of the page, measures it again, and accepts the edit or rejects it with a reason.
 
 ## Platforms
 
-Lutea has been built and run on **macOS (Apple silicon, arm64) only**, with Chromium 159.0.8154.6. **It has not been built or tested on Linux or Windows.**
+Tastir has been built and run on **macOS (Apple silicon, arm64) only**, with Chromium 159.0.8154.6. **It has not been built or tested on Linux or Windows.**
 
 ## Install from source
 
@@ -44,10 +44,10 @@ Lutea has been built and run on **macOS (Apple silicon, arm64) only**, with Chro
 **Command line and MCP server**, from the repository root:
 
 ```bash
-cargo build --release --locked -p lutea-cli
+cargo build --release --locked -p tastir-cli
 ```
 
-The binary is `target/release/lutea`. The examples in this guide assume it is on your `PATH`:
+The binary is `target/release/tastir`. The examples in this guide assume it is on your `PATH`:
 
 ```bash
 export PATH="$PWD/target/release:$PATH"
@@ -79,21 +79,21 @@ bash scripts/package.sh
 
 The first two lines are for the Python wheel. The build also needs Node 24.16 or later with npm, and a network connection. The packages land in `target/package/dist/`, with their hashes in `SHA256SUMS`.
 
-Then, from your own project, install what you need, putting the repository's path in place of `/path/to/lutea`:
+Then, from your own project, install what you need, putting the repository's path in place of `/path/to/tastir`:
 
 | Package | Install |
 |---|---|
-| The core for JavaScript | `npm install /path/to/lutea/target/package/dist/lutea-core-0.1.0.tgz` |
-| The probe | `npm install /path/to/lutea/target/package/dist/lutea-probe-0.1.0.tgz` |
-| Python | `pip install /path/to/lutea/target/package/dist/lutea-0.1.0-cp310-abi3-macosx_11_0_arm64.whl` |
-| Command line | `tar -xzf /path/to/lutea/target/package/dist/lutea-0.1.0-aarch64-apple-darwin.tar.gz`, then put the unpacked directory on your `PATH` |
+| The core for JavaScript | `npm install /path/to/tastir/target/package/dist/tastir-core-0.1.0.tgz` |
+| The probe | `npm install /path/to/tastir/target/package/dist/tastir-probe-0.1.0.tgz` |
+| Python | `pip install /path/to/tastir/target/package/dist/tastir-0.1.0-cp310-abi3-macosx_11_0_arm64.whl` |
+| Command line | `tar -xzf /path/to/tastir/target/package/dist/tastir-0.1.0-aarch64-apple-darwin.tar.gz`, then put the unpacked directory on your `PATH` |
 
 - **The binary is neither code-signed nor notarized by Apple.**
 - **The Python wheel** declares 3.10 and later, and has been tested on 3.12 only.
 
 ### After publication
 
-Once published, the commands will be `pip install lutea`, `npm install @lutea/core` and `npm install @lutea/probe`. **Do not run them today:** nothing is published and the names are not reserved, so whatever a registry serves under them is not Lutea.
+Once published, the commands will be `pip install tastir`, `npm install @tastir/core` and `npm install @tastir/probe`. **Do not run them today:** nothing is published and the names are not reserved, so whatever a registry serves under them is not Tastir.
 
 ## Reference
 

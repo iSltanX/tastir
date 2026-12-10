@@ -1,28 +1,28 @@
 {
-  "format": "lutea.plan/0.1",
+  "format": "tastir.plan/0.1",
   "intent": {
     "uri": "examples/intent/editorial-bilingual.intent.json",
-    "sha256": "6ee8898c191b259c5536e6022ea5cdb89f6089ba4d8c0cd75b1cb262f3f07025"
+    "sha256": "72bdb544fcbb403b1a70b1cc843b46aa4e40c86a9364945023211c55ff84080d"
   },
   "profile": {
     "uri": "examples/profiles/editorial.profile.json",
-    "sha256": "687ac4ad274fb111de38751c6fa86ee6287fb2ed44c2d8322bae3dae169c8077"
+    "sha256": "7012b5329e24b8e204f80383139560b1f77dd4db4f293af7e5bb784fe7a6e403"
   },
   "engine": {
-    "name": "lutea",
+    "name": "tastir",
     "version": "0.1.0"
   },
   "contract": {
-    "format": "lutea.contract/0.4",
+    "format": "tastir.contract/0.4",
     "id": "editorial-bilingual",
-    "description": "An A4 article in Arabic and Persian with English passages, set in Amiri and Noto Serif, in points on a page in millimetres. The grid is declared without its column width, which the grid method solves in whole millimetres (PP.3). The harmonization factor is measured on the declared ink-area target. The body's declared leading of 15 pt is below the least that keeps the ink of two Amiri lines apart over the Arabic stacking corpus, so `body.no-collision` is infeasible and `lutea plan` exits with 1: the comparison a common leading needs.",
+    "description": "An A4 article in Arabic and Persian with English passages, set in Amiri and Noto Serif, in points on a page in millimetres. The grid is declared without its column width, which the grid method solves in whole millimetres (PP.3). The harmonization factor is measured on the declared ink-area target. The body's declared leading of 15 pt is below the least that keeps the ink of two Amiri lines apart over the Arabic stacking corpus, so `body.no-collision` is infeasible and `tastir plan` exits with 1: the comparison a common leading needs.",
     "profile": {
       "id": "editorial",
       "version": "0"
     },
     "intent": {
       "id": "editorial-bilingual",
-      "sha256": "6ee8898c191b259c5536e6022ea5cdb89f6089ba4d8c0cd75b1cb262f3f07025"
+      "sha256": "72bdb544fcbb403b1a70b1cc843b46aa4e40c86a9364945023211c55ff84080d"
     },
     "tokens": {
       "font.family.arabic": {
@@ -32,7 +32,7 @@
           "serif"
         ],
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.family.arabic"
@@ -47,7 +47,7 @@
           "serif"
         ],
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.family.latin"
@@ -62,7 +62,7 @@
           "unit": "pt"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.harmonized-size.body"
@@ -77,7 +77,7 @@
           "unit": "pt"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.harmonized-size.caption"
@@ -92,7 +92,7 @@
           "unit": "pt"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.harmonized-size.heading"
@@ -107,7 +107,7 @@
           "unit": "pt"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.size.body"
@@ -122,7 +122,7 @@
           "unit": "pt"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.size.caption"
@@ -137,7 +137,7 @@
           "unit": "pt"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.font.size.heading"
@@ -152,7 +152,7 @@
           "unit": "pt"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.line-height.body"
@@ -167,7 +167,7 @@
           "unit": "pt"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.line-height.caption"
@@ -182,7 +182,7 @@
           "unit": "pt"
         },
         "$extensions": {
-          "org.lutea": {
+          "org.tastir": {
             "provenance": {
               "origin": "planned",
               "derivation": "token.line-height.heading"

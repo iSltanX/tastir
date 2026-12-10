@@ -1,4 +1,4 @@
-# Lutea in JavaScript: `@lutea/core` (wasm32)
+# Tastir in JavaScript: `@tastir/core` (wasm32)
 
 English · [العربية](../ar/npm-core.md) · [Guide index](README.md)
 
@@ -8,7 +8,7 @@ The same core compiled to WebAssembly, for Node 24.16 or later and for the brows
 
 ## Install
 
-> **`@lutea/core` is not on npm.** You build it from the repository.
+> **`@tastir/core` is not on npm.** You build it from the repository.
 
 At the repository root:
 
@@ -16,10 +16,10 @@ At the repository root:
 bash scripts/package.sh --only core
 ```
 
-Then in your project, with the repository's path in place of `/path/to/lutea`:
+Then in your project, with the repository's path in place of `/path/to/tastir`:
 
 ```bash
-npm install /path/to/lutea/target/package/dist/lutea-core-0.1.0.tgz
+npm install /path/to/tastir/target/package/dist/tastir-core-0.1.0.tgz
 ```
 
 ## Example
@@ -28,28 +28,28 @@ The example reads its files from the repository. Save it as `demo.mjs` in your p
 
 ```js
 import { readFile } from 'node:fs/promises';
-import { createLutea } from '@lutea/core';
+import { createTastir } from '@tastir/core';
 
-const root = '/path/to/lutea';
+const root = '/path/to/tastir';
 const read = (path) => readFile(`${root}/${path}`, 'utf8');
 const bytes = (path) => readFile(`${root}/${path}`);
 
-const lutea = await createLutea();
+const tastir = await createTastir();
 
 const scene = await read('examples/research/drift.scene.json');
 const contract = await read('examples/research/template.contract.json');
-console.log(lutea.check(scene, contract, { asObject: true }).summary);
+console.log(tastir.check(scene, contract, { asObject: true }).summary);
 
 // The module reads no files: hand it each font's bytes under the name the intent uses.
 const intent = await read('demos/mp-intent-to-page/intent.json');
 for (const { file } of JSON.parse(intent).fonts) {
-  lutea.addFont(file, await bytes(`demos/mp-intent-to-page/${file}`));
+  tastir.addFont(file, await bytes(`demos/mp-intent-to-page/${file}`));
 }
 const profile = await read('examples/profiles/ui.profile.json');
-console.log(lutea.plan(intent, profile, { asObject: true }).summary);
+console.log(tastir.plan(intent, profile, { asObject: true }).summary);
 
-lutea.addFont('plex', await bytes('conformance/fonts/IBMPlexSansArabic-Regular.otf'));
-const word = lutea.measureText('plex', 'حفظ', { asObject: true });
+tastir.addFont('plex', await bytes('conformance/fonts/IBMPlexSansArabic-Regular.otf'));
+const word = tastir.measureText('plex', 'حفظ', { asObject: true });
 console.log(word.advance, word.ink);
 ```
 
@@ -61,7 +61,7 @@ console.log(word.advance, word.ink);
 
 ## API
 
-`createLutea()` returns an instance of the core with:
+`createTastir()` returns an instance of the core with:
 
 | Method | What it does |
 |---|---|
@@ -74,6 +74,6 @@ console.log(word.advance, word.ink);
 | `addFont(name, bytes)` | Hands the core a font |
 | `handleLine(line)` | One line of the [conformance protocol](../../../conformance/README.md#الميثاق-json-lines) |
 
-All return JSON text, or an object with `{ asObject: true }`. Failures throw `LuteaError`. Types are in `index.d.ts`.
+All return JSON text, or an object with `{ asObject: true }`. Failures throw `TastirError`. Types are in `index.d.ts`.
 
-**In the browser**, `createLutea()` fetches `lutea.wasm` from beside the module. If your bundler moves it, pass the bytes or a `Response`.
+**In the browser**, `createTastir()` fetches `tastir.wasm` from beside the module. If your bundler moves it, pass the bytes or a `Response`.
