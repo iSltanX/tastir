@@ -1,4 +1,4 @@
-# المخرجات: SARIF وميزانية الحجم
+# المخرجات: SARIF وسقف الحجم
 
 [English](../en/outputs.md) · العربية · [فهرس الدليل](README.md)
 
@@ -14,36 +14,36 @@ tastir check examples/research/drift.scene.json examples/research/template.contr
 
 وفي MCP: `"format": "sarif"`. وفي Python: `format="sarif"`.
 
-**كيف تقابل النتائج:**
+**ما يقابل نتائج تسطير في SARIF:**
 
 | في تسطير (Tastir) | في SARIF |
 |---|---|
 | مخالفة | `kind: "fail"`، ومستواها شدة القاعدة |
 | مطابقة | `kind: "pass"` |
-| امتناع لأن العقد نحّى القاعدة (استثناء، أو قيمة مقترحة) | `kind: "notApplicable"` |
-| امتناع لسبب آخر | `kind: "open"` |
+| امتناع عن الحكم لأن العقد نحّى القاعدة (استثناء، أو قيمة مقترحة) | `kind: "notApplicable"` |
+| امتناع عن الحكم لسبب آخر | `kind: "open"` |
 
-وموقع كل نتيجة مرساة العنصر (`logicalLocations`) في مستند المصدر، والنتيجة كاملة في `properties.tastir`.
+وموقع كل نتيجة هو موضع العنصر في مستند المصدر (`logicalLocations`)، والنتيجة كاملة في `properties.tastir`.
 
-**التحقق:** اجتاز المخرج، كاملًا ومقصَّرًا، مخطط OASIS 2.1.0 وMicrosoft SARIF Multitool 5.10.0 (`scripts/surface-verify.sh`). ويبقى تحذيران إرشاديان من الـMultitool: `SARIF2005` (لا `informationUri`) و`SARIF2017` (لا `region`).
+**التحقق من الصحة:** اجتاز المخرج، كاملًا ومقصَّرًا، مخطط OASIS 2.1.0 وأداة Microsoft SARIF Multitool 5.10.0 (`scripts/surface-verify.sh`). ويبقى منها تحذيران إرشاديان: `SARIF2005` (لا `informationUri`) و`SARIF2017` (لا `region`).
 
-## ميزانية الحجم: `--max-bytes`
+## سقف الحجم: `--max-bytes`
 
-المشهد الواحد قد يبلغ مئات الكيلوبايتات، والوكيل سياقه محدود. فالميزانية تقصّر المخرج **وتقول ما حذفت**.
+بيانات المشهد الواحد قد تبلغ مئات الكيلوبايتات، وسياق الوكيل محدود. فسقف الحجم يقصّر المخرج **ويذكر ما حذف منه**.
 
-| السطح | كيف تُطلب | الافتراضي |
+| الطريقة | كيف يُطلب | الافتراضي |
 |---|---|---|
-| سطر الأوامر، في `measure` و`check` و`plan` و`verify` و`repair` | `--max-bytes n` أو `--max-bytes agent` | بلا حد |
+| سطر الأوامر، في `measure` و`check` و`plan` و`verify` و`repair` | `--max-bytes n` أو `--max-bytes agent` | بلا سقف |
 | MCP | `max_bytes` | 32768 |
-| Python | `max_bytes=n` | بلا حد |
+| Python | `max_bytes=n` | بلا سقف |
 
-و`agent` تعني 32768 بايتًا. والصفر بلا حد. **والملفات التي تطلب كتابتها** (`--out` و`--contract` و`--report`…) **كاملة دائمًا.**
+و`agent` تعني 32768 بايتًا، والصفر يلغي السقف. **والملفات التي تطلب كتابتها** (`--out` و`--contract` و`--report`…) **كاملة دائمًا.**
 
 ```bash
 tastir check examples/research/drift.scene.json examples/research/template.contract.json --max-bytes 3000
 ```
 
-المستند الكامل 20456 بايتًا، فيعود مغلّفًا `tastir.truncated/0.1`. أوله، مختصرًا:
+المستند الكامل 20456 بايتًا، فيعود داخل مغلّف `tastir.truncated/0.1`. وهذا أوله، مختصرًا:
 
 ```json
 {
@@ -63,14 +63,14 @@ tastir check examples/research/drift.scene.json examples/research/template.contr
 }
 ```
 
-- **الأهم يبقى أولًا:** المخالفات في النتائج، والقيود المتعذّرة في التخطيط، والآثار الجانبية في التحقق.
+- **الأهم يبقى أولًا:** المخالفات في النتائج، والقيود المتعذّرة في التخطيط، والآثار الجانبية في التثبّت من التعديل.
 - **الخلاصة تبقى كاملة،** فتعرف أن هناك مخالفتين لم ترهما.
-- **العنصر يُبقى كاملًا أو يُحذف،** لا يُقطع من وسطه.
-- **المدخل والحد نفسهما يعطيان البايتات نفسها.**
+- **العنصر يبقى كاملًا أو يُحذف كله،** ولا يُقطع من وسطه.
+- **المدخل نفسه والسقف نفسه يعطيان البايتات نفسها.**
 
 ### في تقرير التخطيط
 
-**العقد داخل التقرير لا يُقصَّر،** لأن عقدًا ناقص الاشتقاقات غير صالح. فقد يتجاوز المخرج الحد، ويقول `budget.below_minimum: true`. وإن أردت العقد وحده فاكتبه ملفًّا: `--contract` في سطر الأوامر، و`contract_out` في MCP.
+**العقد داخل التقرير لا يُقصَّر،** لأن عقدًا ناقص الاشتقاقات غير صالح. فقد يتجاوز المخرج السقف، ويذكر ذلك في `budget.below_minimum: true`. وإن أردت العقد وحده فاكتبه في ملف: `--contract` في سطر الأوامر، و`contract_out` في MCP.
 
 مثال الواجهات تحت `--max-bytes agent`:
 
@@ -78,6 +78,6 @@ tastir check examples/research/drift.scene.json examples/research/template.contr
 tastir plan examples/intent/ui-bilingual.intent.json --profile examples/profiles/ui.profile.json --max-bytes agent
 ```
 
-يعود في 32604 بايتات بالعقد كاملًا، وتُحذف بنود الجدوى الخمسة عشر كلها، ومنها المتعذّران. و`omitted_by_class` يعدّهما، والخلاصة تقول `"infeasible": 2`.
+يعود في 32604 بايتات والعقد فيه كامل، وتُحذف بنود إمكان التنفيذ الخمسة عشر كلها، ومنها البندان المتعذّران. و`omitted_by_class` يعدّهما، والخلاصة تقول `"infeasible": 2`.
 
 والصيغة كاملة في [صيغ البيانات](../../formats/README.md#ميزانية-الحجم-والمغلّف-المقطوع-p23).
