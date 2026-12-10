@@ -495,6 +495,15 @@ pub fn contract(c: &Contract) -> Vec<Issue> {
                 check_allowed(&mut o, format!("{p}/kind/allowed"), allowed)
             }
             RuleKind::Center {
+                target: crate::contract::CenterTarget::Box,
+                container: crate::contract::CenterContainer::OwnBox,
+                ..
+            } => o.push(
+                format!("{p}/kind/container"),
+                "center-self-box",
+                "a box is always centred in itself: `container: self` takes the target `ink` or `baseline`",
+            ),
+            RuleKind::Center {
                 offset: Some(q), ..
             } if !q.value.is_finite() || !is_length_unit(q.unit) => o.push(
                 format!("{p}/kind/offset"),

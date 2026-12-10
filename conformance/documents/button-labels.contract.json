@@ -1,5 +1,5 @@
 {
-  "format": "lutea.contract/0.2",
+  "format": "lutea.contract/0.3",
   "id": "button-labels",
   "description": "Labels stay inside their buttons, unclipped; their baseline sits 5 px below the centre line.",
   "profile": {

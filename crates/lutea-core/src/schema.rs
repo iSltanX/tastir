@@ -23,10 +23,10 @@ pub fn all() -> Vec<(&'static str, serde_json::Value)> {
             ),
         ),
         (
-            "lutea.contract.v0.2.schema.json",
+            "lutea.contract.v0.3.schema.json",
             tag(
                 serde_json::to_value(schema_for!(crate::contract::Contract)).expect("schema"),
-                "contract:0.2",
+                "contract:0.3",
             ),
         ),
         (

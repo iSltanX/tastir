@@ -6,6 +6,9 @@ cd "$(dirname "$0")/.."
 
 step() { printf '\n== %s\n' "$*"; }
 
+step "the repository's git configuration is sane (scripts/repo-health.sh)"
+bash scripts/repo-health.sh
+
 step "format"
 cargo fmt --all -- --check
 

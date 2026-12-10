@@ -1,5 +1,5 @@
 {
-  "format": "lutea.contract/0.2",
+  "format": "lutea.contract/0.3",
   "id": "research-template",
   "description": "The research template (visual-geometry fixtures): a four-column grid and a 1.25 type scale on 16px, as declared in fixtures/truth.json.",
   "profile": {

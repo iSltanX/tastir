@@ -1,0 +1,110 @@
+{
+  "id": "ck-center-self-d2-noto_ar-14-ltr",
+  "kind": "check",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "research/decisive/d2-arabic-ink-in-browser/results/probe.json#noto_ar-14 + page@4x.png",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/center-self-d2-noto_ar-14.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/d2-own-box.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "center"
+    ],
+    "findings": [
+      {
+        "rule": "button.block.ink",
+        "element": "b-noto_ar-14-0",
+        "status": "pass"
+      },
+      {
+        "rule": "button.block.ink",
+        "element": "b-noto_ar-14-1",
+        "status": "violation"
+      },
+      {
+        "rule": "button.block.ink",
+        "element": "b-noto_ar-14-10",
+        "status": "violation"
+      },
+      {
+        "rule": "button.block.ink",
+        "element": "b-noto_ar-14-11",
+        "status": "violation"
+      },
+      {
+        "rule": "button.block.ink",
+        "element": "b-noto_ar-14-12",
+        "status": "violation"
+      },
+      {
+        "rule": "button.block.ink",
+        "element": "b-noto_ar-14-13",
+        "status": "violation"
+      },
+      {
+        "rule": "button.block.ink",
+        "element": "b-noto_ar-14-14",
+        "status": "violation"
+      },
+      {
+        "rule": "button.block.ink",
+        "element": "b-noto_ar-14-15",
+        "status": "violation"
+      },
+      {
+        "rule": "button.block.ink",
+        "element": "b-noto_ar-14-2",
+        "status": "violation"
+      },
+      {
+        "rule": "button.block.ink",
+        "element": "b-noto_ar-14-3",
+        "status": "violation"
+      },
+      {
+        "rule": "button.block.ink",
+        "element": "b-noto_ar-14-4",
+        "status": "violation"
+      },
+      {
+        "rule": "button.block.ink",
+        "element": "b-noto_ar-14-5",
+        "status": "violation"
+      },
+      {
+        "rule": "button.block.ink",
+        "element": "b-noto_ar-14-6",
+        "status": "violation"
+      },
+      {
+        "rule": "button.block.ink",
+        "element": "b-noto_ar-14-7",
+        "status": "violation"
+      },
+      {
+        "rule": "button.block.ink",
+        "element": "b-noto_ar-14-8",
+        "status": "pass"
+      },
+      {
+        "rule": "button.block.ink",
+        "element": "b-noto_ar-14-9",
+        "status": "violation"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "rule_family": "center-self",
+    "lang": "ar",
+    "violations": 14,
+    "direction": "ltr"
+  }
+}

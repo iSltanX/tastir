@@ -1,13 +1,13 @@
 # صيغ Lutea v0
 
-> الحالة: **v0.1 معتمدة** · 2026-12-09 (اعتمدها سلطان عند نقطة توقف M0). **والمشهد والعقد 0.2** · 2026-12-10 بقرار [ADR-0012](../adr/0012-format-0.2-before-the-check-loop.md)، **والنتائج 0.2** بقرار [ADR-0013](../adr/0013-findings-0.2-diagnostics-and-abstain-reasons.md). ولا تتغير إلا بقرار معماري موثّق ([ADR-0004](../adr/0004-scene-format-and-conformance-suite.md)).
+> الحالة: **v0.1 معتمدة** · 2026-12-09 (اعتمدها سلطان عند نقطة توقف M0). **والمشهد 0.2 والعقد 0.3** · 2026-12-10 بقرار [ADR-0012](../adr/0012-format-0.2-before-the-check-loop.md) و[ADR-0015](../adr/0015-contract-0.3-center-in-own-box.md)، **والنتائج 0.2** بقرار [ADR-0013](../adr/0013-findings-0.2-diagnostics-and-abstain-reasons.md). ولا تتغير إلا بقرار معماري موثّق ([ADR-0004](../adr/0004-scene-format-and-conformance-suite.md)).
 
 ثلاث صيغ JSON، ومخططاتها مولَّدة من أنواع Rust في `crates/lutea-core`، فلا مصدرين للحقيقة:
 
 | الصيغة | الوسم | المخطط | النوع في Rust |
 |---|---|---|---|
 | المشهد | `lutea.scene/0.2` | [`schemas/lutea.scene.v0.2.schema.json`](../../schemas/lutea.scene.v0.2.schema.json) | `scene::Scene` |
-| العقد | `lutea.contract/0.2` | [`schemas/lutea.contract.v0.2.schema.json`](../../schemas/lutea.contract.v0.2.schema.json) | `contract::Contract` |
+| العقد | `lutea.contract/0.3` | [`schemas/lutea.contract.v0.3.schema.json`](../../schemas/lutea.contract.v0.3.schema.json) | `contract::Contract` |
 | النتائج | `lutea.findings/0.2` | [`schemas/lutea.findings.v0.2.schema.json`](../../schemas/lutea.findings.v0.2.schema.json) | `findings::Findings` |
 
 ```bash
@@ -29,7 +29,7 @@ cargo run -p lutea-cli -- schema --out schemas
 5. **الإحداثيات فيزيائية في المشهد، ومنطقية في العقد والنتائج** (`inline-start` و`inline-end` و`block-start` و`block-end`). والذي يحدد `inline-start` هو اتجاه **الكتلة الحاوية** لا اتجاه النص داخل العنصر: سطر عربي في صفحة LTR يبدأ من يسار الصفحة. والدوال في `logical`، ومعها اختبارات خاصّية للمرآة والإزاحة والتكبير.
 6. **لكل قيمة في العقد مصدرها:** `declared` (الافتراضي إن لم يُذكر)، أو `planned` (ومعه اسم اشتقاقه في `derivations`)، أو `proposed` (لا يُفحص حتى يُعتمد) ([ADR-0002](../adr/0002-declared-contract-is-the-source-of-truth.md) و[ADR-0010](../adr/0010-planning-before-design.md)). والرموز بصيغة DTCG 2025.10، ومصدرها في `$extensions["org.lutea"]`.
 7. **أوليات النظام في العقد** منذ v0: السلالم (`explicit` أو `modular` مع التقريب)، والشبكات (بهوامش منطقية)، والإيقاع الرأسي، وسلالم المسافة، والمواءمة بين الكتابات بهدف مسمّى ولا افتراضي له قبل R3.
-8. **ست قواعد في v0** (تُنفَّذ في P2.1): `align-edge` و`size-in-tokens` و`spacing` و`center` و`no-overflow` و`font-identity`. وكل قاعدة مقيسة تعلن تسامحها بوحدته وسببه، والاستثناء يعلن سببه. ولقاعدة `center` منذ 0.2 إزاحة معلنة اختيارية `offset` عن خط منتصف الحاوية نحو نهاية المحور، والمقارن بالتسامح `المقيس − الإزاحة`.
+8. **ست قواعد في v0** (تُنفَّذ في P2.1): `align-edge` و`size-in-tokens` و`spacing` و`center` و`no-overflow` و`font-identity`. وكل قاعدة مقيسة تعلن تسامحها بوحدته وسببه، والاستثناء يعلن سببه. ولقاعدة `center` منذ 0.2 إزاحة معلنة اختيارية `offset` عن خط منتصف الحاوية نحو نهاية المحور، والمقارن بالتسامح `المقيس − الإزاحة`. ومنذ العقد 0.3 حاوية `container`: `parent` (الافتراضي) أو `self`، أي حبر العضو أو خط أساسه في صندوقه هو، وهو نمط الزر أو الشارة ذات النص المباشر ([ADR-0015](../adr/0015-contract-0.3-center-in-own-box.md)).
 9. **ثلاث حالات للنتيجة:** `violation` أو `pass` أو `abstain`، والامتناع بسبب محدد (منها `excepted-by-contract` و`not-adopted`، و`not-applicable` و`unit-not-convertible` منذ 0.2). وما يقوله الفحص عن العقد نفسه (محدد لا يُحلّ، قاعدة بلا أعضاء) في `diagnostics` منذ 0.2، لا في النتائج.
 
 ## التحقق الدلالي
@@ -46,6 +46,7 @@ cargo run -p lutea-cli -- schema --out schemas
 | `tolerance-missing`، `tolerance-ill-formed` | قاعدة مقيسة بلا تسامح، أو تسامح بلا سبب |
 | `grid-does-not-add-up` | الهوامش والأعمدة والفواصل لا تساوي عرض الحاوية |
 | `offset-ill-formed` | إزاحة توسيط غير منتهية أو بوحدة ليست طولًا (0.2) |
+| `center-self-box` | `container: self` مع الهدف `box`: الصندوق في نفسه موسّط دائمًا (العقد 0.3) |
 | `summary-mismatch` | خلاصة النتائج لا تعدّها |
 
 ## الفحص (`lutea check`، P2.1)
@@ -82,6 +83,7 @@ lutea check examples/research/drift.scene.json examples/research/template.contra
 | 0.1 (الثلاث) | 2026-12-09 | الإصدار الأول، اعتُمد عند نقطة توقف M0 |
 | المشهد 0.2 والعقد 0.2 | 2026-12-10 | إزاحة `center` المعلنة، وسبب `adapter-perturbed`، وتوثيق `clip` و`TextLine.layout` و`TextRun.origin` و`ShapedGlyph.ink` ([ADR-0012](../adr/0012-format-0.2-before-the-check-loop.md)). إضافة خالصة: كل مستند 0.1 صالح بعد تغيير وسمه، ونُقلت مستندات المستودع كلها |
 | النتائج 0.2 | 2026-12-10 | `diagnostics`، وسببا الامتناع `not-applicable` و`unit-not-convertible` ([ADR-0013](../adr/0013-findings-0.2-diagnostics-and-abstain-reasons.md)) |
+| العقد 0.3 | 2026-12-10 | `container: self` في قاعدة `center`، وتحقق `center-self-box` ([ADR-0015](../adr/0015-contract-0.3-center-in-own-box.md)) |
 
 **دلالات تُقرأ مع الأنواع** (موثّقة فيها وفي المخطط المولَّد): `Element.clip` في إطار العنصر؛ و`TextLine.layout` مستطيل السطر كما يبلّغه المحوّل (في HTML صندوق محتوى الخط، لا صندوق السطر في CSS)؛ و`TextRun.origin` الطرف الأيسر البصري للمجرى أيًّا كان اتجاهه؛ و`ShapedGlyph.ink` بوحدات الخط نسبةً إلى أصل الحرف قبل الإزاحات. ولا وحدة مربعة: المساحات تشخيص في واجهة Rust لا في النتائج.
 

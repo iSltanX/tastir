@@ -38,8 +38,10 @@ bad = sorted((x["rule"], x["elements"][0]) for x in f["findings"] if x["outcome"
 print("summary", f["summary"])
 for rule, el in bad:
     print("  violation", rule, el)
+B = "html > body > section:nth-of-type(4) > div > div:nth-of-type(4) > span:nth-of-type("
 want = {("type.sizes", "html > body > section:nth-of-type(2) > div > div:nth-of-type(3) > h2"),
-        ("type.sizes", "html > body > section:nth-of-type(3) > div > div:nth-of-type(3) > h2")}
+        ("type.sizes", "html > body > section:nth-of-type(3) > div > div:nth-of-type(3) > h2")} \
+     | {("badge.block.ink", B + f"{k})") for k in (1, 2, 3)}
 assert set(bad) == want, f"unexpected violations: {bad}"
 PYEOF
 
@@ -59,6 +61,16 @@ step "a repair that must be accepted: re-centre the slide-4 badges' ink in their
   --report "$OUT/repair-badges.report.json" --after-scene "$OUT/deck.badges.scene.json" \
   --screenshot-before "$OUT/before@2x.png" --screenshot-after "$OUT/after@2x.png" > /dev/null
 "$PY" -I -c "import json,sys; r=json.load(open(sys.argv[1])); print('verdict', r['verdict'], '| side effects', len(r['verification'].get('side_effects', [])))" "$OUT/repair-badges.report.json"
+
+step "the contract on the repaired deck: the badges now pass (container: self, contract 0.3)"
+"$L" check "$OUT/deck.badges.scene.json" "$D/deck.contract.json" > "$OUT/deck.badges.findings.json" || true
+"$PY" -I - "$OUT/deck.badges.findings.json" <<'PYEOF'
+import json, sys
+f = json.load(open(sys.argv[1]))
+badges = [x["outcome"]["status"] for x in f["findings"] if x["rule"] == "badge.block.ink"]
+print("badge.block.ink after the repair:", badges)
+assert badges == ["pass", "pass", "pass"], badges
+PYEOF
 
 step "the badges on the Chromium raster, before and after (|offset| <= 0.75 px after)"
 "$PY" -I tools/m2_gate_badges.py "$OUT/deck.scene.json" "$OUT/before@2x.png" "$OUT/deck.badges.scene.json" "$OUT/after@2x.png" 2

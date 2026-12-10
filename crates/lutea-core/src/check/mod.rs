@@ -38,6 +38,7 @@ use crate::common::{
     Axis, Direction, ElementId, GeometryKind, LogicalEdge, Measured, Origin, Point, Quantity, Rect,
     Unit, UnknownReason,
 };
+use crate::contract::CenterContainer;
 use crate::contract::{
     AlignTarget, CenterTarget, Contract, GridLines, Rule, RuleKind, TypeProperty,
 };
@@ -152,6 +153,15 @@ impl Checked {
         doc.summary = doc.computed_summary();
         doc
     }
+}
+
+/// What a `center` rule asks, its offset already in the scene's unit.
+#[derive(Debug, Clone, Copy)]
+struct CenterSpec {
+    axis: Axis,
+    target: CenterTarget,
+    offset: f64,
+    within: CenterContainer,
 }
 
 /// Why a check could not run.
@@ -687,13 +697,24 @@ impl<'a> Ctx<'a> {
                 axis,
                 target,
                 offset,
+                container,
             } => {
                 let off = match offset {
                     None => Some(0.0),
                     Some(o) => convert(o.value, o.unit, self.unit, self.dpr),
                 };
                 match off {
-                    Some(off) => self.center(&head, &members, *axis, *target, off, tol),
+                    Some(off) => self.center(
+                        &head,
+                        &members,
+                        CenterSpec {
+                            axis: *axis,
+                            target: *target,
+                            offset: off,
+                            within: *container,
+                        },
+                        tol,
+                    ),
                     None => {
                         all(
                             self,
@@ -1601,21 +1622,125 @@ impl<'a> Ctx<'a> {
 
     // ------------------------------------------------------------------ center
 
-    fn center(
+    /// `center` with `container: self` (contract 0.3): the member's own text (`ink`, or the
+    /// `baseline` of its single line) against the centre line of its own layout box, along the axis
+    /// and toward the end of the element's own content direction.
+    fn center_in_own_box(
         &mut self,
         head: &Head<'_>,
-        members: &[Member],
+        id: &ElementId,
         axis: Axis,
         target: CenterTarget,
         offset: f64,
         tol: f64,
     ) -> Result<(), CheckError> {
+        let own = match self.view.rect(id, GeometryKind::Layout)? {
+            Measured::Known(r) => r,
+            Measured::Unknown(u) => {
+                self.push(
+                    head,
+                    vec![id.clone()],
+                    unknown("layout", id, u.unknown),
+                    vec![],
+                    vec![],
+                );
+                return Ok(());
+            }
+        };
+        let o = self.view.content_orientation(id)?;
+        let reading = match target {
+            CenterTarget::Ink => match self.view.rect(id, GeometryKind::Ink)? {
+                Measured::Known(r) => Measured::Known(mrect::center_offset(&r, &own, axis, o)),
+                Measured::Unknown(u) => Measured::Unknown(u),
+            },
+            CenterTarget::Baseline if axis == Axis::Block => match self.view.baseline(id)? {
+                Measured::Known(y) => Measured::Known(mrect::line_offset_from_center(y, &own, o)),
+                Measured::Unknown(u) => Measured::Unknown(u),
+            },
+            // `box` in itself is rejected by validation; the baseline has no inline position.
+            _ => Measured::unknown(UnknownReason::NotApplicable),
+        };
+        let target_name = match target {
+            CenterTarget::Box => "box",
+            CenterTarget::Ink => "ink",
+            CenterTarget::Baseline => "baseline",
+        };
+        let marks = vec![Mark::Box {
+            rect: own,
+            role: MarkRole::Container,
+        }];
+        let measured = match reading {
+            Measured::Known(v) => v,
+            Measured::Unknown(u) => {
+                self.push(
+                    head,
+                    vec![id.clone()],
+                    unknown(target_name, id, u.unknown),
+                    vec![],
+                    marks,
+                );
+                return Ok(());
+            }
+        };
+        let delta = measured - offset;
+        let expected = Expected::Value {
+            value: offset,
+            unit: self.unit,
+        };
+        let outcome = if delta.abs() <= tol {
+            Outcome::Pass {
+                measured: q(measured, self.unit),
+                expected,
+                tolerance: Some(self.tol(tol)),
+            }
+        } else {
+            Outcome::Violation {
+                measured: q(measured, self.unit),
+                expected,
+                delta: q(delta, self.unit),
+                tolerance: Some(self.tol(tol)),
+            }
+        };
+        let ev = vec![evidence(
+            "measurement",
+            format!(
+                "the {target_name} of `{id}` is {measured} {} from the centre line of its own layout box toward the {} end; the contract puts it at {offset}",
+                unit_name(self.unit),
+                if axis == Axis::Inline {
+                    "inline"
+                } else {
+                    "block"
+                }
+            ),
+            Some(json!({"target": target_name, "offset": offset, "container": "self"})),
+        )];
+        self.push(head, vec![id.clone()], outcome, ev, marks);
+        Ok(())
+    }
+
+    fn center(
+        &mut self,
+        head: &Head<'_>,
+        members: &[Member],
+        spec: CenterSpec,
+        tol: f64,
+    ) -> Result<(), CheckError> {
+        let CenterSpec {
+            axis,
+            target,
+            offset,
+            within,
+        } = spec;
         for m in members {
             if let Some((o, ev)) = Self::inactive(m) {
                 self.push(head, vec![m.id().clone()], o, ev, vec![]);
                 continue;
             }
             let id = m.id().clone();
+            if within == CenterContainer::OwnBox {
+                self.center_in_own_box(head, &id, axis, target, offset, tol)?;
+                continue;
+            }
             let (container, what) = match self.container(&id)? {
                 Ok(c) => c,
                 Err(o) => {

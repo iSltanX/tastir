@@ -95,7 +95,7 @@ impl Document {
             .to_owned();
         match format.as_str() {
             "lutea.scene/0.2" => Ok(Document::Scene(Box::new(parse(value)?))),
-            "lutea.contract/0.2" => Ok(Document::Contract(Box::new(parse(value)?))),
+            "lutea.contract/0.3" => Ok(Document::Contract(Box::new(parse(value)?))),
             "lutea.findings/0.2" => Ok(Document::Findings(Box::new(parse(value)?))),
             _ => Err(ReadError::UnknownFormat(format)),
         }
@@ -105,7 +105,7 @@ impl Document {
     pub fn format(&self) -> &'static str {
         match self {
             Document::Scene(_) => "lutea.scene/0.2",
-            Document::Contract(_) => "lutea.contract/0.2",
+            Document::Contract(_) => "lutea.contract/0.3",
             Document::Findings(_) => "lutea.findings/0.2",
         }
     }

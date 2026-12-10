@@ -970,7 +970,7 @@ def gen_check(w):
     width, height = browser["viewport"]
     grid = contract["system"]["grids"][0]
     challenge_contract = {
-        "format": "lutea.contract/0.2",
+        "format": "lutea.contract/0.3",
         "id": "challenge-template",
         "description": "The research template reduced to what the challenge scenes measure: the four panels and "
         "the grid rule. The challenge scenes carry layout boxes only, no text.",
@@ -1126,7 +1126,7 @@ def mirror_page(scene):
 
 
 def contract_doc(cid, description, roles, rules, **extra):
-    doc = {"format": "lutea.contract/0.2", "id": cid, "description": description, "profile": {"id": "ui", "version": "0"}}
+    doc = {"format": "lutea.contract/0.3", "id": cid, "description": description, "profile": {"id": "ui", "version": "0"}}
     doc.update({k: v for k, v in extra.items() if k in ("tokens", "system")})
     doc["roles"] = roles
     doc["rules"] = rules
@@ -1463,6 +1463,67 @@ def gen_check_center(w):
     return n
 
 
+# ---- center in the member's own box (contract 0.3, ADR-0015): the D2 buttons with direct text -----------
+#
+# The same D2 groups, laid out as the commonest pattern of real interfaces: the label is the button's own
+# text, with no inner element. The rule centres the button's ink in the button's own layout box
+# (`container: self`). Button boxes as the browser laid them out, ink READ ON THE RASTER (page@4x.png):
+# expected violation when |ink centre - box centre| > 1 px, from those measurements, not from the oracle.
+
+def gen_check_center_self(w):
+    probe = json.loads((D2 / "results/probe.json").read_text(encoding="utf-8"))
+    dpr = probe["dpr"]
+    img = np.asarray(Image.open(D2 / "results/page@4x.png").convert("L"))
+    width, height = probe["page_css_px"]
+    contract = contract_doc(
+        "d2-own-box", "D2 buttons whose label is the button's own text: the ink centred in the button's own box "
+        "on the block axis (contract 0.3, `container: self`). No default target for Arabic (ADR-0005).",
+        [{"id": "button", "select": {"css": ["html > body > button"]}}],
+        [{"id": "button.block.ink", "applies_to": ["button"],
+          "kind": {"type": "center", "axis": "block", "target": "ink", "container": "self"},
+          "tolerance": TOL_INK_CENTRE}],
+    )
+    groups = {}
+    for btn in probe["buttons"]:
+        groups.setdefault(btn["id"].rsplit("-", 1)[0], []).append(btn)
+    n = 0
+    for group, btns in sorted(groups.items()):
+        key, size = group.split("-")
+        face = {"id": key, "requested": D2_FAMILIES[key], "family": D2_FAMILIES[key], "weight": 400,
+                "file": {"kind": "web", "uri": font_ref(key)},
+                "sha256": hashlib.sha256(font_source(key).read_bytes()).hexdigest(),
+                "units_per_em": load_font(str(font_source(key))).units_per_em}
+        els, exp = [], {}
+        for k, btn in enumerate(btns):
+            bid = f"b-{btn['id']}"
+            box, run = R(*btn["box"]), R(*btn["run"])
+            ink = R(*measured_ink(img, btn["box"], dpr))
+            text = btn["text"]
+            script = scripts_of(text)[0]
+            d = "rtl" if script == "Arab" else "ltr"
+            els.append(element(bid, "text", box, k, tag="button", direction=d,
+                               anchor=f"html > body > button:nth-of-type({k + 1})",
+                               ink={"rect": ink, "source": "raster"},
+                               text=text_block(text, [(0, len(text), script, d, key, int(size))],
+                                               [(0, len(text), run, btn["baseline"])])))
+            ink_off = (ink["y0"] + ink["y1"]) / 2 - (box["y0"] + box["y1"]) / 2
+            exp[("button.block.ink", bid)] = "violation" if abs(ink_off) > TOL_INK_CENTRE["value"] else "pass"
+        adapter = {"name": "D2 probe (research/decisive/d2-arabic-ink-in-browser/probe.cjs); button label ink read on "
+                   "page@4x.png; labels as the buttons' own text and anchors constructed by conformance/generate.py",
+                   "version": "research archive 2026-12-09", "engine": f"Chromium {probe['chromium']}"}
+        scene = page(f"d2-own-{group}", width, height, els, fonts=(face,), adapter=adapter)
+        scene["source"]["uri"] = "research/decisive/d2-arabic-ink-in-browser/results/page.html"
+        scene["frames"][0]["device_pixel_ratio"] = dpr
+        lang = "ar" if key.endswith("_ar") else "la"
+        emit(w, f"center-self-d2-{group}", ["Arab"] if lang == "ar" else ["Latn"],
+             f"research/decisive/d2-arabic-ink-in-browser/results/probe.json#{group} + page@4x.png",
+             scene, contract, exp,
+             {"rule_family": "center-self", "lang": lang, "violations": sum(v == "violation" for v in exp.values())},
+             contract_name="d2-own-box")
+        n += 2
+    return n
+
+
 # ---- no-overflow and centring by baseline ------------------------------------------------------------
 #
 # Four 120×44 buttons (centre line y = 102) with a label each, and a label id the scene lacks:
@@ -1585,7 +1646,7 @@ def gen_check_fonts(w):
 
 
 def gen_check_rules(w):
-    n = gen_check_align(w) + gen_check_size(w) + gen_check_spacing(w) + gen_check_center(w) + gen_check_buttons(w) \
+    n = gen_check_align(w) + gen_check_size(w) + gen_check_spacing(w) + gen_check_center(w) + gen_check_center_self(w) + gen_check_buttons(w) \
         + gen_check_fonts(w)
     print(f"check (six rules): {n} cases ({n // 2} LTR + {n // 2} RTL mirrors)")
 

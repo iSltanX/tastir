@@ -1,5 +1,5 @@
 {
-  "format": "lutea.contract/0.2",
+  "format": "lutea.contract/0.3",
   "id": "challenge-template",
   "description": "The research template reduced to what the challenge scenes measure: the four panels and the grid rule. The challenge scenes carry layout boxes only, no text.",
   "profile": {
