@@ -9,6 +9,7 @@ import json
 import sys
 
 from .check import Unsupported, check
+from .fragment import fragment_scene
 from .moments import outline_moments
 from .plan import plan
 from .text import glyph_bounds, mark_split, measure_text, predict_ink, script_ink
@@ -22,6 +23,7 @@ HANDLERS = {
     "check": check,
     "outline-moments": outline_moments,
     "plan": plan,
+    "fragment-scene": fragment_scene,
 }
 
 

@@ -1,0 +1,306 @@
+{
+  "id": "fs-marker-sensitive-plex_ar",
+  "kind": "fragment-scene",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/probe-pages/pages/marker-sensitive.html",
+  "input": {
+    "fragment": {
+      "$ref": "conformance/corpus/fragments/marker-sensitive.json"
+    },
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf"
+  },
+  "expected": {
+    "faces": [
+      [
+        "font-0",
+        false
+      ],
+      [
+        "font-1",
+        true
+      ]
+    ],
+    "elements": [
+      [
+        "#sensitive",
+        {
+          "unknown": "adapter-perturbed"
+        },
+        {
+          "unknown": "adapter-perturbed"
+        },
+        []
+      ],
+      [
+        "#s1",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#s2",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#stable",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#stable > span:nth-of-type(1)",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#stable > span:nth-of-type(2)",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#sensitive-ar",
+        {
+          "unknown": "adapter-perturbed"
+        },
+        {
+          "unknown": "adapter-perturbed"
+        },
+        []
+      ],
+      [
+        "#a1",
+        [
+          1099.006875,
+          167.36,
+          1140.694875,
+          193.76
+        ],
+        [
+          1099.006875,
+          167.36,
+          1140.694875,
+          193.76
+        ],
+        [
+          [
+            0,
+            5,
+            "Arab",
+            "rtl",
+            "font-1",
+            0,
+            1098.046875,
+            188.0,
+            [
+              1099.006875,
+              167.36,
+              1140.694875,
+              193.76
+            ],
+            [
+              484,
+              953,
+              1065,
+              284
+            ]
+          ]
+        ]
+      ],
+      [
+        "#a2",
+        [
+          1061.194375,
+          170.24,
+          1101.610375,
+          198.584
+        ],
+        [
+          1061.194375,
+          170.24,
+          1101.610375,
+          198.584
+        ],
+        [
+          [
+            0,
+            6,
+            "Arab",
+            "rtl",
+            "font-1",
+            0,
+            1060.234375,
+            188.0,
+            [
+              1061.194375,
+              170.24,
+              1101.610375,
+              198.584
+            ],
+            [
+              1225,
+              291,
+              321,
+              475,
+              284
+            ]
+          ]
+        ]
+      ],
+      [
+        "#stable-ar",
+        [
+          1205.84275,
+          239.52,
+          1238.91475,
+          263.76
+        ],
+        [
+          1205.84275,
+          239.52,
+          1238.91475,
+          263.76
+        ],
+        [
+          [
+            0,
+            4,
+            "Arab",
+            "rtl",
+            "font-1",
+            0,
+            1199.21875,
+            258.0,
+            [
+              1205.84275,
+              239.52,
+              1238.91475,
+              263.76
+            ],
+            [
+              1698,
+              492,
+              314,
+              811
+            ]
+          ]
+        ]
+      ],
+      [
+        "#stable-ar > span:nth-of-type(1)",
+        [
+          1159.006875,
+          237.36,
+          1200.694875,
+          263.76
+        ],
+        [
+          1159.006875,
+          237.36,
+          1200.694875,
+          263.76
+        ],
+        [
+          [
+            0,
+            5,
+            "Arab",
+            "rtl",
+            "font-1",
+            0,
+            1158.046875,
+            258.0,
+            [
+              1159.006875,
+              237.36,
+              1200.694875,
+              263.76
+            ],
+            [
+              484,
+              953,
+              1065,
+              284
+            ]
+          ]
+        ]
+      ],
+      [
+        "#stable-ar > span:nth-of-type(2)",
+        [
+          1121.194375,
+          240.24,
+          1161.610375,
+          268.584
+        ],
+        [
+          1121.194375,
+          240.24,
+          1161.610375,
+          268.584
+        ],
+        [
+          [
+            0,
+            6,
+            "Arab",
+            "rtl",
+            "font-1",
+            0,
+            1120.234375,
+            258.0,
+            [
+              1121.194375,
+              240.24,
+              1161.610375,
+              268.584
+            ],
+            [
+              1225,
+              291,
+              321,
+              475,
+              284
+            ]
+          ]
+        ]
+      ]
+    ]
+  },
+  "tolerance": {
+    "elements": {
+      "value": 1e-06,
+      "unit": "css-px",
+      "reason": "the ink and control boxes are font-unit bounds (equal to 1e-6 font units between Rust and HarfBuzz+fontTools, as in measure-text) scaled by the font size over units per em and moved to the pen: 1e-6 CSS px leaves room for float noise and none for a misplaced glyph"
+    }
+  },
+  "annotations": {
+    "note": "the probe's fragment of conformance/probe-pages/pages/marker-sensitive.html (Chromium), with IBMPlexSansArabic-Regular.otf",
+    "cross_checked_against": "tastir conformance-impl (Rust)"
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "id": "fs-transform-scale-plex_la",
+  "kind": "fragment-scene",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/probe-pages/pages/transform-scale.html",
+  "input": {
+    "fragment": {
+      "$ref": "conformance/corpus/fragments/transform-scale.json"
+    },
+    "font": "conformance/fonts/IBMPlexSans-Regular.otf"
+  },
+  "expected": {
+    "faces": [
+      [
+        "font-0",
+        false
+      ],
+      [
+        "font-1",
+        true
+      ]
+    ],
+    "elements": [
+      [
+        "#scaled",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#inner",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#plain",
+        [
+          101.86,
+          267.2,
+          246.32,
+          282.24
+        ],
+        [
+          101.86,
+          267.2,
+          246.32,
+          282.24
+        ],
+        [
+          [
+            0,
+            15,
+            "Latn",
+            "ltr",
+            "font-1",
+            0,
+            100.0,
+            282.0,
+            [
+              101.86,
+              267.2,
+              246.32,
+              282.24
+            ],
+            [
+              43,
+              18,
+              23,
+              905,
+              23,
+              21,
+              1,
+              17,
+              22,
+              7,
+              18,
+              21,
+              16,
+              6,
+              5
+            ]
+          ]
+        ]
+      ]
+    ]
+  },
+  "tolerance": {
+    "elements": {
+      "value": 1e-06,
+      "unit": "css-px",
+      "reason": "the ink and control boxes are font-unit bounds (equal to 1e-6 font units between Rust and HarfBuzz+fontTools, as in measure-text) scaled by the font size over units per em and moved to the pen: 1e-6 CSS px leaves room for float noise and none for a misplaced glyph"
+    }
+  },
+  "annotations": {
+    "note": "the probe's fragment of conformance/probe-pages/pages/transform-scale.html (Chromium), with IBMPlexSans-Regular.otf",
+    "cross_checked_against": "tastir conformance-impl (Rust)"
+  }
+}

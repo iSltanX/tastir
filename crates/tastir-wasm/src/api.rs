@@ -1,10 +1,12 @@
-//! The tools of the surfaces (`validate`, `check`, `verify`, `plan`, `measure-text`, `truncate`)
-//! for a wasm32 host, as one function from a JSON request to the text the tool prints.
+//! The tools of the surfaces (`validate`, `check`, `verify`, `plan`, `measure`, `measure-text`,
+//! `truncate`) for a wasm32 host, as one function from a JSON request to the text the tool prints.
 //!
 //! A thin layer over `tastir-surface`, the code the command line, the MCP server and the Python
 //! binding also call, so that the package `@tastir/core` answers as they do. It mirrors the Python
 //! binding (`crates/tastir-py`) call by call; the one difference is where font bytes come from: the
-//! host hands them over beforehand ([`HostFonts`]), because the module reads no file.
+//! host hands them over beforehand ([`HostFonts`]), because the module reads no file. `measure`
+//! finds the fonts of a probe fragment among them by the SHA-256 of their bytes, whatever name
+//! they were given.
 //!
 //! A request is `{"op": <tool>, ...}`; documents travel as their JSON text, so that the digests the
 //! reports record are those of the bytes the caller holds.
@@ -38,6 +40,15 @@ fn strings<'a>(request: &'a Value, name: &str) -> Result<Vec<&'a str>, String> {
         .ok_or_else(|| format!("`{name}` is a list of strings"))
 }
 
+fn flag(request: &Value, name: &str) -> Result<bool, String> {
+    match option(request, name) {
+        None => Ok(false),
+        Some(v) => v
+            .as_bool()
+            .ok_or_else(|| format!("`{name}` is true or false")),
+    }
+}
+
 fn max_bytes(request: &Value) -> Result<usize, String> {
     match option(request, "max_bytes") {
         None => Ok(0),
@@ -62,6 +73,7 @@ pub fn call(imp: &mut Implementation<HostFonts>, request: &str) -> Result<String
         "check" => check(&request),
         "verify" => verify(&request),
         "plan" => plan(imp, &request),
+        "measure" => measure(imp, &request),
         "measure-text" => measure_text(imp, &request),
         "truncate" => {
             let value: Value = serde_json::from_str(text(&request, "document")?)
@@ -160,6 +172,29 @@ fn plan(imp: &mut Implementation<HostFonts>, request: &Value) -> Result<String, 
     ))
 }
 
+/// A probe fragment to a scene (`tastir_surface::measure`), with the fonts of the host matched to
+/// its faces by their SHA-256. A face whose font was not given is refused by name, unless
+/// `allow_missing_fonts`. The answer is the scene as the command line prints it, or, with
+/// `notes`, `{"notes": [...], "scene": <that text>}`.
+fn measure(imp: &mut Implementation<HostFonts>, request: &Value) -> Result<String, String> {
+    use tastir_surface::measure::{self as m, Missing};
+    let fragment = m::read_fragment("fragment", text(request, "fragment")?)?;
+    let missing = if flag(request, "allow_missing_fonts")? {
+        Missing::Abstain
+    } else {
+        Missing::Refuse
+    };
+    let with_notes = flag(request, "notes")?;
+    let budget = max_bytes(request)?;
+    let converted = m::valid(m::convert_with_fonts(&fragment, imp.source_mut(), missing)?)?;
+    let scene = m::render(&converted.scene, budget);
+    if with_notes {
+        Ok(json!({"notes": converted.notes, "scene": scene}).to_string())
+    } else {
+        Ok(scene)
+    }
+}
+
 /// As `tastir_surface::fonts::measure_text`, over the fonts of the host.
 fn measure_text(imp: &mut Implementation<HostFonts>, request: &Value) -> Result<String, String> {
     let mut input = Map::new();
@@ -220,6 +255,95 @@ mod tests {
         let large =
             json!({"op": "verify", "before": scene, "after": scene, "max_bytes": 1u64 << 53});
         assert!(call(&mut imp(), &large.to_string()).is_ok());
+    }
+
+    const PLEX_AR: &str = "../../conformance/fonts/IBMPlexSansArabic-Regular.otf";
+
+    /// «حفظ» in Plex Arabic at 14px, as the probe reports it.
+    fn fragment() -> Value {
+        let bytes = std::fs::read(PLEX_AR).unwrap();
+        let cluster = |a: u32, x0: f64, x1: f64| {
+            json!({"range": {"start": a, "end": a + 1, "unit": "codepoint"},
+                   "rect": {"x0": x0, "y0": 27.5, "x1": x1, "y1": 48.5}, "line": 0})
+        };
+        json!({
+            "format": "tastir.probe-fragment/0.1",
+            "source": {"uri": "file:///page.html", "sha256": "00"},
+            "adapter": {"name": "tastir-probe", "version": "0.1.0", "engine": "Chromium"},
+            "page": {"viewport": {"extent": {"x0": 0, "y0": 0, "x1": 200, "y1": 100}},
+                     "device_pixel_ratio": 1, "direction": "rtl"},
+            "frames": [{"id": "page", "parent": null, "unit": "css-px", "y_axis": "down",
+                        "direction": "rtl", "transform": [1, 0, 0, 1, 0, 0]}],
+            "fonts": [{"id": "font-0", "family": "IBM Plex Sans Arabic", "weight": 400, "variations": {},
+                       "file": {"kind": "web", "uri": "file:///plex.otf"},
+                       "sha256": tastir_core::typeset::sha256_hex(&bytes),
+                       "units_per_em": 1000, "bytes_path": "plex.otf"}],
+            "elements": [{
+                "id": "#save", "anchor": {"kind": "css-selector", "selector": "#save", "unique": true},
+                "tag": "span", "kind": "text", "parent": null, "frame": "page", "paint_order": 1,
+                "direction": "rtl", "language": "ar",
+                "geometry": {"layout": {"rect": {"x0": 34, "y0": 27.5, "x1": 60.09375, "y1": 48.5}, "source": "adapter"}},
+                "clip": null, "paint": {"color": "rgb(0, 0, 0)", "background": null, "opacity": 1},
+                "computed": {"font-size": "14px", "direction": "rtl"},
+                "text": {"content": "حفظ", "nodes": [{
+                    "range": {"start": 0, "end": 3, "unit": "codepoint"}, "font": "font-0",
+                    "lines": [{"range": {"start": 0, "end": 3, "unit": "codepoint"},
+                               "box": {"x0": 34, "y0": 27.5, "x1": 60.09375, "y1": 48.5}, "baseline": 42.5}],
+                    "clusters": [cluster(0, 51.203125, 60.09375), cluster(1, 45.015625, 51.21875),
+                                 cluster(2, 34.0, 45.03125)]
+                }]}
+            }],
+            "diagnostics": {"warnings": ["a warning"]}
+        })
+    }
+
+    #[test]
+    fn measure_finds_the_fonts_by_fingerprint_whatever_their_name() {
+        let f = fragment().to_string();
+        let request = json!({"op": "measure", "fragment": f});
+        // Not given: refused, by name.
+        let e = call(&mut imp(), &request.to_string()).unwrap_err();
+        assert!(
+            e.starts_with("fonts not given: font-0 \"IBM Plex Sans Arabic\""),
+            "{e}"
+        );
+        // Allowed: the ink abstains.
+        let mut allowed = request.clone();
+        allowed["allow_missing_fonts"] = json!(true);
+        let out = call(&mut imp(), &allowed.to_string()).unwrap();
+        assert!(out.contains("font-file-unavailable"), "{out}");
+        // Given under any name: the scene the shared conversion writes with those bytes.
+        let mut i = imp();
+        i.source_mut()
+            .insert("anything.otf".into(), std::fs::read(PLEX_AR).unwrap());
+        let out = call(&mut i, &request.to_string()).unwrap();
+        let mut given = tastir_surface::measure::GivenFonts::new();
+        given.add(std::fs::read(PLEX_AR).unwrap());
+        let expected = tastir_surface::measure::convert_with_fonts(
+            &fragment(),
+            &given,
+            tastir_surface::measure::Missing::Refuse,
+        )
+        .unwrap();
+        assert_eq!(out, tastir_surface::measure::scene_text(&expected.scene));
+        // With its notes.
+        let mut noted = request.clone();
+        noted["notes"] = json!(true);
+        let v: Value = serde_json::from_str(&call(&mut i, &noted.to_string()).unwrap()).unwrap();
+        assert_eq!(v["scene"], out);
+        assert_eq!(v["notes"], json!(["probe: a warning"]));
+        // Replacing a name's bytes forgets the old fingerprint.
+        i.source_mut()
+            .insert("anything.otf".into(), b"not a font".to_vec());
+        assert!(call(&mut i, &request.to_string()).is_err());
+        // An option of the wrong type is refused.
+        let mut wrong = request;
+        wrong["allow_missing_fonts"] = json!("yes");
+        assert!(
+            call(&mut i, &wrong.to_string())
+                .unwrap_err()
+                .contains("allow_missing_fonts")
+        );
     }
 
     #[test]
