@@ -5,10 +5,15 @@
 use std::collections::{BTreeSet, HashSet};
 
 use crate::common::{Measured, Origin, Provenance, Rect};
-use crate::contract::{AlignTarget, Contract, RuleKind, TokenType, TokenValue};
+use crate::contract::{
+    AlignTarget, Contract, ContractFormat, Grid, InputSource, RuleKind, TokenType, TokenValue,
+};
 use crate::findings::Findings;
 use crate::scene::Scene;
 use crate::text::OffsetUnit;
+
+mod planning;
+pub use planning::{intent, plan, profile};
 
 /// One validation problem.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -276,9 +281,125 @@ fn provenance(o: &mut Out, path: String, p: &Provenance, derivations: &HashSet<&
     }
 }
 
+/// Margins plus columns plus gutters of a grid.
+pub(crate) fn grid_total(g: &Grid) -> f64 {
+    g.margin_inline_start
+        + g.margin_inline_end
+        + g.columns as f64 * g.column_width
+        + g.columns.saturating_sub(1) as f64 * g.gutter
+}
+
+/// True when a grid has columns and its lengths add up to its container. The slack absorbs the
+/// binary representation of decimal lengths (0.1 + 0.2), not a design tolerance.
+pub(crate) fn grid_adds_up(g: &Grid) -> bool {
+    g.columns > 0 && (grid_total(g) - g.container_inline_size).abs() <= 1e-6
+}
+
+/// What only a 0.4 contract may hold (ADR-0016): the intent reference and the sources of
+/// derivation inputs; and whether those sources resolve.
+fn contract_0_4(o: &mut Out, c: &Contract) {
+    let v0_3 = c.format == ContractFormat::V0_3;
+    if v0_3 && c.intent.is_some() {
+        o.push(
+            "/intent",
+            "field-not-in-version",
+            "`intent` is a field of contract 0.4; a 0.3 document does not hold it",
+        );
+    }
+    let ids: BTreeSet<&str> = c.derivations.iter().map(|d| d.id.as_str()).collect();
+    for (i, d) in c.derivations.iter().enumerate() {
+        let p = format!("/derivations/{i}/from");
+        if v0_3 && !d.from.is_empty() {
+            o.push(
+                p.clone(),
+                "field-not-in-version",
+                "`from` is a field of contract 0.4; a 0.3 document does not hold it",
+            );
+        }
+        for (name, source) in &d.from {
+            let q = format!("{p}/{}", name.replace('~', "~0").replace('/', "~1"));
+            if !d.inputs.contains_key(name) {
+                o.push(q.clone(), "dangling-ref", format!("no input `{name}`"));
+            }
+            match source {
+                InputSource::Intent(ptr) | InputSource::Profile(ptr)
+                    if !(ptr.is_empty() || ptr.starts_with('/')) =>
+                {
+                    o.push(
+                        q.clone(),
+                        "pointer-ill-formed",
+                        "a source is a JSON pointer: empty, or starting with `/`",
+                    )
+                }
+                InputSource::Intent(_) if c.intent.is_none() => o.push(
+                    q.clone(),
+                    "dangling-ref",
+                    "an intent source needs the contract's `intent`",
+                ),
+                InputSource::Profile(_) if c.profile.is_none() => o.push(
+                    q.clone(),
+                    "dangling-ref",
+                    "a profile source needs the contract's `profile`",
+                ),
+                InputSource::Derivation(other) if !ids.contains(other.as_str()) => o.push(
+                    q.clone(),
+                    "dangling-ref",
+                    format!("no derivation `{other}`"),
+                ),
+                _ => {}
+            }
+        }
+    }
+    // Derivations that feed each other form no cycle: a value cannot justify itself.
+    let edges = |d: &crate::contract::Derivation| -> Vec<String> {
+        d.from
+            .values()
+            .filter_map(|s| match s {
+                InputSource::Derivation(x) => Some(x.as_str().to_owned()),
+                _ => None,
+            })
+            .collect()
+    };
+    let by_id: std::collections::BTreeMap<&str, Vec<String>> = c
+        .derivations
+        .iter()
+        .map(|d| (d.id.as_str(), edges(d)))
+        .collect();
+    for (i, d) in c.derivations.iter().enumerate() {
+        if by_id[d.id.as_str()]
+            .iter()
+            .any(|n| reaches(n, d.id.as_str(), &by_id))
+        {
+            o.push(
+                format!("/derivations/{i}/from"),
+                "derivation-cycle",
+                format!("the derivation `{}` depends on itself", d.id),
+            );
+        }
+    }
+}
+
+/// True when `to` is reachable from `from` along derivation sources.
+fn reaches(from: &str, to: &str, by_id: &std::collections::BTreeMap<&str, Vec<String>>) -> bool {
+    let mut seen = BTreeSet::new();
+    let mut stack = vec![from.to_owned()];
+    while let Some(n) = stack.pop() {
+        if n == to {
+            return true;
+        }
+        if seen.insert(n.clone())
+            && let Some(next) = by_id.get(n.as_str())
+        {
+            stack.extend(next.iter().cloned());
+        }
+    }
+    false
+}
+
 /// Validate a contract.
 pub fn contract(c: &Contract) -> Vec<Issue> {
     let mut o = Out(Vec::new());
+    contract_0_4(&mut o, c);
     let derivations = o.unique("/derivations", c.derivations.iter().map(|d| d.id.as_str()));
     let roles = o.unique("/roles", c.roles.iter().map(|r| r.id.as_str()));
     let rules = o.unique("/rules", c.rules.iter().map(|r| r.id.as_str()));
@@ -363,11 +484,8 @@ pub fn contract(c: &Contract) -> Vec<Issue> {
     }
     for (i, g) in sys.grids.iter().enumerate() {
         let p = format!("/system/grids/{i}");
-        let total = g.margin_inline_start
-            + g.margin_inline_end
-            + g.columns as f64 * g.column_width
-            + g.columns.saturating_sub(1) as f64 * g.gutter;
-        if g.columns == 0 || (total - g.container_inline_size).abs() > 1e-6 {
+        let total = grid_total(g);
+        if !grid_adds_up(g) {
             o.push(
                 p.clone(),
                 "grid-does-not-add-up",

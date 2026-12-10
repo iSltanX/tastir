@@ -1,0 +1,206 @@
+{
+  "format": "lutea.intent/0.1",
+  "id": "editorial-bilingual-ltr",
+  "description": "The LTR mirror of `editorial-bilingual`: the same intent with the inline base direction flipped. Planning is logical, so it plans the same contract (crates/lutea-core/tests/plan.rs).",
+  "profile": {
+    "id": "editorial",
+    "version": "0"
+  },
+  "medium": "pdf",
+  "direction": "ltr",
+  "space": {
+    "kind": "pages",
+    "unit": "mm",
+    "entries": [
+      {
+        "id": "page",
+        "preset": "a4"
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "script": "Arab",
+      "languages": [
+        "ar",
+        "fa"
+      ]
+    },
+    {
+      "script": "Latn",
+      "languages": [
+        "en"
+      ]
+    }
+  ],
+  "fonts": [
+    {
+      "id": "arabic",
+      "family": "Amiri",
+      "fallback": [
+        "serif"
+      ],
+      "scripts": [
+        "Arab"
+      ],
+      "file": "../../conformance/fonts/Amiri-Regular.ttf",
+      "sha256": "f3615b08cc3d78409474c28ed7c9e0fb5cc42435e12080a385e1a4163ab46708"
+    },
+    {
+      "id": "latin",
+      "family": "Noto Serif",
+      "fallback": [
+        "serif"
+      ],
+      "scripts": [
+        "Latn"
+      ],
+      "file": "../../conformance/fonts/NotoSerif-Regular.ttf",
+      "sha256": "0fa6d56e4d826f72c1bc6c287b43fa1ae85b4369339f989cfa5bdf1595f22673"
+    }
+  ],
+  "roles": [
+    {
+      "id": "body",
+      "select": {
+        "css": [
+          "#article"
+        ]
+      },
+      "type_step": 0,
+      "font_size": {
+        "value": 10.5,
+        "unit": "pt"
+      },
+      "line_height": {
+        "value": 15,
+        "unit": "pt"
+      }
+    },
+    {
+      "id": "heading",
+      "select": {
+        "css": [
+          "#headline"
+        ]
+      },
+      "type_step": 3
+    },
+    {
+      "id": "caption",
+      "font_size": {
+        "value": 8,
+        "unit": "pt"
+      }
+    }
+  ],
+  "content": [
+    {
+      "role": "body",
+      "lang": "ar",
+      "text": "إنَّ العلمَ نورٌ، والكتابةَ أداتُه؛ فإذا تراكبت الحركاتُ فوق الحروفِ الطويلة، وجبَ أن يتّسعَ ما بين السطرين حتى لا يلامسَ حبرُ سطرٍ حبرَ الذي يليه."
+    },
+    {
+      "role": "body",
+      "lang": "fa",
+      "text": "پژوهشگران گفتند که خانه‌ای در کنار دریا چگونه ساخته شد."
+    },
+    {
+      "role": "body",
+      "lang": "en",
+      "text": "When marks stack above the tall letters, the space between two lines must grow, or the ink of one line touches the next."
+    },
+    {
+      "role": "heading",
+      "lang": "ar",
+      "text": "الحبرُ قبلَ الصندوق"
+    },
+    {
+      "role": "heading",
+      "lang": "en",
+      "text": "Ink before the box"
+    },
+    {
+      "role": "caption",
+      "lang": "ar",
+      "text": "الشكل ١: حبر الحروف بعد التشكيل."
+    },
+    {
+      "role": "caption",
+      "lang": "en",
+      "text": "Figure 1: glyph ink after shaping."
+    }
+  ],
+  "choices": {
+    "type_scale": {
+      "unit": "pt",
+      "definition": {
+        "method": "modular",
+        "base": 10.5,
+        "ratio": 1.25,
+        "min_step": -1,
+        "max_step": 4
+      },
+      "rounding": {
+        "step": 0.5,
+        "mode": "nearest"
+      }
+    },
+    "rhythm": {
+      "unit": "pt",
+      "step": 15,
+      "origin": 0
+    },
+    "grid": {
+      "unit": "mm",
+      "columns": 2,
+      "gutter": 6,
+      "margin_inline_start": 24,
+      "margin_inline_end": 20
+    },
+    "harmonization": {
+      "primary_script": "Arab",
+      "secondary_script": "Latn",
+      "target": "ink-area"
+    },
+    "line_height": {
+      "clearance": {
+        "value": 0.5,
+        "unit": "pt"
+      }
+    }
+  },
+  "constraints": [
+    {
+      "id": "caption.legible",
+      "kind": {
+        "type": "min-font-size",
+        "roles": [
+          "caption"
+        ],
+        "min": {
+          "value": 7,
+          "unit": "pt"
+        }
+      }
+    },
+    {
+      "id": "body.rhythm",
+      "kind": {
+        "type": "rhythm-multiple",
+        "roles": [
+          "body"
+        ]
+      }
+    },
+    {
+      "id": "body.no-collision",
+      "kind": {
+        "type": "no-ink-collision",
+        "roles": [
+          "body"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,471 @@
+{
+  "format": "lutea.plan/0.1",
+  "intent": {
+    "uri": "examples/intent/editorial-bilingual.intent.json",
+    "sha256": "6e6d18cc7e4a88f44699523db1f16c8cd2a2bbccfe42fba072174d8aacf86fb9"
+  },
+  "profile": {
+    "uri": "examples/profiles/editorial.profile.json",
+    "sha256": "6783663303d7a272d4ee149f799065186c87f920bc6a6d340b47b86ce8671a0a"
+  },
+  "engine": {
+    "name": "lutea",
+    "version": "0.0.0"
+  },
+  "contract": {
+    "format": "lutea.contract/0.4",
+    "id": "editorial-bilingual",
+    "description": "An A4 article in Arabic and Persian with English passages, set in Amiri and Noto Serif, in points on a page in millimetres. The grid is declared in part, so its solving is left to the grid method; the harmonization factor is left to the ink method.",
+    "profile": {
+      "id": "editorial",
+      "version": "0"
+    },
+    "intent": {
+      "id": "editorial-bilingual"
+    },
+    "tokens": {
+      "font.family.arabic": {
+        "$type": "fontFamily",
+        "$value": [
+          "Amiri",
+          "serif"
+        ],
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.font.family.arabic"
+            }
+          }
+        }
+      },
+      "font.family.latin": {
+        "$type": "fontFamily",
+        "$value": [
+          "Noto Serif",
+          "serif"
+        ],
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.font.family.latin"
+            }
+          }
+        }
+      },
+      "font.size.body": {
+        "$type": "dimension",
+        "$value": {
+          "value": 10.5,
+          "unit": "pt"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.font.size.body"
+            }
+          }
+        }
+      },
+      "font.size.caption": {
+        "$type": "dimension",
+        "$value": {
+          "value": 8.0,
+          "unit": "pt"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.font.size.caption"
+            }
+          }
+        }
+      },
+      "line-height.body": {
+        "$type": "dimension",
+        "$value": {
+          "value": 15.0,
+          "unit": "pt"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.line-height.body"
+            }
+          }
+        }
+      }
+    },
+    "system": {
+      "scales": [
+        {
+          "id": "type",
+          "unit": "pt",
+          "definition": {
+            "method": "modular",
+            "base": 10.5,
+            "ratio": 1.25,
+            "min_step": -1,
+            "max_step": 4
+          },
+          "rounding": {
+            "step": 0.5,
+            "mode": "nearest"
+          },
+          "provenance": {
+            "origin": "planned",
+            "derivation": "scale.type"
+          }
+        }
+      ],
+      "grids": [],
+      "rhythms": [
+        {
+          "id": "rhythm",
+          "unit": "pt",
+          "step": 15.0,
+          "origin": 0.0,
+          "provenance": {
+            "origin": "planned",
+            "derivation": "rhythm.rhythm"
+          }
+        }
+      ],
+      "spacing": [],
+      "harmonizations": []
+    },
+    "roles": [
+      {
+        "id": "body",
+        "select": {
+          "css": [
+            "#article"
+          ]
+        },
+        "description": "Running text."
+      },
+      {
+        "id": "heading",
+        "select": {
+          "css": [
+            "#headline"
+          ]
+        },
+        "description": "Headings of articles and sections."
+      }
+    ],
+    "rules": [
+      {
+        "id": "body.line-height",
+        "applies_to": [
+          "body"
+        ],
+        "kind": {
+          "type": "size-in-tokens",
+          "property": "line-height",
+          "allowed": {
+            "tokens": [
+              "line-height.body"
+            ]
+          }
+        },
+        "tolerance": {
+          "value": 0.5,
+          "unit": "css-px",
+          "reason": "Assumption ا-2 (0.5 px), to be tested at V0."
+        },
+        "severity": "error",
+        "description": "Running text uses the planned line height, so lines keep the rhythm.",
+        "provenance": {
+          "origin": "planned",
+          "derivation": "rule.body.line-height"
+        }
+      }
+    ],
+    "exceptions": [],
+    "derivations": [
+      {
+        "id": "token.font.family.arabic",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "fallback": [
+            "serif"
+          ],
+          "family": "Amiri"
+        },
+        "facts": [],
+        "from": {
+          "fallback": {
+            "intent": "/fonts/0/fallback"
+          },
+          "family": {
+            "intent": "/fonts/0/family"
+          }
+        }
+      },
+      {
+        "id": "token.font.family.latin",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "fallback": [
+            "serif"
+          ],
+          "family": "Noto Serif"
+        },
+        "facts": [],
+        "from": {
+          "fallback": {
+            "intent": "/fonts/1/fallback"
+          },
+          "family": {
+            "intent": "/fonts/1/family"
+          }
+        }
+      },
+      {
+        "id": "scale.type",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "definition": {
+            "base": 10.5,
+            "max_step": 4,
+            "method": "modular",
+            "min_step": -1,
+            "ratio": 1.25
+          },
+          "rounding": {
+            "mode": "nearest",
+            "step": 0.5
+          },
+          "unit": "pt"
+        },
+        "facts": [],
+        "from": {
+          "definition": {
+            "intent": "/choices/type_scale/definition"
+          },
+          "rounding": {
+            "intent": "/choices/type_scale/rounding"
+          },
+          "unit": {
+            "intent": "/choices/type_scale/unit"
+          }
+        }
+      },
+      {
+        "id": "token.font.size.body",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "value": {
+            "unit": "pt",
+            "value": 10.5
+          }
+        },
+        "facts": [],
+        "from": {
+          "value": {
+            "intent": "/roles/0/font_size"
+          }
+        }
+      },
+      {
+        "id": "token.line-height.body",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "value": {
+            "unit": "pt",
+            "value": 15.0
+          }
+        },
+        "facts": [],
+        "from": {
+          "value": {
+            "intent": "/roles/0/line_height"
+          }
+        }
+      },
+      {
+        "id": "token.font.size.caption",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "value": {
+            "unit": "pt",
+            "value": 8.0
+          }
+        },
+        "facts": [],
+        "from": {
+          "value": {
+            "intent": "/roles/2/font_size"
+          }
+        }
+      },
+      {
+        "id": "rhythm.rhythm",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "origin": 0.0,
+          "step": 15.0,
+          "unit": "pt"
+        },
+        "facts": [],
+        "from": {
+          "origin": {
+            "intent": "/choices/rhythm/origin"
+          },
+          "step": {
+            "intent": "/choices/rhythm/step"
+          },
+          "unit": {
+            "intent": "/choices/rhythm/unit"
+          }
+        }
+      },
+      {
+        "id": "rule.body.line-height",
+        "method": "profile.rule-binding/1",
+        "inputs": {
+          "rule": "body.line-height",
+          "select.body": {
+            "css": [
+              "#article"
+            ]
+          }
+        },
+        "facts": [],
+        "from": {
+          "rule": {
+            "profile": "/rules/1/id"
+          },
+          "select.body": {
+            "intent": "/roles/0/select"
+          }
+        }
+      }
+    ]
+  },
+  "feasibility": [
+    {
+      "constraint": "body.line-length",
+      "subject": "body",
+      "status": "abstain",
+      "reason": "method-pending",
+      "method": "line-length.estimate/1",
+      "about": {
+        "profile": "/planning/constraints/0"
+      },
+      "detail": "characters per line are estimated from the shaped advance of the role's samples by a method this version does not implement"
+    },
+    {
+      "constraint": "caption.legible",
+      "subject": "caption",
+      "status": "feasible",
+      "method": "min-font-size.declared/1",
+      "about": {
+        "intent": "/constraints/0"
+      },
+      "value": {
+        "value": 8.0,
+        "unit": "pt"
+      },
+      "limit": {
+        "value": 7.0,
+        "unit": "pt"
+      },
+      "detail": "declared 8 against a minimum of 7, in the same unit"
+    },
+    {
+      "constraint": "body.rhythm",
+      "subject": "body",
+      "status": "feasible",
+      "method": "rhythm-multiple.declared/1",
+      "about": {
+        "intent": "/constraints/1"
+      },
+      "value": {
+        "value": 15.0,
+        "unit": "pt"
+      },
+      "limit": {
+        "value": 15.0,
+        "unit": "pt"
+      },
+      "detail": "line height / rhythm step = 1"
+    },
+    {
+      "constraint": "body.no-collision",
+      "subject": "body",
+      "status": "abstain",
+      "reason": "method-pending",
+      "method": "line-height.ink-collision-free/1",
+      "about": {
+        "intent": "/constraints/2"
+      },
+      "detail": "whether the ink of two lines collides is measured from the fonts and the samples, marks included, by a method this version does not implement"
+    }
+  ],
+  "unplanned": [
+    {
+      "kind": "token",
+      "id": "font.size.heading",
+      "reason": "method-pending",
+      "method": "type-scale.role-size/1",
+      "detail": "the role is set at a step of the type scale; the size at that step (rounded with awareness of the other steps and of `opsz`) is computed by a method this version does not implement"
+    },
+    {
+      "kind": "token",
+      "id": "line-height.heading",
+      "reason": "method-pending",
+      "method": "line-height.ink-collision-free/1",
+      "detail": "no line height is declared for this text role; the least line height whose ink never collides is computed from the fonts and the samples by a method this version does not implement"
+    },
+    {
+      "kind": "token",
+      "id": "line-height.caption",
+      "reason": "method-pending",
+      "method": "line-height.ink-collision-free/1",
+      "detail": "no line height is declared for this text role; the least line height whose ink never collides is computed from the fonts and the samples by a method this version does not implement"
+    },
+    {
+      "kind": "harmonization",
+      "id": "harmonization",
+      "reason": "method-pending",
+      "method": "harmonization.ink-match/1",
+      "detail": "the factor that matches the declared ink measure of the two scripts is computed from the fonts by a method this version does not implement"
+    },
+    {
+      "kind": "grid",
+      "id": "page",
+      "reason": "method-pending",
+      "method": "grid.integer-solve/1",
+      "missing": [
+        {
+          "intent": "/choices/grid/column_width"
+        }
+      ],
+      "detail": "the grid is declared in part; solving the rest in whole numbers is a method this version does not implement"
+    },
+    {
+      "kind": "rule",
+      "id": "text.size",
+      "reason": "input-missing",
+      "missing": [
+        {
+          "intent": "/roles/2/select"
+        }
+      ],
+      "detail": "the rule applies to roles the intent does not bind to elements: caption"
+    }
+  ],
+  "summary": {
+    "planned": 8,
+    "unplanned": 6,
+    "feasible": 2,
+    "infeasible": 0,
+    "abstain": 2
+  }
+}

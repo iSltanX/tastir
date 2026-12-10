@@ -5,7 +5,8 @@
 //! construction rather than by care:
 //!
 //! - [`budget`]: the output-size budget, with its explicit, deterministic truncation;
-//! - [`check`], [`verify`], [`validate`]: the tools that take documents (as text) and answer;
+//! - [`check`], [`verify`], [`validate`], [`plan`]: the tools that take documents (as text) and
+//!   answer;
 //! - [`fonts`]: the conformance protocol and `measure-text`, with fonts read from files.
 //!
 //! The core stays free of file system access; this crate reads files only in [`fonts`], where a
@@ -14,6 +15,7 @@
 pub mod budget;
 pub mod check;
 pub mod fonts;
+pub mod plan;
 pub mod validate;
 pub mod verify;
 
