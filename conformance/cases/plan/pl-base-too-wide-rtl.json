@@ -1,0 +1,338 @@
+{
+  "id": "pl-base-too-wide-rtl",
+  "kind": "plan",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/generate.py (PLAN_GEOMETRY)",
+  "input": {
+    "intent": {
+      "format": "lutea.intent/0.1",
+      "id": "plan-base-too-wide",
+      "profile": {
+        "id": "slides",
+        "version": "0"
+      },
+      "medium": "html",
+      "direction": "rtl",
+      "space": {
+        "kind": "breakpoints",
+        "unit": "css-px",
+        "entries": [
+          {
+            "id": "narrow",
+            "inline_size": 320
+          },
+          {
+            "id": "wide",
+            "inline_size": 1024
+          }
+        ]
+      },
+      "scripts": [
+        {
+          "script": "Arab",
+          "languages": [
+            "ar"
+          ]
+        }
+      ],
+      "fonts": [
+        {
+          "id": "text",
+          "family": "noto_ar",
+          "scripts": [
+            "Arab"
+          ],
+          "file": "conformance/fonts/NotoSansArabic.ttf",
+          "sha256": "930b71f4cb4ae3eebe1efccbd5eecda5dd0c7de642af3f62c838bbdeac7afc18"
+        }
+      ],
+      "roles": [
+        {
+          "id": "body",
+          "select": {
+            "css": [
+              "#body"
+            ]
+          },
+          "type_step": 0
+        },
+        {
+          "id": "heading",
+          "select": {
+            "css": [
+              "#heading"
+            ]
+          },
+          "type_step": 2
+        }
+      ],
+      "content": [
+        {
+          "role": "body",
+          "lang": "ar",
+          "text": "حفظ إلغاء إرسال تسجيل الدخول بحث التالي السابق موافق حذف تعديل"
+        },
+        {
+          "role": "body",
+          "lang": "ar",
+          "text": "إعدادات مشاركة تم عرض الكل إضافة رجوع ميزان مِيزَانٌ دفتر القياس"
+        },
+        {
+          "role": "heading",
+          "lang": "ar",
+          "text": "حفظ"
+        }
+      ],
+      "choices": {
+        "type_scale": {
+          "unit": "css-px",
+          "definition": {
+            "method": "modular",
+            "base": 16,
+            "ratio": 1.25,
+            "min_step": -2,
+            "max_step": 4
+          },
+          "rounding": {
+            "step": 1,
+            "mode": "nearest"
+          }
+        },
+        "base_unit": {
+          "value": 1100,
+          "unit": "css-px"
+        },
+        "line_height": {
+          "clearance": {
+            "value": 1,
+            "unit": "css-px"
+          }
+        },
+        "grids": {}
+      },
+      "constraints": [
+        {
+          "id": "grid.whole",
+          "kind": {
+            "type": "integer-grid"
+          }
+        },
+        {
+          "id": "text.rhythm",
+          "kind": {
+            "type": "rhythm-multiple",
+            "roles": [
+              "body",
+              "heading"
+            ]
+          }
+        },
+        {
+          "id": "text.no-collision",
+          "kind": {
+            "type": "no-ink-collision",
+            "roles": [
+              "body",
+              "heading"
+            ]
+          }
+        },
+        {
+          "id": "body.line-length",
+          "kind": {
+            "type": "line-length",
+            "roles": [
+              "body"
+            ],
+            "min_chars": 30,
+            "max_chars": 75
+          }
+        }
+      ]
+    },
+    "profile": {
+      "$ref": "conformance/documents/plan-slides.profile.json"
+    }
+  },
+  "expected": {
+    "tokens": {
+      "font.size.body": [
+        16,
+        "px"
+      ],
+      "font.size.heading": [
+        25,
+        "px"
+      ],
+      "line-height.body": [
+        1100,
+        "px"
+      ],
+      "line-height.heading": [
+        1100,
+        "px"
+      ]
+    },
+    "harmonization": null,
+    "facts": {
+      "token.line-height.body": {
+        "ink_ascent.text": 1290,
+        "ink_descent.text": -440,
+        "units_per_em.text": 1000
+      },
+      "token.line-height.heading": {
+        "ink_ascent.text": 1290,
+        "ink_descent.text": -440,
+        "units_per_em.text": 1000
+      }
+    },
+    "feasibility": [
+      [
+        "spacing.space",
+        null,
+        "infeasible",
+        "above-maximum",
+        [
+          1100,
+          "css-px"
+        ],
+        [
+          1024,
+          "css-px"
+        ]
+      ],
+      [
+        "grid.whole",
+        "narrow",
+        "abstain",
+        "input-missing",
+        null,
+        null
+      ],
+      [
+        "grid.whole",
+        "wide",
+        "abstain",
+        "input-missing",
+        null,
+        null
+      ],
+      [
+        "text.rhythm",
+        "body",
+        "feasible",
+        null,
+        [
+          1100,
+          "css-px"
+        ],
+        [
+          1100,
+          "css-px"
+        ]
+      ],
+      [
+        "text.rhythm",
+        "heading",
+        "feasible",
+        null,
+        [
+          1100,
+          "css-px"
+        ],
+        [
+          1100,
+          "css-px"
+        ]
+      ],
+      [
+        "text.no-collision",
+        "body",
+        "feasible",
+        null,
+        [
+          1100,
+          "css-px"
+        ],
+        [
+          28.68,
+          "css-px"
+        ]
+      ],
+      [
+        "text.no-collision",
+        "heading",
+        "feasible",
+        null,
+        [
+          1100,
+          "css-px"
+        ],
+        [
+          44.25,
+          "css-px"
+        ]
+      ],
+      [
+        "body.line-length",
+        "body",
+        "feasible",
+        null,
+        [
+          320,
+          "css-px"
+        ],
+        [
+          217.5793548387097,
+          "css-px"
+        ]
+      ]
+    ],
+    "unplanned": [
+      [
+        "spacing",
+        "space",
+        "infeasible",
+        "spacing.from-base-unit/1"
+      ]
+    ],
+    "grids": {},
+    "spacing": null,
+    "rhythm": [
+      "css-px",
+      1100,
+      0,
+      "rhythm.from-base-unit/1"
+    ]
+  },
+  "tolerance": {
+    "tokens": {
+      "value": 1e-06,
+      "unit": "token unit",
+      "reason": "a planned size is a rounded scale step and a planned line height a whole number of rhythm steps, both exact; without a rhythm the line height is the unrounded sum of two ink extremes scaled to the size and the clearance, where the oracle (HarfBuzz + fontTools) and Rust differ by float noise (measured below 1e-10)"
+    },
+    "harmonization": {
+      "value": 1e-09,
+      "unit": "ratio",
+      "reason": "a ratio of two ink measures in em; the measures agree to 1e-12 em between the oracle and Rust, the outline areas of ink-area included (fontTools AreaPen against Green's theorem on kurbo paths)"
+    },
+    "facts": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "the measured facts are ink extremes and areas in font units, and optical sizes in CSS px; at a non-default variation location (wght 700, an opsz the size gives) outline deltas are summed in f32 by the core and in f64 by fontTools, as for measure-text (1e-3 font units)"
+    },
+    "feasibility": {
+      "value": 1e-06,
+      "unit": "unit of each value",
+      "reason": "line counts and steps are exact; the measures of line-length are character counts times shaped advances, and the safe minimum a sum of scaled ink extremes, where the two implementations differ by float noise"
+    }
+  },
+  "annotations": {
+    "direction": "rtl",
+    "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, line-length.estimate/1, line-count.estimate/1 (ADR-0017); grid.integer-solve/1, rhythm.from-base-unit/1, spacing.from-base-unit/1 (ADR-0018); crates/lutea-core/src/plan",
+    "cross_checked_against": "lutea conformance-impl (Rust)",
+    "mirror_of": "pl-base-too-wide-ltr"
+  }
+}

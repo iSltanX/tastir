@@ -46,7 +46,7 @@ EXPECTED_FIELDS = {
     "script-ink": {"ink_ascent", "ink_descent", "arabic_body", "x_height", "cap_height"},
     "check": {"findings", "rule_types"},
     "outline-moments": {"area", "centroid", "covariance"},
-    "plan": {"tokens", "harmonization", "facts", "feasibility", "unplanned"},
+    "plan": {"tokens", "harmonization", "facts", "feasibility", "unplanned", "grids", "spacing", "rhythm"},
 }
 
 

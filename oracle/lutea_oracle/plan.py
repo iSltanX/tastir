@@ -1,11 +1,13 @@
-"""plan: the typographic methods of phase PP.2 (ADR-0017), written again from their definitions.
+"""plan: the typographic methods of phase PP.2 (ADR-0017) and the geometric ones of phase PP.3
+(ADR-0018), written again from their definitions.
 
 An intent is planned under a profile, and the case's output is projected as the protocol says
 (conformance/README.md, kind `plan`): the font size and line height tokens, the harmonization
-factor, the measured facts of each derivation, the feasibility items decided by the PP.2 methods,
-and the typographic values left unplanned. It never calls the Rust code: shaping is HarfBuzz
-(uharfbuzz), outlines and areas are fontTools, the script of a character comes from its Unicode
-block, and the methods are read from ADR-0017:
+factor, the measured facts of each derivation, the feasibility items of the PP.2 and PP.3 methods,
+the values left unplanned, and the planned grids, spacing scale and rhythm. It never calls the Rust
+code: shaping is HarfBuzz (uharfbuzz), outlines and areas are fontTools, the script of a character
+comes from its Unicode block, the grid equation is solved with exact fractions, and the methods are
+read from ADR-0017 and ADR-0018:
 
   type-scale.role-size/1           the scale's value at the role's step, computed and rounded as
                                    `check` does, the steps beside it kept distinct; `opsz` facts.
@@ -15,11 +17,16 @@ block, and the methods are read from ADR-0017:
   line-length.estimate/1           the advance per character of each sample, and the narrowest
                                    measure of the space.
   line-count.estimate/1            greedy filling at the breaks after spaces and U+200B.
+  grid.integer-solve/1             the one part a grid leaves out, from margins + columns × width +
+                                   gutters = container, accepted only as a whole number in range.
+  rhythm.from-base-unit/1          the step is the base unit, the origin 0.
+  spacing.from-base-unit/1         every whole multiple of the base unit up to the widest container.
 """
 import hashlib
 import json
 import math
 import unicodedata
+from fractions import Fraction
 from pathlib import Path
 
 import uharfbuzz as hb
@@ -35,6 +42,14 @@ LINE_HEIGHT_SAFE = "line-height.ink-collision-free/1"
 HARMONIZATION_INK = "harmonization.ink-match/1"
 LINE_LENGTH = "line-length.estimate/1"
 LINE_COUNT = "line-count.estimate/1"
+GRID_SOLVE = "grid.integer-solve/1"
+RHYTHM_FROM_BASE = "rhythm.from-base-unit/1"
+SPACING_FROM_BASE = "spacing.from-base-unit/1"
+PASSTHROUGH = "declared.passthrough/1"
+
+GRID_PARTS = ("columns", "column_width", "gutter", "margin_inline_start", "margin_inline_end")
+MOST_MULTIPLES = 4096
+LARGEST_LENGTH = 2 ** 53
 
 PER_INCH = {"css-px": 96.0, "pt": 72.0, "mm": 25.4}
 TOKEN_TO_UNIT = {"px": "css-px", "pt": "pt", "mm": "mm"}
@@ -145,6 +160,56 @@ def ink_extremes(font, glyphs):
     return top, bottom
 
 
+# ---------------------------------------------------------------- the grid equation (ADR-0018)
+
+class NoGrid(Exception):
+    """No whole-number solution: a reason, the value at fault and what it was compared with."""
+
+    def __init__(self, reason, value, limit=None):
+        super().__init__(reason)
+        self.reason, self.value, self.limit = reason, value, limit
+
+
+def solve_grid(container, unit, parts):
+    """The five parts with the missing one solved, or None when every value of it would do (the gutter
+    of one column). Raises NoGrid. `parts` leaves out exactly one of GRID_PARTS."""
+    length = lambda v: [float(v), unit]  # noqa: E731
+    number = lambda v: [float(v), "ratio"]  # noqa: E731
+    declared = [container] + [parts.get(k) for k in GRID_PARTS[1:]]
+    for v in declared:
+        if v is None:
+            continue
+        if Fraction(v).denominator != 1:
+            raise NoGrid("not-an-integer", length(v))
+        if v > LARGEST_LENGTH:
+            raise NoGrid("above-maximum", length(v), length(LARGEST_LENGTH))
+    if parts.get("column_width") is not None and parts["column_width"] < 1:
+        raise NoGrid("below-minimum", length(parts["column_width"]), length(1))
+    c = Fraction(container)
+    n, w, g, a, b = (None if parts.get(k) is None else Fraction(parts[k]) for k in GRID_PARTS)
+    unknown = next(k for k in GRID_PARTS if parts.get(k) is None)
+    if unknown == "gutter" and n == 1:
+        if a + b + w == c:
+            return None
+        raise NoGrid("does-not-add-up", length(a + b + w), length(c))
+    if unknown == "columns":
+        x, least, show = (c - a - b + g) / (w + g), 1, number
+    elif unknown == "column_width":
+        x, least, show = (c - a - b - (n - 1) * g) / n, 1, length
+    elif unknown == "gutter":
+        x, least, show = (c - a - b - n * w) / (n - 1), 0, length
+    else:
+        other = b if unknown == "margin_inline_start" else a
+        x, least, show = c - other - n * w - (n - 1) * g, 0, length
+    if x < least:
+        raise NoGrid("below-minimum", show(x), show(least))
+    if x.denominator != 1:
+        raise NoGrid("not-an-integer", show(x))
+    if unknown == "columns" and x > 2 ** 32 - 1:
+        raise NoGrid("above-maximum", show(x), show(2 ** 32 - 1))
+    return dict(parts, **{unknown: int(x)})
+
+
 # ---------------------------------------------------------------- the documents
 
 class Plan:
@@ -168,8 +233,10 @@ class Plan:
         self.scale = None
         self.harmonization = None  # (primary, secondary, factor)
         self.rhythm = None
+        self.rhythm_method = None
+        self.spacing = None  # [unit, base, multiples, method]
+        self.grids = {}  # entry id -> [unit, container, columns, width, gutter, start, end, method]
         self.entries = self.space()
-        self.grids = {e["id"]: self.grid(e) for e in self.entries}
 
     # -- choices
     def group(self, name):
@@ -186,17 +253,6 @@ class Plan:
                 inline = sizes[e["preset"]]["inline_size"]
             out.append({"id": e["id"], "container": e.get("container_inline_size", inline)})
         return out
-
-    def grid(self, entry):
-        g = self.choices.get("grids", {}).get(entry["id"]) or self.group("grid")
-        need = ("unit", "columns", "column_width", "gutter", "margin_inline_start", "margin_inline_end")
-        if not g or any(k not in g for k in need) or g["unit"] != self.intent["space"]["unit"]:
-            return None
-        total = g["margin_inline_start"] + g["margin_inline_end"] + g["columns"] * g["column_width"] \
-            + max(g["columns"] - 1, 0) * g["gutter"]
-        if g["columns"] == 0 or abs(total - entry["container"]) > 1e-6:
-            return None
-        return entry["container"] - g["margin_inline_start"] - g["margin_inline_end"]
 
     def script_of_lang(self, lang):
         for s in self.intent["scripts"]:
@@ -300,7 +356,10 @@ class Plan:
         self.plan_harmonization()
         for i, role in enumerate(self.intent.get("roles", [])):
             self.role_size(i, role)
+        self.plan_spacing()
         self.plan_rhythm()
+        for entry in self.entries:
+            self.plan_grid(entry)
         for i, role in enumerate(self.intent.get("roles", [])):
             self.role_line_height(i, role)
         self.constraints()
@@ -464,10 +523,84 @@ class Plan:
         facts[f"ink_area_per_advance.{script}"], facts[f"units_per_em.{script}"] = area / advance, upem
         return area / advance
 
+    # -- the geometry (ADR-0018)
+    def plan_spacing(self):
+        g = self.group("spacing")
+        if g is not None:
+            if all(k in g for k in ("unit", "base", "multiples")):
+                self.spacing = [g["unit"], g["base"], g["multiples"], PASSTHROUGH]
+            else:
+                self.unplanned.append(["spacing", "space", "input-missing", None])
+            return
+        b = self.group("base_unit")
+        if b is None or not self.entries:
+            return
+        width = convert(max(e["container"] for e in self.entries), self.intent["space"]["unit"], b["unit"])
+        if width is None:
+            self.unplanned.append(["spacing", "space", "unit-mismatch", SPACING_FROM_BASE])
+            return
+        q = width / b["value"]
+        count = math.floor(q + 0.5) if abs(q - math.floor(q + 0.5)) <= 1e-9 * max(abs(q), 1.0) else math.floor(q)
+        if count < 1 or count > MOST_MULTIPLES:
+            reason, limit = ("above-maximum", width) if count < 1 else ("below-minimum", width / MOST_MULTIPLES)
+            self.feasibility.append(["spacing.space", None, "infeasible", reason,
+                                     [b["value"], b["unit"]], [limit, b["unit"]]])
+            self.unplanned.append(["spacing", "space", "infeasible", SPACING_FROM_BASE])
+            return
+        self.spacing = [b["unit"], b["value"], list(range(1, count + 1)), SPACING_FROM_BASE]
+
     def plan_rhythm(self):
         g = self.group("rhythm")
-        if g and all(k in g for k in ("unit", "step", "origin")):
-            self.rhythm = g
+        if g is not None:
+            if all(k in g for k in ("unit", "step", "origin")):
+                self.rhythm, self.rhythm_method = g, PASSTHROUGH
+            else:
+                self.unplanned.append(["rhythm", "rhythm", "input-missing", None])
+            return
+        b = self.group("base_unit")
+        if b is not None:
+            self.rhythm = {"unit": b["unit"], "step": b["value"], "origin": 0}
+            self.rhythm_method = RHYTHM_FROM_BASE
+
+    def plan_grid(self, entry):
+        eid, container = entry["id"], entry["container"]
+        g = self.choices.get("grids", {}).get(eid) or self.group("grid")
+        if g is None:
+            return
+        if "unit" not in g:
+            self.unplanned.append(["grid", eid, "input-missing", None])
+            return
+        unit = g["unit"]
+        if unit != self.intent["space"]["unit"]:
+            self.unplanned.append(["grid", eid, "unit-mismatch", None])
+            return
+        parts = {k: g[k] for k in GRID_PARTS if k in g}
+        total = lambda p: p["margin_inline_start"] + p["margin_inline_end"] + p["columns"] * p["column_width"] \
+            + max(p["columns"] - 1, 0) * p["gutter"]  # noqa: E731
+        if len(parts) == len(GRID_PARTS):
+            t = total(parts)
+            ok = parts["columns"] > 0 and abs(t - container) <= 1e-6
+            self.feasibility.append([f"grid.{eid}", eid, "feasible" if ok else "infeasible",
+                                     None if ok else "does-not-add-up", [t, unit], [container, unit]])
+            if not ok:
+                self.unplanned.append(["grid", eid, "infeasible", "grid.adds-up/1"])
+                return
+            self.grids[eid] = [unit, container] + [parts[k] for k in GRID_PARTS] + [PASSTHROUGH]
+            return
+        if len(parts) < len(GRID_PARTS) - 1:
+            self.unplanned.append(["grid", eid, "input-missing", GRID_SOLVE])
+            return
+        try:
+            solved = solve_grid(container, unit, parts)
+        except NoGrid as e:
+            self.feasibility.append([f"grid.{eid}", eid, "infeasible", e.reason, e.value, e.limit])
+            self.unplanned.append(["grid", eid, "infeasible", GRID_SOLVE])
+            return
+        if solved is None:
+            self.unplanned.append(["grid", eid, "input-missing", GRID_SOLVE])
+            return
+        self.feasibility.append([f"grid.{eid}", eid, "feasible", None, [total(solved), unit], [container, unit]])
+        self.grids[eid] = [unit, container] + [solved[k] for k in GRID_PARTS] + [GRID_SOLVE]
 
     def factors(self, scripts):
         if self.harmonization:
@@ -560,9 +693,16 @@ class Plan:
         roles = {r["id"]: r for r in self.intent.get("roles", [])}
         for c in self.constraint_list():
             kind = c["kind"]
+            t = kind["type"]
+            if t == "integer-grid":
+                for e in self.entries:
+                    self.integer_grid(c, e["id"])
+                continue
             for rid in kind.get("roles", []):
                 role = roles.get(rid)
-                t = kind["type"]
+                if t == "rhythm-multiple":
+                    self.rhythm_multiple(c, rid, role)
+                    continue
                 if t not in ("line-length", "max-lines", "no-ink-collision"):
                     continue
                 if role is None:
@@ -573,6 +713,48 @@ class Plan:
                     self.line_length(c, role, kind.get("min_chars"), kind.get("max_chars"))
                 else:
                     self.max_lines(c, role, kind["lines"], kind["inline_size"])
+
+    def integer_grid(self, c, eid):
+        g = self.grids.get(eid)
+        if g is not None:
+            unit = g[0]
+            lengths = [g[1], g[3], g[4], g[5], g[6]]
+            bad = next((v for v in lengths if Fraction(v).denominator != 1), None)
+            if bad is None:
+                self.item(c, eid, "feasible", None)
+            else:
+                self.item(c, eid, "infeasible", "not-an-integer", [bad, unit])
+            return
+        unsolved = next((f for f in self.feasibility if f[0] == f"grid.{eid}" and f[3] == "not-an-integer"), None)
+        if unsolved:
+            self.item(c, eid, "infeasible", "not-an-integer", unsolved[4])
+            return
+        unplanned = any(u[0] == "grid" and u[1] == eid for u in self.unplanned)
+        self.item(c, eid, "abstain", "not-planned" if unplanned else "input-missing")
+
+    def rhythm_multiple(self, c, rid, role):
+        if self.rhythm is None:
+            unplanned = any(u[0] == "rhythm" for u in self.unplanned)
+            self.item(c, rid, "abstain", "not-planned" if unplanned else "input-missing")
+            return
+        unit, step = self.rhythm["unit"], self.rhythm["step"]
+        limit = [step, unit]
+        if role is None:
+            self.item(c, rid, "abstain", "input-missing", None, limit)
+            return
+        lh = self.tokens.get(f"line-height.{rid}")
+        if lh is None:
+            sized = "font_size" in role or "type_step" in role
+            self.item(c, rid, "abstain", "not-planned" if sized else "input-missing", None, limit)
+            return
+        lh_unit = TOKEN_TO_UNIT.get(lh[1])
+        value = [lh[0], lh_unit] if lh_unit else None
+        if lh_unit != unit:
+            self.item(c, rid, "abstain", "unit-not-convertible", value, limit)
+            return
+        whole = math.floor(lh[0] / step + 0.5)
+        ok = whole >= 1 and same(lh[0], whole * step)
+        self.item(c, rid, "feasible" if ok else "infeasible", None if ok else "not-a-multiple", value, limit)
 
     def measured(self, c, role):
         size = self.role_size_of(role)
@@ -622,7 +804,10 @@ class Plan:
             self.item(c, role["id"], "infeasible", "below-minimum", [hi, space], [lo, space])
             return
         if lo is not None:
-            widths = [self.grids[e["id"]] if self.grids[e["id"]] is not None else e["container"] for e in self.entries]
+            widths = []
+            for e in self.entries:
+                g = self.grids.get(e["id"])
+                widths.append(e["container"] if g is None else g[1] - g[5] - g[6])
             if not widths:
                 self.item(c, role["id"], "abstain", "input-missing", None, [lo, space])
                 return
@@ -705,6 +890,10 @@ class Plan:
             "facts": self.facts,
             "feasibility": self.feasibility,
             "unplanned": self.unplanned,
+            "grids": self.grids,
+            "spacing": self.spacing,
+            "rhythm": None if self.rhythm is None else
+            [self.rhythm["unit"], self.rhythm["step"], self.rhythm["origin"], self.rhythm_method],
         }
 
 

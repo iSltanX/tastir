@@ -314,7 +314,34 @@
         ]
       ]
     ],
-    "unplanned": []
+    "unplanned": [],
+    "grids": {},
+    "spacing": [
+      "css-px",
+      4,
+      [
+        0.5,
+        1,
+        2,
+        3,
+        4,
+        6,
+        8,
+        10,
+        12,
+        16,
+        20,
+        24,
+        40
+      ],
+      "declared.passthrough/1"
+    ],
+    "rhythm": [
+      "css-px",
+      4,
+      0,
+      "declared.passthrough/1"
+    ]
   },
   "tolerance": {
     "tokens": {
@@ -340,7 +367,7 @@
   },
   "annotations": {
     "direction": "ltr",
-    "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, line-length.estimate/1, line-count.estimate/1 (ADR-0017, crates/lutea-core/src/plan)",
+    "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, line-length.estimate/1, line-count.estimate/1 (ADR-0017); grid.integer-solve/1, rhythm.from-base-unit/1, spacing.from-base-unit/1 (ADR-0018); crates/lutea-core/src/plan",
     "cross_checked_against": "lutea conformance-impl (Rust)"
   }
 }

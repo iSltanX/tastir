@@ -242,6 +242,48 @@
     "facts": {},
     "feasibility": [
       [
+        "grid.slide",
+        "slide",
+        "feasible",
+        null,
+        [
+          1280,
+          "css-px"
+        ],
+        [
+          1280,
+          "css-px"
+        ]
+      ],
+      [
+        "text.rhythm",
+        "title",
+        "feasible",
+        null,
+        [
+          56,
+          "css-px"
+        ],
+        [
+          8,
+          "css-px"
+        ]
+      ],
+      [
+        "text.rhythm",
+        "body",
+        "feasible",
+        null,
+        [
+          40,
+          "css-px"
+        ],
+        [
+          8,
+          "css-px"
+        ]
+      ],
+      [
         "title.two-lines",
         "title",
         "feasible",
@@ -254,9 +296,48 @@
           2.0,
           "ratio"
         ]
+      ],
+      [
+        "grid.whole-pixels",
+        "slide",
+        "feasible",
+        null,
+        null,
+        null
       ]
     ],
-    "unplanned": []
+    "unplanned": [],
+    "grids": {
+      "slide": [
+        "css-px",
+        1280,
+        12,
+        74,
+        24,
+        64,
+        64,
+        "declared.passthrough/1"
+      ]
+    },
+    "spacing": [
+      "css-px",
+      8,
+      [
+        1,
+        2,
+        3,
+        4,
+        6,
+        8
+      ],
+      "declared.passthrough/1"
+    ],
+    "rhythm": [
+      "css-px",
+      8,
+      0,
+      "declared.passthrough/1"
+    ]
   },
   "tolerance": {
     "tokens": {
@@ -282,7 +363,7 @@
   },
   "annotations": {
     "direction": "ltr",
-    "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, line-length.estimate/1, line-count.estimate/1 (ADR-0017, crates/lutea-core/src/plan)",
+    "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, line-length.estimate/1, line-count.estimate/1 (ADR-0017); grid.integer-solve/1, rhythm.from-base-unit/1, spacing.from-base-unit/1 (ADR-0018); crates/lutea-core/src/plan",
     "cross_checked_against": "lutea conformance-impl (Rust)"
   }
 }
