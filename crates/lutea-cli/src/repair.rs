@@ -276,6 +276,13 @@ fn selector_of(scene: &Scene, id: &ElementId) -> Result<String, String> {
     }
 }
 
+/// The script that locates elements: beside the probe's command line script, with its extension
+/// (`.ts` in a checkout, `.js` in the package `@lutea/probe`).
+fn locate_script(probe: &Path) -> PathBuf {
+    let extension = probe.extension().unwrap_or("ts".as_ref());
+    probe.with_file_name("locate").with_extension(extension)
+}
+
 /// What `probe/src/locate.ts` says about one selector.
 struct Location {
     tag: String,
@@ -290,7 +297,7 @@ fn locate(
     selectors: &[String],
     probe: &ProbeOptions,
 ) -> Result<Vec<Location>, String> {
-    let script = measure::probe_script().with_file_name("locate.ts");
+    let script = locate_script(&measure::probe_script());
     let mut cmd = std::process::Command::new("node");
     cmd.arg(&script).arg(page).args(selectors);
     let mut pass = probe.passthrough.iter();
@@ -880,6 +887,21 @@ pub fn command(args: &[String], usage: &str) -> ExitCode {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_locate_script_is_the_probe_scripts_sibling_with_its_extension() {
+        for (probe, locate) in [
+            // A checkout of the repository.
+            ("probe/src/cli.ts", "probe/src/locate.ts"),
+            // The package @lutea/probe, which ships JavaScript.
+            (
+                "node_modules/@lutea/probe/dist/cli.js",
+                "node_modules/@lutea/probe/dist/locate.js",
+            ),
+        ] {
+            assert_eq!(locate_script(Path::new(probe)), Path::new(locate));
+        }
+    }
 
     #[test]
     fn px_values_are_short_and_signed() {
