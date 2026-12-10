@@ -2,7 +2,7 @@
   "format": "lutea.plan/0.1",
   "intent": {
     "uri": "examples/intent/ui-bilingual.intent.json",
-    "sha256": "b5248b9b66b450ce8d438fc6536a98e0c345966d0c0104e32d68b2f13207804b"
+    "sha256": "f1c18de963a0d672c36ba283f2c5fa2b890a076660099e86a3b4a8c312738304"
   },
   "profile": {
     "uri": "examples/profiles/ui.profile.json",
@@ -15,7 +15,7 @@
   "contract": {
     "format": "lutea.contract/0.4",
     "id": "ui-bilingual",
-    "description": "A settings screen in Arabic and English, Arabic first. Declared: the scale's ratio, the rhythm, two grids, the body's size and line height, the harmonization target. Left to later methods: the label and heading sizes (scale steps), the harmonization factor, line estimates.",
+    "description": "A settings screen in Arabic and English, Arabic first. Declared: the scale's ratio, the rhythm, two grids, the body's size and line height, the harmonization target. Computed from the fonts (PP.2): the label and heading sizes at their scale steps, their safe line heights, the harmonization factor, and the line estimates.",
     "profile": {
       "id": "ui",
       "version": "0"
@@ -69,6 +69,36 @@
           }
         }
       },
+      "font.size.heading": {
+        "$type": "dimension",
+        "$value": {
+          "value": 28.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.font.size.heading"
+            }
+          }
+        }
+      },
+      "font.size.label": {
+        "$type": "dimension",
+        "$value": {
+          "value": 13.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.font.size.label"
+            }
+          }
+        }
+      },
       "line-height.body": {
         "$type": "dimension",
         "$value": {
@@ -80,6 +110,36 @@
             "provenance": {
               "origin": "planned",
               "derivation": "token.line-height.body"
+            }
+          }
+        }
+      },
+      "line-height.heading": {
+        "$type": "dimension",
+        "$value": {
+          "value": 48.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.line-height.heading"
+            }
+          }
+        }
+      },
+      "line-height.label": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24.0,
+          "unit": "px"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.line-height.label"
             }
           }
         }
@@ -175,7 +235,19 @@
           }
         }
       ],
-      "harmonizations": []
+      "harmonizations": [
+        {
+          "id": "harmonization",
+          "primary_script": "Arab",
+          "secondary_script": "Latn",
+          "target": "x-height-to-arabic-body",
+          "factor": 0.5833333333333333,
+          "provenance": {
+            "origin": "planned",
+            "derivation": "harmonization.harmonization"
+          }
+        }
+      ]
     },
     "roles": [
       {
@@ -356,6 +428,53 @@
         }
       },
       {
+        "id": "harmonization.harmonization",
+        "method": "harmonization.ink-match/1",
+        "inputs": {
+          "primary_script": "Arab",
+          "secondary_script": "Latn",
+          "target": "x-height-to-arabic-body"
+        },
+        "facts": [
+          {
+            "name": "arabic_body.Arab",
+            "value": 301.0,
+            "unit": "font-unit",
+            "source": "sha256:43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e; arabic-body/v1: ink band of the medial seen, the glyphs of cluster 1 when shaping U+0640 U+0633 U+0640 (top − bottom)"
+          },
+          {
+            "name": "units_per_em.Arab",
+            "value": 1000.0,
+            "unit": "font-unit",
+            "source": "sha256:43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e; head.unitsPerEm"
+          },
+          {
+            "name": "x_height.Latn",
+            "value": 516.0,
+            "unit": "font-unit",
+            "source": "sha256:c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203; x-height/v1: ink top of the cmap glyph of U+0078 'x'"
+          },
+          {
+            "name": "units_per_em.Latn",
+            "value": 1000.0,
+            "unit": "font-unit",
+            "source": "sha256:c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203; head.unitsPerEm"
+          }
+        ],
+        "note": "the Latn size that gives the declared measure the value it has in Arab: 0.301 em against 0.516 em at one em; the target is the user's choice and the factor is not a recommendation (R3)",
+        "from": {
+          "primary_script": {
+            "intent": "/choices/harmonization/primary_script"
+          },
+          "secondary_script": {
+            "intent": "/choices/harmonization/secondary_script"
+          },
+          "target": {
+            "intent": "/choices/harmonization/target"
+          }
+        }
+      },
+      {
         "id": "token.font.size.body",
         "method": "declared.passthrough/1",
         "inputs": {
@@ -372,18 +491,38 @@
         }
       },
       {
-        "id": "token.line-height.body",
-        "method": "declared.passthrough/1",
+        "id": "token.font.size.label",
+        "method": "type-scale.role-size/1",
         "inputs": {
-          "value": {
-            "unit": "px",
-            "value": 28.0
-          }
+          "scale": "type",
+          "type_step": -1
         },
         "facts": [],
+        "note": "step -1 of the type scale is 13.333333333333334 css-px before rounding, rounded to 13; the steps beside it stay distinct",
         "from": {
-          "value": {
-            "intent": "/roles/0/line_height"
+          "scale": {
+            "derivation": "scale.type"
+          },
+          "type_step": {
+            "intent": "/roles/1/type_step"
+          }
+        }
+      },
+      {
+        "id": "token.font.size.heading",
+        "method": "type-scale.role-size/1",
+        "inputs": {
+          "scale": "type",
+          "type_step": 3
+        },
+        "facts": [],
+        "note": "step 3 of the type scale is 27.648 css-px before rounding, rounded to 28; the steps beside it stay distinct",
+        "from": {
+          "scale": {
+            "derivation": "scale.type"
+          },
+          "type_step": {
+            "intent": "/roles/2/type_step"
           }
         }
       },
@@ -518,6 +657,184 @@
         }
       },
       {
+        "id": "token.line-height.body",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "value": {
+            "unit": "px",
+            "value": 28.0
+          }
+        },
+        "facts": [],
+        "from": {
+          "value": {
+            "intent": "/roles/0/line_height"
+          }
+        }
+      },
+      {
+        "id": "token.line-height.label",
+        "method": "line-height.ink-collision-free/1",
+        "inputs": {
+          "clearance": {
+            "unit": "css-px",
+            "value": 1.0
+          },
+          "font_size": {
+            "unit": "px",
+            "value": 13.0
+          },
+          "harmonization": "harmonization",
+          "rhythm": "rhythm",
+          "sample.2": "حفظ",
+          "sample.3": "إلغاء",
+          "sample.4": "Save",
+          "sample.5": "Cancel"
+        },
+        "facts": [
+          {
+            "name": "ink_ascent.arabic",
+            "value": 1199.0,
+            "unit": "font-unit",
+            "source": "sha256:43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e; corpus-ink/v1 over ar-stacking, la and 4 sample(s) of the role"
+          },
+          {
+            "name": "ink_descent.arabic",
+            "value": -460.0,
+            "unit": "font-unit",
+            "source": "sha256:43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e; corpus-ink/v1 over ar-stacking, la and 4 sample(s) of the role"
+          },
+          {
+            "name": "units_per_em.arabic",
+            "value": 1000.0,
+            "unit": "font-unit",
+            "source": "sha256:43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e; head.unitsPerEm"
+          },
+          {
+            "name": "ink_ascent.latin",
+            "value": 1119.0,
+            "unit": "font-unit",
+            "source": "sha256:c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203; corpus-ink/v1 over ar-stacking, la and 4 sample(s) of the role"
+          },
+          {
+            "name": "ink_descent.latin",
+            "value": -212.0,
+            "unit": "font-unit",
+            "source": "sha256:c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203; corpus-ink/v1 over ar-stacking, la and 4 sample(s) of the role"
+          },
+          {
+            "name": "units_per_em.latin",
+            "value": 1000.0,
+            "unit": "font-unit",
+            "source": "sha256:c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203; head.unitsPerEm"
+          }
+        ],
+        "note": "ink 15.587 css-px above the baseline + 5.9799999999999995 css-px below + clearance 1 css-px = 22.567 css-px, rounded up to 6 rhythm steps of 4 css-px",
+        "from": {
+          "clearance": {
+            "intent": "/choices/line_height/clearance"
+          },
+          "font_size": {
+            "derivation": "token.font.size.label"
+          },
+          "harmonization": {
+            "derivation": "harmonization.harmonization"
+          },
+          "rhythm": {
+            "derivation": "rhythm.rhythm"
+          },
+          "sample.2": {
+            "intent": "/content/2/text"
+          },
+          "sample.3": {
+            "intent": "/content/3/text"
+          },
+          "sample.4": {
+            "intent": "/content/4/text"
+          },
+          "sample.5": {
+            "intent": "/content/5/text"
+          }
+        }
+      },
+      {
+        "id": "token.line-height.heading",
+        "method": "line-height.ink-collision-free/1",
+        "inputs": {
+          "clearance": {
+            "unit": "css-px",
+            "value": 1.0
+          },
+          "font_size": {
+            "unit": "px",
+            "value": 28.0
+          },
+          "harmonization": "harmonization",
+          "rhythm": "rhythm",
+          "sample.6": "الإعدادات",
+          "sample.7": "Settings"
+        },
+        "facts": [
+          {
+            "name": "ink_ascent.arabic",
+            "value": 1199.0,
+            "unit": "font-unit",
+            "source": "sha256:43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e; corpus-ink/v1 over ar-stacking, la and 2 sample(s) of the role"
+          },
+          {
+            "name": "ink_descent.arabic",
+            "value": -460.0,
+            "unit": "font-unit",
+            "source": "sha256:43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e; corpus-ink/v1 over ar-stacking, la and 2 sample(s) of the role"
+          },
+          {
+            "name": "units_per_em.arabic",
+            "value": 1000.0,
+            "unit": "font-unit",
+            "source": "sha256:43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e; head.unitsPerEm"
+          },
+          {
+            "name": "ink_ascent.latin",
+            "value": 1119.0,
+            "unit": "font-unit",
+            "source": "sha256:c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203; corpus-ink/v1 over ar-stacking, la and 2 sample(s) of the role"
+          },
+          {
+            "name": "ink_descent.latin",
+            "value": -212.0,
+            "unit": "font-unit",
+            "source": "sha256:c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203; corpus-ink/v1 over ar-stacking, la and 2 sample(s) of the role"
+          },
+          {
+            "name": "units_per_em.latin",
+            "value": 1000.0,
+            "unit": "font-unit",
+            "source": "sha256:c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203; head.unitsPerEm"
+          }
+        ],
+        "note": "ink 33.572 css-px above the baseline + 12.88 css-px below + clearance 1 css-px = 47.452000000000005 css-px, rounded up to 12 rhythm steps of 4 css-px",
+        "from": {
+          "clearance": {
+            "intent": "/choices/line_height/clearance"
+          },
+          "font_size": {
+            "derivation": "token.font.size.heading"
+          },
+          "harmonization": {
+            "derivation": "harmonization.harmonization"
+          },
+          "rhythm": {
+            "derivation": "rhythm.rhythm"
+          },
+          "sample.6": {
+            "intent": "/content/6/text"
+          },
+          "sample.7": {
+            "intent": "/content/7/text"
+          }
+        }
+      },
+      {
         "id": "rule.text.size",
         "method": "profile.rule-binding/1",
         "inputs": {
@@ -642,13 +959,16 @@
     {
       "constraint": "body.line-length",
       "subject": "body",
-      "status": "abstain",
-      "reason": "method-pending",
+      "status": "feasible",
       "method": "line-length.estimate/1",
       "about": {
         "profile": "/planning/constraints/0"
       },
-      "detail": "characters per line are estimated from the shaped advance of the role's samples by a method this version does not implement"
+      "limit": {
+        "value": 336.69094527363177,
+        "unit": "css-px"
+      },
+      "detail": "the advance per character (chars/v1: code points not of General Category Mn, Me, Cf or Cc (Unicode 16.0)) of each sample is ar 5.986011494252874 css-px, en 4.208636815920397 css-px; lines hold the declared characters in a measure of at most 336.69094527363177 css-px"
     },
     {
       "constraint": "text.min-size",
@@ -671,32 +991,38 @@
     {
       "constraint": "text.min-size",
       "subject": "label",
-      "status": "abstain",
-      "reason": "method-pending",
-      "method": "type-scale.role-size/1",
+      "status": "feasible",
+      "method": "min-font-size.declared/1",
       "about": {
         "intent": "/constraints/0"
+      },
+      "value": {
+        "value": 13.0,
+        "unit": "css-px"
       },
       "limit": {
         "value": 12.0,
         "unit": "css-px"
       },
-      "detail": "the role's size is its type scale step, which a method this version does not implement computes"
+      "detail": "declared 13 against a minimum of 12, in the same unit"
     },
     {
       "constraint": "text.min-size",
       "subject": "heading",
-      "status": "abstain",
-      "reason": "method-pending",
-      "method": "type-scale.role-size/1",
+      "status": "feasible",
+      "method": "min-font-size.declared/1",
       "about": {
         "intent": "/constraints/0"
+      },
+      "value": {
+        "value": 28.0,
+        "unit": "css-px"
       },
       "limit": {
         "value": 12.0,
         "unit": "css-px"
       },
-      "detail": "the role's size is its type scale step, which a method this version does not implement computes"
+      "detail": "declared 28 against a minimum of 12, in the same unit"
     },
     {
       "constraint": "body.rhythm",
@@ -719,35 +1045,56 @@
     {
       "constraint": "text.no-collision",
       "subject": "body",
-      "status": "abstain",
-      "reason": "method-pending",
+      "status": "feasible",
       "method": "line-height.ink-collision-free/1",
       "about": {
         "intent": "/constraints/2"
       },
-      "detail": "whether the ink of two lines collides is measured from the fonts and the samples, marks included, by a method this version does not implement"
+      "value": {
+        "value": 28.0,
+        "unit": "css-px"
+      },
+      "limit": {
+        "value": 27.544,
+        "unit": "css-px"
+      },
+      "detail": "line height 28 css-px against the least that keeps the ink of two lines apart: 19.184 css-px above the baseline + 7.36 css-px below + clearance 1 css-px = 27.544 css-px"
     },
     {
       "constraint": "text.no-collision",
       "subject": "heading",
-      "status": "abstain",
-      "reason": "method-pending",
+      "status": "feasible",
       "method": "line-height.ink-collision-free/1",
       "about": {
         "intent": "/constraints/2"
       },
-      "detail": "whether the ink of two lines collides is measured from the fonts and the samples, marks included, by a method this version does not implement"
+      "value": {
+        "value": 48.0,
+        "unit": "css-px"
+      },
+      "limit": {
+        "value": 47.452000000000005,
+        "unit": "css-px"
+      },
+      "detail": "line height 48 css-px against the least that keeps the ink of two lines apart: 33.572 css-px above the baseline + 12.88 css-px below + clearance 1 css-px = 47.452000000000005 css-px"
     },
     {
       "constraint": "label.one-line",
       "subject": "label",
-      "status": "abstain",
-      "reason": "method-pending",
+      "status": "feasible",
       "method": "line-count.estimate/1",
       "about": {
         "intent": "/constraints/3"
       },
-      "detail": "the lines of each sample at the inline size are estimated from the shaped advance and the break opportunities by a method this version does not implement"
+      "value": {
+        "value": 1.0,
+        "unit": "ratio"
+      },
+      "limit": {
+        "value": 1.0,
+        "unit": "ratio"
+      },
+      "detail": "estimated lines of each sample at 120 css-px: ar 1, ar 1, en 1, en 1; greedy filling at the breaks of line-break/subset-1: after each run of U+0020 and after U+200B, an estimate whose error ADR-0017 declares at one line"
     },
     {
       "constraint": "grid.whole-pixels",
@@ -770,48 +1117,12 @@
       "detail": "every length is a whole number of css-px"
     }
   ],
-  "unplanned": [
-    {
-      "kind": "token",
-      "id": "font.size.label",
-      "reason": "method-pending",
-      "method": "type-scale.role-size/1",
-      "detail": "the role is set at a step of the type scale; the size at that step (rounded with awareness of the other steps and of `opsz`) is computed by a method this version does not implement"
-    },
-    {
-      "kind": "token",
-      "id": "line-height.label",
-      "reason": "method-pending",
-      "method": "line-height.ink-collision-free/1",
-      "detail": "no line height is declared for this text role; the least line height whose ink never collides is computed from the fonts and the samples by a method this version does not implement"
-    },
-    {
-      "kind": "token",
-      "id": "font.size.heading",
-      "reason": "method-pending",
-      "method": "type-scale.role-size/1",
-      "detail": "the role is set at a step of the type scale; the size at that step (rounded with awareness of the other steps and of `opsz`) is computed by a method this version does not implement"
-    },
-    {
-      "kind": "token",
-      "id": "line-height.heading",
-      "reason": "method-pending",
-      "method": "line-height.ink-collision-free/1",
-      "detail": "no line height is declared for this text role; the least line height whose ink never collides is computed from the fonts and the samples by a method this version does not implement"
-    },
-    {
-      "kind": "harmonization",
-      "id": "harmonization",
-      "reason": "method-pending",
-      "method": "harmonization.ink-match/1",
-      "detail": "the factor that matches the declared ink measure of the two scripts is computed from the fonts by a method this version does not implement"
-    }
-  ],
+  "unplanned": [],
   "summary": {
-    "planned": 12,
-    "unplanned": 5,
-    "feasible": 6,
+    "planned": 17,
+    "unplanned": 0,
+    "feasible": 12,
     "infeasible": 0,
-    "abstain": 6
+    "abstain": 0
   }
 }

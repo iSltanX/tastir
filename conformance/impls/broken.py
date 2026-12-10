@@ -1,9 +1,11 @@
 """A deliberately wrong implementation, to prove the runner rejects what it should.
 
-It is the oracle with four injected mistakes: `measure-text` and `glyph-bounds` return the control box
+It is the oracle with five injected mistakes: `measure-text` and `glyph-bounds` return the control box
 as the ink box (the confusion ADR-0005 forbids; every `glyph-bounds` case is a glyph where the two
-differ), every `check` result has its first status flipped (pass <-> violation), and `outline-moments`
-returns the centre of the control box as the centroid (the box centre is not the centre of mass).
+differ), every `check` result has its first status flipped (pass <-> violation), `outline-moments`
+returns the centre of the control box as the centroid (the box centre is not the centre of mass), and
+`plan` sets every planned line height at 1.2 times the font size, the common default ADR-0017 measures
+against (a declared line height is left as declared).
 `ink-prediction`, `mark-split` and `script-ink` are left correct, so a partial failure is visible too.
 
     python3 conformance/run.py --impl "python3 -I conformance/impls/broken.py"
@@ -46,6 +48,17 @@ def broken_moments(inp):
     return out
 
 
+def broken_plan(inp):
+    out = oracle.plan(inp)
+    declared = {r["id"] for r in inp["intent"].get("roles", []) if "line_height" in r}
+    for path, (value, unit) in list(out["tokens"].items()):
+        role = path.removeprefix("font.size.")
+        if path.startswith("font.size.") and role not in declared and f"line-height.{role}" in out["tokens"]:
+            out["tokens"][f"line-height.{role}"] = [1.2 * value, unit]
+    return out
+
+
+oracle.HANDLERS["plan"] = broken_plan
 oracle.HANDLERS["measure-text"] = broken_measure_text
 oracle.HANDLERS["glyph-bounds"] = broken_glyph_bounds
 oracle.HANDLERS["check"] = broken_check

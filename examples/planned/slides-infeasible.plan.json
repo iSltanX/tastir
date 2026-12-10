@@ -320,70 +320,6 @@
         }
       },
       {
-        "id": "token.font.size.title",
-        "method": "declared.passthrough/1",
-        "inputs": {
-          "value": {
-            "unit": "px",
-            "value": 40.0
-          }
-        },
-        "facts": [],
-        "from": {
-          "value": {
-            "intent": "/roles/0/font_size"
-          }
-        }
-      },
-      {
-        "id": "token.line-height.title",
-        "method": "declared.passthrough/1",
-        "inputs": {
-          "value": {
-            "unit": "px",
-            "value": 56.0
-          }
-        },
-        "facts": [],
-        "from": {
-          "value": {
-            "intent": "/roles/0/line_height"
-          }
-        }
-      },
-      {
-        "id": "token.font.size.body",
-        "method": "declared.passthrough/1",
-        "inputs": {
-          "value": {
-            "unit": "px",
-            "value": 20.0
-          }
-        },
-        "facts": [],
-        "from": {
-          "value": {
-            "intent": "/roles/1/font_size"
-          }
-        }
-      },
-      {
-        "id": "token.line-height.body",
-        "method": "declared.passthrough/1",
-        "inputs": {
-          "value": {
-            "unit": "px",
-            "value": 36.0
-          }
-        },
-        "facts": [],
-        "from": {
-          "value": {
-            "intent": "/roles/1/line_height"
-          }
-        }
-      },
-      {
         "id": "harmonization.harmonization",
         "method": "declared.passthrough/1",
         "inputs": {
@@ -405,6 +341,38 @@
           },
           "target": {
             "intent": "/choices/harmonization/target"
+          }
+        }
+      },
+      {
+        "id": "token.font.size.title",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "value": {
+            "unit": "px",
+            "value": 40.0
+          }
+        },
+        "facts": [],
+        "from": {
+          "value": {
+            "intent": "/roles/0/font_size"
+          }
+        }
+      },
+      {
+        "id": "token.font.size.body",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "value": {
+            "unit": "px",
+            "value": 20.0
+          }
+        },
+        "facts": [],
+        "from": {
+          "value": {
+            "intent": "/roles/1/font_size"
           }
         }
       },
@@ -454,6 +422,38 @@
           },
           "unit": {
             "intent": "/choices/rhythm/unit"
+          }
+        }
+      },
+      {
+        "id": "token.line-height.title",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "value": {
+            "unit": "px",
+            "value": 56.0
+          }
+        },
+        "facts": [],
+        "from": {
+          "value": {
+            "intent": "/roles/0/line_height"
+          }
+        }
+      },
+      {
+        "id": "token.line-height.body",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "value": {
+            "unit": "px",
+            "value": 36.0
+          }
+        },
+        "facts": [],
+        "from": {
+          "value": {
+            "intent": "/roles/1/line_height"
           }
         }
       },
@@ -596,13 +596,20 @@
     {
       "constraint": "title.two-lines",
       "subject": "title",
-      "status": "abstain",
-      "reason": "method-pending",
+      "status": "feasible",
       "method": "line-count.estimate/1",
       "about": {
         "intent": "/constraints/2"
       },
-      "detail": "the lines of each sample at the inline size are estimated from the shaped advance and the break opportunities by a method this version does not implement"
+      "value": {
+        "value": 1.0,
+        "unit": "ratio"
+      },
+      "limit": {
+        "value": 2.0,
+        "unit": "ratio"
+      },
+      "detail": "estimated lines of each sample at 1152 css-px: ar 1, en 1; greedy filling at the breaks of line-break/subset-1: after each run of U+0020 and after U+200B, an estimate whose error ADR-0017 declares at one line"
     },
     {
       "constraint": "grid.whole-pixels",
@@ -628,8 +635,8 @@
   "summary": {
     "planned": 12,
     "unplanned": 1,
-    "feasible": 1,
+    "feasible": 2,
     "infeasible": 3,
-    "abstain": 2
+    "abstain": 1
   }
 }

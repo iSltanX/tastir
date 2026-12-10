@@ -3,12 +3,12 @@
 //   node tools/conformance-wasm.mjs target/wasm32-unknown-unknown/release/lutea_wasm.wasm
 //
 // It speaks the same JSON Lines protocol as `lutea conformance-impl`, on stdin/stdout. The module
-// does no I/O: for each request that names a font (`input.font`, a path relative to the working
-// directory, which the runner sets to the repository root), this host reads the file once and hands
-// its bytes to the module (`add_font`), then passes the request line through unchanged and writes the
-// module's answer verbatim. So native and wasm32 answers can be compared byte for byte.
+// does no I/O: for each request that names a font (`input.font`, or for a `plan` case the `file` of
+// each font of `input.intent`; paths relative to the working directory, which the runner sets to the
+// repository root), this host reads the file once and hands its bytes to the module (`add_font`),
+// then passes the request line through unchanged and writes the module's answer verbatim. So native
+// and wasm32 answers can be compared byte for byte.
 import fs from 'node:fs';
-import readline from 'node:readline';
 
 const wasmPath = process.argv[2];
 if (!wasmPath) {
@@ -42,11 +42,27 @@ function provideFont(path) {
   dealloc(dp, dl);
 }
 
-const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
-for await (const line of rl) {
+// Request lines are split at U+000A alone. (`node:readline` also ends a line at U+2028 and
+// U+2029, which a JSON string may hold unescaped: a text sample with a paragraph separator.)
+async function* lines(stream) {
+  let pending = Buffer.alloc(0);
+  for await (const chunk of stream) {
+    pending = Buffer.concat([pending, chunk]);
+    let at;
+    while ((at = pending.indexOf(0x0a)) >= 0) {
+      yield pending.subarray(0, at).toString('utf8').replace(/\r$/, '');
+      pending = pending.subarray(at + 1);
+    }
+  }
+  if (pending.length) yield pending.toString('utf8');
+}
+
+for await (const line of lines(process.stdin)) {
   if (!line.trim()) continue;
   try {
-    provideFont(JSON.parse(line)?.input?.font);
+    const input = JSON.parse(line)?.input;
+    provideFont(input?.font);
+    for (const f of input?.intent?.fonts ?? []) provideFont(f?.file);
   } catch {
     // not JSON: the module reports it
   }

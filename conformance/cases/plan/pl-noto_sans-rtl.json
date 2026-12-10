@@ -1,0 +1,312 @@
+{
+  "id": "pl-noto_sans-rtl",
+  "kind": "plan",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/corpus/plan.json",
+  "input": {
+    "intent": {
+      "format": "lutea.intent/0.1",
+      "id": "plan-noto_sans",
+      "profile": {
+        "id": "ui",
+        "version": "0"
+      },
+      "medium": "html",
+      "direction": "rtl",
+      "space": {
+        "kind": "breakpoints",
+        "unit": "css-px",
+        "entries": [
+          {
+            "id": "narrow",
+            "inline_size": 320
+          },
+          {
+            "id": "wide",
+            "inline_size": 1024
+          }
+        ]
+      },
+      "scripts": [
+        {
+          "script": "Latn",
+          "languages": [
+            "en"
+          ]
+        }
+      ],
+      "fonts": [
+        {
+          "id": "text",
+          "family": "noto_sans",
+          "scripts": [
+            "Latn"
+          ],
+          "file": "conformance/fonts/NotoSans-Regular.ttf",
+          "sha256": "6b04c8dd65af6b73eb4279472ed1580b29102d6496a377340e80a40cdb3b22c9"
+        }
+      ],
+      "roles": [
+        {
+          "id": "body",
+          "select": {
+            "css": [
+              "#body"
+            ]
+          },
+          "type_step": 0
+        },
+        {
+          "id": "heading",
+          "select": {
+            "css": [
+              "#heading"
+            ]
+          },
+          "type_step": 2
+        }
+      ],
+      "content": [
+        {
+          "role": "body",
+          "lang": "en",
+          "text": "Save Cancel Submit Sign in Search Next Back OK Delete Edit Settings"
+        },
+        {
+          "role": "body",
+          "lang": "en",
+          "text": "Share Done View all Add Apply gyp HHH The quick brown fox jumps over the lazy dog"
+        },
+        {
+          "role": "body",
+          "lang": "en",
+          "text": "office affine fluffy Ægir façade naïve résumé Ŵ ő ŧ ñ ü ß 0123456789"
+        },
+        {
+          "role": "body",
+          "lang": "en",
+          "text": "“Quoted” — dash, (parens) & more! Measure what the eye sees."
+        },
+        {
+          "role": "body",
+          "lang": "en",
+          "text": "WAVE To Ty iiiiiiii MMMMMMMM Hamburgefonstiv ÅÉÎÕÜ Ǻǻ Ḗḗ ẞ gjpqy (brackets) [{|}]"
+        },
+        {
+          "role": "body",
+          "lang": "en",
+          "text": "office affluent ffi ffl Typography: kerning AV To Wa q́ ẍ w̧ ŋ̃ b̤"
+        },
+        {
+          "role": "body",
+          "lang": "en",
+          "text": "The 2nd edition, 1984–2024. Sphinx of black quartz, judge my vow x H x H Lutea measures ink"
+        },
+        {
+          "role": "heading",
+          "lang": "en",
+          "text": "Save"
+        },
+        {
+          "role": "heading",
+          "lang": "en",
+          "text": "Cancel"
+        },
+        {
+          "role": "heading",
+          "lang": "en",
+          "text": "Submit"
+        }
+      ],
+      "choices": {
+        "type_scale": {
+          "unit": "css-px",
+          "definition": {
+            "method": "modular",
+            "base": 16,
+            "ratio": 1.25,
+            "min_step": -2,
+            "max_step": 4
+          },
+          "rounding": {
+            "step": 1,
+            "mode": "nearest"
+          }
+        },
+        "line_height": {
+          "clearance": {
+            "value": 1,
+            "unit": "css-px"
+          }
+        },
+        "rhythm": {
+          "unit": "css-px",
+          "step": 4,
+          "origin": 0
+        }
+      },
+      "constraints": [
+        {
+          "id": "text.no-collision",
+          "kind": {
+            "type": "no-ink-collision",
+            "roles": [
+              "body",
+              "heading"
+            ]
+          }
+        },
+        {
+          "id": "body.three-lines",
+          "kind": {
+            "type": "max-lines",
+            "roles": [
+              "body"
+            ],
+            "lines": 3,
+            "inline_size": {
+              "value": 320,
+              "unit": "px"
+            }
+          }
+        },
+        {
+          "id": "body.line-length",
+          "kind": {
+            "type": "line-length",
+            "roles": [
+              "body"
+            ],
+            "min_chars": 30,
+            "max_chars": 70
+          }
+        }
+      ]
+    },
+    "profile": {
+      "$ref": "conformance/documents/plan-ui.profile.json"
+    }
+  },
+  "expected": {
+    "tokens": {
+      "font.size.body": [
+        16,
+        "px"
+      ],
+      "font.size.heading": [
+        25,
+        "px"
+      ],
+      "line-height.body": [
+        24,
+        "px"
+      ],
+      "line-height.heading": [
+        36,
+        "px"
+      ]
+    },
+    "harmonization": null,
+    "facts": {
+      "token.line-height.body": {
+        "ink_ascent.text": 1067,
+        "ink_descent.text": -241,
+        "units_per_em.text": 1000
+      },
+      "token.line-height.heading": {
+        "ink_ascent.text": 1067,
+        "ink_descent.text": -241,
+        "units_per_em.text": 1000
+      }
+    },
+    "feasibility": [
+      [
+        "body.line-length",
+        "body",
+        "feasible",
+        null,
+        [
+          320,
+          "css-px"
+        ],
+        [
+          241.13777777777779,
+          "css-px"
+        ]
+      ],
+      [
+        "text.no-collision",
+        "body",
+        "feasible",
+        null,
+        [
+          24,
+          "css-px"
+        ],
+        [
+          21.927999999999997,
+          "css-px"
+        ]
+      ],
+      [
+        "text.no-collision",
+        "heading",
+        "feasible",
+        null,
+        [
+          36,
+          "css-px"
+        ],
+        [
+          33.7,
+          "css-px"
+        ]
+      ],
+      [
+        "body.three-lines",
+        "body",
+        "feasible",
+        null,
+        [
+          3.0,
+          "ratio"
+        ],
+        [
+          3.0,
+          "ratio"
+        ]
+      ]
+    ],
+    "unplanned": []
+  },
+  "tolerance": {
+    "tokens": {
+      "value": 1e-06,
+      "unit": "token unit",
+      "reason": "a planned size is a rounded scale step and a planned line height a whole number of rhythm steps, both exact; without a rhythm the line height is the unrounded sum of two ink extremes scaled to the size and the clearance, where the oracle (HarfBuzz + fontTools) and Rust differ by float noise (measured below 1e-10)"
+    },
+    "harmonization": {
+      "value": 1e-09,
+      "unit": "ratio",
+      "reason": "a ratio of two ink measures in em; the measures agree to 1e-12 em between the oracle and Rust, the outline areas of ink-area included (fontTools AreaPen against Green's theorem on kurbo paths)"
+    },
+    "facts": {
+      "value": 0.001,
+      "unit": "font-unit",
+      "reason": "the measured facts are ink extremes and areas in font units, and optical sizes in CSS px; at a non-default variation location (wght 700, an opsz the size gives) outline deltas are summed in f32 by the core and in f64 by fontTools, as for measure-text (1e-3 font units)"
+    },
+    "feasibility": {
+      "value": 1e-06,
+      "unit": "unit of each value",
+      "reason": "line counts and steps are exact; the measures of line-length are character counts times shaped advances, and the safe minimum a sum of scaled ink extremes, where the two implementations differ by float noise"
+    }
+  },
+  "annotations": {
+    "direction": "rtl",
+    "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, line-length.estimate/1, line-count.estimate/1 (ADR-0017, crates/lutea-core/src/plan)",
+    "cross_checked_against": "lutea conformance-impl (Rust)",
+    "mirror_of": "pl-noto_sans-ltr"
+  }
+}

@@ -6,24 +6,25 @@
 //! harmonization, line heights and lengths. It places no element, chooses no image or colour and
 //! sets no final text. It does not import `check` or `propose`.
 //!
-//! # What this version plans, and the interface later phases fill
+//! # What this version plans
 //!
-//! Phase PP.1 fixes the formats and the derivation; it computes nothing. A value is planned only
-//! when it is declared, in the intent or the profile, in full: it passes through unchanged with
-//! the method [`PASSTHROUGH`], each input pointing to where it was declared. Profile rules are
-//! bound to the roles the intent binds with [`RULE_BINDING`]. Everything that needs a computation
-//! is reported in [`PlanReport::unplanned`] with the reason `method-pending` and the method that
-//! will compute it; the constraints that need one are reported `abstain` with the same method.
-//! Phases PP.2 and PP.3 implement those methods in the stage modules named below, and each one
-//! turns its `method-pending` entries into planned values with derivations and facts.
+//! A value declared in full, in the intent or the profile, passes through unchanged with the
+//! method [`PASSTHROUGH`], each input pointing to where it was declared; profile rules are bound
+//! to the roles the intent binds with [`RULE_BINDING`]. Phase PP.2 (ADR-0017) computes the
+//! typographic system from the fonts the surface loaded ([`FontSet`]) and the content samples:
+//! a role's size from its step of the type scale, its safe line height from the ink of the
+//! script's corpus, the harmonization factor from a named ink measure, and the estimates that
+//! decide `line-length` and `max-lines`. What still needs a computation of phase PP.3 is reported
+//! in [`PlanReport::unplanned`] with the reason `method-pending` and the method that will compute
+//! it; a constraint that needs one abstains with the same method.
 //!
 //! | method | computes | stage | phase |
 //! |---|---|---|---|
-//! | [`TYPE_SCALE_ROLE_SIZE`] | a role's font size from its scale step, with aware rounding and `opsz` | `typography` | PP.2 |
-//! | [`LINE_HEIGHT_SAFE`] | the least line height whose ink never collides, with the declared clearance, snapped to the rhythm | `typography` | PP.2 |
+//! | [`TYPE_SCALE_ROLE_SIZE`] | a role's font size from its scale step, rounded as `check` rounds the scale, the steps kept distinct, with the `opsz` each variable font takes | `typography` | PP.2 |
+//! | [`LINE_HEIGHT_SAFE`] | the least line height whose ink never collides over the script's corpus and the samples, with the declared clearance, snapped up to the rhythm | `typography` | PP.2 |
 //! | [`HARMONIZATION_INK`] | the secondary script's size factor that matches the declared ink measure | `typography` | PP.2 |
-//! | [`LINE_LENGTH`] | characters per line from the shaped advance of the samples | `feasibility` | PP.2 |
-//! | [`LINE_COUNT`] | lines of each sample at an inline size, with a declared error | `feasibility` | PP.2 |
+//! | [`LINE_LENGTH`] | the measures that hold the declared characters per line, from the shaped advance of the samples | `feasibility` | PP.2 |
+//! | [`LINE_COUNT`] | lines of each sample at an inline size, by greedy filling, with a declared error | `feasibility` | PP.2 |
 //! | [`GRID_SOLVE`] | an integer grid (columns, gutters, margins) for each space entry | `geometry` | PP.3 |
 //! | [`RHYTHM_FROM_BASE`] | the vertical rhythm from the base unit and the line heights | `geometry` | PP.3 |
 //! | [`SPACING_FROM_BASE`] | the spacing scale from the base unit | `geometry` | PP.3 |
@@ -39,6 +40,7 @@ mod feasibility;
 mod geometry;
 mod out;
 mod resolve;
+mod text;
 mod typography;
 
 use std::collections::BTreeMap;
@@ -84,6 +86,11 @@ pub const RHYTHM_MULTIPLE_DECLARED: &str = "rhythm-multiple.declared/1";
 pub const INTEGER_GRID_DECLARED: &str = "integer-grid.declared/1";
 /// Feasibility: a declared grid's margins, columns and gutters add up to its container.
 pub const GRID_ADDS_UP: &str = "grid.adds-up/1";
+/// The id of the implicit feasibility item of the type scale: each role's step is in the scale,
+/// and its rounded size is distinct from the steps beside it (ADR-0017).
+pub const TYPE_SCALE_CONSTRAINT: &str = "scale.type";
+
+pub use text::{BREAK_RULE, CHAR_RULE};
 
 /// Id of the planned type scale.
 pub const TYPE_SCALE_ID: &str = "type";
@@ -198,6 +205,12 @@ pub enum FeasibilityReason {
     NotAnInteger,
     /// Infeasible: margins, columns and gutters do not add up to the container.
     DoesNotAddUp,
+    /// Infeasible: a value is above the declared maximum (an estimated line count above
+    /// `max-lines`, a scale step above the scale's last). Added by PP.2 (ADR-0017).
+    AboveMaximum,
+    /// Infeasible: rounding makes a step of the scale equal to the step beside it, so two levels
+    /// of the hierarchy get one size. Added by PP.2 (ADR-0017).
+    NotDistinct,
     /// Abstain: deciding needs a method this version does not implement (named in `method`).
     MethodPending,
     /// Abstain: an input the decision needs is declared nowhere.
@@ -218,6 +231,8 @@ impl FeasibilityReason {
                 | FeasibilityReason::NotAMultiple
                 | FeasibilityReason::NotAnInteger
                 | FeasibilityReason::DoesNotAddUp
+                | FeasibilityReason::AboveMaximum
+                | FeasibilityReason::NotDistinct
         )
     }
 }
@@ -422,8 +437,11 @@ pub fn plan(intent: &Intent, profile: &Profile, fonts: &FontSet) -> Result<PlanR
 
     let mut out = out::Out::default();
     bind::fonts(&ctx, &mut out);
-    typography::plan(&ctx, &mut out);
+    // Sizes and the harmonization first, then the geometry (the rhythm), then the line heights,
+    // which are snapped to the rhythm and measure each script at its harmonized size.
+    typography::sizes(&ctx, &mut out);
     geometry::plan(&ctx, &mut out);
+    typography::line_heights(&ctx, &mut out);
     bind::roles_and_rules(&ctx, &mut out);
     feasibility::evaluate(&ctx, &mut out);
 
@@ -468,6 +486,31 @@ pub fn plan(intent: &Intent, profile: &Profile, fonts: &FontSet) -> Result<PlanR
     };
     report.summary = report.computed_summary();
     Ok(report)
+}
+
+/// Inches per unit, for the units that convert without an assumption (CSS Values 4: 1in = 96px
+/// = 72pt = 25.4mm).
+pub(crate) fn per_inch(unit: crate::common::Unit) -> Option<f64> {
+    use crate::common::Unit;
+    match unit {
+        Unit::CssPx => Some(96.0),
+        Unit::Pt => Some(72.0),
+        Unit::Mm => Some(25.4),
+        _ => None,
+    }
+}
+
+/// `value` in `from`, expressed in `to`; the same unit returns the value untouched. `None` when
+/// one of them is not a length that converts without an assumption.
+pub(crate) fn convert(
+    value: f64,
+    from: crate::common::Unit,
+    to: crate::common::Unit,
+) -> Option<f64> {
+    if from == to {
+        return Some(value);
+    }
+    Some(value * per_inch(to)? / per_inch(from)?)
 }
 
 /// A unit as the formats write it (`css-px`), for human messages.

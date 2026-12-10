@@ -517,6 +517,16 @@
           "type": "string"
         },
         {
+          "const": "above-maximum",
+          "description": "Infeasible: a value is above the declared maximum (an estimated line count above\n`max-lines`, a scale step above the scale's last). Added by PP.2 (ADR-0017).",
+          "type": "string"
+        },
+        {
+          "const": "not-distinct",
+          "description": "Infeasible: rounding makes a step of the scale equal to the step beside it, so two levels\nof the hierarchy get one size. Added by PP.2 (ADR-0017).",
+          "type": "string"
+        },
+        {
           "const": "method-pending",
           "description": "Abstain: deciding needs a method this version does not implement (named in `method`).",
           "type": "string"

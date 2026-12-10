@@ -2,7 +2,7 @@
   "format": "lutea.plan/0.1",
   "intent": {
     "uri": "examples/intent/editorial-bilingual.intent.json",
-    "sha256": "6e6d18cc7e4a88f44699523db1f16c8cd2a2bbccfe42fba072174d8aacf86fb9"
+    "sha256": "856fe208640b1f240860a2785a9ab66ae7ce308c183f56d20224fef8ee41b1fb"
   },
   "profile": {
     "uri": "examples/profiles/editorial.profile.json",
@@ -15,7 +15,7 @@
   "contract": {
     "format": "lutea.contract/0.4",
     "id": "editorial-bilingual",
-    "description": "An A4 article in Arabic and Persian with English passages, set in Amiri and Noto Serif, in points on a page in millimetres. The grid is declared in part, so its solving is left to the grid method; the harmonization factor is left to the ink method.",
+    "description": "An A4 article in Arabic and Persian with English passages, set in Amiri and Noto Serif, in points on a page in millimetres. The grid is declared in part, so its solving is left to the grid method (PP.3). The harmonization factor is measured on the declared ink-area target. The body's declared leading of 15 pt is below the least that keeps the ink of two Amiri lines apart over the Arabic stacking corpus, so `body.no-collision` is infeasible and `lutea plan` exits with 1: the comparison a common leading needs.",
     "profile": {
       "id": "editorial",
       "version": "0"
@@ -84,6 +84,21 @@
           }
         }
       },
+      "font.size.heading": {
+        "$type": "dimension",
+        "$value": {
+          "value": 20.5,
+          "unit": "pt"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.font.size.heading"
+            }
+          }
+        }
+      },
       "line-height.body": {
         "$type": "dimension",
         "$value": {
@@ -95,6 +110,36 @@
             "provenance": {
               "origin": "planned",
               "derivation": "token.line-height.body"
+            }
+          }
+        }
+      },
+      "line-height.caption": {
+        "$type": "dimension",
+        "$value": {
+          "value": 30.0,
+          "unit": "pt"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.line-height.caption"
+            }
+          }
+        }
+      },
+      "line-height.heading": {
+        "$type": "dimension",
+        "$value": {
+          "value": 45.0,
+          "unit": "pt"
+        },
+        "$extensions": {
+          "org.lutea": {
+            "provenance": {
+              "origin": "planned",
+              "derivation": "token.line-height.heading"
             }
           }
         }
@@ -136,7 +181,19 @@
         }
       ],
       "spacing": [],
-      "harmonizations": []
+      "harmonizations": [
+        {
+          "id": "harmonization",
+          "primary_script": "Arab",
+          "secondary_script": "Latn",
+          "target": "ink-area",
+          "factor": 0.7462889836688545,
+          "provenance": {
+            "origin": "planned",
+            "derivation": "harmonization.harmonization"
+          }
+        }
+      ]
     },
     "roles": [
       {
@@ -257,6 +314,81 @@
         }
       },
       {
+        "id": "harmonization.harmonization",
+        "method": "harmonization.ink-match/1",
+        "inputs": {
+          "primary_script": "Arab",
+          "sample.0": "إنَّ العلمَ نورٌ، والكتابةَ أداتُه؛ فإذا تراكبت الحركاتُ فوق الحروفِ الطويلة، وجبَ أن يتّسعَ ما بين السطرين حتى لا يلامسَ حبرُ سطرٍ حبرَ الذي يليه.",
+          "sample.1": "پژوهشگران گفتند که خانه‌ای در کنار دریا چگونه ساخته شد.",
+          "sample.2": "When marks stack above the tall letters, the space between two lines must grow, or the ink of one line touches the next.",
+          "sample.3": "الحبرُ قبلَ الصندوق",
+          "sample.4": "Ink before the box",
+          "sample.5": "الشكل ١: حبر الحروف بعد التشكيل.",
+          "sample.6": "Figure 1: glyph ink after shaping.",
+          "secondary_script": "Latn",
+          "target": "ink-area"
+        },
+        "facts": [
+          {
+            "name": "ink_area_per_advance.Arab",
+            "value": 306.4794197792876,
+            "unit": "font-unit",
+            "source": "sha256:f3615b08cc3d78409474c28ed7c9e0fb5cc42435e12080a385e1a4163ab46708; ink-area/v1 (the absolute outline area of every shaped glyph over the summed advance) over ar-stacking, fa and 4 sample(s) of the intent"
+          },
+          {
+            "name": "units_per_em.Arab",
+            "value": 2048.0,
+            "unit": "font-unit",
+            "source": "sha256:f3615b08cc3d78409474c28ed7c9e0fb5cc42435e12080a385e1a4163ab46708; head.unitsPerEm"
+          },
+          {
+            "name": "ink_area_per_advance.Latn",
+            "value": 200.52306474284975,
+            "unit": "font-unit",
+            "source": "sha256:0fa6d56e4d826f72c1bc6c287b43fa1ae85b4369339f989cfa5bdf1595f22673; ink-area/v1 (the absolute outline area of every shaped glyph over the summed advance) over la and 3 sample(s) of the intent"
+          },
+          {
+            "name": "units_per_em.Latn",
+            "value": 1000.0,
+            "unit": "font-unit",
+            "source": "sha256:0fa6d56e4d826f72c1bc6c287b43fa1ae85b4369339f989cfa5bdf1595f22673; head.unitsPerEm"
+          }
+        ],
+        "note": "the Latn size that gives the declared measure the value it has in Arab: 0.14964815418910526 em against 0.20052306474284975 em at one em; the target is the user's choice and the factor is not a recommendation (R3)",
+        "from": {
+          "primary_script": {
+            "intent": "/choices/harmonization/primary_script"
+          },
+          "sample.0": {
+            "intent": "/content/0/text"
+          },
+          "sample.1": {
+            "intent": "/content/1/text"
+          },
+          "sample.2": {
+            "intent": "/content/2/text"
+          },
+          "sample.3": {
+            "intent": "/content/3/text"
+          },
+          "sample.4": {
+            "intent": "/content/4/text"
+          },
+          "sample.5": {
+            "intent": "/content/5/text"
+          },
+          "sample.6": {
+            "intent": "/content/6/text"
+          },
+          "secondary_script": {
+            "intent": "/choices/harmonization/secondary_script"
+          },
+          "target": {
+            "intent": "/choices/harmonization/target"
+          }
+        }
+      },
+      {
         "id": "token.font.size.body",
         "method": "declared.passthrough/1",
         "inputs": {
@@ -273,18 +405,20 @@
         }
       },
       {
-        "id": "token.line-height.body",
-        "method": "declared.passthrough/1",
+        "id": "token.font.size.heading",
+        "method": "type-scale.role-size/1",
         "inputs": {
-          "value": {
-            "unit": "pt",
-            "value": 15.0
-          }
+          "scale": "type",
+          "type_step": 3
         },
         "facts": [],
+        "note": "step 3 of the type scale is 20.5078125 pt before rounding, rounded to 20.5; the steps beside it stay distinct",
         "from": {
-          "value": {
-            "intent": "/roles/0/line_height"
+          "scale": {
+            "derivation": "scale.type"
+          },
+          "type_step": {
+            "intent": "/roles/1/type_step"
           }
         }
       },
@@ -326,6 +460,176 @@
         }
       },
       {
+        "id": "token.line-height.body",
+        "method": "declared.passthrough/1",
+        "inputs": {
+          "value": {
+            "unit": "pt",
+            "value": 15.0
+          }
+        },
+        "facts": [],
+        "from": {
+          "value": {
+            "intent": "/roles/0/line_height"
+          }
+        }
+      },
+      {
+        "id": "token.line-height.heading",
+        "method": "line-height.ink-collision-free/1",
+        "inputs": {
+          "clearance": {
+            "unit": "pt",
+            "value": 0.5
+          },
+          "font_size": {
+            "unit": "pt",
+            "value": 20.5
+          },
+          "harmonization": "harmonization",
+          "rhythm": "rhythm",
+          "sample.3": "الحبرُ قبلَ الصندوق",
+          "sample.4": "Ink before the box"
+        },
+        "facts": [
+          {
+            "name": "ink_ascent.arabic",
+            "value": 2746.864253393665,
+            "unit": "font-unit",
+            "source": "sha256:f3615b08cc3d78409474c28ed7c9e0fb5cc42435e12080a385e1a4163ab46708; corpus-ink/v1 over ar-stacking, fa, la and 2 sample(s) of the role"
+          },
+          {
+            "name": "ink_descent.arabic",
+            "value": -1550.7796610169491,
+            "unit": "font-unit",
+            "source": "sha256:f3615b08cc3d78409474c28ed7c9e0fb5cc42435e12080a385e1a4163ab46708; corpus-ink/v1 over ar-stacking, fa, la and 2 sample(s) of the role"
+          },
+          {
+            "name": "units_per_em.arabic",
+            "value": 2048.0,
+            "unit": "font-unit",
+            "source": "sha256:f3615b08cc3d78409474c28ed7c9e0fb5cc42435e12080a385e1a4163ab46708; head.unitsPerEm"
+          },
+          {
+            "name": "ink_ascent.latin",
+            "value": 1036.0,
+            "unit": "font-unit",
+            "source": "sha256:0fa6d56e4d826f72c1bc6c287b43fa1ae85b4369339f989cfa5bdf1595f22673; corpus-ink/v1 over ar-stacking, fa, la and 2 sample(s) of the role"
+          },
+          {
+            "name": "ink_descent.latin",
+            "value": -240.0,
+            "unit": "font-unit",
+            "source": "sha256:0fa6d56e4d826f72c1bc6c287b43fa1ae85b4369339f989cfa5bdf1595f22673; corpus-ink/v1 over ar-stacking, fa, la and 2 sample(s) of the role"
+          },
+          {
+            "name": "units_per_em.latin",
+            "value": 1000.0,
+            "unit": "font-unit",
+            "source": "sha256:0fa6d56e4d826f72c1bc6c287b43fa1ae85b4369339f989cfa5bdf1595f22673; head.unitsPerEm"
+          }
+        ],
+        "note": "ink 27.495467380161198 pt above the baseline + 15.52294094279661 pt below + clearance 0.5 pt = 43.51840832295781 pt, rounded up to 3 rhythm steps of 15 pt",
+        "from": {
+          "clearance": {
+            "intent": "/choices/line_height/clearance"
+          },
+          "font_size": {
+            "derivation": "token.font.size.heading"
+          },
+          "harmonization": {
+            "derivation": "harmonization.harmonization"
+          },
+          "rhythm": {
+            "derivation": "rhythm.rhythm"
+          },
+          "sample.3": {
+            "intent": "/content/3/text"
+          },
+          "sample.4": {
+            "intent": "/content/4/text"
+          }
+        }
+      },
+      {
+        "id": "token.line-height.caption",
+        "method": "line-height.ink-collision-free/1",
+        "inputs": {
+          "clearance": {
+            "unit": "pt",
+            "value": 0.5
+          },
+          "font_size": {
+            "unit": "pt",
+            "value": 8.0
+          },
+          "harmonization": "harmonization",
+          "rhythm": "rhythm",
+          "sample.5": "الشكل ١: حبر الحروف بعد التشكيل.",
+          "sample.6": "Figure 1: glyph ink after shaping."
+        },
+        "facts": [
+          {
+            "name": "ink_ascent.arabic",
+            "value": 2746.864253393665,
+            "unit": "font-unit",
+            "source": "sha256:f3615b08cc3d78409474c28ed7c9e0fb5cc42435e12080a385e1a4163ab46708; corpus-ink/v1 over ar-stacking, fa, la and 2 sample(s) of the role"
+          },
+          {
+            "name": "ink_descent.arabic",
+            "value": -1550.7796610169491,
+            "unit": "font-unit",
+            "source": "sha256:f3615b08cc3d78409474c28ed7c9e0fb5cc42435e12080a385e1a4163ab46708; corpus-ink/v1 over ar-stacking, fa, la and 2 sample(s) of the role"
+          },
+          {
+            "name": "units_per_em.arabic",
+            "value": 2048.0,
+            "unit": "font-unit",
+            "source": "sha256:f3615b08cc3d78409474c28ed7c9e0fb5cc42435e12080a385e1a4163ab46708; head.unitsPerEm"
+          },
+          {
+            "name": "ink_ascent.latin",
+            "value": 1036.0,
+            "unit": "font-unit",
+            "source": "sha256:0fa6d56e4d826f72c1bc6c287b43fa1ae85b4369339f989cfa5bdf1595f22673; corpus-ink/v1 over ar-stacking, fa, la and 2 sample(s) of the role"
+          },
+          {
+            "name": "ink_descent.latin",
+            "value": -240.0,
+            "unit": "font-unit",
+            "source": "sha256:0fa6d56e4d826f72c1bc6c287b43fa1ae85b4369339f989cfa5bdf1595f22673; corpus-ink/v1 over ar-stacking, fa, la and 2 sample(s) of the role"
+          },
+          {
+            "name": "units_per_em.latin",
+            "value": 1000.0,
+            "unit": "font-unit",
+            "source": "sha256:0fa6d56e4d826f72c1bc6c287b43fa1ae85b4369339f989cfa5bdf1595f22673; head.unitsPerEm"
+          }
+        ],
+        "note": "ink 10.729938489819004 pt above the baseline + 6.057733050847458 pt below + clearance 0.5 pt = 17.287671540666462 pt, rounded up to 2 rhythm steps of 15 pt",
+        "from": {
+          "clearance": {
+            "intent": "/choices/line_height/clearance"
+          },
+          "font_size": {
+            "intent": "/roles/2/font_size"
+          },
+          "harmonization": {
+            "derivation": "harmonization.harmonization"
+          },
+          "rhythm": {
+            "derivation": "rhythm.rhythm"
+          },
+          "sample.5": {
+            "intent": "/content/5/text"
+          },
+          "sample.6": {
+            "intent": "/content/6/text"
+          }
+        }
+      },
+      {
         "id": "rule.body.line-height",
         "method": "profile.rule-binding/1",
         "inputs": {
@@ -352,13 +656,20 @@
     {
       "constraint": "body.line-length",
       "subject": "body",
-      "status": "abstain",
-      "reason": "method-pending",
+      "status": "feasible",
       "method": "line-length.estimate/1",
       "about": {
         "profile": "/planning/constraints/0"
       },
-      "detail": "characters per line are estimated from the shaped advance of the role's samples by a method this version does not implement"
+      "value": {
+        "value": 210.0,
+        "unit": "mm"
+      },
+      "limit": {
+        "value": 62.878590901692704,
+        "unit": "mm"
+      },
+      "detail": "the advance per character (chars/v1: code points not of General Category Mn, Me, Cf or Cc (Unicode 16.0)) of each sample is ar 1.3219770951704546 mm, fa 1.3973020200376156 mm, en 1.3068831033197332 mm; lines hold the declared characters in a measure between 62.878590901692704 and 98.01623274897999 mm; the narrowest measure of the space is 210 mm"
     },
     {
       "constraint": "caption.legible",
@@ -399,44 +710,24 @@
     {
       "constraint": "body.no-collision",
       "subject": "body",
-      "status": "abstain",
-      "reason": "method-pending",
+      "status": "infeasible",
+      "reason": "below-minimum",
       "method": "line-height.ink-collision-free/1",
       "about": {
         "intent": "/constraints/2"
       },
-      "detail": "whether the ink of two lines collides is measured from the fonts and the samples, marks included, by a method this version does not implement"
+      "value": {
+        "value": 15.0,
+        "unit": "pt"
+      },
+      "limit": {
+        "value": 22.533818897124732,
+        "unit": "pt"
+      },
+      "detail": "line height 15 pt against the least that keeps the ink of two lines apart: 14.083044267887443 pt above the baseline + 7.950774629237288 pt below + clearance 0.5 pt = 22.533818897124732 pt"
     }
   ],
   "unplanned": [
-    {
-      "kind": "token",
-      "id": "font.size.heading",
-      "reason": "method-pending",
-      "method": "type-scale.role-size/1",
-      "detail": "the role is set at a step of the type scale; the size at that step (rounded with awareness of the other steps and of `opsz`) is computed by a method this version does not implement"
-    },
-    {
-      "kind": "token",
-      "id": "line-height.heading",
-      "reason": "method-pending",
-      "method": "line-height.ink-collision-free/1",
-      "detail": "no line height is declared for this text role; the least line height whose ink never collides is computed from the fonts and the samples by a method this version does not implement"
-    },
-    {
-      "kind": "token",
-      "id": "line-height.caption",
-      "reason": "method-pending",
-      "method": "line-height.ink-collision-free/1",
-      "detail": "no line height is declared for this text role; the least line height whose ink never collides is computed from the fonts and the samples by a method this version does not implement"
-    },
-    {
-      "kind": "harmonization",
-      "id": "harmonization",
-      "reason": "method-pending",
-      "method": "harmonization.ink-match/1",
-      "detail": "the factor that matches the declared ink measure of the two scripts is computed from the fonts by a method this version does not implement"
-    },
     {
       "kind": "grid",
       "id": "page",
@@ -462,10 +753,10 @@
     }
   ],
   "summary": {
-    "planned": 8,
-    "unplanned": 6,
-    "feasible": 2,
-    "infeasible": 0,
-    "abstain": 2
+    "planned": 12,
+    "unplanned": 2,
+    "feasible": 3,
+    "infeasible": 1,
+    "abstain": 0
   }
 }

@@ -46,6 +46,7 @@ from fontTools.pens.recordingPen import DecomposingRecordingPen  # noqa: E402
 from fontTools.pens.transformPen import TransformPen  # noqa: E402
 
 from lutea_oracle.moments import DEGENERATE_AREA, outline_moments  # noqa: E402
+from lutea_oracle.plan import plan as oracle_plan  # noqa: E402
 from lutea_oracle.text import glyph_bounds, load_font, mark_split, measure_text, script_ink  # noqa: E402
 from run import Impl  # noqa: E402
 
@@ -238,11 +239,13 @@ class RustCheck:
 
     def compare(self, case_id, kind, inp, expected, tolerance):
         self.n += 1
+        self.last = None
         resp = self.impl.ask({"id": case_id, "kind": kind, "input": inp}, 120)
         if "output" not in resp:
             self.problems.append((case_id, f"no output: {resp}"))
             return
         out = resp["output"]
+        self.last = out
         for field, exp in expected.items():
             tol = tolerance.get(field, {}).get("value", 0)
             d = maxdiff(exp, out.get(field))
@@ -269,6 +272,10 @@ def maxdiff(a, b):
         if len(a) != len(b):
             return float("inf")
         return max((maxdiff(x, y) for x, y in zip(a, b)), default=0.0)
+    if isinstance(a, dict) and isinstance(b, dict):
+        if set(a) != set(b):
+            return float("inf")
+        return max((maxdiff(a[k], b[k]) for k in a), default=0.0)
     return 0.0 if a == b else float("inf")
 
 
@@ -497,6 +504,179 @@ def gen_script_ink(w, rust):
             })
             n += 1
     print(f"script-ink: {n} cases")
+
+
+# ---------------------------------------------------------------- plan (PP.2, ADR-0017)
+
+PLAN_CORPUS = ROOT / "conformance/corpus/plan.json"
+TOL_PLAN = {
+    "tokens": {
+        "value": 1e-6, "unit": "token unit",
+        "reason": "a planned size is a rounded scale step and a planned line height a whole number of rhythm steps, "
+        "both exact; without a rhythm the line height is the unrounded sum of two ink extremes scaled to the size and "
+        "the clearance, where the oracle (HarfBuzz + fontTools) and Rust differ by float noise (measured below 1e-10)",
+    },
+    "harmonization": {
+        "value": 1e-9, "unit": "ratio",
+        "reason": "a ratio of two ink measures in em; the measures agree to 1e-12 em between the oracle and Rust, "
+        "the outline areas of ink-area included (fontTools AreaPen against Green's theorem on kurbo paths)",
+    },
+    "facts": {
+        "value": 1e-3, "unit": "font-unit",
+        "reason": "the measured facts are ink extremes and areas in font units, and optical sizes in CSS px; at a "
+        "non-default variation location (wght 700, an opsz the size gives) outline deltas are summed in f32 by the "
+        "core and in f64 by fontTools, as for measure-text (1e-3 font units)",
+    },
+    "feasibility": {
+        "value": 1e-6, "unit": "unit of each value",
+        "reason": "line counts and steps are exact; the measures of line-length are character counts times shaped "
+        "advances, and the safe minimum a sum of scaled ink extremes, where the two implementations differ by float noise",
+    },
+}
+
+PLAN_FONT_KEYS = {name: key for key, (name, _src, _lic, _ls) in FONTS.items()}
+PLAN_SCALE = {"unit": "css-px", "definition": {"method": "modular", "base": 16, "ratio": 1.25, "min_step": -2, "max_step": 4},
+              "rounding": {"step": 1, "mode": "nearest"}}
+PLAN_RHYTHM = {"unit": "css-px", "step": 4, "origin": 0}
+
+
+def plan_font(fid, key, scripts, absolute):
+    """An intent font for an instance: the repo-relative file (or the source file, for the generator's own
+    runs), its fingerprint and its variation location."""
+    font, variations = INSTANCES[key]
+    path = font_source(font)
+    f = {"id": fid, "family": key, "scripts": scripts, "file": str(path) if absolute else font_ref(font),
+         "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+    if variations:
+        f["variations"] = variations
+    return f
+
+
+def plan_intent(name, direction, scripts, fonts, roles, content, choices, constraints, absolute, profile="ui"):
+    return {
+        "format": "lutea.intent/0.1", "id": name, "profile": {"id": profile, "version": "0"}, "medium": "html",
+        "direction": direction,
+        "space": {"kind": "breakpoints", "unit": "css-px",
+                  "entries": [{"id": "narrow", "inline_size": 320}, {"id": "wide", "inline_size": 1024}]},
+        "scripts": scripts,
+        "fonts": [plan_font(fid, key, sc, absolute) for fid, key, sc in fonts],
+        "roles": roles, "content": content, "choices": choices, "constraints": constraints,
+    }
+
+
+def plan_text_intent(key, script, langs, paragraphs, heading_lines, rhythm, clearance, absolute, direction):
+    """A one-script intent of the extended D1 corpus: a body set at step 0 of the scale with the paragraphs
+    as its samples, and a heading at step 2 with short texts of the corpus."""
+    role_samples = [{"role": "body", "lang": p["lang"], "text": p["text"]} for p in paragraphs]
+    role_samples += [{"role": "heading", "lang": langs[0], "text": t} for t in heading_lines]
+    choices = {"type_scale": PLAN_SCALE, "line_height": {"clearance": {"value": clearance, "unit": "css-px"}}}
+    if rhythm:
+        choices["rhythm"] = PLAN_RHYTHM
+    return plan_intent(
+        f"plan-{key}", direction, [{"script": script, "languages": langs}], [("text", key, [script])],
+        [{"id": "body", "select": {"css": ["#body"]}, "type_step": 0},
+         {"id": "heading", "select": {"css": ["#heading"]}, "type_step": 2}],
+        role_samples, choices,
+        [{"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body", "heading"]}},
+         {"id": "body.three-lines", "kind": {"type": "max-lines", "roles": ["body"], "lines": 3,
+                                             "inline_size": {"value": 320, "unit": "px"}}},
+         {"id": "body.line-length", "kind": {"type": "line-length", "roles": ["body"], "min_chars": 30, "max_chars": 70}}],
+        absolute)
+
+
+def plan_cases(absolute, direction):
+    """(name, scripts of the case, source, intent) of every plan case in one direction."""
+    corpus = json.loads(PLAN_CORPUS.read_text(encoding="utf-8"))
+    paras = corpus["paragraphs"]
+    of = lambda *langs: [p for p in paras if p["lang"] in langs]  # noqa: E731
+    out = []
+    # The PP.1 examples, their fonts read from the suite.
+    for name in ("ui-bilingual", "slides-bilingual", "editorial-bilingual", "slides-infeasible"):
+        intent = json.loads((ROOT / f"examples/intent/{name}.intent.json").read_text(encoding="utf-8"))
+        intent["direction"] = direction
+        for f in intent["fonts"]:
+            key = PLAN_FONT_KEYS[Path(f["file"]).name]
+            f["file"] = str(font_source(key)) if absolute else font_ref(key)
+        out.append((name, ["Arab", "Latn"], f"examples/intent/{name}.intent.json", intent))
+    # One script, the extended D1 corpus, a font each.
+    src = "conformance/corpus/plan.json"
+    for key, rhythm, clearance in (("plex_ar", True, 1), ("noto_ar", True, 1), ("noto_ar_w700", True, 0.5), ("amiri", False, 0.5)):
+        out.append((key, ["Arab"], src, plan_text_intent(key, "Arab", ["ar", "fa", "ur"], of("ar", "fa", "ur"),
+                                                         corpus["lines"]["ar"][:3], rhythm, clearance, absolute, direction)))
+    for key, rhythm, clearance in (("plex_la", True, 1), ("noto_sans", True, 1), ("noto_serif", False, 0.5), ("roboto_flex", True, 1)):
+        out.append((key, ["Latn"], src, plan_text_intent(key, "Latn", ["en"], [dict(p, lang="en") for p in of("la")],
+                                                         corpus["lines"]["la"][:3], rhythm, clearance, absolute, direction)))
+    # The scale's aware rounding: steps that round to one size, steps outside the scale, and no clearance.
+    out.append(("scale-edges", ["Arab"], src, plan_intent(
+        "plan-scale-edges", direction, [{"script": "Arab", "languages": ["ar"]}], [("text", "plex_ar", ["Arab"])],
+        [{"id": "body", "select": {"css": ["#body"]}, "type_step": 0},
+         {"id": "note", "select": {"css": ["#note"]}, "type_step": 1},
+         {"id": "big", "type_step": 7}, {"id": "tiny", "type_step": -4}],
+        [{"role": "body", "lang": "ar", "text": p["text"]} for p in of("ar")[:2]]
+        + [{"role": "body", "lang": "ar", "text": "حفظ\nإلغاء\u2029تسجيل الدخول"}],
+        {"type_scale": {"unit": "css-px", "definition": {"method": "modular", "base": 12, "ratio": 1.05, "min_step": -2, "max_step": 3},
+                        "rounding": {"step": 1, "mode": "nearest"}}, "rhythm": PLAN_RHYTHM},
+        [{"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body", "note"]}},
+         {"id": "body.three-lines", "kind": {"type": "max-lines", "roles": ["body"], "lines": 3,
+                                             "inline_size": {"value": 240, "unit": "px"}}},
+         {"id": "body.line-length", "kind": {"type": "line-length", "roles": ["body"], "min_chars": 10, "max_chars": 60}},
+         {"id": "text.min-size", "kind": {"type": "min-font-size", "roles": ["note", "body"], "min": {"value": 11, "unit": "px"}}},
+         {"id": "text.rhythm", "kind": {"type": "rhythm-multiple", "roles": ["body", "note"]}}],
+        absolute)))
+    # A bilingual harmonization on the ink height, the Latin text sized by its factor.
+    out.append(("ink-height", ["Arab", "Latn"], src, plan_intent(
+        "plan-ink-height", direction, [{"script": "Arab", "languages": ["ar"]}, {"script": "Latn", "languages": ["en"]}],
+        [("arabic", "noto_ar", ["Arab"]), ("latin", "noto_sans", ["Latn"])],
+        [{"id": "body", "select": {"css": ["#body"]}, "type_step": 0}],
+        [{"role": "body", "lang": "ar", "text": of("ar")[5]["text"]}, {"role": "body", "lang": "en", "text": of("la")[2]["text"]}],
+        {"type_scale": PLAN_SCALE, "rhythm": PLAN_RHYTHM, "line_height": {"clearance": {"value": 1, "unit": "css-px"}},
+         "harmonization": {"primary_script": "Arab", "secondary_script": "Latn", "target": "ink-height"}},
+        [{"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body"]}},
+         {"id": "body.two-lines", "kind": {"type": "max-lines", "roles": ["body"], "lines": 2,
+                                           "inline_size": {"value": 240, "unit": "px"}}}],
+        absolute)))
+    return out
+
+
+def gen_plan(w, rust):
+    profiles = {}
+    for pid in ("ui", "slides", "editorial"):
+        doc = json.loads((ROOT / f"examples/profiles/{pid}.profile.json").read_text(encoding="utf-8"))
+        profiles[pid] = doc
+        w.json(f"documents/plan-{pid}.profile.json", doc)
+    worst = {}
+    n = 0
+    for direction in ("ltr", "rtl"):
+        rows = zip(plan_cases(True, direction), plan_cases(False, direction))
+        for (name, scripts, source, abs_intent), (_n, _s, _src, intent) in rows:
+            pid = intent["profile"]["id"]
+            expected = oracle_plan({"intent": abs_intent, "profile": profiles[pid]})
+            case_id = f"pl-{name}-{direction}"
+            rust.compare(case_id, "plan", {"intent": abs_intent, "profile": profiles[pid]}, expected, TOL_PLAN)
+            out = rust.last
+            for field in TOL_PLAN:
+                worst[field] = max(worst.get(field, 0.0), maxdiff(expected[field], out.get(field)) if out else 0.0)
+            annotations = {
+                "direction": direction,
+                "methods": "type-scale.role-size/1, line-height.ink-collision-free/1, harmonization.ink-match/1, "
+                           "line-length.estimate/1, line-count.estimate/1 (ADR-0017, crates/lutea-core/src/plan)",
+                "cross_checked_against": "lutea conformance-impl (Rust)",
+            }
+            if direction == "rtl":
+                annotations["mirror_of"] = f"pl-{name}-ltr"
+            w.json(f"cases/plan/{case_id}.json", {
+                "id": case_id,
+                "kind": "plan",
+                "scripts": scripts,
+                "source": source,
+                "input": {"intent": intent, "profile": {"$ref": f"conformance/documents/plan-{pid}.profile.json"}},
+                "expected": expected,
+                "tolerance": TOL_PLAN,
+                "annotations": annotations,
+            })
+            n += 1
+    print(f"plan: {n} cases; worst oracle-Rust difference per field: "
+          + ", ".join(f"{k} {v:.3g}" for k, v in sorted(worst.items())))
 
 
 # ---------------------------------------------------------------- ink-prediction (D2)
@@ -1662,6 +1842,7 @@ def generate(out):
         gen_glyph_bounds(w, rust)
         gen_mark_split(w, rust)
         gen_script_ink(w, rust)
+        gen_plan(w, rust)
     finally:
         rust.impl.close()
     rust.finish()

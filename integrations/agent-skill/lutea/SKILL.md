@@ -1,6 +1,6 @@
 ---
 name: lutea
-description: Measure what a page really draws and check it against a design contract, then repair what is off and prove the repair by measuring again. Use when building, auditing or fixing the visual geometry of HTML (alignment to a grid, centring a label in its button, spacing, sizes from a scale, overflow and clipping, font identity), above all for Arabic and other right-to-left text, where the CSS box lies about where the ink is. Tools are the `lutea` MCP server (measure, check, verify, repair, validate) or the `lutea` command line.
+description: Measure what a page really draws and check it against a design contract, then repair what is off and prove the repair by measuring again. Use when building, auditing or fixing the visual geometry of HTML (alignment to a grid, centring a label in its button, spacing, sizes from a scale, overflow and clipping, font identity), above all for Arabic and other right-to-left text, where the CSS box lies about where the ink is. Tools are the `lutea` MCP server (plan, measure, check, verify, repair, validate) or the `lutea` command line.
 ---
 
 # Lutea: measure, check, repair, verify
@@ -23,6 +23,8 @@ Arabic and Latin). Do not use it to judge taste: it checks the rules a contract 
 | 4. Check | Evaluate the contract on the scene. | `check` | `lutea check scene.json contract.json` |
 | 5. Repair | For the violations the contract settles, apply an edit to a copy of the page, measure the copy, compare. | `repair` | `lutea repair page.html ...` |
 | 6. Verify | Compare two scenes: what moved, what got better, what else changed. | `verify` | `lutea verify before.scene.json after.scene.json` |
+
+Or plan it from an intent: `lutea plan intent.json --profile profile.json --contract contract.json` (MCP tool `plan`) writes a `lutea.contract/0.4` document whose every value has a derivation. Sizes come from the declared scale, safe line heights from the ink of the script's corpus with the declared clearance (never from `line-height: normal`), the harmonization factor only for a target the intent declares, and the feasibility of each constraint with its reason.
 
 `repair` already measures, compares and decides (step 6 inside it). Call `verify` by hand to compare
 two scenes you measured yourself, for example before and after an edit you made without `repair`.
