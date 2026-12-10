@@ -61,8 +61,22 @@ fn examples() -> Vec<(String, Value, Value)> {
     out
 }
 
+/// The fonts an example intent names, read relative to `examples/intent` (where the intents
+/// are), as the surfaces read them.
+fn fonts_of(intent: &Value) -> FontSet {
+    let mut set = FontSet::new();
+    for f in intent["fonts"].as_array().unwrap() {
+        if let Some(file) = f["file"].as_str() {
+            let bytes = std::fs::read(repo().join("examples/intent").join(file)).unwrap();
+            let font = lutea_core::typeset::Font::from_bytes(bytes).unwrap();
+            set.insert(f["id"].as_str().unwrap(), font);
+        }
+    }
+    set
+}
+
 fn run(intent: &Value, profile: &Value) -> PlanReport {
-    plan(&intent_of(intent), &profile_of(profile), &FontSet::new()).expect("plans")
+    plan(&intent_of(intent), &profile_of(profile), &fonts_of(intent)).expect("plans")
 }
 
 fn schema(name: &str) -> Value {
@@ -388,9 +402,27 @@ fn what_needs_a_later_method_is_reported_not_invented() {
         .filter(|u| u.reason == UnplannedReason::MethodPending)
         .map(|u| (u.id.as_str(), u.method.as_deref().unwrap()))
         .collect();
-    assert!(pending.contains(&("page", "grid.integer-solve/1")));
-    assert!(pending.contains(&("harmonization", "harmonization.ink-match/1")));
-    assert!(pending.contains(&("font.size.heading", "type-scale.role-size/1")));
+    // After PP.2 only the geometric methods of PP.3 are pending.
+    assert_eq!(pending, [("page", "grid.integer-solve/1")]);
+    let method = |id: &str| {
+        r.contract
+            .derivations
+            .iter()
+            .find(|d| d.id.as_str() == id)
+            .map(|d| d.method.as_str())
+    };
+    assert_eq!(
+        method("harmonization.harmonization"),
+        Some("harmonization.ink-match/1")
+    );
+    assert_eq!(
+        method("token.font.size.heading"),
+        Some("type-scale.role-size/1")
+    );
+    assert_eq!(
+        method("token.line-height.heading"),
+        Some("line-height.ink-collision-free/1")
+    );
     // The partly declared grid names the input it lacks.
     let grid = r.unplanned.iter().find(|u| u.id == "page").unwrap();
     assert_eq!(
@@ -405,8 +437,24 @@ fn what_needs_a_later_method_is_reported_not_invented() {
         [InputSource::Intent("/roles/2/select".into())]
     );
     // No value without its declaration: nothing pending is in the contract.
-    assert!(!r.contract.tokens.contains_key("font.size.heading"));
-    assert!(r.contract.system.harmonizations.is_empty());
+    assert!(r.contract.system.grids.is_empty());
+    // Without the fonts, what measures ink is not guessed: it names the files it lacks.
+    let blind = plan(&intent_of(&intent), &profile_of(&profile), &FontSet::new()).unwrap();
+    let h = blind
+        .unplanned
+        .iter()
+        .find(|u| u.id == "harmonization")
+        .unwrap();
+    assert_eq!(h.reason, UnplannedReason::InputMissing);
+    assert_eq!(
+        h.missing,
+        [
+            InputSource::Intent("/fonts/0/file".into()),
+            InputSource::Intent("/fonts/1/file".into())
+        ]
+    );
+    assert!(blind.contract.system.harmonizations.is_empty());
+    assert!(!blind.contract.tokens.contains_key("line-height.heading"));
 }
 
 #[test]

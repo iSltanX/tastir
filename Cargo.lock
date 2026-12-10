@@ -545,6 +545,7 @@ dependencies = [
  "sha2",
  "skrifa",
  "unicode-bidi",
+ "unicode-general-category",
  "unicode-script",
 ]
 

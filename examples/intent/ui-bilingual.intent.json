@@ -1,7 +1,7 @@
 {
   "format": "lutea.intent/0.1",
   "id": "ui-bilingual",
-  "description": "A settings screen in Arabic and English, Arabic first. Declared: the scale's ratio, the rhythm, two grids, the body's size and line height, the harmonization target. Left to later methods: the label and heading sizes (scale steps), the harmonization factor, line estimates.",
+  "description": "A settings screen in Arabic and English, Arabic first. Declared: the scale's ratio, the rhythm, two grids, the body's size and line height, the harmonization target. Computed from the fonts (PP.2): the label and heading sizes at their scale steps, their safe line heights, the harmonization factor, and the line estimates.",
   "profile": { "id": "ui", "version": "0" },
   "medium": "html",
   "direction": "rtl",

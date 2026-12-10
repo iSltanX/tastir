@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use serde_json::Value;
 
 use crate::common::{DerivationId, Origin, Provenance};
-use crate::contract::{Derivation, InputSource, Role, Rule, System, Token};
+use crate::contract::{Derivation, Fact, InputSource, Role, Rule, System, Token};
 
 use super::{FeasibilityItem, TargetKind, Unplanned, UnplannedReason};
 
@@ -58,6 +58,19 @@ impl Out {
         Provenance {
             origin: Origin::Planned,
             derivation: Some(id),
+        }
+    }
+
+    /// Record the measured facts and a note on the derivation `provenance` names.
+    pub fn annotate(&mut self, provenance: &Provenance, facts: Vec<Fact>, note: Option<String>) {
+        if let Some(d) = self
+            .derivations
+            .iter_mut()
+            .rev()
+            .find(|d| Some(&d.id) == provenance.derivation.as_ref())
+        {
+            d.facts = facts;
+            d.note = note;
         }
     }
 

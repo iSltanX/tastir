@@ -1,20 +1,24 @@
 //! Feasibility: each constraint of the profile and the intent, per role or space entry, in three
-//! states. A constraint that compares declared values is decided here; one that needs a measure
-//! of the fonts or a solver abstains with `method-pending`, naming the method that will decide it
-//! (PP.2 for the typographic ones, PP.3 for the grid). An intent is never declared feasible by
-//! silence.
+//! states. A constraint that compares values is decided here, on the values as planned (declared,
+//! or computed by a method); the typographic ones measure the fonts (PP.2, ADR-0017): the safe
+//! line height for `no-ink-collision`, the shaped advance of the samples for `line-length`, the
+//! greedy line count for `max-lines`. One that needs a solver abstains with `method-pending`,
+//! naming the method that will decide it (PP.3 for the grid). An intent is never declared
+//! feasible by silence.
 
 use crate::common::{Quantity, Unit};
 use crate::contract::{Dimension, InputSource};
 use crate::intent::{Constraint, ConstraintKind};
 
 use super::out::Out;
+use super::per_inch;
 use super::resolve::{self, Ctx};
-use super::typography::token_unit;
+use super::text::{self, Text};
+use super::typography::{self, token_unit};
 use super::{
     Feasibility, FeasibilityItem, FeasibilityReason, INTEGER_GRID_DECLARED, LINE_COUNT,
     LINE_HEIGHT_SAFE, LINE_LENGTH, MIN_FONT_SIZE_DECLARED, RHYTHM_ID, RHYTHM_MULTIPLE_DECLARED,
-    TYPE_SCALE_ROLE_SIZE, TargetKind, UnplannedReason,
+    TYPE_SCALE_ROLE_SIZE, TargetKind, UnplannedReason, line_height_token,
 };
 
 /// The constraints in force: the profile's, each replaced by the intent's of the same id, then
@@ -82,17 +86,6 @@ impl Item<'_> {
     }
 }
 
-/// Inches per unit, for the units that convert without an assumption (CSS Values 4: 1in = 96px
-/// = 72pt = 25.4mm).
-fn per_inch(unit: Unit) -> Option<f64> {
-    match unit {
-        Unit::CssPx => Some(96.0),
-        Unit::Pt => Some(72.0),
-        Unit::Mm => Some(25.4),
-        _ => None,
-    }
-}
-
 /// True when two numbers that should be equal differ only by the binary representation of
 /// decimal values (0.3 / 0.1 is 2.9999999999999996): a relative slack of 1e-9, the same idea as
 /// the grid sum's slack in validation. Not a design tolerance: a constraint has none.
@@ -141,55 +134,43 @@ pub(super) fn evaluate(ctx: &Ctx<'_>, out: &mut Out) {
                     integer_grid(out, &item, &e.id);
                 }
             }
-            ConstraintKind::LineLength { roles, .. } => {
+            ConstraintKind::LineLength {
+                roles,
+                min_chars,
+                max_chars,
+            } => {
                 for role in roles {
-                    pending_role(
-                        ctx,
-                        out,
-                        &item,
-                        role.as_str(),
-                        LINE_LENGTH,
-                        "characters per line are estimated from the shaped advance of the role's samples by a method this version does not implement",
-                    );
+                    line_length(ctx, out, &item, role.as_str(), *min_chars, *max_chars);
                 }
             }
-            ConstraintKind::MaxLines { roles, .. } => {
+            ConstraintKind::MaxLines {
+                roles,
+                lines,
+                inline_size,
+            } => {
                 for role in roles {
-                    pending_role(
-                        ctx,
-                        out,
-                        &item,
-                        role.as_str(),
-                        LINE_COUNT,
-                        "the lines of each sample at the inline size are estimated from the shaped advance and the break opportunities by a method this version does not implement",
-                    );
+                    max_lines(ctx, out, &item, role.as_str(), *lines, *inline_size);
                 }
             }
             ConstraintKind::NoInkCollision { roles } => {
                 for role in roles {
-                    pending_role(
-                        ctx,
-                        out,
-                        &item,
-                        role.as_str(),
-                        LINE_HEIGHT_SAFE,
-                        "whether the ink of two lines collides is measured from the fonts and the samples, marks included, by a method this version does not implement",
-                    );
+                    no_ink_collision(ctx, out, &item, role.as_str());
                 }
             }
         }
     }
 }
 
-fn pending_role(
+/// The role of a constraint, or the item that says the intent declares none.
+fn role_of(
     ctx: &Ctx<'_>,
     out: &mut Out,
     item: &Item<'_>,
     role: &str,
     method: &str,
-    detail: &str,
-) {
-    if resolve::intent_role(ctx, role).is_none() {
+) -> Option<usize> {
+    let k = resolve::intent_role(ctx, role);
+    if k.is_none() {
         item.push(
             out,
             Some(role),
@@ -198,15 +179,369 @@ fn pending_role(
             (None, None),
             "the intent declares no such role",
         );
+    }
+    k
+}
+
+/// What a typographic estimate is measured in: the role's size and unit, and its setting.
+struct Measured<'a> {
+    unit: Unit,
+    setting: text::Setting<'a>,
+    samples: Vec<(usize, Text<'a>)>,
+}
+
+/// The setting of a role's samples at its planned size, or the abstention that says why there is
+/// none.
+fn measured<'a>(
+    ctx: &'a Ctx<'_>,
+    out: &mut Out,
+    item: &Item<'_>,
+    k: usize,
+    method: &str,
+) -> Option<Measured<'a>> {
+    let r = &ctx.intent.roles[k];
+    let role = r.id.as_str();
+    let abstain = |out: &mut Out, reason, detail: &str| {
+        item.push(
+            out,
+            Some(role),
+            Err(reason),
+            method,
+            (None, None),
+            detail.to_owned(),
+        );
+        None
+    };
+    let Some((size, _)) = typography::role_size_of(out, k, r) else {
+        return abstain(
+            out,
+            if r.type_step.is_some() {
+                FeasibilityReason::NotPlanned
+            } else {
+                FeasibilityReason::InputMissing
+            },
+            "the role's font size was not planned",
+        );
+    };
+    let Some(unit) = token_unit(size.unit) else {
+        return abstain(
+            out,
+            FeasibilityReason::UnitNotConvertible,
+            "the role's size is in `rem`, which needs a root font size",
+        );
+    };
+    let samples = text::samples(ctx, role);
+    if samples.is_empty() {
+        return abstain(
+            out,
+            FeasibilityReason::InputMissing,
+            "the role has no content sample to measure",
+        );
+    }
+    let scripts = text::role_scripts(ctx, role);
+    let factors = match typography::factors(ctx, out, &scripts) {
+        Ok((f, _)) => f,
+        Err(e) => return abstain(out, e.abstain, &e.detail),
+    };
+    let setting = match text::setting(ctx, &scripts, size.value, unit, &factors) {
+        Ok((s, _)) => s,
+        Err(_) => {
+            return abstain(
+                out,
+                FeasibilityReason::InputMissing,
+                "the samples are measured in the fonts of the role's scripts, and one of them was not loaded",
+            );
+        }
+    };
+    Some(Measured {
+        unit,
+        setting,
+        samples,
+    })
+}
+
+/// The narrowest inline size a role's text can be set in over the space: each entry's grid
+/// content (its container less its margins) when a grid is planned for it, else its container,
+/// in the space unit.
+fn narrowest_measure(ctx: &Ctx<'_>, out: &Out) -> Option<f64> {
+    let unit = ctx.intent.space.unit;
+    ctx.entries
+        .iter()
+        .filter_map(
+            |e| match out.system.grids.iter().find(|g| g.id.as_str() == e.id) {
+                Some(g) => super::convert(
+                    g.container_inline_size - g.margin_inline_start - g.margin_inline_end,
+                    g.unit,
+                    unit,
+                ),
+                None => Some(e.container),
+            },
+        )
+        .reduce(f64::min)
+}
+
+fn line_length(
+    ctx: &Ctx<'_>,
+    out: &mut Out,
+    item: &Item<'_>,
+    role: &str,
+    min_chars: Option<u32>,
+    max_chars: Option<u32>,
+) {
+    let Some(k) = role_of(ctx, out, item, role, LINE_LENGTH) else {
+        return;
+    };
+    let Some(m) = measured(ctx, out, item, k, LINE_LENGTH) else {
+        return;
+    };
+    let space = ctx.intent.space.unit;
+    // The advance per character of each sample, in the space unit.
+    let per_char: Vec<(String, f64)> = m
+        .samples
+        .iter()
+        .filter_map(|(_, t)| {
+            let n = text::chars(t.text);
+            if n == 0 {
+                return None;
+            }
+            let len = t.text.chars().count() as u32;
+            let adv = text::advance(&m.setting, t, crate::text::TextRange::codepoints(0, len));
+            super::convert(adv / n as f64, m.unit, space)
+                .map(|a| (t.lang.unwrap_or("").to_owned(), a))
+        })
+        .collect();
+    let u = super::unit_name(space);
+    let q = |v: f64| {
+        Some(Quantity {
+            value: v,
+            unit: space,
+        })
+    };
+    let (Some(widest), Some(narrowest)) = (
+        per_char.iter().map(|p| p.1).reduce(f64::max),
+        per_char.iter().map(|p| p.1).reduce(f64::min),
+    ) else {
+        item.push(
+            out,
+            Some(role),
+            Err(FeasibilityReason::InputMissing),
+            LINE_LENGTH,
+            (None, None),
+            "the role's samples have no character to measure",
+        );
+        return;
+    };
+    let lo = min_chars.map(|c| f64::from(c) * widest);
+    let hi = max_chars.map(|c| f64::from(c) * narrowest);
+    let advances = per_char
+        .iter()
+        .map(|(l, a)| format!("{l} {a} {u}"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let range = match (lo, hi) {
+        (Some(lo), Some(hi)) => format!("between {lo} and {hi} {u}"),
+        (Some(lo), None) => format!("of at least {lo} {u}"),
+        (None, Some(hi)) => format!("of at most {hi} {u}"),
+        (None, None) => "of any size".to_owned(),
+    };
+    let basis = format!(
+        "the advance per character ({}) of each sample is {advances}; lines hold the declared characters in a measure {range}",
+        text::CHAR_RULE
+    );
+    if let (Some(lo), Some(hi)) = (lo, hi)
+        && hi < lo
+        && !text::same(hi, lo)
+    {
+        item.push(
+            out,
+            Some(role),
+            Err(FeasibilityReason::BelowMinimum),
+            LINE_LENGTH,
+            (q(hi), q(lo)),
+            format!(
+                "no measure holds every sample within the declared characters: {basis}, an empty range"
+            ),
+        );
         return;
     }
+    match lo {
+        Some(lo) => {
+            let Some(available) = narrowest_measure(ctx, out) else {
+                item.push(
+                    out,
+                    Some(role),
+                    Err(FeasibilityReason::InputMissing),
+                    LINE_LENGTH,
+                    (None, q(lo)),
+                    "the intent declares no space entry",
+                );
+                return;
+            };
+            let verdict = if available >= lo || text::same(available, lo) {
+                Ok(())
+            } else {
+                Err(FeasibilityReason::BelowMinimum)
+            };
+            item.push(
+                out,
+                Some(role),
+                verdict,
+                LINE_LENGTH,
+                (q(available), q(lo)),
+                format!("{basis}; the narrowest measure of the space is {available} {u}"),
+            );
+        }
+        None => item.push(
+            out,
+            Some(role),
+            Ok(()),
+            LINE_LENGTH,
+            (None, hi.and_then(q)),
+            basis,
+        ),
+    }
+}
+
+fn max_lines(
+    ctx: &Ctx<'_>,
+    out: &mut Out,
+    item: &Item<'_>,
+    role: &str,
+    lines: u32,
+    inline_size: Dimension,
+) {
+    let Some(k) = role_of(ctx, out, item, role, LINE_COUNT) else {
+        return;
+    };
+    let Some(m) = measured(ctx, out, item, k, LINE_COUNT) else {
+        return;
+    };
+    let Some(width) =
+        token_unit(inline_size.unit).and_then(|u| super::convert(inline_size.value, u, m.unit))
+    else {
+        item.push(
+            out,
+            Some(role),
+            Err(FeasibilityReason::UnitNotConvertible),
+            LINE_COUNT,
+            (None, None),
+            "the inline size does not convert to the role's size unit",
+        );
+        return;
+    };
+    let estimates: Vec<(&str, u32)> = m
+        .samples
+        .iter()
+        .map(|(_, t)| (t.lang.unwrap_or(""), text::line_count(&m.setting, t, width)))
+        .collect();
+    let worst = estimates.iter().map(|e| e.1).max().unwrap_or(0);
+    let count = |v: u32| {
+        Some(Quantity {
+            value: f64::from(v),
+            unit: Unit::Ratio,
+        })
+    };
+    let verdict = if worst <= lines {
+        Ok(())
+    } else {
+        Err(FeasibilityReason::AboveMaximum)
+    };
     item.push(
         out,
         Some(role),
-        Err(FeasibilityReason::MethodPending),
-        method,
-        (None, None),
-        detail,
+        verdict,
+        LINE_COUNT,
+        (count(worst), count(lines)),
+        format!(
+            "estimated lines of each sample at {} {}: {}; greedy filling at the breaks of {}, an estimate whose error ADR-0017 declares at one line",
+            inline_size.value,
+            super::unit_name(m.unit),
+            estimates
+                .iter()
+                .map(|(l, n)| format!("{l} {n}"))
+                .collect::<Vec<_>>()
+                .join(", "),
+            text::BREAK_RULE
+        ),
+    );
+}
+
+fn no_ink_collision(ctx: &Ctx<'_>, out: &mut Out, item: &Item<'_>, role: &str) {
+    let Some(k) = role_of(ctx, out, item, role, LINE_HEIGHT_SAFE) else {
+        return;
+    };
+    let r = &ctx.intent.roles[k];
+    let safe = match typography::safe_minimum(ctx, out, k, r) {
+        Ok(s) => s,
+        Err(e) => {
+            item.push(
+                out,
+                Some(role),
+                Err(e.abstain),
+                LINE_HEIGHT_SAFE,
+                (None, None),
+                e.detail,
+            );
+            return;
+        }
+    };
+    let lh = match out.tokens.get(&line_height_token(role)).map(|t| &t.value) {
+        Some(crate::contract::TokenValue::Dimension(d)) => *d,
+        _ => {
+            item.push(
+                out,
+                Some(role),
+                Err(FeasibilityReason::NotPlanned),
+                LINE_HEIGHT_SAFE,
+                (None, None),
+                "the role's line height was not planned (`unplanned` says why)",
+            );
+            return;
+        }
+    };
+    let Some((lh_unit, min)) =
+        token_unit(lh.unit).and_then(|u| super::convert(safe.value, safe.unit, u).map(|m| (u, m)))
+    else {
+        item.push(
+            out,
+            Some(role),
+            Err(FeasibilityReason::UnitNotConvertible),
+            LINE_HEIGHT_SAFE,
+            (None, None),
+            "the line height is not in a length that converts to the role's size unit",
+        );
+        return;
+    };
+    let verdict = if lh.value >= min || text::same(lh.value, min) {
+        Ok(())
+    } else {
+        Err(FeasibilityReason::BelowMinimum)
+    };
+    let u = super::unit_name(safe.unit);
+    item.push(
+        out,
+        Some(role),
+        verdict,
+        LINE_HEIGHT_SAFE,
+        (
+            Some(Quantity {
+                value: lh.value,
+                unit: lh_unit,
+            }),
+            Some(Quantity {
+                value: min,
+                unit: lh_unit,
+            }),
+        ),
+        format!(
+            "line height {} {} against the least that keeps the ink of two lines apart: {} {u} above the baseline + {} {u} below + clearance {} {u} = {} {u}",
+            lh.value,
+            super::unit_name(lh_unit),
+            safe.ascent,
+            safe.descent,
+            safe.clearance,
+            safe.value
+        ),
     );
 }
 
@@ -224,15 +559,15 @@ fn min_font_size(ctx: &Ctx<'_>, out: &mut Out, item: &Item<'_>, role: &str, min:
         return;
     };
     let r = &ctx.intent.roles[k];
-    let Some(size) = r.font_size else {
+    let Some((size, _)) = typography::role_size_of(out, k, r) else {
         if r.type_step.is_some() {
             item.push(
                 out,
                 Some(role),
-                Err(FeasibilityReason::MethodPending),
+                Err(FeasibilityReason::NotPlanned),
                 TYPE_SCALE_ROLE_SIZE,
                 (None, limit),
-                "the role's size is its type scale step, which a method this version does not implement computes",
+                "the role's size at its type scale step was not planned (`unplanned` says why)",
             );
         } else {
             item.push(
@@ -349,9 +684,13 @@ fn rhythm_multiple(ctx: &Ctx<'_>, out: &mut Out, item: &Item<'_>, role: &str) {
         return;
     };
     let r = &ctx.intent.roles[k];
-    let Some(lh) = r.line_height else {
+    let lh = match out.tokens.get(&line_height_token(role)).map(|t| &t.value) {
+        Some(crate::contract::TokenValue::Dimension(d)) => Some(*d),
+        _ => None,
+    };
+    let Some(lh) = lh else {
         let (reason, method) = if r.font_size.is_some() || r.type_step.is_some() {
-            (FeasibilityReason::MethodPending, LINE_HEIGHT_SAFE)
+            (FeasibilityReason::NotPlanned, LINE_HEIGHT_SAFE)
         } else {
             (FeasibilityReason::InputMissing, RHYTHM_MULTIPLE_DECLARED)
         };
