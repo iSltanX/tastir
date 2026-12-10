@@ -7,6 +7,7 @@
 #   cli     the `lutea` binary for the target, with the licenses, as a .tar.gz
 #
 # Everything is written under target/package/ (dist/ holds the four artifacts and SHA256SUMS).
+# A run with `--only` keeps the other artifacts already in dist/.
 # `--target` is a Rust target triple for the wheel and the binary (default: this machine); the
 # npm packages do not depend on it. Building for another platform needs its linker; only the host
 # has been built and tested.
@@ -35,6 +36,7 @@ while [ $# -gt 0 ]; do
     *) usage ;;
   esac
 done
+[ -n "${ONLY// /}" ] || usage
 for name in $ONLY; do
   case "$name" in core | probe | wheel | cli) ;; *) usage ;; esac
 done
@@ -55,7 +57,13 @@ fi
 OUT="$ROOT/target/package"
 DIST="$OUT/dist"
 STAGE="$OUT/stage"
-rm -rf "$DIST" "$STAGE"
+# A full build starts from nothing; `--only` replaces what it rebuilds and keeps the rest.
+if want core && want probe && want wheel && want cli; then rm -rf "$DIST"; fi
+if want core; then rm -f "$DIST"/lutea-core-*.tgz; fi
+if want probe; then rm -f "$DIST"/lutea-probe-*.tgz; fi
+if want wheel; then rm -f "$DIST"/lutea-*.whl; fi
+if want cli; then rm -f "$DIST"/lutea-*.tar.gz; fi
+rm -rf "$STAGE"
 mkdir -p "$DIST" "$STAGE"
 
 # A build directory of its own: the flags below would otherwise rebuild the developer's target/.

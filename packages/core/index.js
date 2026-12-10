@@ -1,8 +1,9 @@
 // @lutea/core: the Lutea core (wasm32) for JavaScript, in Node and in the browser.
 //
-// A thin face over the raw memory ABI of `crates/lutea-wasm` (no wasm-bindgen). Every tool
-// answers with the text the `lutea` command line and the Python binding print, byte for byte;
-// `asObject: true` parses it. The module reads no file: fonts are handed over with `addFont`.
+// A thin face over the raw memory ABI of `crates/lutea-wasm` (no wasm-bindgen). The engine is
+// that of the `lutea` command line; given the same document texts, a tool answers with the text
+// the Python binding returns, byte for byte (the command line also records the file paths it was
+// given). `asObject: true` parses it. The module reads no file: fonts come through `addFont`.
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { ignoreBOM: true });
@@ -16,6 +17,22 @@ export class LuteaError extends Error {
 }
 
 const textOf = (document) => (typeof document === 'string' ? document : JSON.stringify(document));
+
+// Options are checked here because `JSON.stringify` turns NaN and Infinity into null, which would
+// silently mean "the default".
+function budget(maxBytes) {
+  if (Number.isSafeInteger(maxBytes) && maxBytes >= 0) return maxBytes;
+  throw new LuteaError('maxBytes is a whole number of bytes, 0 for none');
+}
+function list(value, name) {
+  if (Array.isArray(value)) return value;
+  throw new LuteaError(`${name} is a list`);
+}
+function tolerancePx(value) {
+  if (value === undefined || value === null) return null;
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  throw new LuteaError(`tolerance is a finite number of CSS px, not ${String(value)}`);
+}
 
 class Lutea {
   #wasm;
@@ -85,16 +102,16 @@ class Lutea {
   check(scene, contract, { tokens = [], format = 'json', maxBytes = 0, asObject = false } = {}) {
     return this.#call({
       op: 'check', scene: textOf(scene), contract: textOf(contract),
-      tokens: tokens.map(textOf), format, max_bytes: maxBytes,
+      tokens: list(tokens, 'tokens').map(textOf), format, max_bytes: budget(maxBytes),
     }, asObject);
   }
 
   /** Compare two scenes of one document: changes, objectives and side effects. */
   verify(before, after, { targets = [], objectives, tolerance, maxBytes = 0, asObject = false } = {}) {
     return this.#call({
-      op: 'verify', before: textOf(before), after: textOf(after), targets,
-      objectives: objectives === undefined ? null : textOf(objectives),
-      tolerance: tolerance ?? null, max_bytes: maxBytes,
+      op: 'verify', before: textOf(before), after: textOf(after), targets: list(targets, 'targets'),
+      objectives: objectives === undefined || objectives === null ? null : textOf(objectives),
+      tolerance: tolerancePx(tolerance), max_bytes: budget(maxBytes),
     }, asObject);
   }
 
@@ -106,7 +123,7 @@ class Lutea {
     return this.#call({
       op: 'plan', intent: textOf(intent), profile: textOf(profile),
       // An intent given as text keeps its bytes, and the contract records their SHA-256.
-      intent_original: typeof intent === 'string', max_bytes: maxBytes,
+      intent_original: typeof intent === 'string', max_bytes: budget(maxBytes),
     }, asObject);
   }
 
@@ -117,7 +134,7 @@ class Lutea {
 
   /** Cut a document to a size budget, explicitly (a lutea.truncated/0.1 envelope). */
   truncate(document, maxBytes, { asObject = false } = {}) {
-    return this.#call({ op: 'truncate', document: textOf(document), max_bytes: maxBytes }, asObject);
+    return this.#call({ op: 'truncate', document: textOf(document), max_bytes: budget(maxBytes) }, asObject);
   }
 
   /** One line of the conformance-suite protocol in, one line out (no trailing newline). */

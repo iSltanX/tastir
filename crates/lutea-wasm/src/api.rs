@@ -23,12 +23,28 @@ fn text<'a>(request: &'a Value, name: &str) -> Result<&'a str, String> {
         .ok_or_else(|| format!("`{name}` is a string"))
 }
 
+/// An option that may be left out (or null). One that is present with the wrong type is an error,
+/// never the default: a verdict must not rest on an option the caller did not give.
+fn option<'a>(request: &'a Value, name: &str) -> Option<&'a Value> {
+    request.get(name).filter(|v| !v.is_null())
+}
+
+fn strings<'a>(request: &'a Value, name: &str) -> Result<Vec<&'a str>, String> {
+    let Some(v) = option(request, name) else {
+        return Ok(Vec::new());
+    };
+    v.as_array()
+        .and_then(|list| list.iter().map(Value::as_str).collect())
+        .ok_or_else(|| format!("`{name}` is a list of strings"))
+}
+
 fn max_bytes(request: &Value) -> Result<usize, String> {
-    match request.get("max_bytes") {
-        None | Some(Value::Null) => Ok(0),
+    match option(request, "max_bytes") {
+        None => Ok(0),
+        // A budget beyond what wasm32 can address cuts nothing, as it does natively.
         Some(v) => v
             .as_u64()
-            .and_then(|n| usize::try_from(n).ok())
+            .map(|n| usize::try_from(n).unwrap_or(usize::MAX))
             .ok_or_else(|| "`max_bytes` is a whole number of bytes, 0 for none".to_owned()),
     }
 }
@@ -58,17 +74,17 @@ pub fn call(imp: &mut Implementation<HostFonts>, request: &str) -> Result<String
 }
 
 fn check(request: &Value) -> Result<String, String> {
-    let format = match request.get("format").and_then(Value::as_str) {
+    let format = match option(request, "format") {
         None => Format::Json,
-        Some(name) => Format::parse(name).ok_or("format is json or sarif")?,
+        Some(v) => v
+            .as_str()
+            .and_then(Format::parse)
+            .ok_or("format is json or sarif")?,
     };
     let mut tokens = Vec::new();
-    if let Some(list) = request.get("tokens").and_then(Value::as_array) {
-        for (i, t) in list.iter().enumerate() {
-            let t = t.as_str().ok_or("`tokens` is a list of strings")?;
-            let value: Value = serde_json::from_str(t).map_err(|e| format!("tokens[{i}]: {e}"))?;
-            tokens.push((format!("tokens[{i}]"), value));
-        }
+    for (i, t) in strings(request, "tokens")?.into_iter().enumerate() {
+        let value: Value = serde_json::from_str(t).map_err(|e| format!("tokens[{i}]: {e}"))?;
+        tokens.push((format!("tokens[{i}]"), value));
     }
     let run = lutea_surface::check::run(
         Source {
@@ -92,22 +108,21 @@ fn check(request: &Value) -> Result<String, String> {
 fn verify(request: &Value) -> Result<String, String> {
     let before = lutea_surface::check::read_scene("before", text(request, "before")?)?;
     let after = lutea_surface::check::read_scene("after", text(request, "after")?)?;
-    let objectives = match request.get("objectives").and_then(Value::as_str) {
-        Some(t) => serde_json::from_str(t).map_err(|e| format!("objectives: {e}"))?,
+    let objectives = match option(request, "objectives") {
+        Some(v) => {
+            let t = v.as_str().ok_or("`objectives` is a string")?;
+            serde_json::from_str(t).map_err(|e| format!("objectives: {e}"))?
+        }
         None => Vec::new(),
     };
-    let targets = match request.get("targets").and_then(Value::as_array) {
-        Some(list) => list
-            .iter()
-            .map(|t| {
-                t.as_str()
-                    .map(|s| lutea_core::common::ElementId(s.to_owned()))
-                    .ok_or("`targets` is a list of element ids")
-            })
-            .collect::<Result<Vec<_>, _>>()?,
-        None => Vec::new(),
+    let targets = strings(request, "targets")?
+        .into_iter()
+        .map(|s| lutea_core::common::ElementId(s.to_owned()))
+        .collect();
+    let tolerance = match option(request, "tolerance") {
+        Some(v) => Some(v.as_f64().ok_or("`tolerance` is a number of CSS px")?),
+        None => None,
     };
-    let tolerance = request.get("tolerance").and_then(Value::as_f64);
     let v = lutea_surface::verify::diff(&before, &after, targets, objectives, tolerance)?;
     Ok(budget::finish(
         lutea_surface::verify::render(&v) + "\n",
@@ -186,6 +201,25 @@ mod tests {
             call(&mut imp(), r#"{"op":"check"}"#).unwrap_err(),
             "`scene` is a string"
         );
+    }
+
+    #[test]
+    fn an_option_of_the_wrong_type_is_refused_not_ignored() {
+        let scene = include_str!("../../../examples/research/clean.scene.json");
+        for (option, value) in [
+            ("tolerance", json!("5")),
+            ("targets", json!("title")),
+            ("objectives", json!([])),
+            ("max_bytes", json!(-1)),
+        ] {
+            let mut request = json!({"op": "verify", "before": scene, "after": scene});
+            request[option] = value;
+            let e = call(&mut imp(), &request.to_string()).unwrap_err();
+            assert!(e.contains(option), "{option}: {e}");
+        }
+        let large =
+            json!({"op": "verify", "before": scene, "after": scene, "max_bytes": 1u64 << 53});
+        assert!(call(&mut imp(), &large.to_string()).is_ok());
     }
 
     #[test]

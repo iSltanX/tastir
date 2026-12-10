@@ -28,9 +28,12 @@ def main():
             if op == "validate":
                 result = lutea.validate(read(c["document"]))
             elif op == "check":
-                result = lutea.check(read(c["scene"]), read(c["contract"]), format=c.get("format", "json"), max_bytes=budget)
+                tokens = [read(t) for t in c.get("tokens", [])]
+                result = lutea.check(read(c["scene"]), read(c["contract"]), tokens, format=c.get("format", "json"), max_bytes=budget)
             elif op == "verify":
-                result = lutea.verify(read(c["before"]), read(c["after"]), tolerance=c.get("tolerance"), max_bytes=budget)
+                objectives = read(c["objectives"]) if "objectives" in c else None
+                result = lutea.verify(read(c["before"]), read(c["after"]), c.get("targets"), objectives,
+                                      c.get("tolerance"), max_bytes=budget)
             elif op == "plan":
                 result = lutea.plan(read(c["intent"]), read(c["profile"]), base=os.path.dirname(c["intent"]), max_bytes=budget)
             elif op == "measure-text":
@@ -40,7 +43,9 @@ def main():
             else:
                 raise SystemExit(f"unknown op {op}")
             answered += 1
+            assert not c.get("refused"), f"{c['name']} should have been refused"
         except ValueError as e:
+            assert c.get("refused"), f"{c['name']} was refused: {e}"
             result = f"ERROR: {e}\n"
         with open(os.path.join(out, c["name"]), "w", encoding="utf-8", newline="") as f:
             f.write(result)

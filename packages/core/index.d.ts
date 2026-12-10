@@ -41,7 +41,10 @@ export interface MeasureTextOptions {
   variations?: Record<string, number>;
 }
 
-/** An instance of the core. Every answer is the text the `lutea` command line prints. */
+/**
+ * An instance of the core. For the same document texts, every answer is the text the Python
+ * binding returns, byte for byte.
+ */
 export interface Lutea {
   /** The version of the core. */
   readonly version: string;

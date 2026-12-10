@@ -1,6 +1,6 @@
 # lutea (Python)
 
-The Lutea core for Python ≥ 3.10: check a scene (the measured geometry of a page) against a declared contract, verify an edit, plan a typographic and geometric system from intent, and shape text with its analytic ink. Arabic is a first-class acceptance case. Every answer is byte for byte what the `lutea` command line prints.
+The Lutea core for Python ≥ 3.10: check a scene (the measured geometry of a page) against a declared contract, verify an edit, plan a typographic and geometric system from intent, and shape text with its analytic ink. Arabic is a first-class acceptance case. It is the engine of the `lutea` command line: given the same document texts, it answers byte for byte as the npm package `@lutea/core` does. (The command line also records the file paths it was given.)
 
 ## Install
 

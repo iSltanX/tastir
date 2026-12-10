@@ -1,6 +1,6 @@
 # @lutea/core
 
-The Lutea core compiled to WebAssembly, for Node ≥ 24.16 and the browser. It checks a scene (the measured geometry of a page) against a declared contract, verifies an edit, plans a typographic and geometric system from intent, and shapes text with its analytic ink. Arabic is a first-class acceptance case. Every answer is byte for byte what the `lutea` command line prints.
+The Lutea core compiled to WebAssembly, for Node ≥ 24.16 and the browser. It checks a scene (the measured geometry of a page) against a declared contract, verifies an edit, plans a typographic and geometric system from intent, and shapes text with its analytic ink. Arabic is a first-class acceptance case. It is the engine of the `lutea` command line: given the same document texts, it answers byte for byte as the Python binding does. (The command line also records the file paths it was given, and a document passed as an object is hashed as `JSON.stringify` writes it.)
 
 ## Install
 

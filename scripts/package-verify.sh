@@ -22,6 +22,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$(pwd -P)"
+# The reference binary is the one this run builds, wherever the caller's cargo usually writes.
+export CARGO_TARGET_DIR="$ROOT/target"
 PY="${PYTHON:-python3}"
 DIST="$ROOT/target/package/dist"
 TYPESCRIPT=5.9.3
@@ -58,7 +60,7 @@ cargo build -q --release --locked -p lutea-cli
 step "the binary, unpacked from its archive"
 CLI="$(echo "$T"/inside/cli/lutea-*/lutea)"
 [ "$("$CLI" --version)" = "lutea $VERSION" ] || fail "the binary says $("$CLI" --version), not lutea $VERSION"
-"$PY" conformance/run.py --impl "$CLI conformance-impl" --record "$T/cli.jsonl"
+"$PY" conformance/run.py --impl "'$CLI' conformance-impl" --record "$T/cli.jsonl"
 same_as_native "$T/cli.jsonl" "the unpacked binary"
 mkdir "$T/cli-example"
 cp examples/research/clean.scene.json "$T/cli-example/scene.json"
@@ -78,7 +80,7 @@ cp tools/package/conformance_core.mjs tools/package/parity.mjs "$T/core/"
 
 step "@lutea/core: the conformance suite in Node"
 LUTEA_REQUESTS="$T/requests.jsonl" LUTEA_ANSWERS="$T/node-answers.jsonl" \
-  "$PY" conformance/run.py --impl "node $T/core/conformance_core.mjs" --record "$T/core.jsonl"
+  "$PY" conformance/run.py --impl "node '$T/core/conformance_core.mjs'" --record "$T/core.jsonl"
 same_as_native "$T/core.jsonl" "@lutea/core in Node $(node --version)"
 
 step "@lutea/core: the types, under tsc $TYPESCRIPT"
@@ -115,7 +117,7 @@ assert lutea.__version__ == sys.argv[2], lutea.__version__
 print("lutea", lutea.__version__, "from", lutea.__file__)' "$T/venv/" "$VERSION"
 
 step "the wheel: the conformance suite"
-"$PY" conformance/run.py --impl "$T/venv/bin/python -I tools/conformance-py.py" --record "$T/python.jsonl"
+"$PY" conformance/run.py --impl "'$T/venv/bin/python' -I tools/conformance-py.py" --record "$T/python.jsonl"
 same_as_native "$T/python.jsonl" "the installed wheel"
 
 step "the wheel: the README's example"
