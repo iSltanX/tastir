@@ -5,6 +5,8 @@
 #
 # Run by hand (Actions ▸ packages ▸ Run workflow) or by pushing a version tag. Not on every push:
 # on a private repository the macOS minutes are about ten times the price of the Linux ones.
+# A run by hand needs this file on the repository's default branch (`gh workflow run packages.yml
+# --ref <branch>`), and GitHub lists it only after a push to that branch that changes this file.
 name: packages
 
 on:
