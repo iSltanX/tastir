@@ -68,7 +68,7 @@ mod lutea {
     #[pymodule_export]
     const AGENT_MAX_BYTES: usize = budget::AGENT_MAX_BYTES;
 
-    /// Validate a document (a scene, a contract or findings).
+    /// Validate a document (a scene, a contract (0.3 or 0.4), findings, an intent, a domain profile or a plan report).
     ///
     /// Returns `{"format", "valid", "issues"}`: as JSON text, or an object with `as_object=True`.
     #[pyfunction]

@@ -699,6 +699,12 @@ pub fn write_scene(scene: &Scene, out: Option<&Path>) -> Result<(), String> {
 /// `lutea measure`: run the browser probe on a page (or read a fragment it wrote), then build the
 /// scene with the core. The probe is `node probe/src/cli.ts` from the working directory, or the
 /// script named by `LUTEA_PROBE`; it needs `npm --prefix probe install` once.
+///
+/// Exit codes: 0 a valid scene; 2 usage, I/O, or a measurement that could not be made (the page
+/// or the fragment is missing, the probe or the browser did not run, the scene it built is not
+/// valid). A `measure` judges nothing, so it never exits 1, which other commands keep for a
+/// verdict (a violation, a rejected edit): MR, PR.1, where it used to exit 1 on a failed
+/// measurement.
 pub fn command(args: &[String], usage: &str) -> ExitCode {
     let mut page = None;
     let mut fragment_path = None;
@@ -746,7 +752,7 @@ pub fn command(args: &[String], usage: &str) -> ExitCode {
         Ok(m) => m,
         Err(e) => {
             eprintln!("{e}");
-            return ExitCode::from(1);
+            return ExitCode::from(2);
         }
     };
     for n in &measured.notes {
@@ -762,7 +768,7 @@ pub fn command(args: &[String], usage: &str) -> ExitCode {
         for i in &issues {
             eprintln!("  {i}");
         }
-        return ExitCode::from(1);
+        return ExitCode::from(2);
     }
     ExitCode::SUCCESS
 }
@@ -888,6 +894,20 @@ mod tests {
                 .any(|n| n.contains("the probe has no file for it: no downloaded web font")),
             "{:?}",
             m.notes
+        );
+    }
+
+    /// A measurement that cannot be made exits 2, never 1, which is a verdict elsewhere
+    /// (MR, PR.1: it exited 1).
+    #[test]
+    fn a_failed_measurement_exits_2() {
+        let args: Vec<String> = ["--fragment", "/nonexistent/lutea-pr1/fragment.json"]
+            .iter()
+            .map(|s| (*s).to_owned())
+            .collect();
+        assert_eq!(
+            format!("{:?}", command(&args, "usage")),
+            format!("{:?}", ExitCode::from(2))
         );
     }
 

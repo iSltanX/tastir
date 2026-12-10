@@ -30,7 +30,7 @@ For agents that read skills, there is a [Lutea agent skill](../../../integration
 
 | Tool | What it does | Main inputs | Writes files? |
 |---|---|---|---|
-| `validate` | Validates a document | `document` or `path` | No |
+| `validate` | Validates a document: a scene, a contract, findings, an intent, a profile or a plan report | `document` or `path` | No |
 | `plan` | Plans a contract from an intent | `intent` or `intent_path`, and `profile` or `profile_path` | `contract_out`, if given |
 | `check` | Checks a scene against a contract | `scene` or `scene_path`, and `contract` or `contract_path`. Optional `format: "sarif"` | No |
 | `measure` | Measures a page | `page` or `fragment`. `out` keeps the whole scene | `out` and `screenshot`, if given |

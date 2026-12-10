@@ -30,7 +30,7 @@
 
 | الأداة | ما تفعله | مدخلاتها الأساسية | تكتب ملفات؟ |
 |---|---|---|---|
-| `validate` | تتحقق من مستند | `document` أو `path` | لا |
+| `validate` | تتحقق من مستند: مشهد، أو عقد، أو نتائج، أو نية، أو ملف تعريفي، أو تقرير تخطيط | `document` أو `path` | لا |
 | `plan` | تخطّط عقدًا من نية | `intent` أو `intent_path`، و`profile` أو `profile_path` | `contract_out` إن طُلب |
 | `check` | تفحص مشهدًا بعقد | `scene` أو `scene_path`، و`contract` أو `contract_path`. و`format: "sarif"` اختياري | لا |
 | `measure` | تقيس صفحة | `page` أو `fragment`. و`out` يحفظ المشهد كله | `out` و`screenshot` إن طُلبا |

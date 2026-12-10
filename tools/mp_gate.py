@@ -49,8 +49,10 @@ def findings(path, expect_clean=False, expect_rule=None, expect_only=None):
 
 def variant(src, dst, line_height):
     html = open(src, encoding="utf-8").read()
-    # the variant sits beside the page (its relative font urls must resolve from its own path: the probe reads
-    # web font bytes from the file's location, not through <base>), and is ignored by git there
+    # the variant sits beside the page, so that its relative font urls resolve as the page's do, and is ignored by
+    # git there. A <base> would not do: inserted before </head>, after the style sheet, Chromium resolves the
+    # sheet's @font-face urls against the document's own URL and loads no font (MR PR.1, probe page base-late;
+    # a <base> before the style sheet works, probe page base-fonts)
     style = (f"<style>/* MP gate demo: the common default, not the plan */"
              f" #lead, #verse, #note {{ line-height: {line_height} !important; }}</style>")
     if "</head>" not in html:

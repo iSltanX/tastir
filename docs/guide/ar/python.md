@@ -75,7 +75,7 @@ SARIF 2.1.0 20 results
 
 | الدالة | تعيد |
 |---|---|
-| `validate(document)` | `{format, valid, issues}` |
+| `validate(document)`: مشهد، أو عقد، أو نتائج، أو نية، أو ملف تعريفي، أو تقرير تخطيط | `{format, valid, issues}` |
 | `check(scene, contract, tokens=None, *, format="json", max_bytes=0)` | النتائج، أو SARIF بـ`format="sarif"` |
 | `plan(intent, profile, *, base=None, max_bytes=0)` | تقرير التخطيط. `base` المجلد الذي تُقرأ منه خطوط النية |
 | `verify(before, after, targets=None, objectives=None, tolerance=None, *, max_bytes=0)` | تقرير التحقق بين مشهدين |

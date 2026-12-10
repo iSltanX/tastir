@@ -75,7 +75,7 @@ SARIF 2.1.0 20 results
 
 | Function | Returns |
 |---|---|
-| `validate(document)` | `{format, valid, issues}` |
+| `validate(document)`: a scene, a contract, findings, an intent, a profile or a plan report | `{format, valid, issues}` |
 | `check(scene, contract, tokens=None, *, format="json", max_bytes=0)` | Findings, or SARIF with `format="sarif"` |
 | `plan(intent, profile, *, base=None, max_bytes=0)` | The plan report. `base` is the directory the intent's fonts are read from |
 | `verify(before, after, targets=None, objectives=None, tolerance=None, *, max_bytes=0)` | The verification report for two scenes |

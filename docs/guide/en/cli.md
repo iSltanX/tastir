@@ -31,7 +31,7 @@ Running `lutea` with no arguments prints the help, including a section that name
 | 1 | Something was rejected: a violation, an invalid document in `validate`, a rejected edit, or an infeasible constraint |
 | 2 | Usage or input error, including an invalid document given to `check` |
 
-**One exception:** `measure` also exits **1** when measuring itself fails (the page is missing, or the browser or probe did not run). Do not read its 1 as a verdict on the page.
+**And `measure` judges nothing,** so it never exits 1: it exits 0 with a valid scene, and **2** when measuring itself fails (the page or the fragment is missing, the browser or the probe did not run, or the scene it built is not valid).
 
 ## validate
 
@@ -235,6 +235,8 @@ The ink was 0.92px off centre; after re-measurement it is 0.014px off. The edit 
 | Explicit edit | `--element <id> --property <p> --value <v>` |
 | Centring | `--center <id> [--in <container>] --axis block\|inline --target ink\|box\|baseline --tolerance <px>` |
 | Request file | `--request request.json` (`lutea.repair-request/0.1`), for example `demos/m2-slides/badges.request.json` |
+
+**Centring an element in its own box** (`--in` naming the element itself, or its `container` in a request file) is refused before anything is measured. Moving the element moves its box with its text, so the deviation inside the box does not change. Give an explicit edit that moves the text inside the box instead (`padding`, say), which is checked against the objective, as the badge request `demos/m2-slides/badges.request.json` does.
 
 **Rejection reasons** include `sibling-moved`, `wrap-changed` (text now breaks differently), `new-clip`, `objective-not-met` and `no-effect`.
 

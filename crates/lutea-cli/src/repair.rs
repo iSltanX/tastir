@@ -466,8 +466,41 @@ fn reason_name(r: &Reason) -> String {
         .unwrap_or_default()
 }
 
+/// Refuse, before any measurement, to centre an element in its own box by projection (MR,
+/// PR.1). `position: relative` moves the element's box with its text, so the deviation of the
+/// text inside the box never changes: every trial in the browser would end `objective-not-met`.
+/// An explicit edit of the element (padding, line-height) is still checked against the
+/// objective, so only the projection is refused. Centring by a padding shift is a proposal, not
+/// this version (the PR.1 report).
+fn refuse_self_centring(o: &Options) -> Result<(), String> {
+    let edited: Vec<&ElementId> = o.request.edits.iter().map(|e| &e.element).collect();
+    let from_request = o.request.objectives.iter().filter_map(|obj| match obj {
+        Objective::Center {
+            subject, container, ..
+        } => Some((subject, container)),
+        Objective::AlignEdge { .. } => None,
+    });
+    let from_flags = o
+        .centers
+        .iter()
+        .filter_map(|c| c.container.as_ref().map(|k| (&c.subject, k)));
+    for (subject, container) in from_request.chain(from_flags) {
+        if subject == container && !edited.contains(&subject) {
+            return Err(format!(
+                "`{subject}` is to be centred in its own box (container: self), which moving the \
+                 element cannot do: `position: relative` moves the box with its text, so the \
+                 deviation inside the box stays as it is. Nothing was measured or written. Give an \
+                 explicit edit that moves the text inside the box (padding, line-height), checked \
+                 against the objective, or centre it in another element (--in)"
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// The repair. Returns the report and whether the edit was accepted.
 fn run(o: &Options) -> Result<(Value, bool), String> {
+    refuse_self_centring(o)?;
     let source_text =
         std::fs::read_to_string(&o.page).map_err(|e| format!("{}: {e}", o.page.display()))?;
     let source = resolved(&o.page);
@@ -961,5 +994,53 @@ mod tests {
             .map(|s| s.to_string())
             .collect();
         assert!(parse(&incomplete).is_err());
+    }
+
+    /// Centring an element in its own box cannot be done by moving it: refused before any
+    /// measurement, with its reason (MR, PR.1: it used to run its trials in the browser and end
+    /// `objective-not-met`). An explicit edit of the element is still allowed.
+    #[test]
+    fn centring_in_its_own_box_is_refused_before_measuring() {
+        let args = |extra: &[&str]| -> Vec<String> {
+            [
+                "p.html",
+                "--center",
+                "#badge",
+                "--in",
+                "#badge",
+                "--axis",
+                "block",
+                "--target",
+                "ink",
+                "--tolerance",
+                "0.5",
+            ]
+            .iter()
+            .chain(extra)
+            .map(|s| s.to_string())
+            .collect()
+        };
+        let o = parse(&args(&[])).unwrap();
+        let e = refuse_self_centring(&o).unwrap_err();
+        assert!(e.contains("its own box (container: self)"), "{e}");
+        assert!(e.contains("Nothing was measured or written"), "{e}");
+        // `run` refuses it first: the page does not exist, and the error is not about the page.
+        let e = run(&o).unwrap_err();
+        assert!(e.contains("container: self"), "{e}");
+        // An explicit edit of the element is checked, not refused.
+        let o = parse(&args(&[
+            "--element",
+            "#badge",
+            "--property",
+            "padding-top",
+            "--value",
+            "3px",
+        ]))
+        .unwrap();
+        assert!(refuse_self_centring(&o).is_ok());
+        // Another container is projected as before.
+        let mut o = parse(&args(&[])).unwrap();
+        o.centers[0].container = Some(ElementId("#card".into()));
+        assert!(refuse_self_centring(&o).is_ok());
     }
 }
