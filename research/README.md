@@ -77,6 +77,6 @@ shasum -a 256 -c research/MANIFEST.sha256 --quiet
 | المراجعة النهائية | `archive/final-review/report/إعادة-الإنتاج.md` |
 | تجربتا الحسم | [`decisive/README.md`](decisive/README.md) |
 
-**المسبارات في المتصفح** (E4 وX2 وD2) تحتاج `setup.sh --with-node`، ثم `TASTIR_PLAYWRIGHT_CORE=research/env/node_modules/playwright-core`. والتقاط X2 من مواقع حيّة لا يعيد الأرقام نفسها، والخام المحفوظ هو المرجع.
+**المسبارات في المتصفح** (E4 وX2 وD2) تحتاج `setup.sh --with-node`، ثم `LUTEA_PLAYWRIGHT_CORE=research/env/node_modules/playwright-core` (باسمه التاريخي، فمسبارات الأرشيف تقرؤه به، ADR-0021). والتقاط X2 من مواقع حيّة لا يعيد الأرقام نفسها، والخام المحفوظ هو المرجع.
 
 **بيئة القياس:** macOS 27.2 على Apple Silicon، وPython 3.12.16، وRust 1.96.1، وNode 24.16.0، وChromium headless shell 159.0.8154.6 (المراجعة 1255).
