@@ -25,7 +25,7 @@ def main():
         info.mode = 0o755 if executable else 0o644
         return info
 
-    with open(out, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as gz, \
+    with open(out, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=9) as gz, \
             tarfile.open(fileobj=gz, mode="w", format=tarfile.PAX_FORMAT) as tar:
         tar.add(directory, arcname=directory.name, recursive=False, filter=clean)
         for f in sorted(directory.iterdir()):
