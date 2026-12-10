@@ -2292,8 +2292,9 @@ def capture_fragments():
         text = text.replace(root_url, "file:///tastir/")
         fragment = json.loads(text)
         fragment["diagnostics"]["elapsed_ms"] = 0
-        local = [m for m in re.findall(r'"(file://[^"]*|/(?:Users|Volumes|private|home)/[^"]*)"', json.dumps(fragment))
-                 if not m.startswith("file:///tastir/")]
+        flat = json.dumps(fragment, ensure_ascii=False).replace("file:///tastir/", "")
+        local = [m for m in (str(ROOT.resolve()), str(Path.home()), "file://", "/Users/", "/Volumes/", "/private/",
+                             "/home/", "C:/Users", "C:\\\\Users") if m in flat]
         if local:
             sys.exit(f"{name}: the fragment still names local paths: {local[:3]}")
         (FRAGMENTS / f"{name}.json").write_text(json.dumps(fragment, indent=1, ensure_ascii=False) + "\n",

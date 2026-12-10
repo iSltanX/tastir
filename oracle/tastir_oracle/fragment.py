@@ -113,7 +113,7 @@ def _faces(fragment, font_path):
             location["wght"] = min(max(weight, axes["wght"].minValue), axes["wght"].maxValue)
         try:
             faces[fid] = Face(load_font(font_path, location or None))
-        except ValueError:
+        except Exception:  # noqa: BLE001 - any location the font cannot take, as the core says not-computed
             faces[fid] = "not-computed"
     return faces, order
 

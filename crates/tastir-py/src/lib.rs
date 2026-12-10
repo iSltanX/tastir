@@ -213,7 +213,7 @@ mod tastir {
     /// that the probe (`@tastir/probe`) wrote of it: the scene `tastir measure` writes.
     ///
     /// The fragment names each font by the SHA-256 of its bytes. `fonts` gives them, in any order:
-    /// each item is the bytes of a font, or the path of its file (the probe saves web fonts as
+    /// each item is the bytes of a font (`bytes` or `bytearray`), or the path of its file (the probe saves web fonts as
     /// `<sha256>.<ext>`; a system font is at the fragment's `file.path`). A font the fragment
     /// names and `fonts` does not give raises ValueError naming it, unless `allow_missing_fonts`,
     /// which leaves the ink of its text unknown. With `with_notes=True` the answer is a pair
@@ -236,10 +236,12 @@ mod tastir {
         if let Some(fonts) = fonts.filter(|f| !f.is_none()) {
             for (i, item) in fonts.try_iter()?.enumerate() {
                 let item = item?;
-                let bytes = if let Ok(b) = item.extract::<Vec<u8>>()
-                    && !item.is_instance_of::<pyo3::types::PyString>()
-                {
-                    b
+                // `bytes` and `bytearray` are copied whole (not element by element); a str or an
+                // os.PathLike is the path of a file.
+                let bytes = if let Ok(b) = item.cast::<pyo3::types::PyBytes>() {
+                    b.as_bytes().to_vec()
+                } else if let Ok(b) = item.cast::<pyo3::types::PyByteArray>() {
+                    b.to_vec()
                 } else if let Ok(path) = item.extract::<std::path::PathBuf>() {
                     std::fs::read(&path).map_err(|e| fail(format!("{}: {e}", path.display())))?
                 } else {

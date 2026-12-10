@@ -1397,6 +1397,7 @@ mod tests {
             json!({"range": {"start": a, "end": a + 1, "unit": "codepoint"},
                    "rect": {"x0": x0, "y0": 27.5, "x1": x1, "y1": 48.5}, "line": 0})
         };
+        let sha = tastir_core::typeset::sha256_hex(&std::fs::read(fonts.join("plex.otf")).unwrap());
         let fragment = json!({
             "format": "tastir.probe-fragment/0.1",
             "source": {"uri": "file:///page.html", "sha256": "00"},
@@ -1406,7 +1407,7 @@ mod tests {
             "frames": [{"id": "page", "parent": null, "unit": "css-px", "y_axis": "down",
                         "direction": "rtl", "transform": [1, 0, 0, 1, 0, 0]}],
             "fonts": [{"id": "font-0", "family": "IBM Plex Sans Arabic", "weight": 400, "variations": {},
-                       "file": {"kind": "web", "uri": "file:///plex.otf"}, "sha256": "43e4",
+                       "file": {"kind": "web", "uri": "file:///plex.otf"}, "sha256": sha,
                        "units_per_em": 1000, "bytes_path": "plex.otf"},
                       {"id": "font-1", "family": "Missing", "file": {"kind": "unresolved"},
                        "sha256": {"unknown": "font-file-unavailable", "detail": "system fonts not resolved"}}],

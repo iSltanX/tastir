@@ -117,9 +117,12 @@ const report: { valid: boolean; issues: string[] } = tastir.validate({}, { asObj
 const planned: Record<string, unknown> = tastir.plan('{}', '{}', { asObject: true });
 tastir.verify('{}', '{}', { targets: ['#a'], tolerance: 0.5 });
 tastir.measureText('f.ttf', 'ا', { variations: { wght: 700 } });
+const scene: string = tastir.measure('{}', { allowMissingFonts: true, maxBytes: 0 });
+const noted: { scene: Record<string, unknown>; notes: string[] } = tastir.measure({}, { withNotes: true, asObject: true });
+const either = tastir.measure({}, { withNotes: Math.random() > 0.5 });
 // @ts-expect-error a format that does not exist
 tastir.check('{}', '{}', { format: 'xml' });
-export { text, report, planned, TastirError };
+export { text, report, planned, scene, noted, either, TastirError };
 TS
 (cd "$T/core" && npm pkg set type=module && npm install --ignore-scripts --no-audit --no-fund --no-save "$DIST"/tastir-core-*.tgz "typescript@$TYPESCRIPT" > /dev/null \
   && npx tsc --noEmit --strict --target es2022 --module nodenext --lib es2022,dom usage.ts)
@@ -335,7 +338,11 @@ done
 step "the unpacked binary finds the installed probe by itself: on PATH, in node_modules, or says how to install it"
 # No TASTIR_PROBE: the binary must find @tastir/probe as installed, and measure the page as the
 # fragment the probe wrote measures.
-env -u TASTIR_PROBE PATH="$T/probe/node_modules/.bin:$PATH" "$CLI" measure "$M/ar.html" --out "$M/ar.path.scene.json" 2> /dev/null
+# A PATH entry is written the shell's way (/c/... under Git Bash), or its drive's colon splits it.
+BIN_DIR="$T/probe/node_modules/.bin"
+if command -v cygpath > /dev/null; then BIN_DIR="$(cygpath -u "$BIN_DIR")"; fi
+# From $M, which has no node_modules above it: the probe can only come from PATH.
+(cd "$M" && env -u TASTIR_PROBE PATH="$BIN_DIR:$PATH" "$CLI" measure ar.html --out ar.path.scene.json 2> /dev/null)
 cmp "$M/ar.repo.scene.json" "$M/ar.path.scene.json"
 (cd "$T/probe" && env -u TASTIR_PROBE "$CLI" measure "$M/la.html" --out "$M/la.node-modules.scene.json" 2> /dev/null)
 cmp "$M/la.repo.scene.json" "$M/la.node-modules.scene.json"

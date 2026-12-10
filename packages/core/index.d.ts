@@ -99,6 +99,8 @@ export interface Tastir {
   measure(fragment: TastirDocument, options: MeasureOptions & { withNotes?: false } & AsObject): Record<string, unknown>;
   measure(fragment: TastirDocument, options: MeasureOptions & { withNotes: true } & AsText): MeasuredWithNotes<string>;
   measure(fragment: TastirDocument, options: MeasureOptions & { withNotes: true } & AsObject): MeasuredWithNotes<Record<string, unknown>>;
+  measure(fragment: TastirDocument, options: MeasureOptions & { withNotes?: boolean; asObject?: boolean }):
+    string | Record<string, unknown> | MeasuredWithNotes<string> | MeasuredWithNotes<Record<string, unknown>>;
 
   /** Shape a text in a font given to {@link Tastir.addFont}. */
   measureText(font: string, text: string, options?: MeasureTextOptions & AsText): string;

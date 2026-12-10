@@ -26,7 +26,8 @@ use tastir_core::scene::Scene;
 
 pub use tastir_core::fragment::Converted;
 
-/// Fonts named by the SHA-256 of their bytes (lowercase hexadecimal, as the probe writes it).
+/// Fonts named by the SHA-256 of their bytes, in lowercase hexadecimal (a fingerprint a fragment
+/// writes in capitals is looked up in lowercase).
 pub trait FontsBySha {
     /// The bytes of the font whose SHA-256 is `sha256`, when one was given.
     fn by_sha256(&self, sha256: &str) -> Option<&[u8]>;
@@ -101,7 +102,10 @@ pub fn missing_fonts(fragment: &Value, fonts: &dyn FontsBySha) -> Vec<String> {
         .flatten()
         .filter_map(|face| {
             let sha = face_fingerprint(face).ok()?;
-            fonts.by_sha256(sha).is_none().then(|| describe(face, sha))
+            fonts
+                .by_sha256(&sha.to_ascii_lowercase())
+                .is_none()
+                .then(|| describe(face, sha))
         })
         .collect()
 }
@@ -127,30 +131,45 @@ pub fn convert_with_fonts(
     tastir_core::fragment::scene_from_fragment(fragment, &mut |face| {
         let sha = face_fingerprint(face)?;
         fonts
-            .by_sha256(sha)
+            .by_sha256(&sha.to_ascii_lowercase())
             .map(<[u8]>::to_vec)
             .ok_or_else(|| format!("no font with SHA-256 {sha} was given"))
     })
 }
 
 /// Read the bytes of a fragment face from files: a web font from the directory the probe saved
-/// it in (by fingerprint), a system font from its path.
+/// it in (by fingerprint), a system font from its path. When the probe fingerprinted the face, the
+/// file must still be that one: a font file changed since (a system font updated, another fonts
+/// directory) is unavailable, said, never measured in place of the one that drew the page.
 pub fn face_file_bytes(fonts_dir: &Path, face: &Value) -> Result<Vec<u8>, String> {
     if let Some(why) = face_unavailable(face) {
         return Err(why);
     }
-    match face["file"]["kind"].as_str() {
+    let (place, bytes) = match face["file"]["kind"].as_str() {
         Some("web") => {
             let name = face["bytes_path"]
                 .as_str()
                 .ok_or("the probe did not save its bytes")?;
-            std::fs::read(fonts_dir.join(name)).map_err(|e| format!("{name}: {e}"))
+            let bytes = std::fs::read(fonts_dir.join(name)).map_err(|e| format!("{name}: {e}"))?;
+            (name, bytes)
         }
         _ => {
             let path = face["file"]["path"].as_str().ok_or("no path")?;
-            std::fs::read(path).map_err(|e| format!("{path}: {e}"))
+            (
+                path,
+                std::fs::read(path).map_err(|e| format!("{path}: {e}"))?,
+            )
+        }
+    };
+    if let Some(recorded) = face["sha256"].as_str() {
+        let actual = tastir_core::typeset::sha256_hex(&bytes);
+        if !actual.eq_ignore_ascii_case(recorded) {
+            return Err(format!(
+                "{place} has SHA-256 {actual}, not the {recorded} the probe recorded for the face"
+            ));
         }
     }
+    Ok(bytes)
 }
 
 /// Convert `fragment` reading its fonts from files (see the module documentation).
@@ -304,6 +323,32 @@ mod tests {
         f["fonts"][1]["sha256"] = json!("0".repeat(64));
         let e = convert_with_fonts(&f, &both(), Missing::Refuse).unwrap_err();
         assert!(e.contains(&"0".repeat(64)), "{e}");
+    }
+
+    #[test]
+    fn a_file_that_is_not_the_one_the_probe_fingerprinted_is_unavailable() {
+        let dir = std::env::temp_dir().join(format!("tastir-surface-swap-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        // The Latin face's file replaced by the Arabic font.
+        std::fs::copy(PLEX_AR, dir.join("a.otf")).unwrap();
+        std::fs::copy(PLEX_AR, dir.join("l.otf")).unwrap();
+        let m = convert_with_files(&fragment(), &dir).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(
+            m.notes
+                .iter()
+                .any(|n| n.starts_with("font font-1: font-file-unavailable (l.otf has SHA-256 ")),
+            "{:?}",
+            m.notes
+        );
+        // A fingerprint written in capitals still names the font.
+        let mut f = fragment();
+        let upper = f["fonts"][0]["sha256"]
+            .as_str()
+            .unwrap()
+            .to_ascii_uppercase();
+        f["fonts"][0]["sha256"] = json!(upper);
+        assert!(convert_with_fonts(&f, &both(), Missing::Refuse).is_ok());
     }
 
     #[test]
