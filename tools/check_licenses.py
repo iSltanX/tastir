@@ -115,7 +115,13 @@ def write_notices(pkgs):
         "--write-notices`; `python3 tools/check_licenses.py` (part of `scripts/ci.sh`) fails when a\n"
         "package that needs a notice is missing here.\n\n"
         "The fonts in `conformance/fonts/` are test data under the SIL Open Font License 1.1; their\n"
-        "licence texts and provenance are in `conformance/fonts/README.md`.\n",
+        "licence texts and provenance are in `conformance/fonts/README.md`.\n\n"
+        "The probe's test pages carry IBM Plex fonts under the same licence (Copyright © 2017 IBM\n"
+        "Corp. with Reserved Font Name \"Plex\"; the text is in `conformance/fonts/Plex-OFL.txt`):\n"
+        "`conformance/probe-pages/fonts/IBMPlexSans-Regular.woff` and `IBMPlexSansArabic-Regular.woff2`,\n"
+        "and \"Probe Data Subset\" (`ProbeDataSubset`), a modified subset of IBM Plex Sans embedded as a\n"
+        "`data:` URL in `conformance/probe-pages/pages/webfonts.html`. Their provenance is in\n"
+        "`conformance/probe-pages/fonts/README.md`.\n",
     ]
     for p in sorted(pkgs, key=lambda p: (p["name"], p["version"])):
         src = next((r / f"{p['name']}-{p['version']}" for r in registry

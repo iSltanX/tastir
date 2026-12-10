@@ -380,6 +380,8 @@
 
 ## 14. خريطة الأدلة
 
+> ما تحيل إليه هذه الخريطة (وما ذُكر في §1.2) تحت `research/archive/` و`research/decisive/` و`.agent-internal/` أدلة في أرشيف خاص لا يُنشر، ويُطلب من المؤلف.
+
 | الدعوى | الدليل |
 |---|---|
 | تطابق Rust وPython وWASM | `research/decisive/d1-kernel-parity/results/d1-summary.json` |

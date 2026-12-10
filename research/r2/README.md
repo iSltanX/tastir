@@ -50,11 +50,11 @@
 البيئة: `research/.venv` في النسخة الرئيسية (Python 3.12.16، وnumpy 2.5.5، وscipy 1.18.1: `research/env/requirements-research.txt`). والأرشيف غير متتبَّع، فيُعطى مكانه بـ`TASTIR_RESEARCH_ROOT`.
 
 ```bash
-export PY=/Volumes/iSltanXx/Projects/Lutea/research/.venv/bin/python
+export PY="$(git rev-parse --show-toplevel)/research/.venv/bin/python"
 ```
 
 ```bash
-export TASTIR_RESEARCH_ROOT=/Volumes/iSltanXx/Projects/Lutea/research
+export TASTIR_RESEARCH_ROOT="$(git rev-parse --show-toplevel)/research"
 ```
 
 اختبارات الوحدات (37 اختبارًا، بين 30 و60 ثانية بحسب حمل الجهاز):
@@ -88,7 +88,7 @@ R2_VARIANTS=new,new_mix0.5 R2_OUT=bayes_x1_mix.json $PY research/r2/dev/dev_baye
 اختبارات أدوات الجمع (تحتاج Node 24 و`probe/node_modules` وثنائي `tastir`):
 
 ```bash
-TASTIR_BIN=/Volumes/iSltanXx/Projects/Lutea/target/release/tastir PYTHON=$PY bash research/r2/collect/run_tests.sh
+TASTIR_BIN="$(git rev-parse --show-toplevel)/target/release/tastir" PYTHON=$PY bash research/r2/collect/run_tests.sh
 ```
 
 كل التحليلات حتمية: بذور معلنة في الشيفرة، والعيّنات المأخوذة من X1 وX2 تُسحب بترتيب سحبهما الأصلي نفسه، ويُتحقق من ذلك بمقارنة أرقام الطريقة القديمة بالأرشيف قبل أي مقارنة.

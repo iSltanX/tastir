@@ -95,6 +95,8 @@ check: 0 violation, 11 pass, 0 abstain
 
 ### للمساهم
 
+**طريقة التطوير:** يطوَّر المشروع بجلسات وكلاء ذكاء اصطناعي بإشراف المؤلف. فإذا ذكرت الوثائق «الجلسة» فهي جلسة عمل لوكيل تتولى مهمة محددة، و«المنسِّقة» هي الجلسة التي توزّع المهام وتراجع عمل الجلسات وتدمجه.
+
 ```bash
 bash scripts/ci.sh
 ```
@@ -206,6 +208,8 @@ The [guide](docs/guide/en/README.md#install-from-packages) shows how to build an
 The design documents ([charter](docs/charter.md), [roadmap](docs/roadmap.md), [data formats](docs/formats/README.md), [decision records](docs/adr/README.md)) are in Arabic.
 
 ### Contributing
+
+**How it is developed:** Tastir is developed by AI agent sessions under the author's supervision. Where the documents mention a *session* (الجلسة), it is one agent's working session on a defined task; the *coordinator* (المنسِّقة) is the session that hands out the tasks, reviews the work and merges it.
 
 `bash scripts/ci.sh` runs the CI checks locally: formatting, clippy, tests, the wasm32 build, schemas and licences.
 
