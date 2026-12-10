@@ -484,6 +484,44 @@ fn a_scaled_intent_plans_the_same_system_scaled() {
     }
 }
 
+/// Values validation accepts but whose arithmetic overflows binary64 must not become `null` in
+/// the report: a report is always a document that reads back.
+#[test]
+fn extreme_inputs_still_give_a_report_that_reads_back() {
+    // A base unit so small that the line height is more rhythm steps than a number holds.
+    let mut tiny = intent();
+    tiny["choices"]["base_unit"]["value"] = json!(1e-320);
+    // A container so large that converting it to points overflows.
+    let mut huge = intent();
+    huge["space"]["entries"][1] = json!({"id": "wide", "inline_size": 1e308});
+    huge["choices"]["base_unit"] = json!({"value": 3, "unit": "pt"});
+    // A grid declared in full whose sum overflows.
+    let mut wide = intent();
+    wide["choices"]["grids"]["compact"] = json!({"unit": "css-px", "columns": 4,
+        "column_width": 1e308, "gutter": 16, "margin_inline_start": 24, "margin_inline_end": 16});
+    for (name, v) in [("tiny", &tiny), ("huge", &huge), ("wide", &wide)] {
+        let r = run(v);
+        let text = serde_json::to_string(&r).unwrap();
+        let doc = Document::from_json(&text).unwrap_or_else(|e| panic!("{name}: {e}"));
+        assert!(doc.validate().is_empty(), "{name}: {:?}", doc.validate());
+    }
+    // What could not be computed is said, not written as a number.
+    let r = run(&tiny);
+    for role in ["body", "heading"] {
+        let path = format!("line-height.{role}");
+        assert!(!r.contract.tokens.contains_key(&path));
+        let u = r.unplanned.iter().find(|u| u.id == path).unwrap();
+        assert_eq!(u.reason, UnplannedReason::Infeasible);
+    }
+    let r = run(&huge);
+    let u = r.unplanned.iter().find(|u| u.id == "space").unwrap();
+    assert_eq!(u.reason, UnplannedReason::UnitMismatch);
+    let r = run(&wide);
+    let it = item(&r, "grid.compact", Some("compact"));
+    assert_eq!(it.reason, Some(FeasibilityReason::DoesNotAddUp));
+    assert_eq!(it.value, None);
+}
+
 /// The plan report of every test intent is a valid document.
 #[test]
 fn the_reports_validate() {

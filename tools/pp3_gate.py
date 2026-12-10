@@ -8,21 +8,27 @@ and the rhythm (and the spacing scale where the profile declares none) from a ba
 2. **draw**: a page per breakpoint or page size, generated from that contract and nothing else for
    every size: the grid's container, margins, columns and gutters, the gap between blocks taken from
    the spacing scale, each role's font size, line height and family, and the secondary script at the
-   harmonized size. The intent supplies only the text, the elements' ids and the font files.
+   harmonized size. The intent supplies only the text, the elements' ids and the font files. Every
+   piece of text is an element with an id, the secondary script's too, and a last row holds one
+   empty box in each column.
 3. **check**: `lutea measure` reads the page in Chromium, and `lutea check` reads the scene
    a) against the planned contract exactly as `plan` wrote it, and
-   b) against the same contract with rules that hold the drawing to the planned geometry: every
-      element starts on a column line, stacked elements are apart by a value of the spacing scale,
-      the planned families are the ones set, and no ink leaves its container.
-   Both must give zero violations and zero abstentions. The rhythm has no rule in the contract
-   format, so it is read from the scene: every element's block-start edge and block size are whole
-   rhythm steps from the container's block-start edge.
-4. **a broken page must fail**: one page of each domain is drawn again with an element shifted off
-   its column, a size off the scale and a gap off the spacing scale; the check must name all three.
+   b) against the same contract with rules that hold the drawing to the planned system: every box
+      starts and ends on a column line, stacked elements are apart by a value of the spacing scale,
+      every text has its role's size, line height and family (the secondary script its harmonized
+      size and its own family), and no ink leaves the grid container. (Not held: that ink stays
+      within its column. A glyph's ink reaches past the edge of its line, in Amiri by a few px, and
+      the planned grid reserves nothing for it.)
+   Both must give zero violations and zero abstentions. What the contract has no rule for is read
+   from the scene: each box sits on exactly the columns it was given (the column width and the
+   gutter), and its block-start edge and block size are whole rhythm steps.
+4. **each defect must be caught**: one page of each domain is drawn again with one defect at a time
+   (an element shifted, a size, a line height, a gap, the column width, and in the secondary script
+   a size and a family), and the check must name it.
 
 Usage (standard library only):
   python3 -I tools/pp3_gate.py <work> --lutea target/release/lutea [--out summary.json]
-`scripts/pp3-gate.sh` builds and runs it. Exit 0 when every page passes and every broken page fails.
+`scripts/pp3-gate.sh` builds and runs it. Exit 0 when every page passes and every defect is caught.
 """
 import argparse
 import copy
@@ -39,7 +45,9 @@ TOKEN_UNIT = {"px": "css-px", "pt": "pt", "mm": "mm"}
 DOMAINS = ("ui", "slides", "editorial")
 VARIANTS = ("arabic", "bilingual")
 DIRECTIONS = ("rtl", "ltr")
-RHYTHM_SLACK = 0.1  # css px: Chromium lays out in units of 1/64 px, and mm are not whole px
+DEFECTS = ("shifted", "size", "line-height", "gap", "columns")
+SECONDARY_DEFECTS = ("secondary-size", "secondary-family")
+SLACK = 0.1  # css px: Chromium lays out in units of 1/64 px, and mm are not whole px
 TOLERANCE = {"value": 0.5, "unit": "css-px",
              "reason": "assumption ا-2 (0.5 px), the tolerance the example profiles use"}
 
@@ -146,17 +154,24 @@ def esc(t):
     return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def draw(intent, contract, entry, broken=False):
-    """The page of one space entry. Returns (html, element ids, ids stacked one under another)."""
+def draw(intent, contract, entry, defect=None):
+    """The page of one space entry, with one defect when asked. Returns the page and what is on it:
+    `texts` (each element with its role, script and columns), `stacked` (ids one under another),
+    `markers` (the empty box of each column) and, with a defect, the rule and element that must be
+    reported (`want`)."""
     grid = next(g for g in contract["system"]["grids"] if g["id"] == entry)
     u = CSS_UNIT[grid["unit"]]
     tokens = contract["tokens"]
+    rhythm = contract["system"]["rhythms"][0]
+    step_css = f"{rhythm['step']!r}{CSS_UNIT[rhythm['unit']]}"
     families = {f["id"]: tokens[f"font.family.{f['id']}"]["$value"][0] for f in intent["fonts"]}
     of_script = {s: f["id"] for f in intent["fonts"] for s in f["scripts"]}
     primary = intent["scripts"][0]
     secondary = intent["scripts"][1] if len(intent["scripts"]) > 1 else None
     harmonizations = contract["system"].get("harmonizations", [])
     factor = harmonizations[0]["factor"] if harmonizations else 1.0
+    first_family = families[of_script[primary["script"]]]
+    second_family = families[of_script[secondary["script"]]] if secondary else None
     gap, gap_unit = stack_gap(contract)
     gap_css = f"{gap!r}{CSS_UNIT[gap_unit]}"
 
@@ -164,7 +179,7 @@ def draw(intent, contract, entry, broken=False):
                     for f in intent["fonts"])
     size_of = lambda role: tokens[f"font.size.{role}"]["$value"]  # noqa: E731
     roles = sorted(contract["roles"], key=lambda r: -px(size_of(r["id"])["value"], size_of(r["id"])["unit"]))
-    blocks, ids, stacked = [], [], []
+    blocks, texts, stacked = [], [], []
     row = 0
     for role in roles:
         rid = role["id"]
@@ -181,36 +196,69 @@ def draw(intent, contract, entry, broken=False):
             if i == 0 or not side_by_side:
                 row += 1
                 stacked.append(eid)
-            ids.append(eid)
+            column = 1 + (i * span if side_by_side else 0)
+            place = {"role": rid, "column": column, "span": span}
             # The element's share of the samples, dealt in turn over the role's elements.
             mine = lambda group: group[i::len(selectors)] or group[:1]  # noqa: E731
-            head, *tail = mine(first)
-            # The first text is the element's own (the check reads its runs); the rest are blocks in it.
-            inner = esc(head["text"])
-            inner += "".join(f'<div lang="{c["lang"]}">{esc(c["text"])}</div>' for c in tail)
-            if other:
-                font = families[of_script[secondary["script"]]]
-                inner += "".join(
-                    f'<div lang="{c["lang"]}" dir="ltr" style="font-family: \'{font}\'; '
-                    f'font-size: {size["value"] * factor!r}{size["unit"]}">{esc(c["text"])}</div>' for c in mine(other))
-            blocks.append({"id": eid, "row": row, "column": 1 + (i * span if side_by_side else 0), "span": span,
-                           "lang": head["lang"], "family": families[of_script[primary["script"]]],
-                           "size": size["value"], "unit": size["unit"], "line": f"{line['value']!r}{line['unit']}",
-                           "extra": "", "inner": inner})
+            lead, *more = mine(first)
+            texts.append({"id": eid, "script": "primary", **place})
+            children = []
+            for k, c in enumerate(more):
+                children.append({"id": f"{eid}-p{k}", "lang": c["lang"], "text": c["text"], "dir": None,
+                                 "family": None, "size": None})
+                texts.append({"id": f"{eid}-p{k}", "script": "primary", **place})
+            for k, c in enumerate(mine(other)):
+                children.append({"id": f"{eid}-s{k}", "lang": c["lang"], "text": c["text"], "dir": "ltr",
+                                 "family": second_family, "size": size["value"] * factor})
+                texts.append({"id": f"{eid}-s{k}", "script": "secondary", **place})
+            blocks.append({"id": eid, "row": row, "column": column, "span": span, "lang": lead["lang"],
+                           "family": first_family, "size": size["value"], "unit": size["unit"],
+                           "line": f"{line['value']!r}{line['unit']}", "extra": "", "text": lead["text"],
+                           "children": children})
+    markers = [f"col-{k + 1}" for k in range(grid["columns"])]
 
-    if broken:
-        # Three defects: an element shifted off its column line, a size that is no step of the scale,
-        # and a gap that is no value of the spacing scale.
-        by_id = {b["id"]: b for b in blocks}
+    by_id = {b["id"]: b for b in blocks}
+    role_of = {t["id"]: t["role"] for t in texts}
+    column_width = grid["column_width"]
+    want = None
+    if defect == "shifted":
         by_id[stacked[0]]["extra"] += "; margin-inline-start: 3px"
+        want = ("gate.column-start", stacked[0])
+    elif defect == "size":
         by_id[stacked[1]]["size"] += 1.5
+        want = (f"gate.size.{role_of[stacked[1]]}", stacked[1])
+    elif defect == "line-height":
+        b = by_id[stacked[1]]
+        b["line"] = f"calc({b['line']} + {step_css})"
+        want = (f"gate.line-height.{role_of[stacked[1]]}", stacked[1])
+    elif defect == "gap":
         by_id[stacked[-1]]["extra"] += "; margin-block-start: 3px"
+        want = ("gate.stack-gap", stacked[-1])
+    elif defect == "columns":
+        column_width -= 3
+        want = ("gate.column-end", markers[0])
+    elif defect in SECONDARY_DEFECTS:
+        block, child = next((b, c) for b in blocks for c in b["children"] if c["dir"] == "ltr")
+        if defect == "secondary-size":
+            child["size"] += 1.5
+            want = (f"gate.size.{role_of[block['id']]}.secondary", child["id"])
+        else:
+            child["family"] = first_family
+            want = (f"gate.family.{role_of[block['id']]}.secondary", child["id"])
 
-    body = "\n".join(
-        f'<div id="{b["id"]}" class="e" lang="{b["lang"]}" style="grid-row: {b["row"]}; '
-        f'grid-column: {b["column"]} / span {b["span"]}; font-family: \'{b["family"]}\'; '
-        f'font-size: {b["size"]!r}{b["unit"]}; line-height: {b["line"]}{b["extra"]}">{b["inner"]}</div>'
-        for b in blocks)
+    def element(b):
+        inner = esc(b["text"])
+        for c in b["children"]:
+            attrs = f' dir="{c["dir"]}"' if c["dir"] else ""
+            style = f' style="font-family: \'{c["family"]}\'; font-size: {c["size"]!r}{b["unit"]}"' if c["family"] else ""
+            inner += f'<div id="{c["id"]}" lang="{c["lang"]}"{attrs}{style}>{esc(c["text"])}</div>'
+        return (f'<div id="{b["id"]}" class="e" lang="{b["lang"]}" style="grid-row: {b["row"]}; '
+                f'grid-column: {b["column"]} / span {b["span"]}; font-family: \'{b["family"]}\'; '
+                f'font-size: {b["size"]!r}{b["unit"]}; line-height: {b["line"]}{b["extra"]}">{inner}</div>')
+
+    body = "\n".join([element(b) for b in blocks] +
+                     [f'<div id="{m}" style="grid-row: {row + 1}; grid-column: {k + 1}; block-size: {step_css}"></div>'
+                      for k, m in enumerate(markers)])
     container = f"{grid['container_inline_size']!r}{u}"
     html = f"""<!doctype html>
 <html lang="{primary['languages'][0]}" dir="{intent['direction']}">
@@ -221,8 +269,8 @@ def draw(intent, contract, entry, broken=False):
 #grid {{ display: grid; box-sizing: border-box; inline-size: {container}; margin-inline: auto;
   padding-block: {gap_css}; padding-inline-start: {grid['margin_inline_start']!r}{u};
   padding-inline-end: {grid['margin_inline_end']!r}{u};
-  grid-template-columns: repeat({grid['columns']}, {grid['column_width']!r}{u}); column-gap: {grid['gutter']!r}{u};
-  row-gap: {gap_css}; align-content: start; align-items: start; }}
+  grid-template-columns: repeat({grid['columns']}, {column_width!r}{u}); column-gap: {grid['gutter']!r}{u};
+  row-gap: {gap_css}; align-content: start; align-items: start; justify-content: start; }}
 .e {{ margin: 0; min-inline-size: 0; font-kerning: normal; font-synthesis: none; }}
 </style>
 </head>
@@ -233,27 +281,60 @@ def draw(intent, contract, entry, broken=False):
 </body>
 </html>
 """
-    return html, ids, stacked
+    return {"html": html, "texts": texts, "blocks": [b["id"] for b in blocks], "stacked": stacked,
+            "markers": markers, "want": want}
 
 
 # ---------------------------------------------------------------- checking
 
-def gate_contract(contract, entry, ids, stacked):
-    """The planned contract with the rules that hold the drawing to the planned geometry."""
+def gate_contract(intent, contract, entry, page):
+    """The planned contract with the rules that hold the drawing to the planned system."""
     c = copy.deepcopy(contract)
-    c["roles"] += [{"id": "gate-all", "select": {"css": [f"#{e}" for e in ids]}},
-                   {"id": "gate-stack", "select": {"css": [f"#{e}" for e in stacked]}}]
-    families = sorted(t["$value"][0] for p, t in c["tokens"].items() if p.startswith("font.family."))
-    rule = lambda rid, roles, kind, tol=TOLERANCE: {"id": rid, "applies_to": roles, "kind": kind,  # noqa: E731
-                                                    **({"tolerance": tol} if tol else {})}
+    tokens = c["tokens"]
+    families = {f["id"]: tokens[f"font.family.{f['id']}"]["$value"][0] for f in intent["fonts"]}
+    of_script = {s: f["id"] for f in intent["fonts"] for s in f["scripts"]}
+    harmonizations = c["system"].get("harmonizations", [])
+    factor = harmonizations[0]["factor"] if harmonizations else 1.0
+    role = lambda rid, ids: {"id": rid, "select": {"css": [f"#{e}" for e in ids]}}  # noqa: E731
+
+    def rule(rid, roles, kind, tol=TOLERANCE):
+        return {"id": rid, "applies_to": roles, "kind": kind, **({"tolerance": tol} if tol else {})}
+
+    texts = [t["id"] for t in page["texts"]]
+    c["roles"] += [role("gate-blocks", page["blocks"]), role("gate-boxes", texts + page["markers"]),
+                   role("gate-stack", page["stacked"])]
+    on_grid = lambda edge, lines: {"type": "align-edge", "edge": edge, "geometry": "layout",  # noqa: E731
+                                   "target": {"kind": "grid", "grid": entry, "lines": lines}}
     c["rules"] += [
-        rule("gate.column-start", ["gate-all"], {"type": "align-edge", "edge": "inline-start", "geometry": "layout",
-                                                 "target": {"kind": "grid", "grid": entry, "lines": "column-start"}}),
+        rule("gate.column-start", ["gate-boxes"], on_grid("inline-start", "column-start")),
+        rule("gate.column-end", ["gate-boxes"], on_grid("inline-end", "column-end")),
         rule("gate.stack-gap", ["gate-stack"], {"type": "spacing", "axis": "block", "geometry": "layout",
                                                 "allowed": {"scales": ["space"]}}),
-        rule("gate.family", ["gate-all"], {"type": "font-identity", "families": families}, None),
-        rule("gate.ink-inside", ["gate-all"], {"type": "no-overflow", "geometry": "ink"}),
+        # On the grid's own children: their container is the grid, margins included. A text nested
+        # in an element has that element's column as its container, which glyph ink may reach past.
+        rule("gate.ink-inside", ["gate-blocks"], {"type": "no-overflow", "geometry": "ink"}),
     ]
+    size_rule = lambda prop, token: {"type": "size-in-tokens", "property": prop,  # noqa: E731
+                                     "allowed": {"tokens": [token]}}
+    for rid in sorted({t["role"] for t in page["texts"]}):
+        for script, suffix in (("primary", ""), ("secondary", ".secondary")):
+            ids = [t["id"] for t in page["texts"] if t["role"] == rid and t["script"] == script]
+            if not ids:
+                continue
+            members = f"gate-{script}-{rid}"
+            c["roles"].append(role(members, ids))
+            size = tokens[f"font.size.{rid}"]["$value"]
+            size_token = f"font.size.{rid}"
+            if script == "secondary":
+                size_token = f"gate.secondary-size.{rid}"
+                tokens[size_token] = {"$type": "dimension",
+                                      "$value": {"value": size["value"] * factor, "unit": size["unit"]}}
+            family = families[of_script[intent["scripts"][0 if script == "primary" else 1]["script"]]]
+            c["rules"] += [
+                rule(f"gate.size.{rid}{suffix}", [members], size_rule("font-size", size_token)),
+                rule(f"gate.line-height.{rid}{suffix}", [members], size_rule("line-height", f"line-height.{rid}")),
+                rule(f"gate.family.{rid}{suffix}", [members], {"type": "font-identity", "families": [family]}, None),
+            ]
     return c
 
 
@@ -272,25 +353,33 @@ def violations(findings):
 
 
 def layout_rect(element):
-    """The element's layout box as [x, y, inline size, block size] in CSS px."""
+    """The element's layout box as (left, top, right, bottom) in CSS px."""
     r = element["geometry"]["layout"]["rect"]
-    return [r["x0"], r["y0"], r["x1"] - r["x0"], r["y1"] - r["y0"]]
+    return r["x0"], r["y0"], r["x1"], r["y1"]
 
 
-def rhythm_errors(scene_path, contract, ids):
-    """Largest distance, in px, of an element's block-start edge or block size from a whole number
-    of rhythm steps."""
-    scene = read(scene_path)
-    elements = {e["id"]: e for e in scene["elements"]}
+def scene_errors(scene_path, intent, contract, entry, page):
+    """What the contract has no rule for, read from the scene, as the largest distance in px:
+    each box from the exact columns it was given, and its block-start edge and block size from a
+    whole number of rhythm steps."""
+    elements = {e["id"]: e for e in read(scene_path)["elements"]}
+    grid = next(g for g in contract["system"]["grids"] if g["id"] == entry)
     rhythm = contract["system"]["rhythms"][0]
     step, origin = px(rhythm["step"], rhythm["unit"]), px(rhythm["origin"], rhythm["unit"])
-    top = layout_rect(elements["#grid"])[1]
+    width, gutter, margin = (px(grid[k], grid["unit"]) for k in ("column_width", "gutter", "margin_inline_start"))
+    left, top, right, _bottom = layout_rect(elements["#grid"])
+    boxes = [(t["id"], t["column"], t["span"]) for t in page["texts"]] \
+        + [(m, k + 1, 1) for k, m in enumerate(page["markers"])]
+    columns = rhythm_off = 0.0
     off = lambda v: abs(v - round(v / step) * step)  # noqa: E731
-    worst = 0.0
-    for e in ids:
-        _x, y, _w, h = layout_rect(elements[f"#{e}"])
-        worst = max(worst, off(y - top - origin), off(h))
-    return worst, step
+    for eid, column, span in boxes:
+        x0, y0, x1, y1 = layout_rect(elements[f"#{eid}"])
+        start = right - x1 if intent["direction"] == "rtl" else x0 - left
+        want_start = margin + (column - 1) * (width + gutter)
+        want_size = span * width + (span - 1) * gutter
+        columns = max(columns, abs(start - want_start), abs((x1 - x0) - want_size))
+        rhythm_off = max(rhythm_off, off(y0 - top - origin), off(y1 - y0))
+    return columns, rhythm_off, len(boxes)
 
 
 def measure(lutea, page, scene, width):
@@ -312,77 +401,92 @@ def main():
     for sub in ("intents", "pages", "scenes", "findings"):
         (work / sub).mkdir(parents=True, exist_ok=True)
     lutea = str(Path(args.lutea).resolve())
-    rows, broken_rows, problems = [], [], []
+    rows, defects, problems = [], [], []
+    expected_pages = 0
+
+    def render(name, intent, page, entry):
+        path = work / "pages" / f"{name}.html"
+        path.write_text(page["html"], encoding="utf-8")
+        scene = work / "scenes" / f"{name}.scene.json"
+        measure(lutea, path, scene, viewport(intent, entry))
+        return scene
 
     for domain in DOMAINS:
         for variant in VARIANTS:
             for direction in DIRECTIONS:
                 name = f"{domain}-{variant}-{direction}"
                 intent = intent_for(domain, variant, direction)
-                report, contract = plan(lutea, work, name, intent, domain)
-                for g in contract["system"]["grids"]:
-                    entry = g["id"]
+                _report, contract = plan(lutea, work, name, intent, domain)
+                entries = [e["id"] for e in intent["space"]["entries"]]
+                grids = [g["id"] for g in contract["system"]["grids"]]
+                if sorted(grids) != sorted(entries):
+                    fail(f"{name}: a grid for every space entry was expected: {entries}, planned {grids}")
+                expected_pages += len(entries)
+                for entry in entries:
                     page_name = f"{name}-{entry}"
-                    html, ids, stacked = draw(intent, contract, entry)
-                    page = work / "pages" / f"{page_name}.html"
-                    page.write_text(html, encoding="utf-8")
-                    scene = work / "scenes" / f"{page_name}.scene.json"
-                    measure(lutea, page, scene, viewport(intent, entry))
+                    page = draw(intent, contract, entry)
+                    scene = render(page_name, intent, page, entry)
                     planned_path = work / "intents" / f"{name}.contract.json"
                     planned, notes_a = run_check(lutea, scene, planned_path, work / "findings" / f"{page_name}.planned.json")
                     gate_path = work / "intents" / f"{page_name}.gate-contract.json"
-                    write(gate_path, gate_contract(contract, entry, ids, stacked))
+                    write(gate_path, gate_contract(intent, contract, entry, page))
                     gate, notes_b = run_check(lutea, scene, gate_path, work / "findings" / f"{page_name}.gate.json")
-                    worst, step = rhythm_errors(scene, contract, ids)
+                    columns, rhythm_off, boxes = scene_errors(scene, intent, contract, entry, page)
                     methods = sorted({d["method"] for d in contract["derivations"]
                                       if d["id"].split(".")[0] in ("grid", "rhythm", "spacing")})
-                    row = {"page": page_name, "domain": domain, "variant": variant, "direction": direction,
-                           "entry": entry, "elements": len(ids), "planned": planned["summary"],
-                           "gate": gate["summary"], "rhythm_step_px": step, "rhythm_worst_px": round(worst, 4),
-                           "geometry_methods": methods}
-                    rows.append(row)
+                    secondary = sum(t["script"] == "secondary" for t in page["texts"])
+                    if (variant == "bilingual") != (secondary > 0):
+                        problems.append(f"{page_name}: {secondary} texts in a secondary script on a {variant} page")
+                    rows.append({"page": page_name, "domain": domain, "variant": variant, "direction": direction,
+                                 "entry": entry, "boxes": boxes, "secondary_texts": secondary,
+                                 "planned": planned["summary"], "gate": gate["summary"],
+                                 "columns_worst_px": round(columns, 4), "rhythm_worst_px": round(rhythm_off, 4),
+                                 "geometry_methods": methods})
                     for label, found, notes in (("planned contract", planned, notes_a), ("gate contract", gate, notes_b)):
                         s = found["summary"]
                         if s["violation"] or s["abstain"] or not s["pass"]:
                             bad = [(f["rule"], f["elements"][:1], f["outcome"]) for f in found["findings"]
                                    if f["outcome"]["status"] != "pass"]
                             problems.append(f"{page_name}, {label}: {s} {bad[:4]} {notes[:3]}")
-                    if worst > RHYTHM_SLACK:
-                        problems.append(f"{page_name}: off the rhythm by {worst:.3f} px (step {step} px)")
+                    if columns > SLACK:
+                        problems.append(f"{page_name}: off its columns by {columns:.3f} px")
+                    if rhythm_off > SLACK:
+                        problems.append(f"{page_name}: off the rhythm by {rhythm_off:.3f} px")
 
-                    # The broken page of the domain: its bilingual right-to-left one.
-                    if variant == "bilingual" and direction == "rtl" and entry == contract["system"]["grids"][-1]["id"]:
-                        html, ids, stacked = draw(intent, contract, entry, broken=True)
-                        page = work / "pages" / f"{page_name}.broken.html"
-                        page.write_text(html, encoding="utf-8")
-                        scene = work / "scenes" / f"{page_name}.broken.scene.json"
-                        measure(lutea, page, scene, viewport(intent, entry))
-                        found, _notes = run_check(lutea, scene, gate_path,
-                                                  work / "findings" / f"{page_name}.broken.json")
-                        got = violations(found)
-                        want = {("gate.column-start", f"#{stacked[0]}"), ("text.size", f"#{stacked[1]}")}
-                        spaced = any(r == "gate.stack-gap" for r, _e in got)
-                        caught = want <= set(got) and spaced
-                        broken_rows.append({"page": page_name, "violations": got, "caught_all_three": caught})
-                        if not caught:
-                            problems.append(f"{page_name}, broken page: expected {sorted(want)} and a stack gap, got {got}")
+                    # One defect at a time, on the domain's bilingual right-to-left page.
+                    if variant == "bilingual" and direction == "rtl" and entry == entries[-1]:
+                        for defect in DEFECTS + SECONDARY_DEFECTS:
+                            broken = draw(intent, contract, entry, defect)
+                            scene = render(f"{page_name}.{defect}", intent, broken, entry)
+                            found, _notes = run_check(lutea, scene, gate_path,
+                                                      work / "findings" / f"{page_name}.{defect}.json")
+                            rule, element = broken["want"]
+                            got = violations(found)
+                            caught = (rule, f"#{element}") in got
+                            defects.append({"page": page_name, "defect": defect, "expected": [rule, f"#{element}"],
+                                            "violations": len(got), "caught": caught})
+                            if not caught:
+                                problems.append(f"{page_name}, defect {defect}: expected {rule} on #{element}, got {got[:6]}")
 
     width = max(len(r["page"]) for r in rows)
-    print(f"{'page':<{width}}  elements  planned contract (pass/viol/abst)  with geometry rules  rhythm worst px")
+    print(f"{'page':<{width}}  boxes  planned contract  with gate rules  columns px  rhythm px")
+    print(f"{'':<{width}}         pass/viol/abst    pass/viol/abst")
     for r in rows:
         a, b = r["planned"], r["gate"]
-        print(f"{r['page']:<{width}}  {r['elements']:>8}  {a['pass']:>14}/{a['violation']}/{a['abstain']:<14}  "
-              f"{b['pass']:>8}/{b['violation']}/{b['abstain']:<8}  {r['rhythm_worst_px']:>8}")
-    for r in broken_rows:
-        print(f"broken {r['page']}: {len(r['violations'])} violations, all three defects named: {r['caught_all_three']}")
-    summary = {"pages": rows, "broken": broken_rows, "problems": problems}
+        print(f"{r['page']:<{width}}  {r['boxes']:>5}  {a['pass']:>6}/{a['violation']}/{a['abstain']:<7}  "
+              f"{b['pass']:>6}/{b['violation']}/{b['abstain']:<6}  {r['columns_worst_px']:>10}  {r['rhythm_worst_px']:>9}")
+    for d in defects:
+        print(f"defect {d['page']} {d['defect']:<16} {'caught' if d['caught'] else 'MISSED'} ({d['expected'][0]})")
+    if len(rows) != expected_pages or len(defects) != len(DOMAINS) * len(DEFECTS + SECONDARY_DEFECTS):
+        problems.append(f"{len(rows)} pages of {expected_pages}, {len(defects)} defects drawn: some were skipped")
+    summary = {"pages": rows, "defects": defects, "problems": problems}
     if args.out:
         write(args.out, summary)
     if problems:
         print("\n".join(problems), file=sys.stderr)
         sys.exit(1)
     total = sum(r["planned"]["violation"] + r["gate"]["violation"] for r in rows)
-    print(f"pp3-gate: {len(rows)} pages, {total} violations; {len(broken_rows)} broken pages, all refused")
+    print(f"pp3-gate: {len(rows)} pages, {total} violations; {len(defects)} defects, all caught")
 
 
 if __name__ == "__main__":

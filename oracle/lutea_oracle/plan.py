@@ -212,8 +212,18 @@ def solve_grid(container, unit, parts):
 
 # ---------------------------------------------------------------- the documents
 
+def without_nulls(v):
+    """A field written `null` is a field left out, as the format reads it."""
+    if isinstance(v, dict):
+        return {k: without_nulls(x) for k, x in v.items() if x is not None}
+    if isinstance(v, list):
+        return [without_nulls(x) for x in v]
+    return v
+
+
 class Plan:
     def __init__(self, intent, profile):
+        intent, profile = without_nulls(intent), without_nulls(profile)
         self.intent, self.profile = intent, profile
         self.choices = intent.get("choices", {})
         self.pchoices = profile.get("planning", {}).get("choices", {})
@@ -536,7 +546,7 @@ class Plan:
         if b is None or not self.entries:
             return
         width = convert(max(e["container"] for e in self.entries), self.intent["space"]["unit"], b["unit"])
-        if width is None:
+        if width is None or not math.isfinite(width):
             self.unplanned.append(["spacing", "space", "unit-mismatch", SPACING_FROM_BASE])
             return
         q = width / b["value"]
@@ -564,7 +574,8 @@ class Plan:
 
     def plan_grid(self, entry):
         eid, container = entry["id"], entry["container"]
-        g = self.choices.get("grids", {}).get(eid) or self.group("grid")
+        own = self.choices.get("grids", {})
+        g = own[eid] if eid in own else self.group("grid")  # an entry's own grid, even `{}`
         if g is None:
             return
         if "unit" not in g:
@@ -581,7 +592,8 @@ class Plan:
             t = total(parts)
             ok = parts["columns"] > 0 and abs(t - container) <= 1e-6
             self.feasibility.append([f"grid.{eid}", eid, "feasible" if ok else "infeasible",
-                                     None if ok else "does-not-add-up", [t, unit], [container, unit]])
+                                     None if ok else "does-not-add-up",
+                                     [t, unit] if math.isfinite(t) else None, [container, unit]])
             if not ok:
                 self.unplanned.append(["grid", eid, "infeasible", "grid.adds-up/1"])
                 return
@@ -665,6 +677,9 @@ class Plan:
         r = self.rhythm
         m = convert(minimum, unit, r["unit"]) if r and r["step"] > 0 and r["unit"] in UNIT_TO_TOKEN else None
         if m is not None:
+            if not math.isfinite(m / r["step"]):  # more steps than a number holds
+                self.unplanned.append(["token", path, "infeasible", None])
+                return
             n = math.floor(m / r["step"] + 0.5)
             steps = max(n if same(m, n * r["step"]) else math.ceil(m / r["step"]), 1)
             self.tokens[path] = (steps * r["step"], UNIT_TO_TOKEN[r["unit"]])

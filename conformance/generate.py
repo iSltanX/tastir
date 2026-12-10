@@ -671,6 +671,13 @@ PLAN_GEOMETRY = [
     ("grid-fraction", "plex_ar", {"narrow": {"columns": 4, "gutter": 6.5, "margin_inline_start": 16, "margin_inline_end": 16},
                                   "wide": {"columns": 2, "column_width": 460.5, "gutter": 7, "margin_inline_start": 48,
                                            "margin_inline_end": 48}}, {}),
+    # An entry's own grid counts even when it declares nothing (the default grid does not fill it
+    # in), and a part written `null` is a part left out.
+    ("grid-empty-and-null", "amiri", {}, {
+        "grid": {"unit": "css-px", "columns": 4, "gutter": 16, "margin_inline_start": 16, "margin_inline_end": 16},
+        "grids": {"narrow": {},
+                  "wide": {"unit": "css-px", "columns": 12, "column_width": None, "gutter": 24,
+                           "margin_inline_start": 44, "margin_inline_end": 44}}}),
     # A base unit wider than every container: no spacing scale.
     ("base-too-wide", "noto_ar", {}, {"base_unit": {"value": 1100, "unit": "css-px"}}),
     ("grid-width-la", "plex_la", {"narrow": {"columns": 4, "gutter": 16, "margin_inline_start": 16, "margin_inline_end": 16},

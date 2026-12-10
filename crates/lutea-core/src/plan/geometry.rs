@@ -108,14 +108,17 @@ fn spacing_from_base(ctx: &Ctx<'_>, out: &mut Out) {
     else {
         return;
     };
-    let Some(width) = super::convert(widest.container, widest.unit, b.unit) else {
+    // A conversion that overflows gives no width either.
+    let Some(width) =
+        super::convert(widest.container, widest.unit, b.unit).filter(|w| w.is_finite())
+    else {
         out.unplanned(
             TargetKind::Spacing,
             SPACING_ID,
             UnplannedReason::UnitMismatch,
             Some(SPACING_FROM_BASE),
             vec![level.field("unit")],
-            "the base unit does not convert to the unit of the space",
+            "the widest container does not convert to the unit of the base unit",
         );
         return;
     };
@@ -669,7 +672,8 @@ fn declared_grid(e: &resolve::Entry, level: &Level, unit: Unit, g: Complete, out
         reason: (!adds_up).then_some(FeasibilityReason::DoesNotAddUp),
         method: GRID_ADDS_UP.into(),
         about: level.base(),
-        value: Some(Quantity { value: total, unit }),
+        // Lengths near the largest number can overflow their sum.
+        value: total.is_finite().then_some(Quantity { value: total, unit }),
         limit: Some(Quantity {
             value: e.container,
             unit,

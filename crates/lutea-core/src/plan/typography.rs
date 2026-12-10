@@ -698,6 +698,24 @@ fn role_line_height(ctx: &Ctx<'_>, i: usize, role: &IntentRole, out: &mut Out) {
                 (m / r.step).ceil()
             }
             .max(1.0);
+            // A step far smaller than the line height: the count of steps overflows, and a
+            // number that is not finite would be written as `null`.
+            if !(steps * r.step).is_finite() {
+                out.unplanned(
+                    TargetKind::Token,
+                    lh,
+                    UnplannedReason::Infeasible,
+                    None,
+                    Vec::new(),
+                    format!(
+                        "{} {u} is more steps of the rhythm ({} {}) than a number holds",
+                        safe.value,
+                        r.step,
+                        super::unit_name(r.unit)
+                    ),
+                );
+                return;
+            }
             inputs.push(Input::new(
                 "rhythm",
                 RHYTHM_ID,
