@@ -240,7 +240,8 @@
       "token.line-height.body": {
         "ink_ascent.text": 2746.864253393665,
         "ink_descent.text": -1550.7796610169491,
-        "units_per_em.text": 2048
+        "units_per_em.text": 2048,
+        "coverage.text": 0.9990277822908205
       },
       "token.line-height.heading": {
         "ink_ascent.text": 2746.864253393665,

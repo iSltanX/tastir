@@ -220,13 +220,15 @@
         "opsz.text": 16.0,
         "ink_ascent.text": 1552.5103759765625,
         "ink_descent.text": -446.0,
-        "units_per_em.text": 2048
+        "units_per_em.text": 2048,
+        "coverage.text": 0.9247541093986579
       },
       "token.line-height.heading": {
         "opsz.text": 25.0,
         "ink_ascent.text": 1536.814208984375,
         "ink_descent.text": -446.0,
-        "units_per_em.text": 2048
+        "units_per_em.text": 2048,
+        "coverage.text": 0.8738631256384065
       }
     },
     "feasibility": [

@@ -168,11 +168,11 @@
   "expected": {
     "tokens": {
       "font.harmonized-size.body": [
-        13.738339410383817,
+        13.738679025017369,
         "px"
       ],
       "font.harmonized-size.label": [
-        11.162400770936852,
+        11.162676707826613,
         "px"
       ],
       "font.size.body": [
@@ -192,10 +192,11 @@
         "px"
       ]
     },
-    "harmonization": 0.8586462131489886,
+    "harmonization": 0.8586674390635856,
     "facts": {
       "harmonization.harmonization": {
-        "ink_area_per_advance.Arab": 175.46785499472477,
+        "coverage.Arab": 0.9972233883256701,
+        "ink_area_per_advance.Arab": 175.47219259692648,
         "units_per_em.Arab": 1000,
         "ink_area_per_advance.Latn": 204.35407774200286,
         "units_per_em.Latn": 1000
@@ -212,6 +213,7 @@
         "ink_ascent.arabic": 1290,
         "ink_descent.arabic": -440,
         "units_per_em.arabic": 1000,
+        "coverage.arabic": 0.9971708236473338,
         "ink_ascent.latin": 1067,
         "ink_descent.latin": -241,
         "units_per_em.latin": 1000
@@ -225,7 +227,7 @@
         null,
         null,
         [
-          525.3705030404329,
+          525.3834903095299,
           "css-px"
         ]
       ],

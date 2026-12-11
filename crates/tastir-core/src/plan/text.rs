@@ -15,7 +15,7 @@ use crate::contract::{Fact, InputSource};
 use crate::intent::Medium;
 use crate::text::TextRange;
 use crate::typeset::metrics::{ARABIC_STACKING_CORPUS, LATIN_CORPUS, PERSIAN_CORPUS, URDU_CORPUS};
-use crate::typeset::{Font, RunProps, segment, segment_line, shape};
+use crate::typeset::{Font, RunProps, ShapedRun, segment, segment_line, shape};
 
 use super::resolve::Ctx;
 
@@ -342,8 +342,102 @@ pub(super) fn corpora(ctx: &Ctx<'_>, script: &str) -> Vec<(&'static str, &'stati
     }
 }
 
+/// What a font lacks of the texts it is measured on (ADR-0024): the glyphs the shaper gives
+/// glyph 0 (`.notdef`) because the font has no glyph for their characters. A planning measure
+/// leaves them out (a browser draws those characters in another font, never as `.notdef`), and
+/// says so.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(super) struct Coverage {
+    /// Summed advance of every shaped glyph, in font units.
+    pub advance: i64,
+    /// Summed advance of the glyphs shaped as glyph 0, in font units.
+    pub missing_advance: i64,
+    /// The characters shaped as glyph 0, each once, in order of first appearance.
+    pub missing: Vec<char>,
+}
+
+/// The most characters a coverage fact names; the rest are counted.
+const MISSING_NAMED: usize = 16;
+
+impl Coverage {
+    /// Adds a run shaped from `text` in `font`. The character of a glyph 0 is the one of its
+    /// cluster that the font's `cmap` lacks (a base it has may share the cluster of a mark it
+    /// lacks), else the cluster's first; they are taken in the text's order, not the visual one.
+    pub fn add(&mut self, font: &Font, text: &str, run: &ShapedRun) {
+        self.advance += run.advance;
+        if run.glyphs.iter().all(|g| g.glyph_id != 0) {
+            return;
+        }
+        let chars: Vec<char> = text.chars().collect();
+        let mut starts: Vec<u32> = run.glyphs.iter().map(|g| g.cluster).collect();
+        starts.sort_unstable();
+        starts.dedup();
+        let mut notdef: Vec<&crate::scene::ShapedGlyph> =
+            run.glyphs.iter().filter(|g| g.glyph_id == 0).collect();
+        notdef.sort_by_key(|g| g.cluster);
+        for g in notdef {
+            self.missing_advance += i64::from(g.x_advance);
+            let start = g.cluster as usize;
+            let end = starts
+                .iter()
+                .find(|&&c| c > g.cluster)
+                .map_or(run.range.end as usize, |&c| c as usize)
+                .min(chars.len());
+            let cluster = chars.get(start..end).unwrap_or(&[]);
+            let lacking: Vec<char> = cluster
+                .iter()
+                .copied()
+                .filter(|&c| font.nominal_glyph(c).is_none())
+                .collect();
+            let named = if lacking.is_empty() {
+                cluster.first().copied().into_iter().collect()
+            } else {
+                lacking
+            };
+            for c in named {
+                if !self.missing.contains(&c) {
+                    self.missing.push(c);
+                }
+            }
+        }
+    }
+
+    /// Nothing was shaped as glyph 0.
+    pub fn is_complete(&self) -> bool {
+        self.missing.is_empty() && self.missing_advance == 0
+    }
+
+    /// The share of the advance the font sets itself: 1 when it lacks nothing, 0 when nothing
+    /// was shaped.
+    pub fn ratio(&self) -> f64 {
+        if self.missing_advance == 0 {
+            1.0
+        } else if self.advance <= 0 {
+            0.0
+        } else {
+            (self.advance - self.missing_advance) as f64 / self.advance as f64
+        }
+    }
+
+    /// The characters the font lacks, as a fact's source says them: each with its code point,
+    /// at most [`MISSING_NAMED`] of them, then how many more.
+    pub fn describe(&self) -> String {
+        let mut s: Vec<String> = self
+            .missing
+            .iter()
+            .take(MISSING_NAMED)
+            .map(|c| format!("{c} U+{:04X}", u32::from(*c)))
+            .collect();
+        if self.missing.len() > MISSING_NAMED {
+            s.push(format!("and {} more", self.missing.len() - MISSING_NAMED));
+        }
+        s.join(", ")
+    }
+}
+
 /// The ink of lines over texts: the highest and the lowest ink of every shaped glyph, marks
-/// included, each glyph measured in the face of its run at that face's size.
+/// included, each glyph measured in the face of its run at that face's size. Glyph 0
+/// (`.notdef`) is left out (ADR-0024), and counted in `coverage`.
 pub(super) struct Ink {
     /// Highest ink above the baseline, in the unit of the role's size (`None`: nothing inked).
     pub ascent: Option<f64>,
@@ -351,6 +445,8 @@ pub(super) struct Ink {
     pub descent: Option<f64>,
     /// Per face (font id): the highest and the lowest ink, in font units, and its units per em.
     pub per_face: BTreeMap<String, (f64, f64, u16)>,
+    /// Per face (font id): what it lacks of the texts.
+    pub coverage: BTreeMap<String, Coverage>,
 }
 
 fn max(a: Option<f64>, b: f64) -> Option<f64> {
@@ -364,6 +460,7 @@ pub(super) fn ink(setting: &Setting<'_>, texts: &[Text<'_>]) -> Ink {
         ascent: None,
         descent: None,
         per_face: BTreeMap::new(),
+        coverage: BTreeMap::new(),
     };
     let lookups: BTreeMap<&str, _> = setting
         .faces
@@ -386,7 +483,14 @@ pub(super) fn ink(setting: &Setting<'_>, texts: &[Text<'_>]) -> Ink {
             let upem = face.font.units_per_em();
             let s = face.size / f64::from(upem);
             let lookup = &lookups[key];
+            out.coverage
+                .entry(face.id.to_owned())
+                .or_default()
+                .add(&face.font, t.text, &run);
             for g in &run.glyphs {
+                if g.glyph_id == 0 {
+                    continue;
+                }
                 let Some(r) = lookup.ink(g.glyph_id).ink() else {
                     continue;
                 };

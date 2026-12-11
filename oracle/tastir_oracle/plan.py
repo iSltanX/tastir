@@ -158,10 +158,27 @@ def shape(font, text, start, end, script, lang):
     return list(zip(buf.glyph_infos, buf.glyph_positions))
 
 
+# The least share of the measured advance a font must set itself for the ink targets of a
+# harmonization to measure it (ADR-0024).
+MIN_HARMONIZATION_COVERAGE = 0.5
+
+
+def coverage_ratio(advance, missing):
+    """The share of the advance a font sets itself (ADR-0024): 1 when it lacks nothing."""
+    if missing == 0:
+        return 1.0
+    if advance <= 0:
+        return 0.0
+    return (advance - missing) / advance
+
+
 def ink_extremes(font, glyphs):
-    """(top, bottom) of every glyph's ink, at its y offset, in font units; None without ink."""
+    """(top, bottom) of every glyph's ink, at its y offset, in font units; None without ink.
+    Glyph 0 (.notdef) is left out (ADR-0024)."""
     top = bottom = None
     for info, pos in glyphs:
+        if info.codepoint == 0:
+            continue
         t, _c = font.glyph_bounds(info.codepoint, 0, pos.y_offset)
         if t:
             top = t[3] if top is None else max(top, t[3])
@@ -348,13 +365,19 @@ class Plan:
         """Highest ink and deepest ink (in the size unit), and per font id (top, bottom, upem)."""
         asc = desc = None
         per = {}
+        self.ink_coverage = {}
         for text, base, lang in texts:
             for a, b, script in runs(text, 0, len(text)):
                 face = faces.get(script) or faces.get(base)
                 if face is None:
                     continue
                 fid, font, size = face
-                top, bottom = ink_extremes(font, shape(font, text, a, b, script, lang))
+                glyphs = shape(font, text, a, b, script, lang)
+                adv, miss, count = self.ink_coverage.get(fid, (0, 0, 0))
+                self.ink_coverage[fid] = (adv + sum(p.x_advance for _i, p in glyphs),
+                                          miss + sum(p.x_advance for i, p in glyphs if i.codepoint == 0),
+                                          count + sum(1 for i, _p in glyphs if i.codepoint == 0))
+                top, bottom = ink_extremes(font, glyphs)
                 if top is None:
                     continue
                 s = size / font.units_per_em
@@ -522,7 +545,9 @@ class Plan:
         self.facts["harmonization.harmonization"] = facts
 
     def harmonization_texts(self, script):
-        texts = [(t, script, None) for name in self.corpora(script) for t in CORPORA[name]]
+        corpus = (self.group("harmonization") or {}).get("corpus", "corpus-and-samples")
+        texts = [] if corpus == "samples" else [
+            (t, script, None) for name in self.corpora(script) for t in CORPORA[name]]
         texts += [(c["text"], script, c["lang"]) for c in self.intent.get("content", [])
                   if self.script_of_lang(c["lang"]) == script]
         return texts
@@ -544,10 +569,22 @@ class Plan:
                 return band[1] - band[0]
             return None
         texts = self.harmonization_texts(script)
+        if not texts:
+            return None  # `corpus: samples` and no sample in the script's languages
         shaped = []
         for text, _base, lang in texts:
             for a, b, rs in runs(text, 0, len(text)):
                 shaped.append(shape(font, text, a, b, rs, lang))
+        # Glyph 0 (.notdef) is left out of the measure; the font must set at least half of the
+        # measured advance itself, and says how much when it lacks a character (ADR-0024).
+        total = sum(p.x_advance for glyphs in shaped for _i, p in glyphs)
+        missing = sum(p.x_advance for glyphs in shaped for i, p in glyphs if i.codepoint == 0)
+        lacking = any(i.codepoint == 0 for glyphs in shaped for i, _p in glyphs)
+        ratio = coverage_ratio(total, missing)
+        if ratio < MIN_HARMONIZATION_COVERAGE:
+            return None
+        if lacking:
+            facts[f"coverage.{script}"] = ratio
         if target == "ink-height":
             top = bottom = None
             for glyphs in shaped:
@@ -565,8 +602,9 @@ class Plan:
         coverage = Coverage(font, upem * INK_AREA_TOLERANCE_PER_EM)
         area = advance = 0.0
         for glyphs in shaped:
-            for _info, pos in glyphs:
-                advance += pos.x_advance
+            for info, pos in glyphs:
+                if info.codepoint != 0:
+                    advance += pos.x_advance
             areas, excesses = coverage.run(glyphs)
             for a in areas:
                 area += a
@@ -705,6 +743,9 @@ class Plan:
             facts[f"ink_ascent.{fid}"] = top
             facts[f"ink_descent.{fid}"] = bottom
             facts[f"units_per_em.{fid}"] = upem
+            adv, miss, count = self.ink_coverage.get(fid, (0, 0, 0))
+            if count:
+                facts[f"coverage.{fid}"] = coverage_ratio(adv, miss)
         return (max(asc, 0.0) + max(desc, 0.0) + clear, unit, facts), None
 
     def role_line_height(self, i, role):

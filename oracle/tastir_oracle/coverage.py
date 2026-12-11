@@ -218,7 +218,8 @@ class Coverage:
         """(sum of the oriented signed areas in glyph order, the clusters' excesses in order) of one run."""
         placed, pen = [], 0
         for info, pos in glyphs:
-            if self.outline(info.codepoint) is not None:
+            # Glyph 0 (.notdef) is left out (ADR-0024); the pen still moves past it.
+            if info.codepoint != 0 and self.outline(info.codepoint) is not None:
                 placed.append((info.codepoint, pen + pos.x_offset, pos.y_offset))
             pen += pos.x_advance
         boxes = []

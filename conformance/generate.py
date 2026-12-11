@@ -647,6 +647,10 @@ def plan_cases(absolute, direction):
         intent = plan_harmonized_intent(name, primary, choices_h, mins, extra, corpus, absolute, direction)
         out.append((name, [primary, "Latn" if primary == "Arab" else "Arab"], "conformance/generate.py (PLAN_HARMONIZED)",
                     intent))
+    # The glyphs a font lacks and the texts the ink targets measure (ADR-0024).
+    for name, fonts, choices_h, scripts_with_samples in PLAN_COVERAGE:
+        intent = plan_coverage_intent(name, fonts, choices_h, scripts_with_samples, corpus, absolute, direction)
+        out.append((name, ["Arab", "Latn"], "conformance/generate.py (PLAN_COVERAGE)", intent))
     # The limit on a sample's length (MR, PR.1): a label sample at MAX_SAMPLE_CHARS code points is measured, one
     # code point more is not, and what would measure it abstains with `sample-too-long` (its safe line height, the
     # ink-area harmonization over the samples, its line length), in Arabic and in Latin.
@@ -740,6 +744,49 @@ def plan_harmonized_intent(name, primary, choices_h, mins, extra, corpus, absolu
          "harmonization": {"primary_script": primary, "secondary_script": secondary, **choices_h}},
         [{"id": "text.min-size", "kind": {"type": "min-font-size", "roles": sized, "min": {"value": mins, "unit": "px"}}},
          {"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body"]}}],
+        absolute)
+
+
+# The coverage cases (ADR-0024): (name, the Arabic and the Latin font instance, the harmonization's choices
+# beside its scripts, the scripts that have samples). Glyph 0 (.notdef) is left out of every planning measure;
+# the ink targets need the font to set at least half of the measured advance, and the plan says how much it
+# sets when it lacks a character.
+PLAN_COVERAGE = [
+    # The Roboto Flex subset lacks 16 characters of the Latin corpus (13 % of its advance): planned, with
+    # `coverage.Latn`; and on the ink height.
+    ("harmonized-coverage", ("noto_ar", "roboto_flex"), {"target": "ink-area"}, ("Arab", "Latn")),
+    ("ink-height-coverage", ("noto_ar", "roboto_flex"), {"target": "ink-height"}, ("Arab", "Latn")),
+    # Noto Sans has no Arabic letter: declared for Arabic, it sets 3 % of the Arabic advance (its spaces), and
+    # the harmonization is not planned.
+    ("harmonized-no-coverage", ("noto_sans", "noto_sans"), {"target": "ink-area"}, ("Arab", "Latn")),
+    # `corpus: samples`: the samples alone; and with no Latin sample, nothing to measure in Latin.
+    ("harmonized-samples", ("noto_ar", "noto_sans"), {"target": "ink-area", "corpus": "samples"}, ("Arab", "Latn")),
+    ("harmonized-samples-none", ("noto_ar", "noto_sans"), {"target": "ink-area", "corpus": "samples"}, ("Arab",)),
+    # The declared default, written out.
+    ("harmonized-corpus-declared", ("noto_ar", "noto_sans"), {"target": "ink-area", "corpus": "corpus-and-samples"},
+     ("Arab", "Latn")),
+]
+
+
+def plan_coverage_intent(name, fonts, choices_h, scripts_with_samples, corpus, absolute, direction):
+    lang = {"Arab": "ar", "Latn": "en"}
+    para = {"Arab": next(p for p in corpus["paragraphs"] if p["lang"] == "ar")["text"],
+            "Latn": next(p for p in corpus["paragraphs"] if p["lang"] == "la")["text"]}
+    words = {"Arab": ("حفظ", "إعدادات الحساب"), "Latn": ("Save", "Account settings")}
+    roles = [{"id": "body", "select": {"css": ["#body"]}, "type_step": 0},
+             {"id": "heading", "select": {"css": ["#heading"]}, "type_step": 2}]
+    content = []
+    for sc in scripts_with_samples:
+        content += [{"role": "body", "lang": lang[sc], "text": para[sc]},
+                    {"role": "heading", "lang": lang[sc], "text": words[sc][1]}]
+    return plan_intent(
+        f"plan-{name}", direction,
+        [{"script": "Arab", "languages": ["ar"]}, {"script": "Latn", "languages": ["en"]}],
+        [("arabic", fonts[0], ["Arab"]), ("latin", fonts[1], ["Latn"])],
+        roles, content,
+        {"type_scale": PLAN_SCALE, "rhythm": PLAN_RHYTHM, "line_height": {"clearance": {"value": 1, "unit": "css-px"}},
+         "harmonization": {"primary_script": "Arab", "secondary_script": "Latn", **choices_h}},
+        [{"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body", "heading"]}}],
         absolute)
 
 

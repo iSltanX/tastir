@@ -31,7 +31,7 @@ use crate::contract::{
     Scale, ScaleDefinition, TastirTokenExtension, Token, TokenExtensions, TokenType, TokenUnit,
     TokenValue,
 };
-use crate::intent::IntentRole;
+use crate::intent::{HarmonizationCorpus, IntentRole};
 use crate::typeset::metrics::{ARABIC_BODY_METHOD, X_HEIGHT_METHOD, arabic_body, x_height};
 
 use super::out::{Input, Out};
@@ -718,6 +718,9 @@ pub(super) fn safe_minimum(
                 unit: Unit::FontUnit,
                 source: format!("sha256:{sha}; head.unitsPerEm"),
             });
+            if let Some(c) = ink.coverage.get(face.id).filter(|c| !c.is_complete()) {
+                facts.push(coverage_fact(format!("coverage.{name}"), sha, c));
+            }
         }
     }
     let mut inputs = vec![
@@ -856,14 +859,43 @@ fn role_line_height(ctx: &Ctx<'_>, i: usize, role: &IntentRole, out: &mut Out) {
     );
 }
 
+/// The least share of the measured advance a font must set itself for the ink targets of a
+/// harmonization to measure it (ADR-0024): below it, the glyphs it lacks (left out of the
+/// measure) would be most of what was asked, and the measure would describe the few letters it
+/// has, not the script. Measured coverages fall far from it on either side: text fonts at 0.87
+/// and above, fonts drawn for a logo at 0.28 and below.
+pub const MIN_HARMONIZATION_COVERAGE: f64 = 0.5;
+
+/// Why an ink target was not measured in a script's font, beyond lacking what it needs.
+struct Unmeasured {
+    missing: Vec<InputSource>,
+    detail: String,
+}
+
+/// A coverage fact (ADR-0024): the share of the measured advance the font sets itself, with the
+/// characters it lacks.
+fn coverage_fact(name: String, sha: &str, c: &text::Coverage) -> Fact {
+    Fact {
+        name,
+        value: c.ratio(),
+        unit: Unit::Ratio,
+        source: format!(
+            "sha256:{sha}; the share of the measured advance the font sets itself; it has no glyph for {}, shaped as glyph 0 (.notdef) and left out of the measure (ADR-0024)",
+            c.describe()
+        ),
+    }
+}
+
 /// The ink measure of a script in a font for a target, in font units, with the facts it rests
-/// on. `None` when the font lacks what the measure needs.
+/// on. `Ok(None)` when the font lacks what the measure needs; `Err` when the ink targets have no
+/// text to measure, or the font sets too little of it ([`MIN_HARMONIZATION_COVERAGE`]).
 fn ink_measure(
     ctx: &Ctx<'_>,
     script: &str,
-    font: &crate::typeset::Font,
+    (font_index, font): (usize, &crate::typeset::Font),
     target: HarmonizationTarget,
-) -> Option<(f64, Vec<Fact>)> {
+    corpus: HarmonizationCorpus,
+) -> Result<Option<(f64, Vec<Fact>)>, Unmeasured> {
     let sha = font.sha256();
     let fact = |name: &str, value: f64, source: String| Fact {
         name: format!("{name}.{script}"),
@@ -876,22 +908,33 @@ fn ink_measure(
         f64::from(font.units_per_em()),
         format!("sha256:{sha}; head.unitsPerEm"),
     );
-    match target {
+    let measured = match target {
         HarmonizationTarget::XHeightToArabicBody => match script {
             "Latn" => {
-                let x = x_height(font)?;
+                let Some(x) = x_height(font) else {
+                    return Ok(None);
+                };
                 Some((
                     x,
-                    vec![fact("x_height", x, format!("sha256:{sha}; {X_HEIGHT_METHOD}")), upem],
+                    vec![
+                        fact("x_height", x, format!("sha256:{sha}; {X_HEIGHT_METHOD}")),
+                        upem,
+                    ],
                 ))
             }
             "Arab" => {
-                let b = arabic_body(font)?;
+                let Some(b) = arabic_body(font) else {
+                    return Ok(None);
+                };
                 let h = b.top - b.bottom;
                 Some((
                     h,
                     vec![
-                        fact("arabic_body", h, format!("sha256:{sha}; {ARABIC_BODY_METHOD} (top − bottom)")),
+                        fact(
+                            "arabic_body",
+                            h,
+                            format!("sha256:{sha}; {ARABIC_BODY_METHOD} (top − bottom)"),
+                        ),
                         upem,
                     ],
                 ))
@@ -899,14 +942,43 @@ fn ink_measure(
             _ => None,
         },
         HarmonizationTarget::InkHeight | HarmonizationTarget::InkArea => {
-            // The script's corpora and every sample of the intent in its languages, in this font
-            // at one em.
-            let texts = harmonization_texts(ctx, script);
+            // The texts `corpus` names (the script's corpora and every sample of the intent in its
+            // languages, or the samples alone), in this font at one em, glyph 0 left out.
+            let texts = harmonization_texts(ctx, script, corpus);
+            if texts.is_empty() {
+                return Err(Unmeasured {
+                    missing: vec![InputSource::Intent("/content".into())],
+                    detail: format!(
+                        "`corpus: samples` measures the samples alone, and the intent has no sample in a language of `{script}`"
+                    ),
+                });
+            }
+            let c = coverage(font, &texts);
+            if c.ratio() < MIN_HARMONIZATION_COVERAGE {
+                return Err(Unmeasured {
+                    missing: vec![InputSource::Intent(format!("/fonts/{font_index}/file"))],
+                    detail: format!(
+                        "the font of `{script}` has glyphs for {} of the advance of {}, less than the {MIN_HARMONIZATION_COVERAGE} a measure needs; it has no glyph for {}{}",
+                        c.ratio(),
+                        texts_label(ctx, script, corpus),
+                        c.describe(),
+                        if corpus == HarmonizationCorpus::Samples {
+                            ""
+                        } else {
+                            "; `corpus: samples` measures the samples alone"
+                        }
+                    ),
+                });
+            }
+            let covered =
+                (!c.is_complete()).then(|| coverage_fact(format!("coverage.{script}"), sha, &c));
             if target == HarmonizationTarget::InkHeight {
-                let (top, bottom) = ink_span(font, &texts)?;
+                let Some((top, bottom)) = ink_span(font, &texts) else {
+                    return Ok(None);
+                };
                 let source = format!(
                     "sha256:{sha}; corpus-ink/v1 over {}",
-                    texts_label(ctx, script)
+                    texts_label(ctx, script, corpus)
                 );
                 Some((
                     top - bottom,
@@ -914,10 +986,15 @@ fn ink_measure(
                         fact("ink_ascent", top, source.clone()),
                         fact("ink_descent", bottom, source),
                         upem,
-                    ],
+                    ]
+                    .into_iter()
+                    .chain(covered)
+                    .collect(),
                 ))
             } else {
-                let (area, advance) = ink_area(font, &texts)?;
+                let Some((area, advance)) = ink_area(font, &texts) else {
+                    return Ok(None);
+                };
                 let m = area / advance;
                 Some((
                     m,
@@ -926,29 +1003,39 @@ fn ink_measure(
                         m,
                         format!(
                             "sha256:{sha}; {INK_AREA_METHOD} (the area a nonzero fill paints of every shaped run, overlaps counted once, over the summed advance; the overlaps measured within {INK_AREA_TOLERANCE_PER_EM} em) over {}",
-                            texts_label(ctx, script)
+                            texts_label(ctx, script, corpus)
                         ),
                     ),
-                    upem],
+                    upem]
+                    .into_iter()
+                    .chain(covered)
+                    .collect(),
                 ))
             }
         }
-    }
-    .map(|(m, mut facts)| {
+    };
+    Ok(measured.map(|(m, mut facts)| {
         facts.dedup_by(|a, b| a.name == b.name);
         (m, facts)
-    })
+    }))
 }
 
-/// The texts of a script's ink measure: its corpora, then the intent's samples in its languages.
-fn harmonization_texts<'a>(ctx: &'a Ctx<'_>, script: &'a str) -> Vec<Text<'a>> {
+/// The texts of a script's ink measure: its corpora (unless `corpus` is `samples`), then the
+/// intent's samples in its languages.
+fn harmonization_texts<'a>(
+    ctx: &'a Ctx<'_>,
+    script: &'a str,
+    corpus: HarmonizationCorpus,
+) -> Vec<Text<'a>> {
     let mut texts: Vec<Text<'a>> = Vec::new();
-    for (_, corpus) in text::corpora(ctx, script) {
-        texts.extend(corpus.iter().map(|t| Text {
-            text: t,
-            script,
-            lang: None,
-        }));
+    if corpus == HarmonizationCorpus::CorpusAndSamples {
+        for (_, corpus) in text::corpora(ctx, script) {
+            texts.extend(corpus.iter().map(|t| Text {
+                text: t,
+                script,
+                lang: None,
+            }));
+        }
     }
     for c in &ctx.intent.content {
         if text::script_of_lang(ctx, &c.lang) == Some(script) {
@@ -962,7 +1049,7 @@ fn harmonization_texts<'a>(ctx: &'a Ctx<'_>, script: &'a str) -> Vec<Text<'a>> {
     texts
 }
 
-fn texts_label(ctx: &Ctx<'_>, script: &str) -> String {
+fn texts_label(ctx: &Ctx<'_>, script: &str, corpus: HarmonizationCorpus) -> String {
     let names: Vec<&str> = text::corpora(ctx, script).iter().map(|c| c.0).collect();
     let samples = ctx
         .intent
@@ -970,6 +1057,9 @@ fn texts_label(ctx: &Ctx<'_>, script: &str) -> String {
         .iter()
         .filter(|c| text::script_of_lang(ctx, &c.lang) == Some(script))
         .count();
+    if corpus == HarmonizationCorpus::Samples {
+        return format!("{samples} sample(s) of the intent alone (corpus: samples)");
+    }
     format!(
         "{} and {samples} sample(s) of the intent",
         if names.is_empty() {
@@ -999,12 +1089,13 @@ fn shaped_runs(font: &crate::typeset::Font, texts: &[Text<'_>]) -> Vec<crate::ty
     runs
 }
 
-/// The highest and lowest ink over the texts in `font`, in font units.
+/// The highest and lowest ink over the texts in `font`, in font units, glyph 0 (`.notdef`) left
+/// out (ADR-0024).
 fn ink_span(font: &crate::typeset::Font, texts: &[Text<'_>]) -> Option<(f64, f64)> {
     let lookup = font.glyphs();
     let mut span: Option<(f64, f64)> = None;
     for run in shaped_runs(font, texts) {
-        for g in &run.glyphs {
+        for g in run.glyphs.iter().filter(|g| g.glyph_id != 0) {
             if let Some(r) = lookup.ink(g.glyph_id).ink() {
                 let dy = f64::from(g.y_offset);
                 let (t, b) = (r.y1 + dy, r.y0 + dy);
@@ -1105,7 +1196,8 @@ fn ink_clusters(boxes: &[kurbo::Rect]) -> Vec<usize> {
 }
 
 /// `ink-area/v2` (ADR-0024): the area a nonzero fill paints of every shaped run over the texts,
-/// overlaps counted once, and their summed advance, in font units.
+/// overlaps counted once, and their summed advance, in font units. Glyph 0 (`.notdef`), a
+/// character the font has no glyph for, is left out of both.
 ///
 /// Each run's glyphs are placed at their pen positions and offsets, and grouped into ink
 /// clusters. A cluster paints its outlines' exact signed area, oriented, less the ink counted
@@ -1122,11 +1214,23 @@ fn ink_area(font: &crate::typeset::Font, texts: &[Text<'_>]) -> Option<(f64, f64
     let mut excesses: HashMap<Vec<(u32, i64, i64)>, f64> = HashMap::new();
     let (mut area, mut advance) = (0.0, 0.0);
     for run in shaped_runs(font, texts) {
-        advance += run.advance as f64;
+        // Glyph 0 (`.notdef`) is left out, its advance with it (ADR-0024); the pen still moves
+        // past it, so the glyphs after it keep their positions.
+        let missing: i64 = run
+            .glyphs
+            .iter()
+            .filter(|g| g.glyph_id == 0)
+            .map(|g| i64::from(g.x_advance))
+            .sum();
+        advance += (run.advance - missing) as f64;
         // The glyphs that have an outline, at their positions (font units, integers).
         let mut placed: Vec<(u32, i64, i64)> = Vec::new();
         let mut pen: i64 = 0;
         for g in &run.glyphs {
+            if g.glyph_id == 0 {
+                pen += i64::from(g.x_advance);
+                continue;
+            }
             let o = outlines
                 .entry(g.glyph_id)
                 .or_insert_with(|| outline(&lookup, g.glyph_id));
@@ -1187,6 +1291,22 @@ fn ink_area(font: &crate::typeset::Font, texts: &[Text<'_>]) -> Option<(f64, f64
         }
     }
     (advance > 0.0 && area > 0.0).then_some((area, advance))
+}
+
+#[cfg(test)]
+#[path = "typography_harmonization_tests.rs"]
+mod harmonization_tests;
+
+/// What `font` lacks of the texts: the glyphs it shapes as glyph 0, their advance and their
+/// characters (ADR-0024).
+fn coverage(font: &crate::typeset::Font, texts: &[Text<'_>]) -> text::Coverage {
+    let mut c = text::Coverage::default();
+    for t in texts {
+        for run in shaped_runs(font, std::slice::from_ref(t)) {
+            c.add(font, t.text, &run);
+        }
+    }
+    c
 }
 
 fn harmonization(ctx: &Ctx<'_>, out: &mut Out) {
@@ -1292,15 +1412,33 @@ fn harmonization(ctx: &Ctx<'_>, out: &mut Out) {
         );
         return;
     }
+    // The texts the ink targets measure (ADR-0024): declared, or the corpora with the samples.
+    let corpus = g.corpus.unwrap_or(HarmonizationCorpus::CorpusAndSamples);
+    if let Some(c) = g.corpus
+        && target != HarmonizationTarget::XHeightToArabicBody
+    {
+        inputs.push(Input::new("corpus", c, level.field("corpus")));
+    }
     let mut values = Vec::new();
     let mut facts = Vec::new();
     for (script, i, font) in &measured {
-        match ink_measure(ctx, script, font, target) {
-            Some((m, f)) if m > 0.0 => {
+        match ink_measure(ctx, script, (*i, *font), target, corpus) {
+            Ok(Some((m, f))) if m > 0.0 => {
                 values.push(m / f64::from(font.units_per_em()));
                 facts.extend(f);
             }
-            _ => {
+            Err(u) => {
+                out.unplanned(
+                    TargetKind::Harmonization,
+                    HARMONIZATION_ID,
+                    UnplannedReason::InputMissing,
+                    None,
+                    u.missing,
+                    u.detail,
+                );
+                return;
+            }
+            Ok(_) => {
                 out.unplanned(
                     TargetKind::Harmonization,
                     HARMONIZATION_ID,
