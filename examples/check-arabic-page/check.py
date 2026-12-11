@@ -3,9 +3,11 @@ from pathlib import Path
 
 import tastir
 
+# The probe reads the page in Chromium and saves the fonts it was drawn with.
 subprocess.run(["npx", "--no-install", "tastir-probe", "page.html", "--out", "build/fragment.json"],
                check=True, capture_output=True)
 
+# The core computes the ink of every glyph from those fonts, then checks the scene.
 scene = tastir.measure(Path("build/fragment.json").read_text(encoding="utf-8"),
                        sorted(Path("build/fragment.fonts").iterdir()))
 report = tastir.check(scene, Path("contract.json").read_text(encoding="utf-8"), as_object=True)

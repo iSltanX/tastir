@@ -9,7 +9,7 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium } from '../../probe/node_modules/playwright-core/index.mjs';
@@ -407,7 +407,8 @@ async function planFigure(theme, t) {
 }
 const demoHeight = Math.ceil(Math.max(...demoScene.elements.filter((e) => e.id !== 'html' && e.id !== 'html > body').map((e) => e.geometry.layout?.rect?.y1 ?? 0))) + 24;
 
-// The share image: the badge before and after, under the wordmark. Always dark, as the brand's.
+// The image for posts that explain the idea: the badge before and after, under the wordmark. Always
+// dark, as the brand's. (The repository's own social image stays docs/assets/brand/tastir-social.png.)
 async function shareImage(lang, t) {
   const c = THEMES.dark;
   const css = `body{background:${c.panel}}.badge{background:${c.chip};color:${c.ink}}`;
@@ -445,6 +446,7 @@ bdi{display:inline-block}
 
 async function save(name, html, width) {
   const file = join(WORK, `${name}.frame.html`);
+  for (const made of [file, join(OUT, name)]) mkdirSync(dirname(made), { recursive: true });
   writeFileSync(file, html);
   // A viewport shorter than any figure, so that the image is as tall as its content.
   const page = await browser.newPage({ viewport: { width, height: 200 }, deviceScaleFactor: width === 1280 ? 1 : 2 });
@@ -464,7 +466,7 @@ for (const lang of Object.keys(TEXTS)) {
       await save(`${name}-${lang}-${theme}`, frame(theme, lang, await figure(theme, t), t), 880);
     }
   }
-  await save(`share-${lang}`, await shareImage(lang, TEXTS[lang].share), 1280);
+  await save(`posts/ink-${lang}`, await shareImage(lang, TEXTS[lang].share), 1280);
 }
 writeFileSync(join(OUT, 'numbers.json'), `${JSON.stringify(numbers, null, 2)}\n`);
 // The alternative texts with their numbers, for the pages that show the images.

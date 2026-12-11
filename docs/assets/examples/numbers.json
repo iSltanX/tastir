@@ -1,0 +1,21 @@
+{
+  "before": "3.32",
+  "after": "0.01",
+  "default_px": "21.6",
+  "planned": "40",
+  "overlap": "12.85",
+  "gap": "5.56",
+  "tolerance": "0.75",
+  "violation": "1.91",
+  "pass": "0.29",
+  "base": "18",
+  "ratio": "1.25",
+  "clearance": "1",
+  "font_a": "Amiri",
+  "font_b": "Noto Serif",
+  "latin_size": "14.79",
+  "columns": "4",
+  "column": "75",
+  "passes": "11",
+  "violations": "0"
+}

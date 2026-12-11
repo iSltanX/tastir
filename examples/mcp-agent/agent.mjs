@@ -1,3 +1,4 @@
+// A minimal MCP client playing the agent's part: measure, check, repair what violates, check again.
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createInterface } from 'node:readline';
@@ -49,6 +50,7 @@ show('before', before);
 const centers = before.findings
   .filter((finding) => finding.outcome.status === 'violation')
   .map((finding) => ({ element: finding.elements[0] }));
+// Repair writes a copy, page.repaired.html, and accepts it only after measuring it again.
 const repair = await call('repair', {
   page: 'page.html', centers, axis: 'block', target: 'ink', tolerance: 0.75,
 });
