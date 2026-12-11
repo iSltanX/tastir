@@ -276,7 +276,7 @@ fn tools(conformance: bool) -> Vec<Value> {
         json!({
             "name": "check",
             "title": "Check a scene against a contract",
-            "description": "Evaluate a contract on a scene: every finding is a violation, a pass or an abstention, with the geometry used, the measured and expected values, and the evidence. Returns the tastir.findings/0.2 document (or SARIF 2.1.0), cut to max_bytes with violations first. Experimental (docs/capabilities.md): the 0.5 px tolerance of the rules of the shipped profiles is an assumption, not yet calibrated (declare your own in the contract); the mechanism of the verdicts is stable, their precision on real templates is not yet measured. Give exactly one of `scene` and `scene_path`, and one of `contract` and `contract_path`.",
+            "description": "Evaluate a contract on a scene: every finding is a violation, a pass or an abstention, with the geometry used, the measured and expected values, and the evidence. Returns the tastir.findings/0.2 document (or SARIF 2.1.0), cut to max_bytes with violations first. Experimental (docs/capabilities.md): the 0.5 px tolerance of the rules of the bundled profiles is an assumption, not yet calibrated (declare your own in the contract); the mechanism of the verdicts is stable, their precision on real templates is not yet measured. Give exactly one of `scene` and `scene_path`, and one of `contract` and `contract_path`.",
             "inputSchema": schema(vec![
                 ("scene", object("A tastir.scene/0.2 document.")),
                 ("scene_path", string("Path of a scene file (as `measure` wrote it).")),
@@ -292,7 +292,7 @@ fn tools(conformance: bool) -> Vec<Value> {
         json!({
             "name": "plan",
             "title": "Plan a contract from an intent",
-            "description": "Plan the typographic and geometric system of a design from an intent under a domain profile (ADR-0016, ADR-0017): a tastir.contract/0.4 whose every value has a derivation (the inputs with where each was declared, the facts measured in the fonts, the named method), the feasibility of every constraint (feasible, infeasible with its reason, or an abstention with its reason), and what was not planned and why. Line heights come from the ink of the script's corpus, never from the declared metrics; a harmonization is computed only for the target the intent declares. Experimental (docs/capabilities.md): the harmonization (no default target, and its factor is not a recommendation), the aesthetic adequacy of the planned line heights (the collision-free guarantee is computed; the Arabic ratios of about 2.0-2.25 of the size are not yet calibrated), and the 0.5 px tolerance of the shipped profiles' rules (an assumption, not yet calibrated). A content sample over 4096 code points is not measured: what would measure it abstains with `sample-too-long`. Returns the tastir.plan/0.1 report, cut to max_bytes (infeasible items first; the contract is never cut, and `contract_out` writes it alone), then a summary. Give exactly one of `intent` and `intent_path`, and one of `profile` and `profile_path`. The intent's font files are read relative to the intent file, or, for an intent given inline, relative to the server's working directory (and must stay inside it). The contract's `intent` records the SHA-256 of the intent file's bytes; an intent given inline has no original bytes, and the digest is omitted.",
+            "description": "Plan the typographic and geometric system of a design from an intent under a domain profile (ADR-0016, ADR-0017): a tastir.contract/0.4 whose every value has a derivation (the inputs with where each was declared, the facts measured in the fonts, the named method), the feasibility of every constraint (feasible, infeasible with its reason, or an abstention with its reason), and what was not planned and why. Line heights come from the ink of the script's corpus, never from the declared metrics; a harmonization is computed only for the target the intent declares. Experimental (docs/capabilities.md): the harmonization (no default target, and its factor is not a recommendation), the aesthetic adequacy of the planned line heights (the collision-free guarantee is computed; the Arabic ratios of about 2.0-2.25 of the size are not yet calibrated), and the 0.5 px tolerance of the bundled profiles' rules (an assumption, not yet calibrated). A content sample over 4096 code points is not measured: what would measure it abstains with `sample-too-long`. Returns the tastir.plan/0.1 report, cut to max_bytes (infeasible items first; the contract is never cut, and `contract_out` writes it alone), then a summary. Give exactly one of `intent` and `intent_path`, and one of `profile` and `profile_path`. The intent's font files are read relative to the intent file, or, for an intent given inline, relative to the server's working directory (and must stay inside it). The contract's `intent` records the SHA-256 of the intent file's bytes; an intent given inline has no original bytes, and the digest is omitted.",
             "inputSchema": schema(vec![
                 ("intent", object("A tastir.intent/0.1 document.")),
                 ("intent_path", string("Path of an intent file; its font files are read relative to it.")),
@@ -1325,6 +1325,12 @@ mod tests {
             "{plan}"
         );
         assert!(description("check").contains("is an assumption, not yet calibrated"));
+        // The profiles that come with Tastir are "bundled", as in the help and the documentation.
+        assert!(description("check").contains("the rules of the bundled profiles"));
+        assert!(plan.contains("the bundled profiles' rules (an assumption, not yet calibrated)"));
+        for t in &listed {
+            assert!(!t.to_string().contains("shipped"), "{t}");
+        }
         assert!(INSTRUCTIONS.contains("docs/capabilities.md"));
         // No code of the research plan (R1, V0, A-2...) in what an agent reads.
         let research = ["R1", "R2", "R3", "VP", "V0", "A-2"];
