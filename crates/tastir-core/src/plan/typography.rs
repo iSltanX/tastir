@@ -925,7 +925,7 @@ fn ink_measure(
                         "ink_area_per_advance",
                         m,
                         format!(
-                            "sha256:{sha}; ink-area/v1 (the absolute outline area of every shaped glyph over the summed advance) over {}",
+                            "sha256:{sha}; {INK_AREA_METHOD} (the area a nonzero fill paints of every shaped run, overlaps counted once, over the summed advance; the overlaps measured within {INK_AREA_TOLERANCE_PER_EM} em) over {}",
                             texts_label(ctx, script)
                         ),
                     ),
@@ -1015,17 +1015,175 @@ fn ink_span(font: &crate::typeset::Font, texts: &[Text<'_>]) -> Option<(f64, f64
     span
 }
 
-/// The summed absolute outline area of every shaped glyph over the texts, and their summed
-/// advance, in font units.
+/// Method of the `ink-area` measure (ADR-0024, which replaces `ink-area/v1` of ADR-0017 §3).
+pub const INK_AREA_METHOD: &str = "ink-area/v2";
+
+/// The tolerance of the flattening that measures the ink `ink-area/v2` would count more than
+/// once, per unit of the em (ADR-0024): 0.01 font units in a font of 1000 units per em.
+pub const INK_AREA_TOLERANCE_PER_EM: f64 = 1e-5;
+
+/// A glyph's outline in font units, its exact signed area and its control box.
+struct Outline {
+    path: kurbo::BezPath,
+    area: f64,
+    control: kurbo::Rect,
+}
+
+fn outline(lookup: &crate::typeset::font::Glyphs<'_>, glyph_id: u32) -> Option<Outline> {
+    let path = lookup.path(glyph_id).ok()??;
+    let mut control: Option<kurbo::Rect> = None;
+    let mut add = |p: kurbo::Point| {
+        control = Some(control.map_or(kurbo::Rect::from_points(p, p), |r| r.union_pt(p)));
+    };
+    for el in path.elements() {
+        match *el {
+            kurbo::PathEl::MoveTo(p) | kurbo::PathEl::LineTo(p) => add(p),
+            kurbo::PathEl::QuadTo(a, p) => {
+                add(a);
+                add(p);
+            }
+            kurbo::PathEl::CurveTo(a, b, p) => {
+                add(a);
+                add(b);
+                add(p);
+            }
+            kurbo::PathEl::ClosePath => {}
+        }
+    }
+    let control = control?;
+    let area = crate::geom::moments::path_moments(&path).area;
+    Some(Outline {
+        path,
+        area,
+        control,
+    })
+}
+
+/// The ink clusters of a run: glyphs whose control boxes, at their positions, overlap (with a
+/// positive area), joined transitively. Their outlines can overlap only within a cluster, since
+/// every outline lies in its control box. A cluster id per glyph, numbered in the order of the
+/// clusters' first glyphs.
+fn ink_clusters(boxes: &[kurbo::Rect]) -> Vec<usize> {
+    let n = boxes.len();
+    let mut parent: Vec<usize> = (0..n).collect();
+    fn root(parent: &mut [usize], mut i: usize) -> usize {
+        while parent[i] != i {
+            parent[i] = parent[parent[i]];
+            i = parent[i];
+        }
+        i
+    }
+    let mut order: Vec<usize> = (0..n).collect();
+    order.sort_by(|&a, &b| boxes[a].x0.total_cmp(&boxes[b].x0).then(a.cmp(&b)));
+    let mut active: Vec<usize> = Vec::new();
+    for &i in &order {
+        let b = boxes[i];
+        active.retain(|&j| boxes[j].x1 > b.x0);
+        for &j in &active {
+            let a = boxes[j];
+            if a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1 {
+                let (ri, rj) = (root(&mut parent, i), root(&mut parent, j));
+                if ri != rj {
+                    parent[ri.max(rj)] = ri.min(rj);
+                }
+            }
+        }
+        active.push(i);
+    }
+    let mut id = vec![usize::MAX; n];
+    let mut ids = Vec::with_capacity(n);
+    let mut next = 0;
+    for i in 0..n {
+        let r = root(&mut parent, i);
+        if id[r] == usize::MAX {
+            id[r] = next;
+            next += 1;
+        }
+        ids.push(id[r]);
+    }
+    ids
+}
+
+/// `ink-area/v2` (ADR-0024): the area a nonzero fill paints of every shaped run over the texts,
+/// overlaps counted once, and their summed advance, in font units.
+///
+/// Each run's glyphs are placed at their pen positions and offsets, and grouped into ink
+/// clusters. A cluster paints its outlines' exact signed area, oriented, less the ink counted
+/// more than once ([`crate::geom::coverage`]), measured on the outlines flattened within
+/// [`INK_AREA_TOLERANCE_PER_EM`] of the em. The areas are summed glyph by glyph in run order, and
+/// each cluster's excess is subtracted after its run, so a text whose ink never overlaps measures
+/// exactly what `ink-area/v1` measured. A cluster is flattened at its first glyph's origin, and
+/// its excess is reused for every cluster of the same glyphs at the same relative positions.
 fn ink_area(font: &crate::typeset::Font, texts: &[Text<'_>]) -> Option<(f64, f64)> {
+    use std::collections::HashMap;
     let lookup = font.glyphs();
+    let tolerance = f64::from(font.units_per_em()) * INK_AREA_TOLERANCE_PER_EM;
+    let mut outlines: HashMap<u32, Option<Outline>> = HashMap::new();
+    let mut excesses: HashMap<Vec<(u32, i64, i64)>, f64> = HashMap::new();
     let (mut area, mut advance) = (0.0, 0.0);
     for run in shaped_runs(font, texts) {
         advance += run.advance as f64;
+        // The glyphs that have an outline, at their positions (font units, integers).
+        let mut placed: Vec<(u32, i64, i64)> = Vec::new();
+        let mut pen: i64 = 0;
         for g in &run.glyphs {
-            if let Ok(Some(path)) = lookup.path(g.glyph_id) {
-                area += crate::geom::moments::path_moments(&path).area.abs();
+            let o = outlines
+                .entry(g.glyph_id)
+                .or_insert_with(|| outline(&lookup, g.glyph_id));
+            if o.is_some() {
+                placed.push((
+                    g.glyph_id,
+                    pen + i64::from(g.x_offset),
+                    i64::from(g.y_offset),
+                ));
             }
+            pen += i64::from(g.x_advance);
+        }
+        let get = |g: u32| outlines[&g].as_ref().expect("placed glyphs have outlines");
+        let boxes: Vec<kurbo::Rect> = placed
+            .iter()
+            .map(|&(g, x, y)| get(g).control + kurbo::Vec2::new(x as f64, y as f64))
+            .collect();
+        let cluster = ink_clusters(&boxes);
+        let count = cluster.iter().max().map_or(0, |m| m + 1);
+        let mut signed = vec![0.0; count];
+        for (&(g, _, _), &c) in placed.iter().zip(&cluster) {
+            signed[c] += get(g).area;
+        }
+        let orientation: Vec<i32> = signed
+            .iter()
+            .map(|&a| if a >= 0.0 { 1 } else { -1 })
+            .collect();
+        for (&(g, _, _), &c) in placed.iter().zip(&cluster) {
+            area += f64::from(orientation[c]) * get(g).area;
+        }
+        let mut members: Vec<Vec<(u32, i64, i64)>> = vec![Vec::new(); count];
+        for (&p, &c) in placed.iter().zip(&cluster) {
+            members[c].push(p);
+        }
+        for (c, glyphs) in members.into_iter().enumerate() {
+            let (_, x0, y0) = glyphs[0];
+            let key: Vec<(u32, i64, i64)> = glyphs
+                .iter()
+                .map(|&(g, x, y)| (g, x - x0, y - y0))
+                .collect();
+            if let Some(e) = excesses.get(&key) {
+                area -= e;
+                continue;
+            }
+            let mut edges = Vec::new();
+            for &(g, x, y) in &key {
+                crate::geom::coverage::flatten(
+                    &get(g).path,
+                    x as f64,
+                    y as f64,
+                    tolerance,
+                    &mut edges,
+                );
+            }
+            let e = crate::geom::coverage::excess(&edges, orientation[c]);
+            area -= e;
+            excesses.insert(key, e);
         }
     }
     (advance > 0.0 && area > 0.0).then_some((area, advance))
@@ -1196,4 +1354,105 @@ fn harmonization(ctx: &Ctx<'_>, out: &mut Out) {
         factor,
         provenance,
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kurbo::{PathEl, Shape};
+
+    fn conformance_font(name: &str) -> crate::typeset::Font {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../conformance/fonts")
+            .join(name);
+        crate::typeset::Font::from_bytes(std::fs::read(path).unwrap()).unwrap()
+    }
+
+    fn texts<'a>(text: &'a str, script: &'a str) -> [Text<'a>; 1] {
+        [Text {
+            text,
+            script,
+            lang: None,
+        }]
+    }
+
+    /// `ink-area/v1` summed the absolute outline area of each glyph, so where two contours of one
+    /// glyph overlap it counted the overlap twice. Roboto Flex draws `+` as two rectangles that
+    /// cross: `v2` paints their crossing once, the ink a reader sees.
+    #[test]
+    fn ink_area_counts_the_overlap_of_a_glyphs_contours_once() {
+        let font = conformance_font("RobotoFlex.subset.ttf");
+        let texts = texts("+", "Latn");
+        let (area, advance) = ink_area(&font, &texts).expect("measured");
+        assert!(advance > 0.0);
+
+        // The glyph's two contours, each an axis-aligned rectangle (its area is its box's).
+        let id = shaped_runs(&font, &texts)[0].glyphs[0].glyph_id;
+        let path = font.glyphs().path(id).unwrap().unwrap();
+        let mut contours: Vec<kurbo::BezPath> = Vec::new();
+        for el in path.elements() {
+            if let PathEl::MoveTo(_) = el {
+                contours.push(kurbo::BezPath::new());
+            }
+            contours.last_mut().unwrap().push(*el);
+        }
+        assert_eq!(contours.len(), 2);
+        let boxes: Vec<kurbo::Rect> = contours.iter().map(|c| c.bounding_box()).collect();
+        for (c, b) in contours.iter().zip(&boxes) {
+            let a = crate::geom::moments::path_moments(c).area;
+            assert!((a.abs() - b.area()).abs() < 1e-9, "a rectangle");
+        }
+        let (bar, stem) = (boxes[0].area(), boxes[1].area());
+        let crossing = boxes[0].intersect(boxes[1]).area();
+        assert_eq!((bar + stem, crossing), (324_200.0, 29_520.0));
+        // Straight edges flatten exactly: the crossing is subtracted exactly once.
+        assert_eq!(area, bar + stem - crossing);
+        assert_eq!(area, 294_680.0);
+    }
+
+    /// Where no ink overlaps, `v2` is `v1` to the bit: the same areas summed in the same order.
+    #[test]
+    fn without_overlaps_ink_area_is_the_sum_of_the_outline_areas() {
+        let font = conformance_font("IBMPlexSans-Regular.otf");
+        let texts = texts("The quick brown fox jumps over the lazy dog", "Latn");
+        let lookup = font.glyphs();
+        let mut v1 = 0.0;
+        for run in shaped_runs(&font, &texts) {
+            for g in &run.glyphs {
+                if let Ok(Some(path)) = lookup.path(g.glyph_id) {
+                    v1 += crate::geom::moments::path_moments(&path).area.abs();
+                }
+            }
+        }
+        assert_eq!(ink_area(&font, &texts).unwrap().0, v1);
+    }
+
+    /// Arabic letters overlap their neighbours where they join, even in a font none of whose
+    /// glyphs has overlapping contours (IBM Plex Sans Arabic). «تسطير» shapes into four glyphs whose
+    /// outline areas sum to 421245.85 font units; the union of the four, computed on the curves by
+    /// Skia's path operations (skia-pathops 0.8.0.post2, shaped by uharfbuzz 0.51.7), is
+    /// 417285.85: the joins overlap by 3960.
+    #[test]
+    fn arabic_joins_are_counted_once() {
+        let font = conformance_font("IBMPlexSansArabic-Regular.otf");
+        let texts = texts("تسطير", "Arab");
+        let lookup = font.glyphs();
+        let mut v1 = 0.0;
+        for run in shaped_runs(&font, &texts) {
+            for g in &run.glyphs {
+                if let Ok(Some(path)) = lookup.path(g.glyph_id) {
+                    v1 += crate::geom::moments::path_moments(&path).area.abs();
+                }
+            }
+        }
+        assert!((v1 - 421_245.85).abs() < 1e-6, "{v1}");
+        let (area, _) = ink_area(&font, &texts).unwrap();
+        assert!(area < v1, "{area} {v1}");
+        assert!(
+            (area - PATHOPS_TASTIR_PLEX_AR).abs() <= 1e-6 * area,
+            "{area}"
+        );
+    }
+
+    const PATHOPS_TASTIR_PLEX_AR: f64 = 417_285.850_000_000_2;
 }

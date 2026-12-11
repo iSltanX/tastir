@@ -36,8 +36,7 @@ from fractions import Fraction
 from pathlib import Path
 
 import uharfbuzz as hb
-from fontTools.pens.areaPen import AreaPen
-
+from .coverage import Coverage
 from .text import load_font
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -58,6 +57,7 @@ PASSTHROUGH = "declared.passthrough/1"
 GRID_PARTS = ("columns", "column_width", "gutter", "margin_inline_start", "margin_inline_end")
 MOST_MULTIPLES = 4096
 MAX_SAMPLE_CHARS = 4096
+INK_AREA_TOLERANCE_PER_EM = 1e-5  # crates/tastir-core/src/plan/typography.rs, INK_AREA_TOLERANCE_PER_EM
 LARGEST_LENGTH = 2 ** 53
 
 PER_INCH = {"css-px": 96.0, "pt": 72.0, "mm": 25.4}
@@ -560,13 +560,18 @@ class Plan:
             facts[f"ink_ascent.{script}"], facts[f"ink_descent.{script}"] = top, bottom
             facts[f"units_per_em.{script}"] = upem
             return top - bottom
+        # ink-area/v2 (ADR-0024): the area a nonzero fill paints of every run, overlaps counted
+        # once; the oriented areas summed glyph by glyph, each run's excesses subtracted after it.
+        coverage = Coverage(font, upem * INK_AREA_TOLERANCE_PER_EM)
         area = advance = 0.0
         for glyphs in shaped:
-            for info, pos in glyphs:
+            for _info, pos in glyphs:
                 advance += pos.x_advance
-                pen = AreaPen(font.glyph_set)
-                font.glyph_set[font.order[info.codepoint]].draw(pen)
-                area += abs(pen.value)
+            areas, excesses = coverage.run(glyphs)
+            for a in areas:
+                area += a
+            for e in excesses:
+                area -= e
         if advance <= 0 or area <= 0:
             return None
         facts[f"ink_area_per_advance.{script}"], facts[f"units_per_em.{script}"] = area / advance, upem

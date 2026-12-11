@@ -523,7 +523,8 @@ TOL_PLAN = {
     "harmonization": {
         "value": 1e-9, "unit": "ratio",
         "reason": "a ratio of two ink measures in em; the measures agree to 1e-12 em between the oracle and Rust, "
-        "the outline areas of ink-area included (fontTools AreaPen against Green's theorem on kurbo paths)",
+        "the painted areas of ink-area/v2 included (exact areas by fontTools AreaPen and by Green's theorem on kurbo "
+        "paths, less the overlaps, which both flatten by the same chord rule of ADR-0024)",
     },
     "facts": {
         "value": 1e-3, "unit": "font-unit",
@@ -697,10 +698,10 @@ def plan_sample_limit_intent(name, lang, chars, harmonize, corpus, absolute, dir
 # The harmonized-size cases: (name, primary script, the harmonization's choices, the min-font-size limit in px,
 # roles beside body (16 px), label (13 px) and heading (25 px), all at steps of PLAN_SCALE).
 PLAN_HARMONIZED = [
-    # Latin at the ink-area factor of Noto Sans against Noto Sans Arabic (0.966): the label's 13 px meets the
-    # minimum, its Latin text (12.56 px) does not.
+    # Latin at the ink-area factor of Noto Sans against Noto Sans Arabic (0.939, ink-area/v2): the label's 13 px
+    # meets the minimum, its Latin text (12.20 px) does not.
     ("harmonized-min", "Arab", {"target": "ink-area"}, 13, []),
-    # The mirror pairing: Arabic set at the factor of a Latin-first page (1.035); the label's Arabic (13.45 px)
+    # The mirror pairing: Arabic set at the factor of a Latin-first page (1.065); the label's Arabic (13.85 px)
     # is below 15 px.
     ("harmonized-min-la", "Latn", {"target": "ink-area"}, 15, []),
     # A declared factor; a size declared in pt (the minimum in px converts) and one in rem (it does not), and a
