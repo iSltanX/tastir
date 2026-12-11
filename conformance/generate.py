@@ -651,6 +651,17 @@ def plan_cases(absolute, direction):
     for name, fonts, choices_h, scripts_with_samples in PLAN_COVERAGE:
         intent = plan_coverage_intent(name, fonts, choices_h, scripts_with_samples, corpus, absolute, direction)
         out.append((name, ["Arab", "Latn"], "conformance/generate.py (PLAN_COVERAGE)", intent))
+    # A safe line height in a font that sets less than half of the role's texts (ADR-0024): Noto Sans,
+    # declared for Arabic, sets only the spaces, and the line height is not planned (no harmonization here,
+    # so nothing else stops it first).
+    out.append(("line-height-no-coverage", ["Arab"], "conformance/generate.py (PLAN_COVERAGE)", plan_intent(
+        "plan-line-height-no-coverage", direction, [{"script": "Arab", "languages": ["ar"]}],
+        [("text", "noto_sans", ["Arab"])],
+        [{"id": "body", "select": {"css": ["#body"]}, "type_step": 0}],
+        [{"role": "body", "lang": "ar", "text": of("ar")[0]["text"]}],
+        {"type_scale": PLAN_SCALE, "rhythm": PLAN_RHYTHM, "line_height": {"clearance": {"value": 1, "unit": "css-px"}}},
+        [{"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body"]}}],
+        absolute)))
     # The limit on a sample's length (MR, PR.1): a label sample at MAX_SAMPLE_CHARS code points is measured, one
     # code point more is not, and what would measure it abstains with `sample-too-long` (its safe line height, the
     # ink-area harmonization over the samples, its line length), in Arabic and in Latin.

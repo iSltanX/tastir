@@ -673,6 +673,33 @@ pub(super) fn safe_minimum(
     }
     texts.extend(samples.iter().map(|(_, t)| *t));
     let ink = text::ink(&setting, &texts);
+    // A face that sets less than [`MIN_COVERAGE`] of the role's texts: most of them would be drawn
+    // in a font whose ink is not measured (ADR-0024).
+    for face in setting.faces.values() {
+        if let Some(c) = ink
+            .coverage
+            .get(face.id)
+            .filter(|c| c.ratio() < MIN_COVERAGE)
+        {
+            let i = ctx
+                .intent
+                .fonts
+                .iter()
+                .position(|f| f.id == face.id)
+                .unwrap_or_default();
+            return Err(no_minimum(
+                UnplannedReason::InputMissing,
+                FeasibilityReason::InputMissing,
+                vec![InputSource::Intent(format!("/fonts/{i}/file"))],
+                format!(
+                    "the font `{}` has glyphs for {} of the advance of the role's texts, less than the {MIN_COVERAGE} a line height needs; it has no glyph for {}, which a browser draws in another font whose ink is not measured (declare that font for the script)",
+                    face.id,
+                    c.ratio(),
+                    c.describe()
+                ),
+            ));
+        }
+    }
     let (Some(ascent), Some(descent)) = (ink.ascent, ink.descent) else {
         return Err(no_minimum(
             UnplannedReason::InputMissing,
@@ -859,12 +886,13 @@ fn role_line_height(ctx: &Ctx<'_>, i: usize, role: &IntentRole, out: &mut Out) {
     );
 }
 
-/// The least share of the measured advance a font must set itself for the ink targets of a
-/// harmonization to measure it (ADR-0024): below it, the glyphs it lacks (left out of the
-/// measure) would be most of what was asked, and the measure would describe the few letters it
-/// has, not the script. Measured coverages fall far from it on either side: text fonts at 0.87
-/// and above, fonts drawn for a logo at 0.28 and below.
-pub const MIN_HARMONIZATION_COVERAGE: f64 = 0.5;
+/// The least share of the measured advance a font must set itself for an ink measure of planning
+/// to measure it (ADR-0024): the ink targets of a harmonization, and a role's safe line height.
+/// Below it, the glyphs it lacks (left out of the measure, and drawn by a browser in another
+/// font) would be most of what was asked, and the measure would describe the few letters it has,
+/// not the texts. Measured coverages fall far from it on either side: text fonts at 0.87 and
+/// above, fonts drawn for a logo at 0.28 and below.
+pub const MIN_COVERAGE: f64 = 0.5;
 
 /// Why an ink target was not measured in a script's font, beyond lacking what it needs.
 struct Unmeasured {
@@ -888,7 +916,7 @@ fn coverage_fact(name: String, sha: &str, c: &text::Coverage) -> Fact {
 
 /// The ink measure of a script in a font for a target, in font units, with the facts it rests
 /// on. `Ok(None)` when the font lacks what the measure needs; `Err` when the ink targets have no
-/// text to measure, or the font sets too little of it ([`MIN_HARMONIZATION_COVERAGE`]).
+/// text to measure, or the font sets too little of it ([`MIN_COVERAGE`]).
 fn ink_measure(
     ctx: &Ctx<'_>,
     script: &str,
@@ -948,17 +976,23 @@ fn ink_measure(
             if texts.is_empty() {
                 return Err(Unmeasured {
                     missing: vec![InputSource::Intent("/content".into())],
-                    detail: format!(
-                        "`corpus: samples` measures the samples alone, and the intent has no sample in a language of `{script}`"
-                    ),
+                    detail: if corpus == HarmonizationCorpus::Samples {
+                        format!(
+                            "`corpus: samples` measures the samples alone, and the intent has no sample in a language of `{script}`"
+                        )
+                    } else {
+                        format!(
+                            "`{script}` has no test corpus in this version, and the intent has no sample in a language of it: nothing to measure"
+                        )
+                    },
                 });
             }
             let c = coverage(font, &texts);
-            if c.ratio() < MIN_HARMONIZATION_COVERAGE {
+            if c.ratio() < MIN_COVERAGE {
                 return Err(Unmeasured {
                     missing: vec![InputSource::Intent(format!("/fonts/{font_index}/file"))],
                     detail: format!(
-                        "the font of `{script}` has glyphs for {} of the advance of {}, less than the {MIN_HARMONIZATION_COVERAGE} a measure needs; it has no glyph for {}{}",
+                        "the font of `{script}` has glyphs for {} of the advance of {}, less than the {MIN_COVERAGE} a measure needs; it has no glyph for {}{}",
                         c.ratio(),
                         texts_label(ctx, script, corpus),
                         c.describe(),
@@ -1293,10 +1327,6 @@ fn ink_area(font: &crate::typeset::Font, texts: &[Text<'_>]) -> Option<(f64, f64
     (advance > 0.0 && area > 0.0).then_some((area, advance))
 }
 
-#[cfg(test)]
-#[path = "typography_harmonization_tests.rs"]
-mod harmonization_tests;
-
 /// What `font` lacks of the texts: the glyphs it shapes as glyph 0, their advance and their
 /// characters (ADR-0024).
 fn coverage(font: &crate::typeset::Font, texts: &[Text<'_>]) -> text::Coverage {
@@ -1493,6 +1523,10 @@ fn harmonization(ctx: &Ctx<'_>, out: &mut Out) {
         provenance,
     });
 }
+
+#[cfg(test)]
+#[path = "typography_harmonization_tests.rs"]
+mod harmonization_tests;
 
 #[cfg(test)]
 mod tests {

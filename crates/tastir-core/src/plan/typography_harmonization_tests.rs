@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
 
-use super::{MIN_HARMONIZATION_COVERAGE, Text, ink_area, ink_span, shaped_runs};
+use super::{MIN_COVERAGE, Text, ink_area, ink_span, shaped_runs};
 use crate::contract::InputSource;
 use crate::plan::{FontSet, PlanReport, UnplannedReason, plan};
 use crate::typeset::metrics::{ARABIC_STACKING_CORPUS, LATIN_CORPUS};
@@ -233,7 +233,7 @@ fn a_character_the_font_lacks_is_left_out_and_its_share_reported() {
     for named in ["§ U+00A7", "é U+00E9", "ẞ U+1E9E"] {
         assert!(c.source.contains(named), "{}", c.source);
     }
-    assert!(c.value >= MIN_HARMONIZATION_COVERAGE);
+    assert!(c.value >= MIN_COVERAGE);
     // The Arabic font lacks nothing: no coverage fact for it.
     assert!(
         derivation(&r, H)
@@ -328,6 +328,19 @@ fn the_safe_line_height_leaves_glyph_0_out_and_reports_it() {
     assert!(font("NotoSansArabic.ttf").nominal_glyph('Κ').is_none());
     let (_, planned) = lh(&greek);
     assert!(!planned, "no line height on .notdef boxes");
+    // The font sets only the space (less than half of the advance): not measured, and why.
+    let u = greek
+        .unplanned
+        .iter()
+        .find(|u| u.id.starts_with("line-height."))
+        .unwrap();
+    assert_eq!(u.reason, UnplannedReason::InputMissing);
+    assert_eq!(u.missing, [InputSource::Intent("/fonts/0/file".into())]);
+    assert!(
+        u.detail.contains("less than the 0.5 a line height needs") && u.detail.contains("Κ U+039A"),
+        "{}",
+        u.detail
+    );
 
     let emoji = run(&intent(
         &[("Arab", "ar", "NotoSansArabic.ttf")],
@@ -341,4 +354,69 @@ fn the_safe_line_height_leaves_glyph_0_out_and_reports_it() {
     let c = fact(&emoji, &id, "coverage.f0");
     assert_eq!(c.value, (57979.0 - 600.0) / 57979.0);
     assert!(c.source.contains("😀 U+1F600"), "{}", c.source);
+}
+
+/// The pen moves past glyph 0, so the glyphs after it keep their positions. In IBM Plex Sans
+/// Arabic, «سس» joins and its two glyphs overlap where they join; with a mark the font lacks
+/// between them (U+0897, transparent to joining), they keep the same joining forms, and glyph 0
+/// (472 font units of advance) sets them apart: nothing overlaps, and the area is the sum of
+/// their two outlines. Placed without that advance, they would overlap as in «سس».
+#[test]
+fn the_pen_moves_past_glyph_0() {
+    let f = font("IBMPlexSansArabic-Regular.otf");
+    let joined = texts(&[], "سس", "Arab", "ar");
+    let apart = texts(&[], "س\u{0897}س", "Arab", "ar");
+    let ids = |t: &[Text<'_>]| -> Vec<u32> {
+        shaped_runs(&f, t)
+            .iter()
+            .flat_map(|r| r.glyphs.iter().map(|g| g.glyph_id))
+            .filter(|&g| g != 0)
+            .collect()
+    };
+    assert_eq!(ids(&joined), ids(&apart), "the same joining forms");
+    let notdef: Vec<i32> = shaped_runs(&f, &apart)
+        .iter()
+        .flat_map(|r| r.glyphs.iter())
+        .filter(|g| g.glyph_id == 0)
+        .map(|g| g.x_advance)
+        .collect();
+    assert_eq!(notdef, [472]);
+    let sum: f64 = ids(&joined)
+        .iter()
+        .map(|&g| match f.glyphs().path(g) {
+            Ok(Some(p)) => crate::geom::moments::path_moments(&p).area.abs(),
+            _ => 0.0,
+        })
+        .sum();
+    assert!(
+        ink_area(&f, &joined).unwrap().0 < sum - 1000.0,
+        "joined, they overlap"
+    );
+    assert_eq!(
+        ink_area(&f, &apart).unwrap().0,
+        sum,
+        "set apart, they do not"
+    );
+}
+
+/// A script with no test corpus and no sample, its corpus not declared: nothing to measure, and
+/// the reason does not speak of `corpus: samples`.
+#[test]
+fn a_script_with_no_corpus_and_no_sample_has_nothing_to_measure() {
+    let r = run(&intent(
+        &[
+            ("Arab", "ar", "NotoSansArabic.ttf"),
+            ("Grek", "el", "NotoSans-Regular.ttf"),
+        ],
+        &[("ar", "تسطير")],
+        json!({"harmonization": {"primary_script": "Arab", "secondary_script": "Grek", "target": "ink-area"}}),
+    ));
+    let u = r
+        .unplanned
+        .iter()
+        .find(|u| u.id == "harmonization")
+        .unwrap();
+    assert_eq!(u.missing, [InputSource::Intent("/content".into())]);
+    assert!(u.detail.contains("has no test corpus"), "{}", u.detail);
+    assert!(!u.detail.contains("corpus: samples"), "{}", u.detail);
 }

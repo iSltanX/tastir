@@ -158,9 +158,9 @@ def shape(font, text, start, end, script, lang):
     return list(zip(buf.glyph_infos, buf.glyph_positions))
 
 
-# The least share of the measured advance a font must set itself for the ink targets of a
-# harmonization to measure it (ADR-0024).
-MIN_HARMONIZATION_COVERAGE = 0.5
+# The least share of the measured advance a font must set itself for an ink measure of planning
+# (the ink targets of a harmonization, a safe line height) to measure it (ADR-0024).
+MIN_COVERAGE = 0.5
 
 
 def coverage_ratio(advance, missing):
@@ -581,7 +581,7 @@ class Plan:
         missing = sum(p.x_advance for glyphs in shaped for i, p in glyphs if i.codepoint == 0)
         lacking = any(i.codepoint == 0 for glyphs in shaped for i, _p in glyphs)
         ratio = coverage_ratio(total, missing)
-        if ratio < MIN_HARMONIZATION_COVERAGE:
+        if ratio < MIN_COVERAGE:
             return None
         if lacking:
             facts[f"coverage.{script}"] = ratio
@@ -736,6 +736,10 @@ class Plan:
         texts = [(t, s, None) for s in scripts for name in self.corpora(s) for t in CORPORA[name]]
         texts += [(text, script, lang) for _k, text, script, lang in self.samples(role["id"])]
         asc, desc, per = self.ink(faces, texts)
+        # A face that sets less than half of the role's texts is not measured (ADR-0024).
+        for adv, miss, count in self.ink_coverage.values():
+            if count and coverage_ratio(adv, miss) < MIN_COVERAGE:
+                return None, ("input-missing", "input-missing")
         if asc is None or desc is None:
             return None, ("input-missing", "input-missing")
         facts = dict(facts)

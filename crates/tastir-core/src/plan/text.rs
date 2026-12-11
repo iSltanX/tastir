@@ -647,6 +647,53 @@ mod tests {
     }
 
     #[test]
+    fn coverage_ratio_is_the_share_of_the_advance_the_font_sets() {
+        let c = |advance, missing_advance, missing: &[char]| Coverage {
+            advance,
+            missing_advance,
+            missing: missing.to_vec(),
+        };
+        assert_eq!(c(0, 0, &[]).ratio(), 1.0);
+        assert!(c(0, 0, &[]).is_complete());
+        assert_eq!(c(1000, 500, &['x']).ratio(), 0.5);
+        assert_eq!(c(1000, 1000, &['x']).ratio(), 0.0);
+        assert_eq!(c(0, 600, &['x']).ratio(), 0.0);
+        // A glyph 0 with no advance: nothing of the advance is missing, but it is not complete.
+        assert_eq!(c(1000, 0, &['x']).ratio(), 1.0);
+        assert!(!c(1000, 0, &['x']).is_complete());
+        let many: Vec<char> = ('a'..='t').collect();
+        assert!(
+            c(1000, 20, &many)
+                .describe()
+                .ends_with("p U+0070, and 4 more")
+        );
+    }
+
+    /// The character of a glyph 0 is the one the font lacks, not the base it shares a cluster
+    /// with, and they come in the text's order, though an Arabic run's glyphs are in visual order.
+    #[test]
+    fn coverage_names_the_characters_the_font_lacks_in_the_text_order() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../conformance/fonts/NotoSansArabic.ttf");
+        let font = Font::from_bytes(std::fs::read(path).unwrap()).unwrap();
+        let text = "ب\u{0897}ت\u{10EFC}";
+        assert!(
+            font.nominal_glyph('\u{0897}').is_none() && font.nominal_glyph('\u{10EFC}').is_none()
+        );
+        let mut c = Coverage::default();
+        for seg in segment(text, None) {
+            let props = RunProps {
+                direction: Some(seg.direction),
+                script: Some(seg.script.clone()),
+                language: None,
+            };
+            c.add(&font, text, &shape(&font, text, seg.range, &props).unwrap());
+        }
+        assert_eq!(c.missing, ['\u{0897}', '\u{10EFC}']);
+        assert!(c.missing_advance > 0 && c.ratio() < 1.0);
+    }
+
+    #[test]
     fn characters_leave_marks_and_controls_out() {
         // Shadda and fatha are Mn, ZWNJ is Cf; the space counts.
         assert_eq!(chars("شَدَّ و"), 4);
