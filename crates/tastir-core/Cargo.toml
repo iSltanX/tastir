@@ -1,6 +1,6 @@
 [package]
 name = "tastir-core"
-description = "Typography and layout core: check a page against a declared contract, and plan a type and geometry system from intent. Arabic is a first-class case."
+description = "Typography and layout core of Tastir: measure ink from font outlines, check a page against a declared contract, and plan a type and geometry system from intent. Arabic is an acceptance criterion."
 keywords = ["typography", "layout", "arabic", "rtl", "text-shaping"]
 categories = ["text-processing", "graphics", "development-tools"]
 version.workspace = true
