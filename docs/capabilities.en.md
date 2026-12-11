@@ -82,7 +82,7 @@ On 2026-12-10 the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptance and the
 | Type scale with pixel-aware rounding, and the `opsz` axis | **Stable** | [ADR-0017](adr/0017-typographic-planning.md) §1, `plan` conformance | — |
 | Line height free of ink collisions | **Stable** within what was measured | `scripts/pp2-gate.sh`: no pair of lines collides at the planned height on the test corpus at 16px, for the characters the font covers | One pair in a subset build of Roboto Flex collides at every height: its characters are not in the font, so the browser draws them with a system font |
 | Whether the planned line heights look right | **Experimental** | Not tested with readers. VP settles it | For Arabic they come to about 2.0–2.25 of the font size in the test fonts |
-| Cross-script harmonization | **Experimental** | [ADR-0017](adr/0017-typographic-planning.md) §3 and §8. R3 settles it | **No default target.** On Amiri the three targets give factors far apart: 0.38, 0.84 and 1.64 |
+| Cross-script harmonization | **Experimental** | [ADR-0017](adr/0017-typographic-planning.md) §3 and §8, and [ADR-0024](adr/0024-ink-area-v2.md) for the `ink-area` measure. R3 settles it | **No default target.** On Amiri the three targets give factors far apart: 0.38, 0.82 and 1.64 |
 | Line length and line count estimates | **Stable**, with a stated error | `scripts/pp2-gate.sh`: 348 of 348 within one line, 345 exact | The stated error is one line |
 | Integer grid solving; rhythm and spacing from a base unit | **Stable** | [ADR-0018](adr/0018-geometric-planning.md). `scripts/pp3-gate.sh`: 16 pages with no violation, and all 21 planted defects caught | — |
 | Fractional grids (print layouts in millimetres) | **Not in 0.1** | ADR-0018 | — |
