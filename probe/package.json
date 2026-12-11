@@ -1,7 +1,6 @@
 {
   "name": "@tastir/probe",
   "version": "0.1.0",
-  "private": true,
   "description": "Tastir browser probe: what Chromium knows about a page's boxes, text lines and fonts, as a probe fragment. Needs Chromium.",
   "type": "module",
   "engines": {

@@ -1,7 +1,6 @@
 {
   "name": "@tastir/core",
   "version": "0.1.0",
-  "private": true,
   "description": "Check a page's typography and layout against a declared contract, and plan a system from intent: the Tastir core (wasm32) for Node and the browser. Arabic is an acceptance criterion.",
   "keywords": ["typography", "layout", "arabic", "rtl", "linter", "design-tokens", "wasm"],
   "license": "MIT OR Apache-2.0",

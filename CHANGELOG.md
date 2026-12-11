@@ -4,7 +4,7 @@
 
 ## العربية
 
-### 0.1.0 (‹تاريخ الإطلاق›)
+### 0.1.0 (2026-12-11)
 
 أول إصدار من تسطير (Tastir). يخطّط النظام الطباعي والهندسي لصفحة قبل تصميمها، ثم يقيس ما رسمه المتصفح من صفحة HTML ويفحصه بعقد تصميم يعلنه المصمم.
 
@@ -101,7 +101,7 @@
 
 ## English
 
-### 0.1.0 (‹launch date›)
+### 0.1.0 (2026-12-11)
 
 The first release of Tastir. It plans a page's typographic and geometric system before the page is designed, then measures what the browser drew from the HTML and checks it against a contract the designer declared.
 

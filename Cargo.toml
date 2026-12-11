@@ -15,9 +15,9 @@ rust-version = "1.96"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/iSltanX/tastir"
 homepage = "https://github.com/iSltanX/tastir"
-# Closed until the launch (ADR-0022). Opening this line opens the four crates that inherit it
-# (core, conformance, surface, cli); tastir-wasm and tastir-py say `publish = false` themselves.
-publish = false
+# Open since the launch (ADR-0022): the four crates that inherit it (core, conformance, surface,
+# cli) are published; tastir-wasm and tastir-py say `publish = false` themselves.
+publish = true
 
 [workspace.dependencies]
 # The exact version: the surfaces answer alike because they are released together

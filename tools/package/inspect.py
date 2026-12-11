@@ -3,12 +3,11 @@
   python3 tools/package/inspect.py <dist-dir> <extract-dir> <forbidden path>...
 
 For each of the four artifacts: its SHA-256 matches SHA256SUMS; it carries LICENSE-MIT,
-LICENSE-APACHE and THIRD-PARTY-NOTICES.md; the npm ones are still `"private": true`; and no file in
+LICENSE-APACHE and THIRD-PARTY-NOTICES.md; and no file in
 it contains any of the forbidden strings (the builder's home and checkout). Extracts each artifact
 into <extract-dir>/<core|probe|wheel|cli>. Standard library only.
 """
 import hashlib
-import json
 import sys
 import tarfile
 import zipfile
@@ -50,10 +49,6 @@ def main():
             for s in forbidden:
                 if s in data:
                     problems.append(f"{kind}: {f.relative_to(target)} contains the local path {s.decode()}")
-        if kind in ("core", "probe"):
-            manifest = json.loads((target / "package" / "package.json").read_text(encoding="utf-8"))
-            if manifest.get("private") is not True:
-                problems.append(f"{kind}: package.json is not private")
         print(f"{kind}: {found[0].name}, {len(inside)} files, licenses and notices present")
     if problems:
         print(*problems, sep="\n", file=sys.stderr)
