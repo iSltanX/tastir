@@ -1,4 +1,4 @@
-//! Area moments of Bézier outlines by Green's theorem (charter §7, ADR-0005): the signed area, the
+//! Area moments of Bézier outlines by Green's theorem (ADR-0005): the signed area, the
 //! centroid (centre of mass of the enclosed region, which is not the centre of its bounding box)
 //! and the second moments, computed exactly for lines, quadratic and cubic Béziers.
 //!

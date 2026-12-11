@@ -1,6 +1,6 @@
 //! Metrics measured from the glyphs themselves, never from the declared tables, each with a
 //! named method; and the ink statistics of a script over a corpus, which planning needs
-//! (charter §7: the safe line height comes from the corpus ink, stacked marks included).
+//! (the safe line height comes from the corpus ink, stacked marks included).
 //!
 //! All values are in font units, y up, baseline at 0, at the font instance's variation location.
 

@@ -12,7 +12,7 @@
 //! the MCP server), or bytes the host hands over, matched to a face by its SHA-256
 //! ([`face_fingerprint`]; `tastir-surface::measure`).
 //!
-//! Decisions taken here (M1 integration), each recorded in the scene or the notes it returns:
+//! Decisions taken here, each recorded in the scene or the notes it returns:
 //! - The pen origin of a line piece is the left edge of its leftmost rendered cluster on the
 //!   line's baseline (`probe/README.md`: clusters are reported per code point range with the
 //!   browser's own rectangles). Collapsed white space (clusters without a rectangle) at either end
@@ -148,8 +148,8 @@ pub fn face_fingerprint(face: &Value) -> Result<&str, String> {
     face["sha256"]
         .as_str()
         .ok_or_else(|| match face["sha256"]["detail"].as_str() {
-            Some(why) => format!("the probe did not fingerprint its file: {why}"),
-            None => "the probe did not fingerprint its file".into(),
+            Some(why) => format!("the probe recorded no SHA-256 for its file: {why}"),
+            None => "the probe recorded no SHA-256 for its file".into(),
         })
 }
 
@@ -734,7 +734,10 @@ mod tests {
         assert!(face_fingerprint(&unresolved).is_err());
         let mut unhashed = f["fonts"][0].clone();
         unhashed["sha256"] = json!({"unknown": "not-computed"});
-        assert!(face_fingerprint(&unhashed).is_err());
+        assert_eq!(
+            face_fingerprint(&unhashed),
+            Err("the probe recorded no SHA-256 for its file".to_owned())
+        );
     }
 
     #[test]

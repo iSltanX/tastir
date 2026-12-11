@@ -1,4 +1,4 @@
-//! The Scene format: the geometric model of what was actually rendered (charter §5.1).
+//! The Scene format: the geometric model of what was actually rendered.
 //!
 //! Physical coordinates live here, each in a declared frame; contracts and findings are logical.
 

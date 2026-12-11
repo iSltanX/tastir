@@ -1,4 +1,4 @@
-//! Reports of a check (charter §5.2, layer `report`): the Findings document as JSON, SARIF 2.1.0,
+//! Reports of a check (the `report` layer): the Findings document as JSON, SARIF 2.1.0,
 //! and an annotated SVG drawn from the scene's geometry. Pure functions: bytes in, text out.
 
 pub mod sarif;

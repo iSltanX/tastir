@@ -52,10 +52,10 @@ impl ProbeOptions {
 }
 
 /// What to tell someone whose probe cannot be found.
-pub const PROBE_NOT_FOUND: &str = "cannot find the probe (@tastir/probe), which measures a page in Chromium: \
-install it with `npm install @tastir/probe` (in this directory or one above it) or `npm install --global @tastir/probe`, \
+pub const PROBE_NOT_FOUND: &str = "cannot find the probe (@tastir/probe), which measures a page in Chromium. \
+Install it with `npm install @tastir/probe` in this directory or one above it, or with `npm install --global @tastir/probe`, \
 or set TASTIR_PROBE to its script (node_modules/@tastir/probe/dist/cli.js). \
-It needs Node 24.16 or later and a Chromium headless shell (the package's README says which). \
+It needs Node 24.16 or later and Chromium: `npx playwright-core install chromium-headless-shell`. \
 A fragment the probe already wrote is measured without it: tastir measure --fragment <fragment.json>";
 
 /// The script of the probe package inside a `node_modules` directory.
@@ -118,7 +118,7 @@ pub fn find_probe(
             Ok(p)
         } else {
             Err(format!(
-                "TASTIR_PROBE is {}, which is not a file: it names the probe's script (node_modules/@tastir/probe/dist/cli.js)",
+                "TASTIR_PROBE is {}, which is not a file: set it to the probe's script (node_modules/@tastir/probe/dist/cli.js)",
                 p.display()
             ))
         };
@@ -152,7 +152,8 @@ pub fn find_probe(
 
 /// The probe's script for this process: [`find_probe`] with its environment and working directory.
 pub fn probe_script() -> Result<PathBuf, String> {
-    let cwd = std::env::current_dir().map_err(|e| format!("the working directory: {e}"))?;
+    let cwd =
+        std::env::current_dir().map_err(|e| format!("cannot read the working directory: {e}"))?;
     find_probe(
         std::env::var_os("TASTIR_PROBE"),
         &cwd,
@@ -362,6 +363,7 @@ mod tests {
             PROBE_NOT_FOUND
         );
         assert!(PROBE_NOT_FOUND.contains("npm install @tastir/probe"));
+        assert!(PROBE_NOT_FOUND.contains("npx playwright-core install chromium-headless-shell"));
 
         // 4. A checkout of the repository, from its root.
         touch(&deep.join("probe/src/cli.ts"));
@@ -390,6 +392,10 @@ mod tests {
         );
         let e = find_probe(Some(root.join("none.js").into_os_string()), &deep, path).unwrap_err();
         assert!(e.starts_with("TASTIR_PROBE is "), "{e}");
+        assert!(
+            e.contains("which is not a file: set it to the probe's script"),
+            "{e}"
+        );
         let _ = std::fs::remove_dir_all(&root);
     }
 

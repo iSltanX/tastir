@@ -10,26 +10,26 @@
 //!
 //! A value declared in full, in the intent or the profile, passes through unchanged with the
 //! method [`PASSTHROUGH`], each input pointing to where it was declared; profile rules are bound
-//! to the roles the intent binds with [`RULE_BINDING`]. Phase PP.2 (ADR-0017) computes the
+//! to the roles the intent binds with [`RULE_BINDING`]. The typographic methods (ADR-0017) compute the
 //! typographic system from the fonts the surface loaded ([`FontSet`]) and the content samples:
 //! a role's size from its step of the type scale, its safe line height from the ink of the
 //! script's corpus, the harmonization factor from a named ink measure, and the estimates that
-//! decide `line-length` and `max-lines`. Phase PP.3 (ADR-0018) computes the geometric system: a
+//! decide `line-length` and `max-lines`. The geometric methods (ADR-0018) compute the geometric system: a
 //! grid declared in part is solved in whole numbers, and the rhythm and the spacing scale come
 //! from the base unit when they are not declared. What cannot be computed is reported in
 //! [`PlanReport::unplanned`] with its reason, and nothing is invented.
 //!
-//! | method | computes | stage | phase |
+//! | method | computes | stage | defined in |
 //! |---|---|---|---|
-//! | [`TYPE_SCALE_ROLE_SIZE`] | a role's font size from its scale step, rounded as `check` rounds the scale, the steps kept distinct, with the `opsz` each variable font takes | `typography` | PP.2 |
-//! | [`LINE_HEIGHT_SAFE`] | the least line height whose ink never collides over the script's corpus and the samples, with the declared clearance, snapped up to the rhythm | `typography` | PP.2 |
-//! | [`HARMONIZATION_INK`] | the secondary script's size factor that matches the declared ink measure | `typography` | PP.2 |
-//! | [`HARMONIZED_SIZE`] | each role's size for the secondary script: its size times the factor, not rounded | `typography` | MP (ADR-0017 §8) |
-//! | [`LINE_LENGTH`] | the measures that hold the declared characters per line, from the shaped advance of the samples | `feasibility` | PP.2 |
-//! | [`LINE_COUNT`] | lines of each sample at an inline size, by greedy filling, with a declared error | `feasibility` | PP.2 |
-//! | [`GRID_SOLVE`] | the part a grid leaves out (columns, column width, gutter or a margin), in whole numbers, for each space entry | `geometry` | PP.3 |
-//! | [`RHYTHM_FROM_BASE`] | the vertical rhythm from the base unit alone | `geometry` | PP.3 |
-//! | [`SPACING_FROM_BASE`] | the spacing scale: every whole multiple of the base unit that fits the widest container | `geometry` | PP.3 |
+//! | [`TYPE_SCALE_ROLE_SIZE`] | a role's font size from its scale step, rounded as `check` rounds the scale, the steps kept distinct, with the `opsz` each variable font takes | `typography` | ADR-0017 |
+//! | [`LINE_HEIGHT_SAFE`] | the least line height whose ink never collides over the script's corpus and the samples, with the declared clearance, snapped up to the rhythm | `typography` | ADR-0017 |
+//! | [`HARMONIZATION_INK`] | the secondary script's size factor that matches the declared ink measure | `typography` | ADR-0017 |
+//! | [`HARMONIZED_SIZE`] | each role's size for the secondary script: its size times the factor, not rounded | `typography` | ADR-0017 §8 |
+//! | [`LINE_LENGTH`] | the measures that hold the declared characters per line, from the shaped advance of the samples | `feasibility` | ADR-0017 |
+//! | [`LINE_COUNT`] | lines of each sample at an inline size, by greedy filling, with a declared error | `feasibility` | ADR-0017 |
+//! | [`GRID_SOLVE`] | the part a grid leaves out (columns, column width, gutter or a margin), in whole numbers, for each space entry | `geometry` | ADR-0018 |
+//! | [`RHYTHM_FROM_BASE`] | the vertical rhythm from the base unit alone | `geometry` | ADR-0018 |
+//! | [`SPACING_FROM_BASE`] | the spacing scale: every whole multiple of the base unit that fits the widest container | `geometry` | ADR-0018 |
 //!
 //! The names of what `plan` produces are fixed, so that a profile's rules can name them: the type
 //! scale [`TYPE_SCALE_ID`], the spacing scale [`SPACING_ID`], the rhythm [`RHYTHM_ID`], the

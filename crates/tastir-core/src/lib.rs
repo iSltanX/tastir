@@ -1,7 +1,6 @@
 //! # tastir-core
 //!
-//! The data formats of Tastir and the pure functions over them. Version 0 (milestone M0) fixes
-//! the three formats every later phase builds on:
+//! The data formats of Tastir and the pure functions over them. Three formats underlie the rest:
 //!
 //! - [`scene::Scene`]: what was actually rendered, with named geometries (`layout`, `ink`,
 //!   `control`, `visible`), each with its source, in declared frames and units.
@@ -13,23 +12,25 @@
 //!
 //! JSON Schemas are generated from these types ([`schema`]), so there is one source of truth.
 //!
-//! Milestone M1 adds the typesetting engine ([`typeset`]): fonts from bytes, itemisation (UAX #9
-//! and scripts), shaping (harfrust), analytic ink (skrifa outlines, kurbo extrema) with marks
-//! apart from bases, and measured metrics.
+//! The typesetting engine ([`typeset`]): fonts from bytes, itemisation (UAX #9 and scripts),
+//! shaping (harfrust), analytic ink (skrifa outlines, kurbo extrema) with marks apart from bases,
+//! and measured metrics.
 //!
-//! Milestone M2 (phase P2.1) adds the check loop's pure half: [`check`] evaluates a contract on a
-//! scene into findings in three states, [`report`] writes them as JSON, SARIF 2.1.0 and an
-//! annotated SVG, and [`dtcg`] imports DTCG 2025.10 token files into a contract.
-//! Milestone MP (phase PP.1, ADR-0016) adds the planning formats, [`intent::Intent`] and
-//! [`profile::Profile`], and [`plan`], which turns an intent under a profile into a contract whose
-//! every value has a derivation, with the feasibility of its constraints.
-//! Milestone M2 adds [`verify`] (the difference between the scenes before and after an edit, with
-//! its side effects) and [`repair`] (the repair request and the computation of an edit:
-//! projection, then sensitivity by trial rendering), ADR-0007.
+//! The check: [`check`] evaluates a contract on a scene into findings in three states, [`report`]
+//! writes them as JSON, SARIF 2.1.0 and an annotated SVG, and [`dtcg`] imports DTCG 2025.10 token
+//! files into a contract.
 //!
-//! The launch of 0.1 (L1) moves here the conversion of a probe fragment into a scene
-//! ([`fragment`]), so that every surface, the packages included, measures a page as the command
-//! line does.
+//! Planning (ADR-0016): the planning formats, [`intent::Intent`] and [`profile::Profile`], and
+//! [`plan`], which turns an intent under a profile into a contract whose every value has a
+//! derivation, with the feasibility of its constraints.
+//!
+//! Repair (ADR-0007): [`verify`] (the difference between the scenes before and after an edit,
+//! with its side effects) and [`repair`] (the repair request and the computation of an edit:
+//! projection, then sensitivity by trial rendering).
+//!
+//! Measuring a page: [`fragment`] converts a probe fragment (what the browser knows of the page)
+//! into a scene, with the font bytes it names, so that every surface, the packages included,
+//! measures a page as the command line does.
 //!
 //! The crate does no I/O: it builds for `wasm32-unknown-unknown` in CI to prove it.
 

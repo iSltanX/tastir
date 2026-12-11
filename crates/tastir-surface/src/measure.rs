@@ -123,7 +123,7 @@ pub fn convert_with_fonts(
         let absent = missing_fonts(fragment, fonts);
         if !absent.is_empty() {
             return Err(format!(
-                "fonts not given: {}. Give the bytes of every font the fragment names, or allow missing fonts (the ink of their text is then unknown)",
+                "fonts not given: {}. Give every font the fragment names, or allow missing fonts (the ink of their text is then unknown)",
                 absent.join("; ")
             ));
         }
@@ -301,6 +301,10 @@ mod tests {
             "{e}"
         );
         assert!(e.contains("saved by the probe as l.otf"), "{e}");
+        assert!(
+            e.contains(". Give every font the fragment names, or allow missing fonts"),
+            "{e}"
+        );
         assert!(!e.contains("font-0"), "{e}");
         let m = convert_with_fonts(&f, &only_arabic, Missing::Abstain).unwrap();
         assert_eq!(

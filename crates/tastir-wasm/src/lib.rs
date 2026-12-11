@@ -1,4 +1,4 @@
-//! The Tastir core as a wasm32 module, with a raw memory ABI and no wasm-bindgen, as in D1.
+//! The Tastir core as a wasm32 module, with a raw memory ABI and no wasm-bindgen.
 //!
 //! The host (`tools/conformance-wasm.mjs` for the conformance suite) writes bytes into the
 //! module's memory and reads the answer back:

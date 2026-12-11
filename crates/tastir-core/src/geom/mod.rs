@@ -1,5 +1,5 @@
 //! Geometry: frames and their transforms, logical edges of rectangles, and the area moments of
-//! Bézier outlines (charter §5.2, layer `geom`).
+//! Bézier outlines (the `geom` layer).
 //!
 //! Pure functions, no I/O (the crate builds for `wasm32`). Five parts:
 //!
