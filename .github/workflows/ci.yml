@@ -4,7 +4,7 @@ name: ci
 
 on:
   push:
-    branches: ["**"] # not tags: a version tag runs packages.yml
+    branches: ["**"] # not tags: a version tag runs release.yml
   pull_request:
 
 permissions:

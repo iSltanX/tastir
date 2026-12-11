@@ -7,7 +7,8 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
-publish.workspace = true
+# Never published to crates.io, also after the launch: it ships as the npm package @tastir/core.
+publish = false
 
 [lib]
 crate-type = ["cdylib", "rlib"]
