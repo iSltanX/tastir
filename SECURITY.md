@@ -17,7 +17,7 @@
 
 ### ما ينبغي أن تعرفه وأنت تستعمل تسطير
 
-- **القياس يشغّل الصفحة.** `measure` و`repair` يفتحان الصفحة في Chromium ويشغّلان سكربتاتها، **وعزل Chromium (sandbox) غير مفعّل.** فلا تقِس صفحة لا تثق بها إلا في بيئة معزولة، كحاوية أو جهاز افتراضي.
+- **القياس يشغّل الصفحة.** `measure` و`repair` يفتحان الصفحة في Chromium ويشغّلان سكربتاتها، **وChromium يعمل بعزله (sandbox) افتراضيًّا.** والعزل يحدّ أثر صفحة عدائية ولا يلغيه، فقِس الصفحة التي لا تثق بها في بيئة معزولة إن استطعت، كحاوية أو جهاز افتراضي. وحيث لا تسمح البيئة بالعزل (حاوية Docker بلا امتيازات، أو Ubuntu 23.10 وما بعدها) يفشل القياس ويقول ذلك. ويطفئه `TASTIR_PROBE_NO_SANDBOX=1` صراحةً، ويُقال في كل تشغيل إنه مطفأ.
 - **خادم MCP يقرأ الملفات ويكتبها بصلاحيات من شغّله،** بالمسارات التي يرسلها العميل. فلا تصله بعميل لا تثق به.
 
 ---
@@ -37,5 +37,5 @@ Please include:
 
 ### What to know when you use Tastir
 
-- **Measuring runs the page.** `measure` and `repair` open the page in Chromium and run its scripts, **with the Chromium sandbox turned off.** Do not measure a page you do not trust outside an isolated environment such as a container or a virtual machine.
+- **Measuring runs the page.** `measure` and `repair` open the page in Chromium and run its scripts, **and Chromium runs with its sandbox by default.** The sandbox limits what a hostile page can do but does not remove the risk, so measure a page you do not trust in an isolated environment if you can, such as a container or a virtual machine. Where the environment cannot give Chromium a sandbox (a Docker container without privileges, or Ubuntu 23.10 and later), measuring fails and says so. `TASTIR_PROBE_NO_SANDBOX=1` turns it off explicitly, and every run then says it is off.
 - **The MCP server reads and writes files with the permissions of whoever started it,** at the paths the client sends. Do not connect it to a client you do not trust.
