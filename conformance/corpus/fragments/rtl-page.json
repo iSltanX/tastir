@@ -485,6 +485,7 @@
     "nodes": [
      {
       "child_index": 0,
+      "joins_previous": false,
       "range": {
        "start": 0,
        "end": 11,
@@ -810,6 +811,7 @@
     "nodes": [
      {
       "child_index": 0,
+      "joins_previous": false,
       "range": {
        "start": 0,
        "end": 22,
@@ -1289,6 +1291,7 @@
     "nodes": [
      {
       "child_index": 0,
+      "joins_previous": false,
       "range": {
        "start": 0,
        "end": 12,
@@ -1509,6 +1512,7 @@
      },
      {
       "child_index": 2,
+      "joins_previous": false,
       "range": {
        "start": 12,
        "end": 19,
@@ -1778,6 +1782,7 @@
     "nodes": [
      {
       "child_index": 0,
+      "joins_previous": false,
       "range": {
        "start": 0,
        "end": 5,

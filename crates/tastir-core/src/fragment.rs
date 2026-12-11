@@ -20,14 +20,19 @@
 //! - A line drawn with several faces is set piece by piece, one call per face, each piece from its
 //!   own leftmost cluster.
 //! - The base direction of a line is the text element's computed `direction`.
-//! - Each text node is its own context for shaping and bidi. `content` merges the element's direct
-//!   text nodes, but what lies between two of them on the page (a `<br>`, an inline element, a
-//!   comment) is not in it: shaped as one text, `مِيمِ<br>فَلا` would join the last letter of one
-//!   line to the first of the next, which the browser, ending the text at the forced break, does
-//!   not. A piece is therefore shaped, and its bidi resolved, within its node. (A word that an
-//!   inline element splits, `ف<b>ي</b>`, is joined by the browser and not here: the fragment does
-//!   not carry the text of the element between.) A line outside its node is not set
-//!   (`unsupported-by-adapter`).
+//! - A piece is shaped, and its bidi resolved, within the text of its node, extended over the
+//!   neighbouring nodes it joins. `content` merges the element's direct text nodes, but what lies
+//!   between two of them on the page is not in it: shaped as one text, `مِيمِ<br>فَلا` would join
+//!   the last letter of one line to the first of the next, which the browser, ending the text at
+//!   the forced break, does not. The probe says when nothing but comments lies between two nodes
+//!   (`joins_previous`, as in `مِيمِ<!-- -->فَلا`), and then the browser shapes across them, and so
+//!   does the conversion. A known limit: across an inline element the browser shapes with that
+//!   element's text, which the fragment does not carry in `content`, so `ف<b>ي</b>` is joined by
+//!   the browser and not here, and likewise kerning, ligatures and bidi across the element. Two
+//!   joined nodes give joining forms their context, but each node's clusters are set apart, so a
+//!   ligature across them (`ل<!-- -->ا`) is not formed. A
+//!   fragment written before `joins_previous` shapes every node on its own. A line outside its node
+//!   is not set (`unsupported-by-adapter`).
 //! - A variable font with a `wght` axis and no explicit `wght` in `font-variation-settings` is set
 //!   at `wght` = the computed `font-weight` (what Chromium does for a variable face).
 //! - `TextLine.layout` is the probe's line box: the union of the line's Range rectangles, i.e.
@@ -469,6 +474,39 @@ pub fn scene_from_fragment(
     Ok(Converted { scene, notes })
 }
 
+/// For each text node, its code point range in `content` and the range of the text it is shaped
+/// in: its own, extended over the neighbours it joins (`joins_previous`, which the probe sets when
+/// only comments lie between two nodes). A node without a valid range is the whole content, as a
+/// fragment of one node is.
+fn node_contexts(nodes: &[&Value], length: u64) -> Vec<((u32, u32), (u32, u32))> {
+    let ranges: Vec<(u32, u32)> = nodes
+        .iter()
+        .map(
+            |n| match (n["range"]["start"].as_u64(), n["range"]["end"].as_u64()) {
+                (Some(s), Some(e)) if s <= e && e <= length => (s as u32, e as u32),
+                _ => (0, length as u32),
+            },
+        )
+        .collect();
+    let joins = |k: usize| {
+        k > 0
+            && nodes[k]["joins_previous"].as_bool() == Some(true)
+            && ranges[k - 1].1 == ranges[k].0
+    };
+    let mut out = Vec::with_capacity(nodes.len());
+    let mut k = 0;
+    while k < nodes.len() {
+        let mut end = k + 1;
+        while end < nodes.len() && joins(end) {
+            end += 1;
+        }
+        let context = (ranges[k].0, ranges[end - 1].1);
+        out.extend(ranges[k..end].iter().map(|&r| (r, context)));
+        k = end;
+    }
+    out
+}
+
 /// Text block, element ink and element control box of a text element.
 fn text_block(
     e: &Value,
@@ -489,20 +527,14 @@ fn text_block(
         notes.push(format!("{id}: ink {} ({why})", reason_str(reason)));
         ink_unknown.get_or_insert(reason);
     };
-    let length = content.chars().count() as u32;
-    for node in text["nodes"].as_array().into_iter().flatten() {
-        // The node's own text: its shaping and bidi context (see the module documentation).
-        let (ns, ne) = match (
-            node["range"]["start"].as_u64(),
-            node["range"]["end"].as_u64(),
-        ) {
-            (Some(s), Some(e)) if s <= e && e <= u64::from(length) => (s as u32, e as u32),
-            _ => (0, length),
-        };
+    let nodes: Vec<&Value> = text["nodes"].as_array().into_iter().flatten().collect();
+    let contexts = node_contexts(&nodes, content.chars().count() as u64);
+    for (node, &((ns, ne), (cs, ce))) in nodes.iter().copied().zip(&contexts) {
+        // The text the browser shapes the node's lines in (see the module documentation).
         let own: String = content
             .chars()
-            .skip(ns as usize)
-            .take((ne - ns) as usize)
+            .skip(cs as usize)
+            .take((ce - cs) as usize)
             .collect();
         let Some(node_lines) = node["lines"].as_array() else {
             fail(
@@ -549,7 +581,7 @@ fn text_block(
                 );
                 continue;
             };
-            if (a as u32) < ns || (b as u32) > ne {
+            if a < u64::from(ns) || b > u64::from(ne) {
                 fail(
                     UnknownReason::UnsupportedByAdapter,
                     format!("line {index}: outside its text node"),
@@ -583,7 +615,7 @@ fn text_block(
                 };
                 let req = LineRequest {
                     text: &own,
-                    line: TextRange::codepoints(piece.start - ns, piece.end - ns),
+                    line: TextRange::codepoints(piece.start - cs, piece.end - cs),
                     base_direction: Some(dir),
                     language: lang.as_deref(),
                     font_size: size,
@@ -609,10 +641,10 @@ fn text_block(
                 for run in &set.runs {
                     let mut r = run.to_scene(FontId::from(face), size, Some(index), lang.clone());
                     // Back to code points of the block's content.
-                    r.range.start += ns;
-                    r.range.end += ns;
+                    r.range.start += cs;
+                    r.range.end += cs;
                     for g in r.shaping.iter_mut().flat_map(|s| s.glyphs.iter_mut()) {
-                        g.cluster += ns;
+                        g.cluster += cs;
                     }
                     runs.push(serde_json::to_value(r).map_err(|e| e.to_string())?);
                 }
@@ -833,6 +865,53 @@ mod tests {
             "clusters": (0..5).map(|a| cluster(a, 100.0 - 8.0 * f64::from(a + 1), 0)).collect::<Vec<_>>()})],
         );
         assert_ne!(glyphs(&joined, 0), glyphs(&alone, 0));
+    }
+
+    /// `مِيمِ<!-- -->فَلا`: only a comment between the two nodes, which the probe says
+    /// (`joins_previous`): the browser shapes across it, and so does the conversion.
+    #[test]
+    fn nodes_the_probe_says_join_are_shaped_together() {
+        let line = |start: u32, end: u32| {
+            json!({"range": {"start": start, "end": end, "unit": "codepoint"},
+                   "box": {"x0": 0, "y0": 0, "x1": 100, "y1": 38}, "baseline": 30.0})
+        };
+        let clusters = |start: u32, end: u32| {
+            (start..end)
+                .map(|a| json!({"range": {"start": a, "end": a + 1, "unit": "codepoint"},
+                    "rect": {"x0": 100.0 - 8.0 * f64::from(a + 1), "y0": 0, "x1": 108.0 - 8.0 * f64::from(a + 1), "y1": 38}, "line": 0}))
+                .collect::<Vec<_>>()
+        };
+        let node = |start: u32, end: u32, joins: Option<bool>| {
+            let mut n = json!({"range": {"start": start, "end": end, "unit": "codepoint"}, "font": "font-0",
+                               "lines": [line(start, end)], "clusters": clusters(start, end)});
+            if let Some(j) = joins {
+                n["joins_previous"] = json!(j);
+            }
+            n
+        };
+        let first_glyphs = |nodes: Vec<Value>| -> Vec<u32> {
+            let mut f = fragment("web");
+            f["elements"][0]["text"] = json!({"content": "مِيمِفَلا", "nodes": nodes});
+            let m = scene_from_fragment(&f, &mut read_plex).unwrap();
+            let r = &m.scene.elements[0].text.as_ref().unwrap().runs[0];
+            r.shaping
+                .as_ref()
+                .unwrap()
+                .glyphs
+                .iter()
+                .map(|g| g.glyph_id)
+                .collect()
+        };
+        let joined = first_glyphs(vec![node(0, 5, Some(false)), node(5, 9, Some(true))]);
+        let apart = first_glyphs(vec![node(0, 5, Some(false)), node(5, 9, Some(false))]);
+        let unsaid = first_glyphs(vec![node(0, 5, None), node(5, 9, None)]);
+        let one = first_glyphs(vec![
+            json!({"range": {"start": 0, "end": 9, "unit": "codepoint"}, "font": "font-0",
+            "lines": [line(0, 5)], "clusters": clusters(0, 5)}),
+        ]);
+        assert_eq!(joined, one);
+        assert_ne!(joined, apart);
+        assert_eq!(unsaid, apart);
     }
 
     /// A line the probe places outside its node is not set: its ink is unknown, said.

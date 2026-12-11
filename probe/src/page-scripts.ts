@@ -25,6 +25,12 @@ export type PageText = {
   rects: RectArray[];
   /** Extended grapheme clusters: UTF-16 offsets and the client rects of each. */
   clusters: { s: number; e: number; rects: RectArray[] }[];
+  /**
+   * Whether the browser shapes this node's text together with the previous text node reported for
+   * the element: nothing but comments (or empty text nodes) lies between them. A `<br>`, an element
+   * or a white-space-only node between them ends the text the browser shapes across.
+   */
+  joinsPrevious: boolean;
 };
 
 export type PageElement = {
@@ -251,6 +257,7 @@ export function collectDom(): PageSnapshot {
 
     if (!opaque) {
       const kids = Array.from(el.childNodes);
+      let lastText = -1; // child index of the previous text node reported, -1 for none
       kids.forEach((n, ci) => {
         if (n.nodeType === 3) {
           const t = n as Text;
@@ -270,7 +277,11 @@ export function collectDom(): PageSnapshot {
             rg.setEnd(t, e);
             clusters.push({ s, e, rects: rectsOf(rg) });
           }
-          elem.texts.push({ childIndex: ci, data: t.data, rects, clusters });
+          const between = kids.slice(lastText + 1, ci);
+          const joinsPrevious = lastText >= 0
+            && between.every((k) => k.nodeType === 8 || (k.nodeType === 3 && (k as Text).data.length === 0));
+          lastText = ci;
+          elem.texts.push({ childIndex: ci, data: t.data, rects, clusters, joinsPrevious });
         }
       });
       for (const c of Array.from(el.children)) visit(c, index, cs);

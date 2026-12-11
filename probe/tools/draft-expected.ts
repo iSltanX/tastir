@@ -42,6 +42,7 @@ for (const name of names) {
       out.text = {
         content: e.text.content,
         nodes: e.text.nodes.map((n: any) => ({
+          joins_previous: n.joins_previous,
           faces: normalizedFaces(f, n.faces),
           segments: normalizedSegments(f, n.segments),
           lines: Array.isArray(n.lines) ? n.lines.map((l: any) => ({ range: [l.range.start, l.range.end], box: rect(l.box), fragments: l.fragments.length, baseline: typeof l.baseline === 'number' ? round(l.baseline) : { unknown: l.baseline.unknown } })) : n.lines,

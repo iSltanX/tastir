@@ -1,6 +1,6 @@
 {
  "page": "pages/br-break.html",
- "purpose": "A <br> with no space around it, between two Arabic letters that join on both sides: two text nodes of one element, one line each, which the browser does not join (the forced break ends the text it shapes); in two Arabic fonts, and Latin for comparison.",
+ "purpose": "A <br> with no space around it, between two Arabic letters that join on both sides: two text nodes of one element, one line each, which the browser does not join (the forced break ends the text it shapes); in two Arabic fonts, and Latin for comparison. And two text nodes with only a comment between them, or none (appended by a script), on one line, which the browser does join: the probe says so (joins_previous).",
  "viewport": {
   "width": 800,
   "height": 600
@@ -74,6 +74,7 @@
     "content": "مِيمِفَلا تَتَصادَمُ",
     "nodes": [
      {
+      "joins_previous": false,
       "faces": [
        {
         "postscript_name": "IBMPlexSansArabic",
@@ -136,6 +137,7 @@
       ]
      },
      {
+      "joins_previous": false,
       "faces": [
        {
         "postscript_name": "IBMPlexSansArabic",
@@ -280,6 +282,7 @@
     "content": "بينسطرين",
     "nodes": [
      {
+      "joins_previous": false,
       "faces": [
        {
         "postscript_name": "NotoSansArabic-Regular",
@@ -342,6 +345,7 @@
       ]
      },
      {
+      "joins_previous": false,
       "faces": [
        {
         "postscript_name": "NotoSansArabic-Regular",
@@ -441,6 +445,7 @@
     "content": "Officefile",
     "nodes": [
      {
+      "joins_previous": false,
       "faces": [
        {
         "postscript_name": "IBMPlexSans",
@@ -530,6 +535,7 @@
       ]
      },
      {
+      "joins_previous": false,
       "faces": [
        {
         "postscript_name": "IBMPlexSans",
@@ -596,6 +602,459 @@
         ],
         "x0": 50.125,
         "x1": 63.3125,
+        "line": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "#comment": {
+   "tag": "p",
+   "direction": "rtl",
+   "frame": "page",
+   "layout": {
+    "x0": 470,
+    "y0": 280,
+    "x1": 770,
+    "y1": 318.390625
+   },
+   "paint_order": 11,
+   "paint_order_text": 12,
+   "clip": null,
+   "text": {
+    "content": "مِيمِفَلا",
+    "nodes": [
+     {
+      "joins_previous": false,
+      "faces": [
+       {
+        "postscript_name": "IBMPlexSansArabic",
+        "glyph_count": 5
+       }
+      ],
+      "segments": [
+       {
+        "range": [
+         0,
+         5
+        ],
+        "font": "IBMPlexSansArabic"
+       }
+      ],
+      "lines": [
+       {
+        "range": [
+         0,
+         5
+        ],
+        "box": {
+         "x0": 738.390625,
+         "y0": 281,
+         "x1": 770,
+         "y1": 317
+        },
+        "fragments": 1,
+        "baseline": 307
+       }
+      ],
+      "clusters": [
+       {
+        "range": [
+         0,
+         2
+        ],
+        "x0": 758.40625,
+        "x1": 770,
+        "line": 0
+       },
+       {
+        "range": [
+         2,
+         3
+        ],
+        "x0": 750.953125,
+        "x1": 758.421875,
+        "line": 0
+       },
+       {
+        "range": [
+         3,
+         5
+        ],
+        "x0": 738.390625,
+        "x1": 750.96875,
+        "line": 0
+       }
+      ]
+     },
+     {
+      "joins_previous": true,
+      "faces": [
+       {
+        "postscript_name": "IBMPlexSansArabic",
+        "glyph_count": 3
+       }
+      ],
+      "segments": [
+       {
+        "range": [
+         5,
+         9
+        ],
+        "font": "IBMPlexSansArabic"
+       }
+      ],
+      "lines": [
+       {
+        "range": [
+         5,
+         9
+        ],
+        "box": {
+         "x0": 714.234375,
+         "y0": 281,
+         "x1": 738.390625,
+         "y1": 317
+        },
+        "fragments": 1,
+        "baseline": 307
+       }
+      ],
+      "clusters": [
+       {
+        "range": [
+         5,
+         7
+        ],
+        "x0": 727.765625,
+        "x1": 738.390625,
+        "line": 0
+       },
+       {
+        "range": [
+         7,
+         8
+        ],
+        "x0": 721,
+        "x1": 727.78125,
+        "line": 0
+       },
+       {
+        "range": [
+         8,
+         9
+        ],
+        "x0": 714.234375,
+        "x1": 721.015625,
+        "line": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "#adjacent": {
+   "tag": "p",
+   "direction": "rtl",
+   "frame": "page",
+   "layout": {
+    "x0": 140,
+    "y0": 280,
+    "x1": 440,
+    "y1": 318.390625
+   },
+   "paint_order": 13,
+   "paint_order_text": 14,
+   "clip": null,
+   "text": {
+    "content": "بينسطرين",
+    "nodes": [
+     {
+      "joins_previous": false,
+      "faces": [
+       {
+        "postscript_name": "NotoSansArabic-Regular",
+        "glyph_count": 6
+       }
+      ],
+      "segments": [
+       {
+        "range": [
+         0,
+         3
+        ],
+        "font": "NotoSansArabic-Regular"
+       }
+      ],
+      "lines": [
+       {
+        "range": [
+         0,
+         3
+        ],
+        "box": {
+         "x0": 416.359375,
+         "y0": 273,
+         "x1": 440,
+         "y1": 324
+        },
+        "fragments": 1,
+        "baseline": 306
+       }
+      ],
+      "clusters": [
+       {
+        "range": [
+         0,
+         1
+        ],
+        "x0": 433.53125,
+        "x1": 440,
+        "line": 0
+       },
+       {
+        "range": [
+         1,
+         2
+        ],
+        "x0": 424.578125,
+        "x1": 433.546875,
+        "line": 0
+       },
+       {
+        "range": [
+         2,
+         3
+        ],
+        "x0": 416.359375,
+        "x1": 424.59375,
+        "line": 0
+       }
+      ]
+     },
+     {
+      "joins_previous": true,
+      "faces": [
+       {
+        "postscript_name": "NotoSansArabic-Regular",
+        "glyph_count": 7
+       }
+      ],
+      "segments": [
+       {
+        "range": [
+         3,
+         8
+        ],
+        "font": "NotoSansArabic-Regular"
+       }
+      ],
+      "lines": [
+       {
+        "range": [
+         3,
+         8
+        ],
+        "box": {
+         "x0": 345.4375,
+         "y0": 273,
+         "x1": 416.359375,
+         "y1": 324
+        },
+        "fragments": 1,
+        "baseline": 306
+       }
+      ],
+      "clusters": [
+       {
+        "range": [
+         3,
+         4
+        ],
+        "x0": 395.953125,
+        "x1": 416.359375,
+        "line": 0
+       },
+       {
+        "range": [
+         4,
+         5
+        ],
+        "x0": 378.90625,
+        "x1": 395.96875,
+        "line": 0
+       },
+       {
+        "range": [
+         5,
+         6
+        ],
+        "x0": 370.125,
+        "x1": 378.921875,
+        "line": 0
+       },
+       {
+        "range": [
+         6,
+         7
+        ],
+        "x0": 362.953125,
+        "x1": 370.140625,
+        "line": 0
+       },
+       {
+        "range": [
+         7,
+         8
+        ],
+        "x0": 345.4375,
+        "x1": 362.96875,
+        "line": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "#latin-comment": {
+   "tag": "p",
+   "direction": "ltr",
+   "frame": "page",
+   "layout": {
+    "x0": 30,
+    "y0": 280,
+    "x1": 330,
+    "y1": 318.390625
+   },
+   "paint_order": 15,
+   "paint_order_text": 16,
+   "clip": null,
+   "text": {
+    "content": "Office",
+    "nodes": [
+     {
+      "joins_previous": false,
+      "faces": [
+       {
+        "postscript_name": "IBMPlexSans",
+        "glyph_count": 3
+       }
+      ],
+      "segments": [
+       {
+        "range": [
+         0,
+         3
+        ],
+        "font": "IBMPlexSans"
+       }
+      ],
+      "lines": [
+       {
+        "range": [
+         0,
+         3
+        ],
+        "box": {
+         "x0": 30,
+         "y0": 283,
+         "x1": 68.390625,
+         "y1": 315
+        },
+        "fragments": 1,
+        "baseline": 308
+       }
+      ],
+      "clusters": [
+       {
+        "range": [
+         0,
+         1
+        ],
+        "x0": 30,
+        "x1": 47,
+        "line": 0
+       },
+       {
+        "range": [
+         1,
+         2
+        ],
+        "x0": 46.984375,
+        "x1": 54.78125,
+        "line": 0
+       },
+       {
+        "range": [
+         2,
+         3
+        ],
+        "x0": 54.765625,
+        "x1": 68.390625,
+        "line": 0
+       }
+      ]
+     },
+     {
+      "joins_previous": true,
+      "faces": [
+       {
+        "postscript_name": "IBMPlexSans",
+        "glyph_count": 2
+       }
+      ],
+      "segments": [
+       {
+        "range": [
+         3,
+         6
+        ],
+        "font": "IBMPlexSans"
+       }
+      ],
+      "lines": [
+       {
+        "range": [
+         3,
+         6
+        ],
+        "box": {
+         "x0": 68.390625,
+         "y0": 283,
+         "x1": 93.5,
+         "y1": 315
+        },
+        "fragments": 1,
+        "baseline": 308
+       }
+      ],
+      "clusters": [
+       {
+        "range": [
+         3,
+         4
+        ],
+        "x0": 68.390625,
+        "x1": 68.390625,
+        "line": 0
+       },
+       {
+        "range": [
+         4,
+         5
+        ],
+        "x0": 68.390625,
+        "x1": 80.328125,
+        "line": 0
+       },
+       {
+        "range": [
+         5,
+         6
+        ],
+        "x0": 80.3125,
+        "x1": 93.5,
         "line": 0
        }
       ]

@@ -5,7 +5,9 @@
 <!-- A <br> with no space around it, between two Arabic letters that join on both sides: the last letter of the
      first line and the first of the next are two text nodes of one element, and the browser does not join them
      (the forced break ends the text it shapes). In two Arabic fonts, and in Latin for comparison. The probe
-     reports two text nodes per element, one line each. -->
+     reports two text nodes per element, one line each. And the opposite: two text nodes with only a comment
+     between them, or none (appended by the script), which the browser does join, on one line; the probe says
+     so (joins_previous). -->
 <style>
 @font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
 @font-face{font-family:noto_ar;src:url("../../fonts/NotoSansArabic.ttf")}
@@ -17,4 +19,8 @@ p{margin:0;position:absolute;width:300px;font-size:24px;line-height:1.6}
 <p id="plex" style="right:30px;top:20px;font-family:plex_ar">مِيمِ<br>فَلا تَتَصادَمُ</p>
 <p id="noto" style="right:360px;top:20px;font-family:noto_ar">بين<br>سطرين</p>
 <p id="latin" dir="ltr" style="left:30px;top:160px;font-family:plex_la">Office<br>file</p>
+<p id="comment" style="right:30px;top:280px;font-family:plex_ar">مِيمِ<!-- -->فَلا</p>
+<p id="adjacent" style="right:360px;top:280px;font-family:noto_ar">بين</p>
+<p id="latin-comment" dir="ltr" style="left:30px;top:280px;font-family:plex_la">Off<!-- -->ice</p>
+<script>document.getElementById('adjacent').append('سطرين');</script>
 </body>

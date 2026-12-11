@@ -198,6 +198,7 @@
       "additionalProperties": false,
       "properties": {
         "child_index": { "type": "integer", "minimum": 0, "description": "Index among the element's childNodes." },
+        "joins_previous": { "type": "boolean", "description": "Whether the browser shapes this node's text together with the previous node of the element: nothing but comments (or empty text nodes) lies between them. A <br>, an element or a white-space-only node between them ends the text the browser shapes across. Absent in fragments written before it: then every node is shaped on its own." },
         "range": { "$ref": "#/$defs/CodepointRange", "description": "The span of this node in the element's `text.content`." },
         "content": { "type": "string", "description": "The node's data as it is in the DOM (white space is not collapsed)." },
         "font": { "oneOf": [{ "type": "string" }, { "$ref": "#/$defs/Unknown" }], "description": "Id of the face when ONE face drew the whole node; otherwise unknown (see segments)." },
