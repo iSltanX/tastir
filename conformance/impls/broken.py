@@ -1,6 +1,6 @@
 """A deliberately wrong implementation, to prove the runner rejects what it should.
 
-It is the oracle with ten injected mistakes: `measure-text` and `glyph-bounds` return the control box
+It is the oracle with eleven injected mistakes: `measure-text` and `glyph-bounds` return the control box
 as the ink box (the confusion ADR-0005 forbids; every `glyph-bounds` case is a glyph where the two
 differ), every `check` result has its first status flipped (pass <-> violation), `outline-moments`
 returns the centre of the control box as the centroid (the box centre is not the centre of mass), and
@@ -11,6 +11,8 @@ spacing scale taken from the base unit is a hand-picked list instead of every wh
 harmonized size is wrong three times, as ADR-0017 §8 forbids: `plan` rounds it to a whole number and does not
 hold it against a `min-font-size` constraint, and `check` ignores a size rule's `harmonized` values and
 `descendants` (the gap the MP gate found: secondary text judged against the scale, inner elements unseen).
+`fragment-scene` draws every variable face at its default location, ignoring the computed font-weight that
+Chromium sets it at (a page's bold text measured as regular).
 `ink-prediction`, `mark-split` and `script-ink` are left correct, so a partial failure is visible too.
 
     python3 conformance/run.py --impl "python3 -I conformance/impls/broken.py"
@@ -92,7 +94,15 @@ def broken_plan(inp):
     return out
 
 
+def broken_fragment_scene(inp):
+    fragment = json.loads(json.dumps(inp["fragment"]))
+    for face in fragment.get("fonts") or []:
+        face.pop("weight", None)
+    return oracle.fragment_scene({**inp, "fragment": fragment})
+
+
 oracle.HANDLERS["plan"] = broken_plan
+oracle.HANDLERS["fragment-scene"] = broken_fragment_scene
 oracle.HANDLERS["measure-text"] = broken_measure_text
 oracle.HANDLERS["glyph-bounds"] = broken_glyph_bounds
 oracle.HANDLERS["check"] = broken_check

@@ -1,0 +1,259 @@
+{
+  "id": "fs-arabic-wrap-plex_la",
+  "kind": "fragment-scene",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/probe-pages/pages/arabic-wrap.html",
+  "input": {
+    "fragment": {
+      "$ref": "conformance/corpus/fragments/arabic-wrap.json"
+    },
+    "font": "conformance/fonts/IBMPlexSans-Regular.otf"
+  },
+  "expected": {
+    "faces": [
+      [
+        "font-0",
+        false
+      ],
+      [
+        "font-1",
+        false
+      ],
+      [
+        "font-2",
+        true
+      ]
+    ],
+    "elements": [
+      [
+        "#plex",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#noto",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#inline",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#span",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#latin",
+        [
+          30.022,
+          310.72,
+          262.12199999999996,
+          443.835875
+        ],
+        [
+          30.022,
+          310.72,
+          262.12199999999996,
+          443.835875
+        ],
+        [
+          [
+            0,
+            20,
+            "Latn",
+            "ltr",
+            "font-2",
+            0,
+            30.0,
+            327.0,
+            [
+              30.484,
+              310.72,
+              228.26399999999998,
+              331.4
+            ],
+            [
+              49,
+              11,
+              6,
+              905,
+              20,
+              24,
+              12,
+              4,
+              14,
+              905,
+              3,
+              21,
+              18,
+              26,
+              17,
+              905,
+              7,
+              18,
+              27,
+              905
+            ]
+          ],
+          [
+            20,
+            44,
+            "Latn",
+            "ltr",
+            "font-2",
+            1,
+            30.0,
+            364.390625,
+            [
+              30.022,
+              348.110625,
+              262.12199999999996,
+              369.054625
+            ],
+            [
+              13,
+              24,
+              16,
+              19,
+              22,
+              905,
+              18,
+              25,
+              6,
+              21,
+              905,
+              23,
+              11,
+              6,
+              905,
+              15,
+              1,
+              29,
+              28,
+              905,
+              5,
+              18,
+              8,
+              905
+            ]
+          ],
+          [
+            44,
+            67,
+            "Latn",
+            "ltr",
+            "font-2",
+            2,
+            30.0,
+            401.78125,
+            [
+              30.968,
+              385.50125,
+              258.426,
+              406.44525
+            ],
+            [
+              1,
+              17,
+              5,
+              905,
+              14,
+              6,
+              6,
+              19,
+              22,
+              905,
+              21,
+              24,
+              17,
+              17,
+              12,
+              17,
+              8,
+              905,
+              19,
+              1,
+              22,
+              23,
+              905
+            ]
+          ],
+          [
+            67,
+            87,
+            "Latn",
+            "ltr",
+            "font-2",
+            3,
+            30.0,
+            439.171875,
+            [
+              30.638,
+              422.891875,
+              225.646,
+              443.835875
+            ],
+            [
+              23,
+              11,
+              6,
+              905,
+              18,
+              15,
+              5,
+              905,
+              22,
+              23,
+              18,
+              17,
+              6,
+              905,
+              3,
+              21,
+              12,
+              5,
+              8,
+              6
+            ]
+          ]
+        ]
+      ]
+    ]
+  },
+  "tolerance": {
+    "elements": {
+      "value": 1e-06,
+      "unit": "css-px",
+      "reason": "the ink and control boxes are font-unit bounds (equal to 1e-6 font units between Rust and HarfBuzz+fontTools, as in measure-text) scaled by the font size over units per em and moved to the pen: 1e-6 CSS px leaves room for float noise and none for a misplaced glyph"
+    }
+  },
+  "annotations": {
+    "note": "the probe's fragment of conformance/probe-pages/pages/arabic-wrap.html (Chromium), with IBMPlexSans-Regular.otf",
+    "cross_checked_against": "tastir conformance-impl (Rust)"
+  }
+}

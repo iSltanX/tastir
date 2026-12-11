@@ -2,9 +2,9 @@
 
 [English](../en/python.md) · العربية · [فهرس الدليل](README.md)
 
-الوحدة `tastir` تستدعي الشيفرة التي يستدعيها سطر الأوامر وخادم MCP. تعطيها المستندات نصوص JSON أو كائنات Python، وتعيد المستند الذي يطبعه سطر الأوامر، إلا أن سطر الأوامر يسجّل معه مسارات الملفات التي قرأها (`uri`).
+الوحدة `tastir` تستدعي الشيفرة نفسها التي يستدعيها سطر الأوامر وخادم MCP. تعطيها المستندات نصوص JSON أو كائنات Python، فتعيد المستند الذي يطبعه سطر الأوامر، إلا أن سطر الأوامر يسجّل معه مسارات الملفات التي قرأها (`uri`).
 
-**ولا تقيس الصفحات:** القياس يحتاج متصفحًا، فقِس بـ[`tastir measure`](cli.md#measure) ثم افحص المشهد من Python.
+**ولا تقيس الصفحات:** القياس يحتاج متصفحًا، فقِس بـ[`tastir measure`](cli.md#measure) ثم افحص بيانات المشهد من Python.
 
 ## التثبيت من المصدر
 
@@ -17,9 +17,9 @@ VIRTUAL_ENV=$PWD/.venv-py PATH=$PWD/.venv-py/bin:$PATH \
   maturin develop --release --locked -m crates/tastir-py/Cargo.toml
 ```
 
-البناء بواجهة `abi3` يعلن 3.10 فأحدث، والتجربة على Python 3.12 وحده، على المنصات الأربع.
+البناء بواجهة `abi3` يعلن Python 3.10 فأحدث، والتجربة على 3.12 وحده، على المنصات الأربع.
 
-ولتثبيته في بيئة أخرى ابنِ العجلة ثم ثبّتها: [التثبيت من الحزم](README.md#التثبيت-من-الحزم). **وهي لم تُنشر في PyPI بعد.**
+ولتثبيتها في بيئة أخرى، ابنِ العجلة ثم ثبّتها: [التثبيت من الحزم](README.md#التثبيت-من-الحزم). **ولم تُنشر في PyPI بعد.**
 
 ## مثال
 
@@ -75,16 +75,16 @@ SARIF 2.1.0 20 results
 
 | الدالة | تعيد |
 |---|---|
-| `validate(document)`: مشهد، أو عقد، أو نتائج، أو نية، أو ملف تعريفي، أو تقرير تخطيط | `{format, valid, issues}` |
+| `validate(document)`: بيانات مشهد، أو عقد، أو نتائج، أو مواصفات تصميم، أو ملف مجال، أو تقرير تخطيط | `{format, valid, issues}` |
 | `check(scene, contract, tokens=None, *, format="json", max_bytes=0)` | النتائج، أو SARIF بـ`format="sarif"` |
-| `plan(intent, profile, *, base=None, max_bytes=0)` | تقرير التخطيط. `base` المجلد الذي تُقرأ منه خطوط النية |
-| `verify(before, after, targets=None, objectives=None, tolerance=None, *, max_bytes=0)` | تقرير التحقق بين مشهدين |
-| `measure_text(font, text, variations=None)` | الحروف المشكَّلة، والتقدّم، وصندوقا الحبر والتحكم، بوحدات الخط. `font` مسار ملف |
-| `truncate(document, max_bytes)` | المستند مقصَّرًا إلى الميزانية |
+| `plan(intent, profile, *, base=None, max_bytes=0)` | تقرير التخطيط. و`base` المجلد الذي تُقرأ منه خطوط المواصفات |
+| `verify(before, after, targets=None, objectives=None, tolerance=None, *, max_bytes=0)` | تقرير التثبّت من التعديل بمقارنة بيانات مشهدين |
+| `measure_text(font, text, variations=None)` | الحروف المشكَّلة، والتقدّم، وصندوقي الحبر والتحكم، بوحدات الخط. و`font` مسار ملف |
+| `truncate(document, max_bytes)` | المستند مقصَّرًا إلى السقف |
 
 - **كلها تقبل `as_object=True`** فتعيد كائن Python بدل نص JSON.
-- **`max_bytes=0`** (الافتراضي) بلا حد. و`tastir.AGENT_MAX_BYTES` هو حد الوكلاء المعلن: 32768.
-- **المستند غير الصالح** يرفع `ValueError` برسالة تقول السبب. مثلًا `tastir.check("{}", contract)`:
+- **`max_bytes=0`** (الافتراضي) بلا سقف. و`tastir.AGENT_MAX_BYTES` هو السقف المعلن للوكلاء: 32768.
+- **المستند غير الصالح** يرفع `ValueError` برسالة تذكر السبب. مثلًا `tastir.check("{}", contract)`:
 
   ```text
   ValueError: scene: not a Tastir document: no `format` string
@@ -92,6 +92,6 @@ SARIF 2.1.0 20 results
 
 - **`tastir.__version__`** نسخة النواة.
 
-> **تجريبي:** كما في سائر الأسطح، المواءمة بين الكتابات في `plan`، وكفاية ارتفاع السطر المخطَّط جماليًّا، والتسامح 0.5px في الملفات التعريفية المرفقة. [المصفوفة](../../capabilities.md).
+> **تجريبي:** كما في الطرق الأخرى: المواءمة بين الكتابتين في `plan` (ضبط حجم اللاتيني بالنسبة إلى العربي بمطابقة مقياس مسمّى من حبرهما)، وملاءمة ارتفاع السطر المخطَّط للعين، وهامش السماح 0.5px في ملفات المجالات المرفقة. [المصفوفة](../../capabilities.md).
 
 ووصف كل دالة في `help(tastir)`.

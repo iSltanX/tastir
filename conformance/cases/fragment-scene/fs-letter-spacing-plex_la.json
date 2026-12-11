@@ -1,0 +1,143 @@
+{
+  "id": "fs-letter-spacing-plex_la",
+  "kind": "fragment-scene",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/probe-pages/pages/letter-spacing.html",
+  "input": {
+    "fragment": {
+      "$ref": "conformance/corpus/fragments/letter-spacing.json"
+    },
+    "font": "conformance/fonts/IBMPlexSans-Regular.otf"
+  },
+  "expected": {
+    "faces": [
+      [
+        "font-0",
+        true
+      ],
+      [
+        "font-1",
+        false
+      ]
+    ],
+    "elements": [
+      [
+        "#la-0",
+        [
+          41.176,
+          29.28,
+          139.00799999999998,
+          55.936
+        ],
+        [
+          41.176,
+          29.28,
+          139.00799999999998,
+          55.936
+        ],
+        [
+          [
+            0,
+            7,
+            "Latn",
+            "ltr",
+            "font-0",
+            0,
+            40.0,
+            50.0,
+            [
+              41.176,
+              29.28,
+              139.00799999999998,
+              55.936
+            ],
+            [
+              48,
+              19,
+              1,
+              4,
+              12,
+              17,
+              8
+            ]
+          ]
+        ]
+      ],
+      [
+        "#la-4",
+        [
+          41.176,
+          79.28,
+          139.00799999999998,
+          105.936
+        ],
+        [
+          41.176,
+          79.28,
+          139.00799999999998,
+          105.936
+        ],
+        [
+          [
+            0,
+            7,
+            "Latn",
+            "ltr",
+            "font-0",
+            0,
+            40.0,
+            100.0,
+            [
+              41.176,
+              79.28,
+              139.00799999999998,
+              105.936
+            ],
+            [
+              48,
+              19,
+              1,
+              4,
+              12,
+              17,
+              8
+            ]
+          ]
+        ]
+      ],
+      [
+        "#ar-0",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#ar-4",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ]
+    ]
+  },
+  "tolerance": {
+    "elements": {
+      "value": 1e-06,
+      "unit": "css-px",
+      "reason": "the ink and control boxes are font-unit bounds (equal to 1e-6 font units between Rust and HarfBuzz+fontTools, as in measure-text) scaled by the font size over units per em and moved to the pen: 1e-6 CSS px leaves room for float noise and none for a misplaced glyph"
+    }
+  },
+  "annotations": {
+    "note": "the probe's fragment of conformance/probe-pages/pages/letter-spacing.html (Chromium), with IBMPlexSans-Regular.otf",
+    "cross_checked_against": "tastir conformance-impl (Rust)"
+  }
+}

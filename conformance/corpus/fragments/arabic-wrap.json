@@ -1,0 +1,5621 @@
+{
+ "format": "tastir.probe-fragment/0.1",
+ "source": {
+  "media": "html",
+  "uri": "file:///tastir/conformance/probe-pages/pages/arabic-wrap.html",
+  "sha256": "f3fccab04dda4fd3481ead8759e33084062a35b274412917b7eecd0a9c8e5834"
+ },
+ "adapter": {
+  "name": "@tastir/probe",
+  "version": "0.1.0",
+  "engine": "Chromium 159.0.8154.6",
+  "platform": "darwin arm64",
+  "playwright_core": "1.65.2",
+  "node": "v26.14.0"
+ },
+ "page": {
+  "viewport": {
+   "extent": {
+    "x0": 0,
+    "y0": 0,
+    "x1": 1280,
+    "y1": 800
+   },
+   "unit": "css-px"
+  },
+  "document_size": {
+   "width": 1280,
+   "height": 800
+  },
+  "scroll": {
+   "x": 0,
+   "y": 0
+  },
+  "device_pixel_ratio": 1,
+  "direction": "rtl",
+  "language": "ar",
+  "title": "Arabic paragraph with harakat, wrapping"
+ },
+ "frames": [
+  {
+   "id": "page",
+   "parent": null,
+   "unit": "css-px",
+   "y_axis": "down",
+   "direction": "rtl",
+   "transform": [
+    1,
+    0,
+    0,
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "fonts": [
+  {
+   "id": "font-0",
+   "requested": "plex_ar",
+   "family": "IBM Plex Sans Arabic",
+   "postscript_name": "IBMPlexSansArabic",
+   "custom": true,
+   "weight": 400,
+   "style": "normal",
+   "variations": {},
+   "file": {
+    "kind": "web",
+    "uri": "file:///tastir/conformance/fonts/IBMPlexSansArabic-Regular.otf",
+    "origin": "network"
+   },
+   "sha256": "43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e",
+   "byte_length": 169144,
+   "format": "sfnt",
+   "units_per_em": 1000,
+   "file_weight_class": 400,
+   "variable": false,
+   "synthesis": {
+    "bold": false,
+    "italic": false
+   },
+   "font_face": {
+    "unknown": "not-computed",
+    "detail": "no @font-face rule with this source was found"
+   }
+  },
+  {
+   "id": "font-1",
+   "requested": "noto_ar",
+   "family": "Noto Sans Arabic",
+   "postscript_name": "NotoSansArabic-Regular",
+   "custom": true,
+   "weight": 400,
+   "style": "normal",
+   "variations": {},
+   "file": {
+    "kind": "web",
+    "uri": "file:///tastir/conformance/fonts/NotoSansArabic.ttf",
+    "origin": "network"
+   },
+   "sha256": "930b71f4cb4ae3eebe1efccbd5eecda5dd0c7de642af3f62c838bbdeac7afc18",
+   "byte_length": 790072,
+   "format": "sfnt",
+   "units_per_em": 1000,
+   "file_weight_class": 400,
+   "variable": true,
+   "synthesis": {
+    "unknown": "not-computed",
+    "detail": "variable font: whether weight or slant is synthesised depends on its axes and the @font-face descriptors"
+   },
+   "font_face": {
+    "unknown": "not-computed",
+    "detail": "no @font-face rule with this source was found"
+   }
+  },
+  {
+   "id": "font-2",
+   "requested": "plex_la",
+   "family": "IBM Plex Sans",
+   "postscript_name": "IBMPlexSans",
+   "custom": true,
+   "weight": 400,
+   "style": "normal",
+   "variations": {},
+   "file": {
+    "kind": "web",
+    "uri": "file:///tastir/conformance/fonts/IBMPlexSans-Regular.otf",
+    "origin": "network"
+   },
+   "sha256": "c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203",
+   "byte_length": 131036,
+   "format": "sfnt",
+   "units_per_em": 1000,
+   "file_weight_class": 400,
+   "variable": false,
+   "synthesis": {
+    "bold": false,
+    "italic": false
+   },
+   "font_face": {
+    "unknown": "not-computed",
+    "detail": "no @font-face rule with this source was found"
+   }
+  }
+ ],
+ "elements": [
+  {
+   "id": "html",
+   "anchor": {
+    "kind": "css-selector",
+    "selector": "html",
+    "unique": true
+   },
+   "tag": "html",
+   "kind": "box",
+   "parent": null,
+   "frame": "page",
+   "paint_order": 0,
+   "stacking_context": "root",
+   "direction": "rtl",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 0,
+      "y0": 0,
+      "x1": 1280,
+      "y1": 0
+     },
+     "source": "adapter"
+    },
+    "bounds_page": {
+     "x0": 0,
+     "y0": 0,
+     "x1": 1280,
+     "y1": 0
+    }
+   },
+   "clip": null,
+   "clip_by": [],
+   "paint": {
+    "color": "rgb(0, 0, 0)",
+    "background": null,
+    "opacity": 1,
+    "effective_opacity": 1
+   },
+   "computed": {
+    "font-family": "Times",
+    "font-size": "16px",
+    "font-weight": "400",
+    "font-style": "normal",
+    "font-stretch": "100%",
+    "font-variation-settings": "normal",
+    "font-feature-settings": "normal",
+    "font-kerning": "auto",
+    "font-optical-sizing": "auto",
+    "font-language-override": "normal",
+    "font-variant-caps": "normal",
+    "font-variant-ligatures": "normal",
+    "font-variant-numeric": "normal",
+    "font-variant-east-asian": "normal",
+    "font-synthesis-weight": "auto",
+    "font-synthesis-style": "auto",
+    "font-size-adjust": "none",
+    "line-height": "normal",
+    "letter-spacing": "normal",
+    "word-spacing": "0px",
+    "text-align": "start",
+    "text-align-last": "auto",
+    "text-indent": "0px",
+    "text-transform": "none",
+    "text-rendering": "auto",
+    "text-decoration-line": "none",
+    "text-overflow": "clip",
+    "white-space": "normal",
+    "overflow-wrap": "normal",
+    "word-break": "normal",
+    "hyphens": "manual",
+    "tab-size": "8",
+    "direction": "rtl",
+    "unicode-bidi": "isolate",
+    "writing-mode": "horizontal-tb",
+    "text-orientation": "mixed",
+    "display": "block",
+    "position": "static",
+    "float": "none",
+    "z-index": "auto",
+    "overflow-x": "visible",
+    "overflow-y": "visible",
+    "visibility": "visible",
+    "opacity": "1",
+    "transform": "none",
+    "transform-origin": "640px 0px",
+    "box-sizing": "content-box",
+    "contain": "none",
+    "width": "1280px",
+    "height": "0px",
+    "min-width": "0px",
+    "min-height": "0px",
+    "max-width": "none",
+    "max-height": "none",
+    "margin-top": "0px",
+    "margin-right": "0px",
+    "margin-bottom": "0px",
+    "margin-left": "0px",
+    "padding-top": "0px",
+    "padding-right": "0px",
+    "padding-bottom": "0px",
+    "padding-left": "0px",
+    "border-top-width": "0px",
+    "border-right-width": "0px",
+    "border-bottom-width": "0px",
+    "border-left-width": "0px",
+    "color": "rgb(0, 0, 0)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "background-image": "none"
+   },
+   "language": "ar"
+  },
+  {
+   "id": "html > body",
+   "anchor": {
+    "kind": "css-selector",
+    "selector": "html > body",
+    "unique": true
+   },
+   "tag": "body",
+   "kind": "box",
+   "parent": "html",
+   "frame": "page",
+   "paint_order": 1,
+   "stacking_context": null,
+   "direction": "rtl",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 0,
+      "y0": 0,
+      "x1": 1280,
+      "y1": 0
+     },
+     "source": "adapter"
+    },
+    "bounds_page": {
+     "x0": 0,
+     "y0": 0,
+     "x1": 1280,
+     "y1": 0
+    }
+   },
+   "clip": null,
+   "clip_by": [],
+   "paint": {
+    "color": "rgb(0, 0, 0)",
+    "background": null,
+    "opacity": 1,
+    "effective_opacity": 1
+   },
+   "computed": {
+    "font-family": "Times",
+    "font-size": "16px",
+    "font-weight": "400",
+    "font-style": "normal",
+    "font-stretch": "100%",
+    "font-variation-settings": "normal",
+    "font-feature-settings": "normal",
+    "font-kerning": "auto",
+    "font-optical-sizing": "auto",
+    "font-language-override": "normal",
+    "font-variant-caps": "normal",
+    "font-variant-ligatures": "normal",
+    "font-variant-numeric": "normal",
+    "font-variant-east-asian": "normal",
+    "font-synthesis-weight": "auto",
+    "font-synthesis-style": "auto",
+    "font-size-adjust": "none",
+    "line-height": "normal",
+    "letter-spacing": "normal",
+    "word-spacing": "0px",
+    "text-align": "start",
+    "text-align-last": "auto",
+    "text-indent": "0px",
+    "text-transform": "none",
+    "text-rendering": "auto",
+    "text-decoration-line": "none",
+    "text-overflow": "clip",
+    "white-space": "normal",
+    "overflow-wrap": "normal",
+    "word-break": "normal",
+    "hyphens": "manual",
+    "tab-size": "8",
+    "direction": "rtl",
+    "unicode-bidi": "normal",
+    "writing-mode": "horizontal-tb",
+    "text-orientation": "mixed",
+    "display": "block",
+    "position": "static",
+    "float": "none",
+    "z-index": "auto",
+    "overflow-x": "visible",
+    "overflow-y": "visible",
+    "visibility": "visible",
+    "opacity": "1",
+    "transform": "none",
+    "transform-origin": "640px 0px",
+    "box-sizing": "content-box",
+    "contain": "none",
+    "width": "1280px",
+    "height": "0px",
+    "min-width": "0px",
+    "min-height": "0px",
+    "max-width": "none",
+    "max-height": "none",
+    "margin-top": "0px",
+    "margin-right": "0px",
+    "margin-bottom": "0px",
+    "margin-left": "0px",
+    "padding-top": "0px",
+    "padding-right": "0px",
+    "padding-bottom": "0px",
+    "padding-left": "0px",
+    "border-top-width": "0px",
+    "border-right-width": "0px",
+    "border-bottom-width": "0px",
+    "border-left-width": "0px",
+    "color": "rgb(0, 0, 0)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "background-image": "none"
+   },
+   "language": "ar"
+  },
+  {
+   "id": "#plex",
+   "anchor": {
+    "kind": "css-selector",
+    "selector": "#plex",
+    "unique": true
+   },
+   "tag": "p",
+   "kind": "text",
+   "parent": "html > body",
+   "frame": "page",
+   "paint_order": 2,
+   "paint_order_text": 3,
+   "stacking_context": null,
+   "direction": "rtl",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 990,
+      "y0": 20,
+      "x1": 1250,
+      "y1": 132.171875
+     },
+     "source": "adapter"
+    },
+    "bounds_page": {
+     "x0": 990,
+     "y0": 20,
+     "x1": 1250,
+     "y1": 132.171875
+    }
+   },
+   "clip": null,
+   "clip_by": [],
+   "paint": {
+    "color": "rgb(0, 0, 0)",
+    "background": null,
+    "opacity": 1,
+    "effective_opacity": 1
+   },
+   "computed": {
+    "font-family": "plex_ar",
+    "font-size": "22px",
+    "font-weight": "400",
+    "font-style": "normal",
+    "font-stretch": "100%",
+    "font-variation-settings": "normal",
+    "font-feature-settings": "normal",
+    "font-kerning": "auto",
+    "font-optical-sizing": "auto",
+    "font-language-override": "normal",
+    "font-variant-caps": "normal",
+    "font-variant-ligatures": "normal",
+    "font-variant-numeric": "normal",
+    "font-variant-east-asian": "normal",
+    "font-synthesis-weight": "auto",
+    "font-synthesis-style": "auto",
+    "font-size-adjust": "none",
+    "line-height": "37.4px",
+    "letter-spacing": "normal",
+    "word-spacing": "0px",
+    "text-align": "start",
+    "text-align-last": "auto",
+    "text-indent": "0px",
+    "text-transform": "none",
+    "text-rendering": "auto",
+    "text-decoration-line": "none",
+    "text-overflow": "clip",
+    "white-space": "normal",
+    "overflow-wrap": "normal",
+    "word-break": "normal",
+    "hyphens": "manual",
+    "tab-size": "8",
+    "direction": "rtl",
+    "unicode-bidi": "isolate",
+    "writing-mode": "horizontal-tb",
+    "text-orientation": "mixed",
+    "display": "block",
+    "position": "absolute",
+    "float": "none",
+    "z-index": "auto",
+    "overflow-x": "visible",
+    "overflow-y": "visible",
+    "visibility": "visible",
+    "opacity": "1",
+    "transform": "none",
+    "transform-origin": "130px 56.0859px",
+    "box-sizing": "content-box",
+    "contain": "none",
+    "width": "260px",
+    "height": "112.172px",
+    "min-width": "0px",
+    "min-height": "0px",
+    "max-width": "none",
+    "max-height": "none",
+    "margin-top": "0px",
+    "margin-right": "0px",
+    "margin-bottom": "0px",
+    "margin-left": "0px",
+    "padding-top": "0px",
+    "padding-right": "0px",
+    "padding-bottom": "0px",
+    "padding-left": "0px",
+    "border-top-width": "0px",
+    "border-right-width": "0px",
+    "border-bottom-width": "0px",
+    "border-left-width": "0px",
+    "color": "rgb(0, 0, 0)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "background-image": "none"
+   },
+   "language": "ar",
+   "text": {
+    "content": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ، الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، الرَّحْمَٰنِ الرَّحِيمِ، مَالِكِ يَوْمِ الدِّينِ",
+    "offset_unit": "codepoint",
+    "nodes": [
+     {
+      "child_index": 0,
+      "range": {
+       "start": 0,
+       "end": 127,
+       "unit": "codepoint"
+      },
+      "content": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ، الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، الرَّحْمَٰنِ الرَّحِيمِ، مَالِكِ يَوْمِ الدِّينِ",
+      "font": "font-0",
+      "faces": [
+       {
+        "font": "font-0",
+        "glyph_count": 113
+       }
+      ],
+      "segments": [
+       {
+        "range": {
+         "start": 0,
+         "end": 127,
+         "unit": "codepoint"
+        },
+        "font": "font-0"
+       }
+      ],
+      "lines": [
+       {
+        "range": {
+         "start": 0,
+         "end": 50,
+         "unit": "codepoint"
+        },
+        "box": {
+         "x0": 999.265625,
+         "y0": 22,
+         "x1": 1250,
+         "y1": 55
+        },
+        "fragments": [
+         {
+          "x0": 999.265625,
+          "y0": 22,
+          "x1": 1250,
+          "y1": 55
+         }
+        ],
+        "baseline": 46
+       },
+       {
+        "range": {
+         "start": 50,
+         "end": 104,
+         "unit": "codepoint"
+        },
+        "box": {
+         "x0": 993.453125,
+         "y0": 59.390625,
+         "x1": 1250,
+         "y1": 92.390625
+        },
+        "fragments": [
+         {
+          "x0": 993.453125,
+          "y0": 59.390625,
+          "x1": 1250,
+          "y1": 92.390625
+         }
+        ],
+        "baseline": 83.390625
+       },
+       {
+        "range": {
+         "start": 104,
+         "end": 127,
+         "unit": "codepoint"
+        },
+        "box": {
+         "x0": 1125.421875,
+         "y0": 96.78125,
+         "x1": 1250,
+         "y1": 129.78125
+        },
+        "fragments": [
+         {
+          "x0": 1125.421875,
+          "y0": 96.78125,
+          "x1": 1250,
+          "y1": 129.78125
+         }
+        ],
+        "baseline": 120.78125
+       }
+      ],
+      "clusters": [
+       {
+        "range": {
+         "start": 0,
+         "end": 2,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1244.421875,
+         "y0": 22,
+         "x1": 1250,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 2,
+         "end": 4,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1226.234375,
+         "y0": 22,
+         "x1": 1244.4375,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 4,
+         "end": 6,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1212.015625,
+         "y0": 22,
+         "x1": 1226.25,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 6,
+         "end": 7,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1206.828125,
+         "y0": 22,
+         "x1": 1212.03125,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 7,
+         "end": 8,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1200.015625,
+         "y0": 22,
+         "x1": 1206.84375,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 8,
+         "end": 9,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1193.203125,
+         "y0": 22,
+         "x1": 1200.03125,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 9,
+         "end": 12,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1186.40625,
+         "y0": 22,
+         "x1": 1193.21875,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 12,
+         "end": 14,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1179.59375,
+         "y0": 22,
+         "x1": 1186.421875,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 14,
+         "end": 15,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1174.40625,
+         "y0": 22,
+         "x1": 1179.609375,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 15,
+         "end": 16,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1169.46875,
+         "y0": 22,
+         "x1": 1174.421875,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 16,
+         "end": 17,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1163.546875,
+         "y0": 22,
+         "x1": 1169.484375,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 17,
+         "end": 20,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1157.421875,
+         "y0": 22,
+         "x1": 1163.5625,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 20,
+         "end": 22,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1143.46875,
+         "y0": 22,
+         "x1": 1157.4375,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 22,
+         "end": 25,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1131.9375,
+         "y0": 22,
+         "x1": 1143.484375,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 25,
+         "end": 27,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1116.234375,
+         "y0": 22,
+         "x1": 1131.953125,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 27,
+         "end": 28,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1111.046875,
+         "y0": 22,
+         "x1": 1116.25,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 28,
+         "end": 29,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1106.109375,
+         "y0": 22,
+         "x1": 1111.0625,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 29,
+         "end": 30,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1100.1875,
+         "y0": 22,
+         "x1": 1106.125,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 30,
+         "end": 33,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1094.0625,
+         "y0": 22,
+         "x1": 1100.203125,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 33,
+         "end": 35,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1080.109375,
+         "y0": 22,
+         "x1": 1094.078125,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 35,
+         "end": 36,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1073.28125,
+         "y0": 22,
+         "x1": 1080.125,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 36,
+         "end": 38,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1059.078125,
+         "y0": 22,
+         "x1": 1073.296875,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 38,
+         "end": 39,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1053.09375,
+         "y0": 22,
+         "x1": 1059.09375,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 39,
+         "end": 40,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1047.90625,
+         "y0": 22,
+         "x1": 1053.109375,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 40,
+         "end": 41,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1042.96875,
+         "y0": 22,
+         "x1": 1047.921875,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 41,
+         "end": 43,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1037.046875,
+         "y0": 22,
+         "x1": 1042.984375,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 43,
+         "end": 45,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1022.46875,
+         "y0": 22,
+         "x1": 1037.0625,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 45,
+         "end": 47,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1010.9375,
+         "y0": 22,
+         "x1": 1022.484375,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 47,
+         "end": 49,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 999.265625,
+         "y0": 22,
+         "x1": 1010.953125,
+         "y1": 55
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 49,
+         "end": 50,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 999.265625,
+         "y0": 22,
+         "x1": 1249.984375,
+         "y1": 92.390625
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 50,
+         "end": 52,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1244.0625,
+         "y0": 59.390625,
+         "x1": 1250,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 52,
+         "end": 55,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1237.15625,
+         "y0": 59.390625,
+         "x1": 1244.078125,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 55,
+         "end": 57,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1226.6875,
+         "y0": 59.390625,
+         "x1": 1237.171875,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 57,
+         "end": 58,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1221.5,
+         "y0": 59.390625,
+         "x1": 1226.703125,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 58,
+         "end": 60,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1215.671875,
+         "y0": 59.390625,
+         "x1": 1221.515625,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 60,
+         "end": 63,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1197.203125,
+         "y0": 59.390625,
+         "x1": 1215.6875,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 63,
+         "end": 64,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1192.015625,
+         "y0": 59.390625,
+         "x1": 1197.21875,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 64,
+         "end": 65,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1187.09375,
+         "y0": 59.390625,
+         "x1": 1192.03125,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 65,
+         "end": 67,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1181.171875,
+         "y0": 59.390625,
+         "x1": 1187.109375,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 67,
+         "end": 69,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1170.65625,
+         "y0": 59.390625,
+         "x1": 1181.1875,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 69,
+         "end": 70,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1164.71875,
+         "y0": 59.390625,
+         "x1": 1170.671875,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 70,
+         "end": 72,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1158.796875,
+         "y0": 59.390625,
+         "x1": 1164.734375,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 72,
+         "end": 74,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1147.265625,
+         "y0": 59.390625,
+         "x1": 1158.8125,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 74,
+         "end": 75,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1136.59375,
+         "y0": 59.390625,
+         "x1": 1147.28125,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 75,
+         "end": 77,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1125.921875,
+         "y0": 59.390625,
+         "x1": 1136.609375,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 77,
+         "end": 78,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1119.9375,
+         "y0": 59.390625,
+         "x1": 1125.9375,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 78,
+         "end": 79,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1114.75,
+         "y0": 59.390625,
+         "x1": 1119.953125,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 79,
+         "end": 80,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1109.828125,
+         "y0": 59.390625,
+         "x1": 1114.765625,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 80,
+         "end": 81,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1103.90625,
+         "y0": 59.390625,
+         "x1": 1109.84375,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 81,
+         "end": 84,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1097.765625,
+         "y0": 59.390625,
+         "x1": 1103.921875,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 84,
+         "end": 86,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1083.828125,
+         "y0": 59.390625,
+         "x1": 1097.78125,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 86,
+         "end": 89,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1072.296875,
+         "y0": 59.390625,
+         "x1": 1083.84375,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 89,
+         "end": 91,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1056.578125,
+         "y0": 59.390625,
+         "x1": 1072.3125,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 91,
+         "end": 92,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1051.390625,
+         "y0": 59.390625,
+         "x1": 1056.59375,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 92,
+         "end": 93,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1046.46875,
+         "y0": 59.390625,
+         "x1": 1051.40625,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 93,
+         "end": 94,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1040.546875,
+         "y0": 59.390625,
+         "x1": 1046.484375,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 94,
+         "end": 97,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1034.40625,
+         "y0": 59.390625,
+         "x1": 1040.5625,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 97,
+         "end": 99,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1020.46875,
+         "y0": 59.390625,
+         "x1": 1034.421875,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 99,
+         "end": 100,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1013.640625,
+         "y0": 59.390625,
+         "x1": 1020.484375,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 100,
+         "end": 102,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 999.421875,
+         "y0": 59.390625,
+         "x1": 1013.65625,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 102,
+         "end": 103,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 993.453125,
+         "y0": 59.390625,
+         "x1": 999.4375,
+         "y1": 92.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 103,
+         "end": 104,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 993.453125,
+         "y0": 59.390625,
+         "x1": 1249.984375,
+         "y1": 129.78125
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 104,
+         "end": 106,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1239.359375,
+         "y0": 96.78125,
+         "x1": 1250,
+         "y1": 129.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 106,
+         "end": 107,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1233.40625,
+         "y0": 96.78125,
+         "x1": 1239.375,
+         "y1": 129.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 107,
+         "end": 109,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1227.5,
+         "y0": 96.78125,
+         "x1": 1233.421875,
+         "y1": 129.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 109,
+         "end": 111,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1207.28125,
+         "y0": 96.78125,
+         "x1": 1227.515625,
+         "y1": 129.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 111,
+         "end": 112,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1202.078125,
+         "y0": 96.78125,
+         "x1": 1207.296875,
+         "y1": 129.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 112,
+         "end": 114,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1196.515625,
+         "y0": 96.78125,
+         "x1": 1202.09375,
+         "y1": 129.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 114,
+         "end": 116,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1186.625,
+         "y0": 96.78125,
+         "x1": 1196.53125,
+         "y1": 129.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 116,
+         "end": 118,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1174.40625,
+         "y0": 96.78125,
+         "x1": 1186.640625,
+         "y1": 129.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 118,
+         "end": 119,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1169.21875,
+         "y0": 96.78125,
+         "x1": 1174.421875,
+         "y1": 129.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 119,
+         "end": 120,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1164.28125,
+         "y0": 96.78125,
+         "x1": 1169.234375,
+         "y1": 129.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 120,
+         "end": 121,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1158.375,
+         "y0": 96.78125,
+         "x1": 1164.296875,
+         "y1": 129.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 121,
+         "end": 124,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1146.6875,
+         "y0": 96.78125,
+         "x1": 1158.390625,
+         "y1": 129.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 124,
+         "end": 125,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1141.125,
+         "y0": 96.78125,
+         "x1": 1146.703125,
+         "y1": 129.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 125,
+         "end": 127,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1125.421875,
+         "y0": 96.78125,
+         "x1": 1141.140625,
+         "y1": 129.78125
+        },
+        "line": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "#noto",
+   "anchor": {
+    "kind": "css-selector",
+    "selector": "#noto",
+    "unique": true
+   },
+   "tag": "p",
+   "kind": "text",
+   "parent": "html > body",
+   "frame": "page",
+   "paint_order": 4,
+   "paint_order_text": 5,
+   "stacking_context": null,
+   "direction": "rtl",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 680,
+      "y0": 20,
+      "x1": 940,
+      "y1": 132.171875
+     },
+     "source": "adapter"
+    },
+    "bounds_page": {
+     "x0": 680,
+     "y0": 20,
+     "x1": 940,
+     "y1": 132.171875
+    }
+   },
+   "clip": null,
+   "clip_by": [],
+   "paint": {
+    "color": "rgb(0, 0, 0)",
+    "background": null,
+    "opacity": 1,
+    "effective_opacity": 1
+   },
+   "computed": {
+    "font-family": "noto_ar",
+    "font-size": "22px",
+    "font-weight": "400",
+    "font-style": "normal",
+    "font-stretch": "100%",
+    "font-variation-settings": "normal",
+    "font-feature-settings": "normal",
+    "font-kerning": "auto",
+    "font-optical-sizing": "auto",
+    "font-language-override": "normal",
+    "font-variant-caps": "normal",
+    "font-variant-ligatures": "normal",
+    "font-variant-numeric": "normal",
+    "font-variant-east-asian": "normal",
+    "font-synthesis-weight": "auto",
+    "font-synthesis-style": "auto",
+    "font-size-adjust": "none",
+    "line-height": "37.4px",
+    "letter-spacing": "normal",
+    "word-spacing": "0px",
+    "text-align": "start",
+    "text-align-last": "auto",
+    "text-indent": "0px",
+    "text-transform": "none",
+    "text-rendering": "auto",
+    "text-decoration-line": "none",
+    "text-overflow": "clip",
+    "white-space": "normal",
+    "overflow-wrap": "normal",
+    "word-break": "normal",
+    "hyphens": "manual",
+    "tab-size": "8",
+    "direction": "rtl",
+    "unicode-bidi": "isolate",
+    "writing-mode": "horizontal-tb",
+    "text-orientation": "mixed",
+    "display": "block",
+    "position": "absolute",
+    "float": "none",
+    "z-index": "auto",
+    "overflow-x": "visible",
+    "overflow-y": "visible",
+    "visibility": "visible",
+    "opacity": "1",
+    "transform": "none",
+    "transform-origin": "130px 56.0859px",
+    "box-sizing": "content-box",
+    "contain": "none",
+    "width": "260px",
+    "height": "112.172px",
+    "min-width": "0px",
+    "min-height": "0px",
+    "max-width": "none",
+    "max-height": "none",
+    "margin-top": "0px",
+    "margin-right": "0px",
+    "margin-bottom": "0px",
+    "margin-left": "0px",
+    "padding-top": "0px",
+    "padding-right": "0px",
+    "padding-bottom": "0px",
+    "padding-left": "0px",
+    "border-top-width": "0px",
+    "border-right-width": "0px",
+    "border-bottom-width": "0px",
+    "border-left-width": "0px",
+    "color": "rgb(0, 0, 0)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "background-image": "none"
+   },
+   "language": "ar",
+   "text": {
+    "content": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ، الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، الرَّحْمَٰنِ الرَّحِيمِ، مَالِكِ يَوْمِ الدِّينِ",
+    "offset_unit": "codepoint",
+    "nodes": [
+     {
+      "child_index": 0,
+      "range": {
+       "start": 0,
+       "end": 127,
+       "unit": "codepoint"
+      },
+      "content": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ، الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، الرَّحْمَٰنِ الرَّحِيمِ، مَالِكِ يَوْمِ الدِّينِ",
+      "font": "font-1",
+      "faces": [
+       {
+        "font": "font-1",
+        "glyph_count": 135
+       }
+      ],
+      "segments": [
+       {
+        "range": {
+         "start": 0,
+         "end": 127,
+         "unit": "codepoint"
+        },
+        "font": "font-1"
+       }
+      ],
+      "lines": [
+       {
+        "range": {
+         "start": 0,
+         "end": 50,
+         "unit": "codepoint"
+        },
+        "box": {
+         "x0": 682.4375,
+         "y0": 15,
+         "x1": 940,
+         "y1": 61
+        },
+        "fragments": [
+         {
+          "x0": 682.4375,
+          "y0": 15,
+          "x1": 940,
+          "y1": 61
+         }
+        ],
+        "baseline": 45
+       },
+       {
+        "range": {
+         "start": 50,
+         "end": 92,
+         "unit": "codepoint"
+        },
+        "box": {
+         "x0": 730.640625,
+         "y0": 52.390625,
+         "x1": 940,
+         "y1": 98.390625
+        },
+        "fragments": [
+         {
+          "x0": 730.640625,
+          "y0": 52.390625,
+          "x1": 940,
+          "y1": 98.390625
+         }
+        ],
+        "baseline": 82.390625
+       },
+       {
+        "range": {
+         "start": 92,
+         "end": 127,
+         "unit": "codepoint"
+        },
+        "box": {
+         "x0": 746.4375,
+         "y0": 89.78125,
+         "x1": 940,
+         "y1": 135.78125
+        },
+        "fragments": [
+         {
+          "x0": 746.4375,
+          "y0": 89.78125,
+          "x1": 940,
+          "y1": 135.78125
+         }
+        ],
+        "baseline": 119.78125
+       }
+      ],
+      "clusters": [
+       {
+        "range": {
+         "start": 0,
+         "end": 2,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 934.0625,
+         "y0": 15,
+         "x1": 940,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 2,
+         "end": 4,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 915.359375,
+         "y0": 15,
+         "x1": 934.078125,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 4,
+         "end": 6,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 903,
+         "y0": 15,
+         "x1": 915.375,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 6,
+         "end": 7,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 897.28125,
+         "y0": 15,
+         "x1": 903.015625,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 7,
+         "end": 8,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 892.046875,
+         "y0": 15,
+         "x1": 897.296875,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 8,
+         "end": 9,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 886.328125,
+         "y0": 15,
+         "x1": 892.0625,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 9,
+         "end": 12,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 879.71875,
+         "y0": 15,
+         "x1": 886.34375,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 12,
+         "end": 14,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 869.03125,
+         "y0": 15,
+         "x1": 879.734375,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 14,
+         "end": 15,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 863.3125,
+         "y0": 15,
+         "x1": 869.046875,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 15,
+         "end": 16,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 858.078125,
+         "y0": 15,
+         "x1": 863.328125,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 16,
+         "end": 17,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 852.359375,
+         "y0": 15,
+         "x1": 858.09375,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 17,
+         "end": 20,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 844.53125,
+         "y0": 15,
+         "x1": 852.375,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 20,
+         "end": 22,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 831.5625,
+         "y0": 15,
+         "x1": 844.546875,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 22,
+         "end": 25,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 818.84375,
+         "y0": 15,
+         "x1": 831.578125,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 25,
+         "end": 27,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 802.796875,
+         "y0": 15,
+         "x1": 818.859375,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 27,
+         "end": 28,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 797.078125,
+         "y0": 15,
+         "x1": 802.8125,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 28,
+         "end": 29,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 791.828125,
+         "y0": 15,
+         "x1": 797.09375,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 29,
+         "end": 30,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 786.109375,
+         "y0": 15,
+         "x1": 791.84375,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 30,
+         "end": 33,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 778.28125,
+         "y0": 15,
+         "x1": 786.125,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 33,
+         "end": 35,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 765.328125,
+         "y0": 15,
+         "x1": 778.296875,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 35,
+         "end": 36,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 757.125,
+         "y0": 15,
+         "x1": 765.34375,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 36,
+         "end": 38,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 744.75,
+         "y0": 15,
+         "x1": 757.140625,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 38,
+         "end": 39,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 737.546875,
+         "y0": 15,
+         "x1": 744.765625,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 39,
+         "end": 40,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 731.8125,
+         "y0": 15,
+         "x1": 737.5625,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 40,
+         "end": 41,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 726.578125,
+         "y0": 15,
+         "x1": 731.828125,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 41,
+         "end": 43,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 720.859375,
+         "y0": 15,
+         "x1": 726.59375,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 43,
+         "end": 45,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 706.84375,
+         "y0": 15,
+         "x1": 720.875,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 45,
+         "end": 47,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 694.140625,
+         "y0": 15,
+         "x1": 706.859375,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 47,
+         "end": 49,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 682.4375,
+         "y0": 15,
+         "x1": 694.15625,
+         "y1": 61
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 49,
+         "end": 50,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 682.4375,
+         "y0": 15,
+         "x1": 939.984375,
+         "y1": 98.390625
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 50,
+         "end": 52,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 934.265625,
+         "y0": 52.390625,
+         "x1": 940,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 52,
+         "end": 55,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 927.671875,
+         "y0": 52.390625,
+         "x1": 934.28125,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 55,
+         "end": 57,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 916.96875,
+         "y0": 52.390625,
+         "x1": 927.6875,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 57,
+         "end": 58,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 911.25,
+         "y0": 52.390625,
+         "x1": 916.984375,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 58,
+         "end": 60,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 903.171875,
+         "y0": 52.390625,
+         "x1": 911.265625,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 60,
+         "end": 63,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 881.328125,
+         "y0": 52.390625,
+         "x1": 903.1875,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 63,
+         "end": 64,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 875.609375,
+         "y0": 52.390625,
+         "x1": 881.34375,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 64,
+         "end": 65,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 870.375,
+         "y0": 52.390625,
+         "x1": 875.625,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 65,
+         "end": 67,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 864.65625,
+         "y0": 52.390625,
+         "x1": 870.390625,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 67,
+         "end": 69,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 853.1875,
+         "y0": 52.390625,
+         "x1": 864.671875,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 69,
+         "end": 70,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 846.796875,
+         "y0": 52.390625,
+         "x1": 853.203125,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 70,
+         "end": 72,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 841.078125,
+         "y0": 52.390625,
+         "x1": 846.8125,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 72,
+         "end": 74,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 828.359375,
+         "y0": 52.390625,
+         "x1": 841.09375,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 74,
+         "end": 75,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 820.15625,
+         "y0": 52.390625,
+         "x1": 828.375,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 75,
+         "end": 77,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 804.09375,
+         "y0": 52.390625,
+         "x1": 820.171875,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 77,
+         "end": 78,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 796.875,
+         "y0": 52.390625,
+         "x1": 804.109375,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 78,
+         "end": 79,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 791.15625,
+         "y0": 52.390625,
+         "x1": 796.890625,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 79,
+         "end": 80,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 785.921875,
+         "y0": 52.390625,
+         "x1": 791.171875,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 80,
+         "end": 81,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 780.203125,
+         "y0": 52.390625,
+         "x1": 785.9375,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 81,
+         "end": 84,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 772.359375,
+         "y0": 52.390625,
+         "x1": 780.21875,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 84,
+         "end": 86,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 759.40625,
+         "y0": 52.390625,
+         "x1": 772.375,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 86,
+         "end": 89,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 746.6875,
+         "y0": 52.390625,
+         "x1": 759.421875,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 89,
+         "end": 91,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 730.640625,
+         "y0": 52.390625,
+         "x1": 746.703125,
+         "y1": 98.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 91,
+         "end": 92,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 730.640625,
+         "y0": 52.390625,
+         "x1": 939.984375,
+         "y1": 135.78125
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 92,
+         "end": 93,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 934.75,
+         "y0": 89.78125,
+         "x1": 940,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 93,
+         "end": 94,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 929.03125,
+         "y0": 89.78125,
+         "x1": 934.765625,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 94,
+         "end": 97,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 921.203125,
+         "y0": 89.78125,
+         "x1": 929.046875,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 97,
+         "end": 99,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 908.234375,
+         "y0": 89.78125,
+         "x1": 921.21875,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 99,
+         "end": 100,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 900.03125,
+         "y0": 89.78125,
+         "x1": 908.25,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 100,
+         "end": 102,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 887.671875,
+         "y0": 89.78125,
+         "x1": 900.046875,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 102,
+         "end": 103,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 880.453125,
+         "y0": 89.78125,
+         "x1": 887.6875,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 103,
+         "end": 104,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 874.734375,
+         "y0": 89.78125,
+         "x1": 880.46875,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 104,
+         "end": 106,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 863.1875,
+         "y0": 89.78125,
+         "x1": 874.75,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 106,
+         "end": 107,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 856.78125,
+         "y0": 89.78125,
+         "x1": 863.203125,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 107,
+         "end": 109,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 851.0625,
+         "y0": 89.78125,
+         "x1": 856.796875,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 109,
+         "end": 111,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 830.78125,
+         "y0": 89.78125,
+         "x1": 851.078125,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 111,
+         "end": 112,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 825.0625,
+         "y0": 89.78125,
+         "x1": 830.796875,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 112,
+         "end": 114,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 818.484375,
+         "y0": 89.78125,
+         "x1": 825.078125,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 114,
+         "end": 116,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 808.09375,
+         "y0": 89.78125,
+         "x1": 818.5,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 116,
+         "end": 118,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 797.453125,
+         "y0": 89.78125,
+         "x1": 808.109375,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 118,
+         "end": 119,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 791.734375,
+         "y0": 89.78125,
+         "x1": 797.46875,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 119,
+         "end": 120,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 786.484375,
+         "y0": 89.78125,
+         "x1": 791.75,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 120,
+         "end": 121,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 780.765625,
+         "y0": 89.78125,
+         "x1": 786.5,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 121,
+         "end": 124,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 769.0625,
+         "y0": 89.78125,
+         "x1": 780.78125,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 124,
+         "end": 125,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 762.484375,
+         "y0": 89.78125,
+         "x1": 769.078125,
+         "y1": 135.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 125,
+         "end": 127,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 746.4375,
+         "y0": 89.78125,
+         "x1": 762.5,
+         "y1": 135.78125
+        },
+        "line": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "#inline",
+   "anchor": {
+    "kind": "css-selector",
+    "selector": "#inline",
+    "unique": true
+   },
+   "tag": "p",
+   "kind": "text",
+   "parent": "html > body",
+   "frame": "page",
+   "paint_order": 6,
+   "paint_order_text": 7,
+   "stacking_context": null,
+   "direction": "rtl",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 990,
+      "y0": 300,
+      "x1": 1250,
+      "y1": 412.171875
+     },
+     "source": "adapter"
+    },
+    "bounds_page": {
+     "x0": 990,
+     "y0": 300,
+     "x1": 1250,
+     "y1": 412.171875
+    }
+   },
+   "clip": null,
+   "clip_by": [],
+   "paint": {
+    "color": "rgb(0, 0, 0)",
+    "background": null,
+    "opacity": 1,
+    "effective_opacity": 1
+   },
+   "computed": {
+    "font-family": "plex_ar",
+    "font-size": "22px",
+    "font-weight": "400",
+    "font-style": "normal",
+    "font-stretch": "100%",
+    "font-variation-settings": "normal",
+    "font-feature-settings": "normal",
+    "font-kerning": "auto",
+    "font-optical-sizing": "auto",
+    "font-language-override": "normal",
+    "font-variant-caps": "normal",
+    "font-variant-ligatures": "normal",
+    "font-variant-numeric": "normal",
+    "font-variant-east-asian": "normal",
+    "font-synthesis-weight": "auto",
+    "font-synthesis-style": "auto",
+    "font-size-adjust": "none",
+    "line-height": "37.4px",
+    "letter-spacing": "normal",
+    "word-spacing": "0px",
+    "text-align": "start",
+    "text-align-last": "auto",
+    "text-indent": "0px",
+    "text-transform": "none",
+    "text-rendering": "auto",
+    "text-decoration-line": "none",
+    "text-overflow": "clip",
+    "white-space": "normal",
+    "overflow-wrap": "normal",
+    "word-break": "normal",
+    "hyphens": "manual",
+    "tab-size": "8",
+    "direction": "rtl",
+    "unicode-bidi": "isolate",
+    "writing-mode": "horizontal-tb",
+    "text-orientation": "mixed",
+    "display": "block",
+    "position": "absolute",
+    "float": "none",
+    "z-index": "auto",
+    "overflow-x": "visible",
+    "overflow-y": "visible",
+    "visibility": "visible",
+    "opacity": "1",
+    "transform": "none",
+    "transform-origin": "130px 56.0859px",
+    "box-sizing": "content-box",
+    "contain": "none",
+    "width": "260px",
+    "height": "112.172px",
+    "min-width": "0px",
+    "min-height": "0px",
+    "max-width": "none",
+    "max-height": "none",
+    "margin-top": "0px",
+    "margin-right": "0px",
+    "margin-bottom": "0px",
+    "margin-left": "0px",
+    "padding-top": "0px",
+    "padding-right": "0px",
+    "padding-bottom": "0px",
+    "padding-left": "0px",
+    "border-top-width": "0px",
+    "border-right-width": "0px",
+    "border-bottom-width": "0px",
+    "border-left-width": "0px",
+    "color": "rgb(0, 0, 0)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "background-image": "none"
+   },
+   "language": "ar",
+   "text": {
+    "content": "هذه فقرة فيها  ثم تنتهي بسلام",
+    "offset_unit": "codepoint",
+    "nodes": [
+     {
+      "child_index": 0,
+      "range": {
+       "start": 0,
+       "end": 14,
+       "unit": "codepoint"
+      },
+      "content": "هذه فقرة فيها ",
+      "font": "font-0",
+      "faces": [
+       {
+        "font": "font-0",
+        "glyph_count": 14
+       }
+      ],
+      "segments": [
+       {
+        "range": {
+         "start": 0,
+         "end": 14,
+         "unit": "codepoint"
+        },
+        "font": "font-0"
+       }
+      ],
+      "lines": [
+       {
+        "range": {
+         "start": 0,
+         "end": 14,
+         "unit": "codepoint"
+        },
+        "box": {
+         "x0": 1129.609375,
+         "y0": 302,
+         "x1": 1250,
+         "y1": 335
+        },
+        "fragments": [
+         {
+          "x0": 1129.609375,
+          "y0": 302,
+          "x1": 1250,
+          "y1": 335
+         }
+        ],
+        "baseline": 326
+       }
+      ],
+      "clusters": [
+       {
+        "range": {
+         "start": 0,
+         "end": 1,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1236.21875,
+         "y0": 302,
+         "x1": 1250,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 1,
+         "end": 2,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1224.53125,
+         "y0": 302,
+         "x1": 1236.234375,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 2,
+         "end": 3,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1214.671875,
+         "y0": 302,
+         "x1": 1224.546875,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 3,
+         "end": 4,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1209.484375,
+         "y0": 302,
+         "x1": 1214.6875,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 4,
+         "end": 5,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1199.5625,
+         "y0": 302,
+         "x1": 1209.5,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 5,
+         "end": 6,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1189.84375,
+         "y0": 302,
+         "x1": 1199.578125,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 6,
+         "end": 7,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1182.8125,
+         "y0": 302,
+         "x1": 1189.859375,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 7,
+         "end": 8,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1172.96875,
+         "y0": 302,
+         "x1": 1182.828125,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 8,
+         "end": 9,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1167.765625,
+         "y0": 302,
+         "x1": 1172.984375,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 9,
+         "end": 10,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1157.84375,
+         "y0": 302,
+         "x1": 1167.78125,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 10,
+         "end": 11,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1151.03125,
+         "y0": 302,
+         "x1": 1157.859375,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 11,
+         "end": 12,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1140.734375,
+         "y0": 302,
+         "x1": 1151.046875,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 12,
+         "end": 13,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1134.796875,
+         "y0": 302,
+         "x1": 1140.75,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 13,
+         "end": 14,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1129.609375,
+         "y0": 302,
+         "x1": 1134.8125,
+         "y1": 335
+        },
+        "line": 0
+       }
+      ]
+     },
+     {
+      "child_index": 2,
+      "range": {
+       "start": 14,
+       "end": 29,
+       "unit": "codepoint"
+      },
+      "content": " ثم تنتهي بسلام",
+      "font": "font-0",
+      "faces": [
+       {
+        "font": "font-0",
+        "glyph_count": 13
+       }
+      ],
+      "segments": [
+       {
+        "range": {
+         "start": 14,
+         "end": 29,
+         "unit": "codepoint"
+        },
+        "font": "font-0"
+       }
+      ],
+      "lines": [
+       {
+        "range": {
+         "start": 14,
+         "end": 24,
+         "unit": "codepoint"
+        },
+        "box": {
+         "x0": 1034.890625,
+         "y0": 339.390625,
+         "x1": 1109.609375,
+         "y1": 372.390625
+        },
+        "fragments": [
+         {
+          "x0": 1034.890625,
+          "y0": 339.390625,
+          "x1": 1109.609375,
+          "y1": 372.390625
+         }
+        ],
+        "baseline": 363.390625
+       },
+       {
+        "range": {
+         "start": 24,
+         "end": 29,
+         "unit": "codepoint"
+        },
+        "box": {
+         "x0": 1201.609375,
+         "y0": 376.78125,
+         "x1": 1250,
+         "y1": 409.78125
+        },
+        "fragments": [
+         {
+          "x0": 1201.609375,
+          "y0": 376.78125,
+          "x1": 1250,
+          "y1": 409.78125
+         }
+        ],
+        "baseline": 400.78125
+       }
+      ],
+      "clusters": [
+       {
+        "range": {
+         "start": 14,
+         "end": 15,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1104.40625,
+         "y0": 339.390625,
+         "x1": 1109.609375,
+         "y1": 372.390625
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 15,
+         "end": 16,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1098.84375,
+         "y0": 339.390625,
+         "x1": 1104.421875,
+         "y1": 372.390625
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 16,
+         "end": 17,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1084.625,
+         "y0": 339.390625,
+         "x1": 1098.859375,
+         "y1": 372.390625
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 17,
+         "end": 18,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1079.4375,
+         "y0": 339.390625,
+         "x1": 1084.640625,
+         "y1": 372.390625
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 18,
+         "end": 19,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1073.859375,
+         "y0": 339.390625,
+         "x1": 1079.453125,
+         "y1": 372.390625
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 19,
+         "end": 20,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1067.046875,
+         "y0": 339.390625,
+         "x1": 1073.875,
+         "y1": 372.390625
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 20,
+         "end": 21,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1060.234375,
+         "y0": 339.390625,
+         "x1": 1067.0625,
+         "y1": 372.390625
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 21,
+         "end": 22,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1049.9375,
+         "y0": 339.390625,
+         "x1": 1060.25,
+         "y1": 372.390625
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 22,
+         "end": 23,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1034.890625,
+         "y0": 339.390625,
+         "x1": 1049.953125,
+         "y1": 372.390625
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 23,
+         "end": 24,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1034.890625,
+         "y0": 339.390625,
+         "x1": 1249.984375,
+         "y1": 409.78125
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 24,
+         "end": 25,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1244.40625,
+         "y0": 376.78125,
+         "x1": 1250,
+         "y1": 409.78125
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 25,
+         "end": 26,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1226.21875,
+         "y0": 376.78125,
+         "x1": 1244.421875,
+         "y1": 409.78125
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 26,
+         "end": 27,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1220.015625,
+         "y0": 376.78125,
+         "x1": 1226.234375,
+         "y1": 409.78125
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 27,
+         "end": 28,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1213.8125,
+         "y0": 376.78125,
+         "x1": 1220.03125,
+         "y1": 409.78125
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 28,
+         "end": 29,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1201.609375,
+         "y0": 376.78125,
+         "x1": 1213.828125,
+         "y1": 409.78125
+        },
+        "line": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "#span",
+   "anchor": {
+    "kind": "css-selector",
+    "selector": "#span",
+    "unique": true
+   },
+   "tag": "span",
+   "kind": "text",
+   "parent": "#inline",
+   "frame": "page",
+   "paint_order": 8,
+   "paint_order_text": 9,
+   "stacking_context": null,
+   "direction": "rtl",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 1029.609375,
+      "y0": 302,
+      "x1": 1250,
+      "y1": 372.390625
+     },
+     "source": "adapter"
+    },
+    "bounds_page": {
+     "x0": 1029.609375,
+     "y0": 302,
+     "x1": 1250,
+     "y1": 372.390625
+    },
+    "fragments": [
+     {
+      "x0": 1029.609375,
+      "y0": 302,
+      "x1": 1129.609375,
+      "y1": 335
+     },
+     {
+      "x0": 1109.609375,
+      "y0": 339.390625,
+      "x1": 1250,
+      "y1": 372.390625
+     }
+    ]
+   },
+   "clip": null,
+   "clip_by": [],
+   "paint": {
+    "color": "rgb(0, 0, 0)",
+    "background": null,
+    "opacity": 1,
+    "effective_opacity": 1
+   },
+   "computed": {
+    "font-family": "plex_ar",
+    "font-size": "22px",
+    "font-weight": "400",
+    "font-style": "normal",
+    "font-stretch": "100%",
+    "font-variation-settings": "normal",
+    "font-feature-settings": "normal",
+    "font-kerning": "auto",
+    "font-optical-sizing": "auto",
+    "font-language-override": "normal",
+    "font-variant-caps": "normal",
+    "font-variant-ligatures": "normal",
+    "font-variant-numeric": "normal",
+    "font-variant-east-asian": "normal",
+    "font-synthesis-weight": "auto",
+    "font-synthesis-style": "auto",
+    "font-size-adjust": "none",
+    "line-height": "37.4px",
+    "letter-spacing": "normal",
+    "word-spacing": "0px",
+    "text-align": "start",
+    "text-align-last": "auto",
+    "text-indent": "0px",
+    "text-transform": "none",
+    "text-rendering": "auto",
+    "text-decoration-line": "none",
+    "text-overflow": "clip",
+    "white-space": "normal",
+    "overflow-wrap": "normal",
+    "word-break": "normal",
+    "hyphens": "manual",
+    "tab-size": "8",
+    "direction": "rtl",
+    "unicode-bidi": "normal",
+    "writing-mode": "horizontal-tb",
+    "text-orientation": "mixed",
+    "display": "inline",
+    "position": "static",
+    "float": "none",
+    "z-index": "auto",
+    "overflow-x": "visible",
+    "overflow-y": "visible",
+    "visibility": "visible",
+    "opacity": "1",
+    "transform": "none",
+    "transform-origin": "0px 0px",
+    "box-sizing": "content-box",
+    "contain": "none",
+    "width": "auto",
+    "height": "auto",
+    "min-width": "0px",
+    "min-height": "0px",
+    "max-width": "none",
+    "max-height": "none",
+    "margin-top": "0px",
+    "margin-right": "0px",
+    "margin-bottom": "0px",
+    "margin-left": "0px",
+    "padding-top": "0px",
+    "padding-right": "0px",
+    "padding-bottom": "0px",
+    "padding-left": "0px",
+    "border-top-width": "0px",
+    "border-right-width": "0px",
+    "border-bottom-width": "0px",
+    "border-left-width": "0px",
+    "color": "rgb(0, 0, 0)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "background-image": "none"
+   },
+   "language": "ar",
+   "text": {
+    "content": "كلمات مميزة تمتد على سطرين",
+    "offset_unit": "codepoint",
+    "nodes": [
+     {
+      "child_index": 0,
+      "range": {
+       "start": 0,
+       "end": 26,
+       "unit": "codepoint"
+      },
+      "content": "كلمات مميزة تمتد على سطرين",
+      "font": "font-0",
+      "faces": [
+       {
+        "font": "font-0",
+        "glyph_count": 24
+       }
+      ],
+      "segments": [
+       {
+        "range": {
+         "start": 0,
+         "end": 26,
+         "unit": "codepoint"
+        },
+        "font": "font-0"
+       }
+      ],
+      "lines": [
+       {
+        "range": {
+         "start": 0,
+         "end": 12,
+         "unit": "codepoint"
+        },
+        "box": {
+         "x0": 1029.609375,
+         "y0": 302,
+         "x1": 1129.609375,
+         "y1": 335
+        },
+        "fragments": [
+         {
+          "x0": 1029.609375,
+          "y0": 302,
+          "x1": 1129.609375,
+          "y1": 335
+         }
+        ],
+        "baseline": 326
+       },
+       {
+        "range": {
+         "start": 12,
+         "end": 26,
+         "unit": "codepoint"
+        },
+        "box": {
+         "x0": 1109.609375,
+         "y0": 339.390625,
+         "x1": 1250,
+         "y1": 372.390625
+        },
+        "fragments": [
+         {
+          "x0": 1109.609375,
+          "y0": 339.390625,
+          "x1": 1250,
+          "y1": 372.390625
+         }
+        ],
+        "baseline": 363.390625
+       }
+      ],
+      "clusters": [
+       {
+        "range": {
+         "start": 0,
+         "end": 1,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1122.28125,
+         "y0": 302,
+         "x1": 1129.609375,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 1,
+         "end": 2,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1115.375,
+         "y0": 302,
+         "x1": 1122.296875,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 2,
+         "end": 3,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1103.84375,
+         "y0": 302,
+         "x1": 1115.390625,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 3,
+         "end": 4,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1097.90625,
+         "y0": 302,
+         "x1": 1103.859375,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 4,
+         "end": 5,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1079.453125,
+         "y0": 302,
+         "x1": 1097.921875,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 5,
+         "end": 6,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1074.265625,
+         "y0": 302,
+         "x1": 1079.46875,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 6,
+         "end": 7,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1063.640625,
+         "y0": 302,
+         "x1": 1074.28125,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 7,
+         "end": 8,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1052.109375,
+         "y0": 302,
+         "x1": 1063.65625,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 8,
+         "end": 9,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1045.78125,
+         "y0": 302,
+         "x1": 1052.125,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 9,
+         "end": 10,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1039.453125,
+         "y0": 302,
+         "x1": 1045.796875,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 10,
+         "end": 11,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1029.609375,
+         "y0": 302,
+         "x1": 1039.46875,
+         "y1": 335
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 11,
+         "end": 12,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1029.609375,
+         "y0": 302,
+         "x1": 1249.984375,
+         "y1": 372.390625
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 12,
+         "end": 13,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1244.421875,
+         "y0": 339.390625,
+         "x1": 1250,
+         "y1": 372.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 13,
+         "end": 14,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1232.890625,
+         "y0": 339.390625,
+         "x1": 1244.4375,
+         "y1": 372.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 14,
+         "end": 15,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1226.0625,
+         "y0": 339.390625,
+         "x1": 1232.90625,
+         "y1": 372.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 15,
+         "end": 16,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1214.390625,
+         "y0": 339.390625,
+         "x1": 1226.078125,
+         "y1": 372.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 16,
+         "end": 17,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1209.203125,
+         "y0": 339.390625,
+         "x1": 1214.40625,
+         "y1": 372.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 17,
+         "end": 18,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1198.65625,
+         "y0": 339.390625,
+         "x1": 1209.21875,
+         "y1": 372.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 18,
+         "end": 19,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1191.75,
+         "y0": 339.390625,
+         "x1": 1198.671875,
+         "y1": 372.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 19,
+         "end": 20,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1176.703125,
+         "y0": 339.390625,
+         "x1": 1191.765625,
+         "y1": 372.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 20,
+         "end": 21,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1171.515625,
+         "y0": 339.390625,
+         "x1": 1176.71875,
+         "y1": 372.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 21,
+         "end": 22,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1155.03125,
+         "y0": 339.390625,
+         "x1": 1171.53125,
+         "y1": 372.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 22,
+         "end": 23,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1139.875,
+         "y0": 339.390625,
+         "x1": 1155.046875,
+         "y1": 372.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 23,
+         "end": 24,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1130.875,
+         "y0": 339.390625,
+         "x1": 1139.890625,
+         "y1": 372.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 24,
+         "end": 25,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1125.3125,
+         "y0": 339.390625,
+         "x1": 1130.890625,
+         "y1": 372.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 25,
+         "end": 26,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1109.609375,
+         "y0": 339.390625,
+         "x1": 1125.328125,
+         "y1": 372.390625
+        },
+        "line": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "#latin",
+   "anchor": {
+    "kind": "css-selector",
+    "selector": "#latin",
+    "unique": true
+   },
+   "tag": "p",
+   "kind": "text",
+   "parent": "html > body",
+   "frame": "page",
+   "paint_order": 10,
+   "paint_order_text": 11,
+   "stacking_context": null,
+   "direction": "ltr",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 30,
+      "y0": 300,
+      "x1": 290,
+      "y1": 449.5625
+     },
+     "source": "adapter"
+    },
+    "bounds_page": {
+     "x0": 30,
+     "y0": 300,
+     "x1": 290,
+     "y1": 449.5625
+    }
+   },
+   "clip": null,
+   "clip_by": [],
+   "paint": {
+    "color": "rgb(0, 0, 0)",
+    "background": null,
+    "opacity": 1,
+    "effective_opacity": 1
+   },
+   "computed": {
+    "font-family": "plex_la",
+    "font-size": "22px",
+    "font-weight": "400",
+    "font-style": "normal",
+    "font-stretch": "100%",
+    "font-variation-settings": "normal",
+    "font-feature-settings": "normal",
+    "font-kerning": "auto",
+    "font-optical-sizing": "auto",
+    "font-language-override": "normal",
+    "font-variant-caps": "normal",
+    "font-variant-ligatures": "normal",
+    "font-variant-numeric": "normal",
+    "font-variant-east-asian": "normal",
+    "font-synthesis-weight": "auto",
+    "font-synthesis-style": "auto",
+    "font-size-adjust": "none",
+    "line-height": "37.4px",
+    "letter-spacing": "normal",
+    "word-spacing": "0px",
+    "text-align": "start",
+    "text-align-last": "auto",
+    "text-indent": "0px",
+    "text-transform": "none",
+    "text-rendering": "auto",
+    "text-decoration-line": "none",
+    "text-overflow": "clip",
+    "white-space": "normal",
+    "overflow-wrap": "normal",
+    "word-break": "normal",
+    "hyphens": "manual",
+    "tab-size": "8",
+    "direction": "ltr",
+    "unicode-bidi": "isolate",
+    "writing-mode": "horizontal-tb",
+    "text-orientation": "mixed",
+    "display": "block",
+    "position": "absolute",
+    "float": "none",
+    "z-index": "auto",
+    "overflow-x": "visible",
+    "overflow-y": "visible",
+    "visibility": "visible",
+    "opacity": "1",
+    "transform": "none",
+    "transform-origin": "130px 74.7812px",
+    "box-sizing": "content-box",
+    "contain": "none",
+    "width": "260px",
+    "height": "149.562px",
+    "min-width": "0px",
+    "min-height": "0px",
+    "max-width": "none",
+    "max-height": "none",
+    "margin-top": "0px",
+    "margin-right": "0px",
+    "margin-bottom": "0px",
+    "margin-left": "0px",
+    "padding-top": "0px",
+    "padding-right": "0px",
+    "padding-bottom": "0px",
+    "padding-left": "0px",
+    "border-top-width": "0px",
+    "border-right-width": "0px",
+    "border-bottom-width": "0px",
+    "border-left-width": "0px",
+    "color": "rgb(0, 0, 0)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "background-image": "none"
+   },
+   "language": "ar",
+   "text": {
+    "content": "The quick brown fox jumps over the lazy dog and keeps running past the old stone bridge",
+    "offset_unit": "codepoint",
+    "nodes": [
+     {
+      "child_index": 0,
+      "range": {
+       "start": 0,
+       "end": 87,
+       "unit": "codepoint"
+      },
+      "content": "The quick brown fox jumps over the lazy dog and keeps running past the old stone bridge",
+      "font": "font-2",
+      "faces": [
+       {
+        "font": "font-2",
+        "glyph_count": 84
+       }
+      ],
+      "segments": [
+       {
+        "range": {
+         "start": 0,
+         "end": 87,
+         "unit": "codepoint"
+        },
+        "font": "font-2"
+       }
+      ],
+      "lines": [
+       {
+        "range": {
+         "start": 0,
+         "end": 20,
+         "unit": "codepoint"
+        },
+        "box": {
+         "x0": 30,
+         "y0": 304,
+         "x1": 228.734375,
+         "y1": 333
+        },
+        "fragments": [
+         {
+          "x0": 30,
+          "y0": 304,
+          "x1": 228.734375,
+          "y1": 333
+         }
+        ],
+        "baseline": 327
+       },
+       {
+        "range": {
+         "start": 20,
+         "end": 44,
+         "unit": "codepoint"
+        },
+        "box": {
+         "x0": 30,
+         "y0": 341.390625,
+         "x1": 262.3125,
+         "y1": 370.390625
+        },
+        "fragments": [
+         {
+          "x0": 30,
+          "y0": 341.390625,
+          "x1": 262.3125,
+          "y1": 370.390625
+         }
+        ],
+        "baseline": 364.390625
+       },
+       {
+        "range": {
+         "start": 44,
+         "end": 67,
+         "unit": "codepoint"
+        },
+        "box": {
+         "x0": 30,
+         "y0": 378.78125,
+         "x1": 259.40625,
+         "y1": 407.78125
+        },
+        "fragments": [
+         {
+          "x0": 30,
+          "y0": 378.78125,
+          "x1": 259.40625,
+          "y1": 407.78125
+         }
+        ],
+        "baseline": 401.78125
+       },
+       {
+        "range": {
+         "start": 67,
+         "end": 87,
+         "unit": "codepoint"
+        },
+        "box": {
+         "x0": 30,
+         "y0": 416.171875,
+         "x1": 226.6875,
+         "y1": 445.171875
+        },
+        "fragments": [
+         {
+          "x0": 30,
+          "y0": 416.171875,
+          "x1": 226.6875,
+          "y1": 445.171875
+         }
+        ],
+        "baseline": 439.171875
+       }
+      ],
+      "clusters": [
+       {
+        "range": {
+         "start": 0,
+         "end": 1,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 30,
+         "y0": 304,
+         "x1": 42.59375,
+         "y1": 333
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 1,
+         "end": 2,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 42.578125,
+         "y0": 304,
+         "x1": 55.09375,
+         "y1": 333
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 2,
+         "end": 3,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 55.078125,
+         "y0": 304,
+         "x1": 67.171875,
+         "y1": 333
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 3,
+         "end": 4,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 67.15625,
+         "y0": 304,
+         "x1": 72.359375,
+         "y1": 333
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 4,
+         "end": 5,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 72.34375,
+         "y0": 304,
+         "x1": 85.125,
+         "y1": 333
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 5,
+         "end": 6,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 85.109375,
+         "y0": 304,
+         "x1": 97.609375,
+         "y1": 333
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 6,
+         "end": 7,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 97.59375,
+         "y0": 304,
+         "x1": 103.109375,
+         "y1": 333
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 7,
+         "end": 8,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 103.09375,
+         "y0": 304,
+         "x1": 114.1875,
+         "y1": 333
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 8,
+         "end": 9,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 114.171875,
+         "y0": 304,
+         "x1": 125.78125,
+         "y1": 333
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 9,
+         "end": 10,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 125.765625,
+         "y0": 304,
+         "x1": 130.96875,
+         "y1": 333
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 10,
+         "end": 11,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 130.953125,
+         "y0": 304,
+         "x1": 143.71875,
+         "y1": 333
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 11,
+         "end": 12,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 143.703125,
+         "y0": 304,
+         "x1": 151.6875,
+         "y1": 333
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 12,
+         "end": 13,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 151.671875,
+         "y0": 304,
+         "x1": 163.90625,
+         "y1": 333
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 13,
+         "end": 14,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 163.890625,
+         "y0": 304,
+         "x1": 180.796875,
+         "y1": 333
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 14,
+         "end": 15,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 180.78125,
+         "y0": 304,
+         "x1": 193.296875,
+         "y1": 333
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 15,
+         "end": 16,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 193.28125,
+         "y0": 304,
+         "x1": 198.484375,
+         "y1": 333
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 16,
+         "end": 17,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 198.46875,
+         "y0": 304,
+         "x1": 205.53125,
+         "y1": 333
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 17,
+         "end": 18,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 205.515625,
+         "y0": 304,
+         "x1": 217.578125,
+         "y1": 333
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 18,
+         "end": 19,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 217.5625,
+         "y0": 304,
+         "x1": 228.734375,
+         "y1": 333
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 19,
+         "end": 20,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 30,
+         "y0": 304,
+         "x1": 228.71875,
+         "y1": 370.390625
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 20,
+         "end": 21,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 30,
+         "y0": 341.390625,
+         "x1": 35.5,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 21,
+         "end": 22,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 35.5,
+         "y0": 341.390625,
+         "x1": 48,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 22,
+         "end": 23,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 47.984375,
+         "y0": 341.390625,
+         "x1": 67.203125,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 23,
+         "end": 24,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 67.1875,
+         "y0": 341.390625,
+         "x1": 79.96875,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 24,
+         "end": 25,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 79.953125,
+         "y0": 341.390625,
+         "x1": 90.6875,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 25,
+         "end": 26,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 90.671875,
+         "y0": 341.390625,
+         "x1": 95.875,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 26,
+         "end": 27,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 95.859375,
+         "y0": 341.390625,
+         "x1": 108.015625,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 27,
+         "end": 28,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 108,
+         "y0": 341.390625,
+         "x1": 118.671875,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 28,
+         "end": 29,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 118.65625,
+         "y0": 341.390625,
+         "x1": 130.75,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 29,
+         "end": 30,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 130.734375,
+         "y0": 341.390625,
+         "x1": 138.8125,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 30,
+         "end": 31,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 138.796875,
+         "y0": 341.390625,
+         "x1": 144.015625,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 31,
+         "end": 32,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 144,
+         "y0": 341.390625,
+         "x1": 151.734375,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 32,
+         "end": 33,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 151.71875,
+         "y0": 341.390625,
+         "x1": 164.234375,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 33,
+         "end": 34,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 164.21875,
+         "y0": 341.390625,
+         "x1": 176.3125,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 34,
+         "end": 35,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 176.296875,
+         "y0": 341.390625,
+         "x1": 181.5,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 35,
+         "end": 36,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 181.484375,
+         "y0": 341.390625,
+         "x1": 187.484375,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 36,
+         "end": 37,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 187.46875,
+         "y0": 341.390625,
+         "x1": 199.234375,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 37,
+         "end": 38,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 199.21875,
+         "y0": 341.390625,
+         "x1": 209.4375,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 38,
+         "end": 39,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 209.421875,
+         "y0": 341.390625,
+         "x1": 220.421875,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 39,
+         "end": 40,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 220.40625,
+         "y0": 341.390625,
+         "x1": 225.609375,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 40,
+         "end": 41,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 225.59375,
+         "y0": 341.390625,
+         "x1": 238.375,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 41,
+         "end": 42,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 238.359375,
+         "y0": 341.390625,
+         "x1": 250.6875,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 42,
+         "end": 43,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 250.671875,
+         "y0": 341.390625,
+         "x1": 262.3125,
+         "y1": 370.390625
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 43,
+         "end": 44,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 30,
+         "y0": 341.390625,
+         "x1": 262.296875,
+         "y1": 407.78125
+        },
+        "line": 1
+       },
+       {
+        "range": {
+         "start": 44,
+         "end": 45,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 30,
+         "y0": 378.78125,
+         "x1": 41.75,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 45,
+         "end": 46,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 41.734375,
+         "y0": 378.78125,
+         "x1": 54.25,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 46,
+         "end": 47,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 54.234375,
+         "y0": 378.78125,
+         "x1": 67.015625,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 47,
+         "end": 48,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 67,
+         "y0": 378.78125,
+         "x1": 72.203125,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 48,
+         "end": 49,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 72.1875,
+         "y0": 378.78125,
+         "x1": 83.421875,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 49,
+         "end": 50,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 83.40625,
+         "y0": 378.78125,
+         "x1": 95.5,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 50,
+         "end": 51,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 95.484375,
+         "y0": 378.78125,
+         "x1": 107.578125,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 51,
+         "end": 52,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 107.5625,
+         "y0": 378.78125,
+         "x1": 120.34375,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 52,
+         "end": 53,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 120.328125,
+         "y0": 378.78125,
+         "x1": 131.046875,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 53,
+         "end": 54,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 131.03125,
+         "y0": 378.78125,
+         "x1": 136.25,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 54,
+         "end": 55,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 136.234375,
+         "y0": 378.78125,
+         "x1": 144.3125,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 55,
+         "end": 56,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 144.296875,
+         "y0": 378.78125,
+         "x1": 156.8125,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 56,
+         "end": 57,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 156.796875,
+         "y0": 378.78125,
+         "x1": 169.3125,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 57,
+         "end": 58,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 169.296875,
+         "y0": 378.78125,
+         "x1": 181.8125,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 58,
+         "end": 59,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 181.796875,
+         "y0": 378.78125,
+         "x1": 187.3125,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 59,
+         "end": 60,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 187.296875,
+         "y0": 378.78125,
+         "x1": 199.796875,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 60,
+         "end": 61,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 199.78125,
+         "y0": 378.78125,
+         "x1": 211.421875,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 61,
+         "end": 62,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 211.40625,
+         "y0": 378.78125,
+         "x1": 216.609375,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 62,
+         "end": 63,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 216.59375,
+         "y0": 378.78125,
+         "x1": 229.375,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 63,
+         "end": 64,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 229.359375,
+         "y0": 378.78125,
+         "x1": 241.125,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 64,
+         "end": 65,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 241.109375,
+         "y0": 378.78125,
+         "x1": 251.671875,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 65,
+         "end": 66,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 251.65625,
+         "y0": 378.78125,
+         "x1": 259.40625,
+         "y1": 407.78125
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 66,
+         "end": 67,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 30,
+         "y0": 378.78125,
+         "x1": 259.390625,
+         "y1": 445.171875
+        },
+        "line": 2
+       },
+       {
+        "range": {
+         "start": 67,
+         "end": 68,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 30,
+         "y0": 416.171875,
+         "x1": 37.734375,
+         "y1": 445.171875
+        },
+        "line": 3
+       },
+       {
+        "range": {
+         "start": 68,
+         "end": 69,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 37.71875,
+         "y0": 416.171875,
+         "x1": 50.21875,
+         "y1": 445.171875
+        },
+        "line": 3
+       },
+       {
+        "range": {
+         "start": 69,
+         "end": 70,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 50.203125,
+         "y0": 416.171875,
+         "x1": 62.296875,
+         "y1": 445.171875
+        },
+        "line": 3
+       },
+       {
+        "range": {
+         "start": 70,
+         "end": 71,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 62.28125,
+         "y0": 416.171875,
+         "x1": 67.5,
+         "y1": 445.171875
+        },
+        "line": 3
+       },
+       {
+        "range": {
+         "start": 71,
+         "end": 72,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 67.484375,
+         "y0": 416.171875,
+         "x1": 79.8125,
+         "y1": 445.171875
+        },
+        "line": 3
+       },
+       {
+        "range": {
+         "start": 72,
+         "end": 73,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 79.796875,
+         "y0": 416.171875,
+         "x1": 85.796875,
+         "y1": 445.171875
+        },
+        "line": 3
+       },
+       {
+        "range": {
+         "start": 73,
+         "end": 74,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 85.78125,
+         "y0": 416.171875,
+         "x1": 98.5625,
+         "y1": 445.171875
+        },
+        "line": 3
+       },
+       {
+        "range": {
+         "start": 74,
+         "end": 75,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 98.546875,
+         "y0": 416.171875,
+         "x1": 103.75,
+         "y1": 445.171875
+        },
+        "line": 3
+       },
+       {
+        "range": {
+         "start": 75,
+         "end": 76,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 103.734375,
+         "y0": 416.171875,
+         "x1": 114.3125,
+         "y1": 445.171875
+        },
+        "line": 3
+       },
+       {
+        "range": {
+         "start": 76,
+         "end": 77,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 114.296875,
+         "y0": 416.171875,
+         "x1": 121.953125,
+         "y1": 445.171875
+        },
+        "line": 3
+       },
+       {
+        "range": {
+         "start": 77,
+         "end": 78,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 121.9375,
+         "y0": 416.171875,
+         "x1": 134.265625,
+         "y1": 445.171875
+        },
+        "line": 3
+       },
+       {
+        "range": {
+         "start": 78,
+         "end": 79,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 134.25,
+         "y0": 416.171875,
+         "x1": 146.765625,
+         "y1": 445.171875
+        },
+        "line": 3
+       },
+       {
+        "range": {
+         "start": 79,
+         "end": 80,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 146.75,
+         "y0": 416.171875,
+         "x1": 158.84375,
+         "y1": 445.171875
+        },
+        "line": 3
+       },
+       {
+        "range": {
+         "start": 80,
+         "end": 81,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 158.828125,
+         "y0": 416.171875,
+         "x1": 164.03125,
+         "y1": 445.171875
+        },
+        "line": 3
+       },
+       {
+        "range": {
+         "start": 81,
+         "end": 82,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 164.015625,
+         "y0": 416.171875,
+         "x1": 176.796875,
+         "y1": 445.171875
+        },
+        "line": 3
+       },
+       {
+        "range": {
+         "start": 82,
+         "end": 83,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 176.78125,
+         "y0": 416.171875,
+         "x1": 184.859375,
+         "y1": 445.171875
+        },
+        "line": 3
+       },
+       {
+        "range": {
+         "start": 83,
+         "end": 84,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 184.84375,
+         "y0": 416.171875,
+         "x1": 190.359375,
+         "y1": 445.171875
+        },
+        "line": 3
+       },
+       {
+        "range": {
+         "start": 84,
+         "end": 85,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 190.34375,
+         "y0": 416.171875,
+         "x1": 203.125,
+         "y1": 445.171875
+        },
+        "line": 3
+       },
+       {
+        "range": {
+         "start": 85,
+         "end": 86,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 203.109375,
+         "y0": 416.171875,
+         "x1": 214.609375,
+         "y1": 445.171875
+        },
+        "line": 3
+       },
+       {
+        "range": {
+         "start": 86,
+         "end": 87,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 214.59375,
+         "y0": 416.171875,
+         "x1": 226.6875,
+         "y1": 445.171875
+        },
+        "line": 3
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "diagnostics": {
+  "warnings": [],
+  "marker": {
+   "restored": true,
+   "detail": "markup and layout identical",
+   "inserted": 16,
+   "strategy": "isolated-custom-element"
+  },
+  "skipped_text_nodes": 5,
+  "system_font_index": {
+   "ok": false,
+   "reason": "system font resolution was switched off (--no-system-fonts)"
+  },
+  "elapsed_ms": 0
+ }
+}

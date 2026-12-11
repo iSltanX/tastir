@@ -1,0 +1,145 @@
+{
+  "id": "fs-rtl-page-plex_la",
+  "kind": "fragment-scene",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/probe-pages/pages/rtl-page.html",
+  "input": {
+    "fragment": {
+      "$ref": "conformance/corpus/fragments/rtl-page.json"
+    },
+    "font": "conformance/fonts/IBMPlexSans-Regular.otf"
+  },
+  "expected": {
+    "faces": [
+      [
+        "font-0",
+        false
+      ],
+      [
+        "font-1",
+        false
+      ],
+      [
+        "font-2",
+        true
+      ]
+    ],
+    "elements": [
+      [
+        "#title",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#note",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#latin",
+        [
+          941.86,
+          135.2,
+          1139.788125,
+          150.24
+        ],
+        [
+          941.86,
+          135.2,
+          1139.788125,
+          150.24
+        ],
+        [
+          [
+            0,
+            12,
+            "Latn",
+            "ltr",
+            "font-2",
+            0,
+            940.0,
+            150.0,
+            [
+              941.86,
+              135.2,
+              1037.28,
+              150.24
+            ],
+            [
+              41,
+              1,
+              23,
+              12,
+              17,
+              905,
+              3,
+              15,
+              18,
+              4,
+              14,
+              905
+            ]
+          ],
+          [
+            12,
+            19,
+            "Latn",
+            "ltr",
+            "font-2",
+            1,
+            1082.328125,
+            150.0,
+            [
+              1088.568125,
+              135.2,
+              1139.788125,
+              150.24
+            ],
+            [
+              905,
+              12,
+              17,
+              22,
+              12,
+              5,
+              6
+            ]
+          ]
+        ]
+      ],
+      [
+        "#inner",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ]
+    ]
+  },
+  "tolerance": {
+    "elements": {
+      "value": 1e-06,
+      "unit": "css-px",
+      "reason": "the ink and control boxes are font-unit bounds (equal to 1e-6 font units between Rust and HarfBuzz+fontTools, as in measure-text) scaled by the font size over units per em and moved to the pen: 1e-6 CSS px leaves room for float noise and none for a misplaced glyph"
+    }
+  },
+  "annotations": {
+    "note": "the probe's fragment of conformance/probe-pages/pages/rtl-page.html (Chromium), with IBMPlexSans-Regular.otf",
+    "cross_checked_against": "tastir conformance-impl (Rust)"
+  }
+}

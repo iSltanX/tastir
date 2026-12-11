@@ -604,6 +604,17 @@
       "additionalProperties": false,
       "description": "The harmonization choice. The target is the user's (no default before R3); the factor is\neither declared or computed from the fonts' ink.",
       "properties": {
+        "corpus": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HarmonizationCorpus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The texts the ink targets (`ink-height`, `ink-area`) measure (ADR-0024). Absent: each\nscript's test corpora with the samples, as `corpus-and-samples` declares."
+        },
         "factor": {
           "description": "A declared factor (secondary size per unit of primary size), used as is.",
           "format": "double",
@@ -646,6 +657,21 @@
         }
       },
       "type": "object"
+    },
+    "HarmonizationCorpus": {
+      "description": "The texts the ink targets of a harmonization measure (ADR-0024).",
+      "oneOf": [
+        {
+          "const": "corpus-and-samples",
+          "description": "Each script's `corpus-ink/v1` test corpora, then the intent's samples in its languages.",
+          "type": "string"
+        },
+        {
+          "const": "samples",
+          "description": "The intent's samples in each script's languages, alone: for a logo, a manuscript or a\nfont drawn for a few words, whose letters the test corpora do not describe.",
+          "type": "string"
+        }
+      ]
     },
     "HarmonizationTarget": {
       "description": "The measured quantity two scripts are matched on (ADR-0010). No default before R3.",

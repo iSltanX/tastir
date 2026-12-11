@@ -1,0 +1,135 @@
+{
+  "id": "fs-clip-paint-plex_ar",
+  "kind": "fragment-scene",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/probe-pages/pages/clip-paint.html",
+  "input": {
+    "fragment": {
+      "$ref": "conformance/corpus/fragments/clip-paint.json"
+    },
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf"
+  },
+  "expected": {
+    "faces": [
+      [
+        "font-0",
+        false
+      ],
+      [
+        "font-1",
+        true
+      ]
+    ],
+    "elements": [
+      [
+        "#in-clipper",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#ar-clipped",
+        [
+          171.561875,
+          55.16,
+          319.289875,
+          70.84
+        ],
+        [
+          171.561875,
+          55.16,
+          319.289875,
+          70.84
+        ],
+        [
+          [
+            0,
+            22,
+            "Arab",
+            "rtl",
+            "font-1",
+            0,
+            170.921875,
+            67.0,
+            [
+              171.561875,
+              55.16,
+              319.289875,
+              70.84
+            ],
+            [
+              1669,
+              703,
+              799,
+              483,
+              284,
+              1698,
+              432,
+              953,
+              291,
+              605,
+              319,
+              407,
+              1698,
+              706,
+              407,
+              452,
+              768,
+              1698,
+              492,
+              794,
+              735
+            ]
+          ]
+        ]
+      ],
+      [
+        "#abs-inside",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#abs-escapes",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#fixed",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ]
+    ]
+  },
+  "tolerance": {
+    "elements": {
+      "value": 1e-06,
+      "unit": "css-px",
+      "reason": "the ink and control boxes are font-unit bounds (equal to 1e-6 font units between Rust and HarfBuzz+fontTools, as in measure-text) scaled by the font size over units per em and moved to the pen: 1e-6 CSS px leaves room for float noise and none for a misplaced glyph"
+    }
+  },
+  "annotations": {
+    "note": "the probe's fragment of conformance/probe-pages/pages/clip-paint.html (Chromium), with IBMPlexSansArabic-Regular.otf",
+    "cross_checked_against": "tastir conformance-impl (Rust)"
+  }
+}

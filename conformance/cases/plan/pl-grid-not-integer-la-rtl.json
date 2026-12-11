@@ -613,7 +613,7 @@
     "harmonization": {
       "value": 1e-09,
       "unit": "ratio",
-      "reason": "a ratio of two ink measures in em; the measures agree to 1e-12 em between the oracle and Rust, the outline areas of ink-area included (fontTools AreaPen against Green's theorem on kurbo paths)"
+      "reason": "a ratio of two ink measures in em; the measures agree to 1e-12 em between the oracle and Rust, the painted areas of ink-area/v2 included (exact areas by fontTools AreaPen and by Green's theorem on kurbo paths, less the overlaps, which both flatten by the same chord rule of ADR-0024)"
     },
     "facts": {
       "value": 0.001,

@@ -1,0 +1,108 @@
+{
+  "id": "fs-abs-span-plex_la",
+  "kind": "fragment-scene",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/probe-pages/pages/abs-span.html",
+  "input": {
+    "fragment": {
+      "$ref": "conformance/corpus/fragments/abs-span.json"
+    },
+    "font": "conformance/fonts/IBMPlexSans-Regular.otf"
+  },
+  "expected": {
+    "faces": [
+      [
+        "font-0",
+        false
+      ],
+      [
+        "font-1",
+        true
+      ]
+    ],
+    "elements": [
+      [
+        "#ar",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#la",
+        [
+          44.464,
+          139.92000000000002,
+          156.304,
+          174.576
+        ],
+        [
+          44.464,
+          139.92000000000002,
+          156.304,
+          174.576
+        ],
+        [
+          [
+            0,
+            4,
+            "Latn",
+            "ltr",
+            "font-1",
+            0,
+            40.0,
+            174.0,
+            [
+              44.464,
+              139.92000000000002,
+              156.304,
+              174.576
+            ],
+            [
+              37,
+              44,
+              27,
+              18
+            ]
+          ]
+        ]
+      ],
+      [
+        "#ar-marks",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#ar-one",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ]
+    ]
+  },
+  "tolerance": {
+    "elements": {
+      "value": 1e-06,
+      "unit": "css-px",
+      "reason": "the ink and control boxes are font-unit bounds (equal to 1e-6 font units between Rust and HarfBuzz+fontTools, as in measure-text) scaled by the font size over units per em and moved to the pen: 1e-6 CSS px leaves room for float noise and none for a misplaced glyph"
+    }
+  },
+  "annotations": {
+    "note": "the probe's fragment of conformance/probe-pages/pages/abs-span.html (Chromium), with IBMPlexSans-Regular.otf",
+    "cross_checked_against": "tastir conformance-impl (Rust)"
+  }
+}
