@@ -1,0 +1,4 @@
+1 violation, 1 pass, 1 abstain
+violation #new      1.91px from centre
+pass      #delivery 0.29px from centre
+abstain   #paid     not-applicable

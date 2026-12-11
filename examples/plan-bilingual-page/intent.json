@@ -1,0 +1,64 @@
+{
+  "format": "tastir.intent/0.1",
+  "id": "lesson-card",
+  "profile": { "id": "ui", "version": "0" },
+  "medium": "html",
+  "direction": "rtl",
+  "space": {
+    "kind": "breakpoints",
+    "unit": "css-px",
+    "entries": [{ "id": "compact", "inline_size": 390 }]
+  },
+  "scripts": [
+    { "script": "Arab", "languages": ["ar"] },
+    { "script": "Latn", "languages": ["en"] }
+  ],
+  "fonts": [
+    {
+      "id": "arabic",
+      "family": "Amiri",
+      "fallback": ["serif"],
+      "scripts": ["Arab"],
+      "file": "../../conformance/fonts/Amiri-Regular.ttf",
+      "sha256": "f3615b08cc3d78409474c28ed7c9e0fb5cc42435e12080a385e1a4163ab46708"
+    },
+    {
+      "id": "latin",
+      "family": "Noto Serif",
+      "fallback": ["serif"],
+      "scripts": ["Latn"],
+      "file": "../../conformance/fonts/NotoSerif-Regular.ttf",
+      "sha256": "0fa6d56e4d826f72c1bc6c287b43fa1ae85b4369339f989cfa5bdf1595f22673"
+    }
+  ],
+  "roles": [
+    { "id": "heading", "select": { "css": ["#title"] }, "type_step": 2 },
+    { "id": "body", "select": { "css": ["#arabic", "#english"] }, "type_step": 0 },
+    { "id": "label", "select": { "css": ["#start"] }, "type_step": 0 }
+  ],
+  "content": [
+    { "role": "label", "lang": "ar", "text": "ابْدَأْ" },
+    { "role": "heading", "lang": "ar", "text": "الدَّرْسُ الأَوَّلُ" },
+    { "role": "body", "lang": "ar", "text": "العِلْمُ فِي الصِّغَرِ كَالنَّقْشِ فِي الحَجَرِ، يَثْبُتُ أَثَرُهُ وَلا يَزُولُ مَعَ مُرُورِ الأَيَّامِ." },
+    { "role": "body", "lang": "en", "text": "Knowledge learned early is like carving in stone: it stays, and the years do not wear it away." }
+  ],
+  "choices": {
+    "type_scale": {
+      "unit": "css-px",
+      "definition": { "method": "modular", "base": 20, "ratio": 1.25, "min_step": -1, "max_step": 3 },
+      "rounding": { "step": 1, "mode": "nearest" }
+    },
+    "grids": {
+      "compact": { "unit": "css-px", "columns": 4, "gutter": 16, "margin_inline_start": 21, "margin_inline_end": 21 }
+    },
+    "harmonization": { "primary_script": "Arab", "secondary_script": "Latn", "target": "ink-area" },
+    "line_height": { "clearance": { "value": 1, "unit": "css-px" } },
+    "base_unit": { "value": 4, "unit": "css-px" }
+  },
+  "constraints": [
+    { "id": "text.min-size", "kind": { "type": "min-font-size", "roles": ["heading", "body"], "min": { "value": 12, "unit": "px" } } },
+    { "id": "body.rhythm", "kind": { "type": "rhythm-multiple", "roles": ["body"] } },
+    { "id": "text.no-collision", "kind": { "type": "no-ink-collision", "roles": ["heading", "body"] } },
+    { "id": "grid.whole-pixels", "kind": { "type": "integer-grid" } }
+  ]
+}
