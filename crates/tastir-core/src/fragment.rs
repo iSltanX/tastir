@@ -912,6 +912,73 @@ mod tests {
         assert_eq!(joined, one);
         assert_ne!(joined, apart);
         assert_eq!(unsaid, apart);
+
+        // The second node of the chain: shaped with the first as context, its range and clusters
+        // in code points of `content`. And a chain of three nodes («مِيمِ» «فَ» «لا»).
+        let runs = |content: &str, nodes: Vec<Value>| {
+            let mut f = fragment("web");
+            f["elements"][0]["text"] = json!({"content": content, "nodes": nodes});
+            scene_from_fragment(&f, &mut read_plex)
+                .unwrap()
+                .scene
+                .elements[0]
+                .text
+                .clone()
+                .unwrap()
+                .runs
+        };
+        let ids = |r: &crate::scene::TextRun| -> Vec<u32> {
+            r.shaping
+                .as_ref()
+                .unwrap()
+                .glyphs
+                .iter()
+                .map(|g| g.glyph_id)
+                .collect()
+        };
+        let two = runs(
+            "مِيمِفَلا",
+            vec![node(0, 5, Some(false)), node(5, 9, Some(true))],
+        );
+        let whole_second = runs(
+            "مِيمِفَلا",
+            vec![json!({"range": {"start": 0, "end": 9, "unit": "codepoint"},
+            "font": "font-0", "lines": [line(5, 9)], "clusters": clusters(5, 9)})],
+        );
+        assert_eq!(ids(&two[1]), ids(&whole_second[0]));
+        assert_eq!((two[1].range.start, two[1].range.end), (5, 9));
+        assert!(
+            two[1]
+                .shaping
+                .as_ref()
+                .unwrap()
+                .glyphs
+                .iter()
+                .all(|g| (5..9).contains(&g.cluster))
+        );
+        let three = runs(
+            "مِيمِفَلا",
+            vec![
+                node(0, 5, Some(false)),
+                node(5, 7, Some(true)),
+                node(7, 9, Some(true)),
+            ],
+        );
+        assert_eq!(ids(&three[0]), one);
+        assert_eq!((three[2].range.start, three[2].range.end), (7, 9));
+        // A node that says it joins but does not follow the previous one in `content` is shaped on
+        // its own: the text between them is not what the browser drew there.
+        let gap = runs(
+            "مِيمِ فَلا",
+            vec![node(0, 5, Some(false)), {
+                let mut n = node(6, 10, Some(true));
+                n["lines"] = json!([line(6, 10)]);
+                n["clusters"] = json!(clusters(6, 10));
+                n
+            }],
+        );
+        let alone = runs("فَلا", vec![node(0, 4, None)]);
+        assert_eq!(ids(&gap[1]), ids(&alone[0]));
     }
 
     /// A line the probe places outside its node is not set: its ink is unknown, said.

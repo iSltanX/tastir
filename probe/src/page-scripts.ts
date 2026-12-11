@@ -26,9 +26,10 @@ export type PageText = {
   /** Extended grapheme clusters: UTF-16 offsets and the client rects of each. */
   clusters: { s: number; e: number; rects: RectArray[] }[];
   /**
-   * Whether the browser shapes this node's text together with the previous text node reported for
-   * the element: nothing but comments (or empty text nodes) lies between them. A `<br>`, an element
-   * or a white-space-only node between them ends the text the browser shapes across.
+   * True when nothing but comments (or empty text nodes) lies between this node and the previous
+   * text node reported for the element: the browser shapes the two as one text. False otherwise: a
+   * `<br>` ends that text, and across an element or a text node with no box (collapsed white space)
+   * the browser may still shape with text the fragment does not carry, which is not modelled.
    */
   joinsPrevious: boolean;
 };

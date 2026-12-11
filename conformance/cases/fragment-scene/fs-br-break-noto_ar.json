@@ -198,6 +198,16 @@
           "unknown": "font-file-unavailable"
         },
         []
+      ],
+      [
+        "#empty-node",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
       ]
     ]
   },

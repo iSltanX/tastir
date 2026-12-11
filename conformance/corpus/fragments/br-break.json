@@ -3,7 +3,7 @@
  "source": {
   "media": "html",
   "uri": "file:///tastir/conformance/probe-pages/pages/br-break.html",
-  "sha256": "367f310460c4bb2b5452727ef86b442aa4760dfe481e3e3f9f03a75bb34f405f"
+  "sha256": "bb8b37dbdab3bd7d530cd6af7fa97a4c209866bcd4ee052fe99463a6a9d19cc2"
  },
  "adapter": {
   "name": "@tastir/probe",
@@ -2766,6 +2766,343 @@
      }
     ]
    }
+  },
+  {
+   "id": "#empty-node",
+   "anchor": {
+    "kind": "css-selector",
+    "selector": "#empty-node",
+    "unique": true
+   },
+   "tag": "p",
+   "kind": "text",
+   "parent": "html > body",
+   "frame": "page",
+   "paint_order": 17,
+   "paint_order_text": 18,
+   "stacking_context": null,
+   "direction": "rtl",
+   "geometry": {
+    "layout": {
+     "rect": {
+      "x0": 950,
+      "y0": 400,
+      "x1": 1250,
+      "y1": 438.390625
+     },
+     "source": "adapter"
+    },
+    "bounds_page": {
+     "x0": 950,
+     "y0": 400,
+     "x1": 1250,
+     "y1": 438.390625
+    }
+   },
+   "clip": null,
+   "clip_by": [],
+   "paint": {
+    "color": "rgb(0, 0, 0)",
+    "background": null,
+    "opacity": 1,
+    "effective_opacity": 1
+   },
+   "computed": {
+    "font-family": "plex_ar",
+    "font-size": "24px",
+    "font-weight": "400",
+    "font-style": "normal",
+    "font-stretch": "100%",
+    "font-variation-settings": "normal",
+    "font-feature-settings": "normal",
+    "font-kerning": "auto",
+    "font-optical-sizing": "auto",
+    "font-language-override": "normal",
+    "font-variant-caps": "normal",
+    "font-variant-ligatures": "normal",
+    "font-variant-numeric": "normal",
+    "font-variant-east-asian": "normal",
+    "font-synthesis-weight": "auto",
+    "font-synthesis-style": "auto",
+    "font-size-adjust": "none",
+    "line-height": "38.4px",
+    "letter-spacing": "normal",
+    "word-spacing": "0px",
+    "text-align": "start",
+    "text-align-last": "auto",
+    "text-indent": "0px",
+    "text-transform": "none",
+    "text-rendering": "auto",
+    "text-decoration-line": "none",
+    "text-overflow": "clip",
+    "white-space": "normal",
+    "overflow-wrap": "normal",
+    "word-break": "normal",
+    "hyphens": "manual",
+    "tab-size": "8",
+    "direction": "rtl",
+    "unicode-bidi": "isolate",
+    "writing-mode": "horizontal-tb",
+    "text-orientation": "mixed",
+    "display": "block",
+    "position": "absolute",
+    "float": "none",
+    "z-index": "auto",
+    "overflow-x": "visible",
+    "overflow-y": "visible",
+    "visibility": "visible",
+    "opacity": "1",
+    "transform": "none",
+    "transform-origin": "150px 19.1953px",
+    "box-sizing": "content-box",
+    "contain": "none",
+    "width": "300px",
+    "height": "38.3906px",
+    "min-width": "0px",
+    "min-height": "0px",
+    "max-width": "none",
+    "max-height": "none",
+    "margin-top": "0px",
+    "margin-right": "0px",
+    "margin-bottom": "0px",
+    "margin-left": "0px",
+    "padding-top": "0px",
+    "padding-right": "0px",
+    "padding-bottom": "0px",
+    "padding-left": "0px",
+    "border-top-width": "0px",
+    "border-right-width": "0px",
+    "border-bottom-width": "0px",
+    "border-left-width": "0px",
+    "color": "rgb(0, 0, 0)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "background-image": "none"
+   },
+   "language": "ar",
+   "text": {
+    "content": "بينسطرين",
+    "offset_unit": "codepoint",
+    "nodes": [
+     {
+      "child_index": 0,
+      "joins_previous": false,
+      "range": {
+       "start": 0,
+       "end": 3,
+       "unit": "codepoint"
+      },
+      "content": "بين",
+      "font": "font-0",
+      "faces": [
+       {
+        "font": "font-0",
+        "glyph_count": 3
+       }
+      ],
+      "segments": [
+       {
+        "range": {
+         "start": 0,
+         "end": 3,
+         "unit": "codepoint"
+        },
+        "font": "font-0"
+       }
+      ],
+      "lines": [
+       {
+        "range": {
+         "start": 0,
+         "end": 3,
+         "unit": "codepoint"
+        },
+        "box": {
+         "x0": 1229.046875,
+         "y0": 401,
+         "x1": 1250,
+         "y1": 437
+        },
+        "fragments": [
+         {
+          "x0": 1229.046875,
+          "y0": 401,
+          "x1": 1250,
+          "y1": 437
+         }
+        ],
+        "baseline": 427
+       }
+      ],
+      "clusters": [
+       {
+        "range": {
+         "start": 0,
+         "end": 1,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1243.921875,
+         "y0": 401,
+         "x1": 1250,
+         "y1": 437
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 1,
+         "end": 2,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1236.484375,
+         "y0": 401,
+         "x1": 1243.9375,
+         "y1": 437
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 2,
+         "end": 3,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1229.046875,
+         "y0": 401,
+         "x1": 1236.5,
+         "y1": 437
+        },
+        "line": 0
+       }
+      ]
+     },
+     {
+      "child_index": 2,
+      "joins_previous": true,
+      "range": {
+       "start": 3,
+       "end": 8,
+       "unit": "codepoint"
+      },
+      "content": "سطرين",
+      "font": "font-0",
+      "faces": [
+       {
+        "font": "font-0",
+        "glyph_count": 5
+       }
+      ],
+      "segments": [
+       {
+        "range": {
+         "start": 3,
+         "end": 8,
+         "unit": "codepoint"
+        },
+        "font": "font-0"
+       }
+      ],
+      "lines": [
+       {
+        "range": {
+         "start": 3,
+         "end": 8,
+         "unit": "codepoint"
+        },
+        "box": {
+         "x0": 1159.625,
+         "y0": 401,
+         "x1": 1229.046875,
+         "y1": 437
+        },
+        "fragments": [
+         {
+          "x0": 1159.625,
+          "y0": 401,
+          "x1": 1229.046875,
+          "y1": 437
+         }
+        ],
+        "baseline": 427
+       }
+      ],
+      "clusters": [
+       {
+        "range": {
+         "start": 3,
+         "end": 4,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1209.171875,
+         "y0": 401,
+         "x1": 1229.046875,
+         "y1": 437
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 4,
+         "end": 5,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1192.640625,
+         "y0": 401,
+         "x1": 1209.1875,
+         "y1": 437
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 5,
+         "end": 6,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1182.828125,
+         "y0": 401,
+         "x1": 1192.65625,
+         "y1": 437
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 6,
+         "end": 7,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1176.75,
+         "y0": 401,
+         "x1": 1182.84375,
+         "y1": 437
+        },
+        "line": 0
+       },
+       {
+        "range": {
+         "start": 7,
+         "end": 8,
+         "unit": "codepoint"
+        },
+        "rect": {
+         "x0": 1159.625,
+         "y0": 401,
+         "x1": 1176.765625,
+         "y1": 437
+        },
+        "line": 0
+       }
+      ]
+     }
+    ]
+   }
   }
  ],
  "diagnostics": {
@@ -2773,10 +3110,10 @@
   "marker": {
    "restored": true,
    "detail": "markup and layout identical",
-   "inserted": 14,
+   "inserted": 16,
    "strategy": "isolated-custom-element"
   },
-  "skipped_text_nodes": 8,
+  "skipped_text_nodes": 9,
   "system_font_index": {
    "ok": false,
    "reason": "system font resolution was switched off (--no-system-fonts)"
