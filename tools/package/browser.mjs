@@ -17,7 +17,9 @@ if (!repo) {
 }
 const TYPES = { '.js': 'text/javascript', '.wasm': 'application/wasm', '.html': 'text/html' };
 
-const browser = await chromium.launch({ headless: true });
+// With Chromium's sandbox, as the probe launches it (probe/src/browser.ts): playwright-core turns
+// it off unless told otherwise. The page here is the repository's own; no exit is read.
+const browser = await chromium.launch({ headless: true, chromiumSandbox: true });
 try {
   const page = await browser.newPage();
   const errors = [];

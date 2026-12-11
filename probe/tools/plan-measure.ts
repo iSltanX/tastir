@@ -17,10 +17,11 @@
 //
 // Chromium is the headless shell build that playwright-core 1.65.2 expects (the probe's own); no
 // network is used: the pages and their fonts are files.
-import { chromium } from 'playwright-core';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+
+import { launchChromium } from '../src/browser.ts';
 
 const [jobsPath, outDir, ...rest] = process.argv.slice(2);
 if (!jobsPath || !outDir) {
@@ -34,7 +35,7 @@ const jobs = JSON.parse(readFileSync(jobsPath, 'utf8')) as {
 };
 mkdirSync(outDir, { recursive: true });
 
-const browser = await chromium.launch({ headless: true });
+const { browser } = await launchChromium(); // sandboxed unless TASTIR_PROBE_NO_SANDBOX=1
 const results: Record<string, unknown> = {};
 try {
   for (const job of jobs.pages) {
