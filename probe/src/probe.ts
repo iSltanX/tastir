@@ -611,6 +611,7 @@ export async function probe(opts: ProbeOptions): Promise<{ fragment: Record<stri
           }
           const nodeOut: Record<string, unknown> = {
             child_index: t.childIndex,
+            joins_previous: t.joinsPrevious,
             range: rng(0, plan.offsets.length),
             content: t.data,
             font,

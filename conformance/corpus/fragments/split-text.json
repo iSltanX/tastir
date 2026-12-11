@@ -589,6 +589,7 @@
     "nodes": [
      {
       "child_index": 0,
+      "joins_previous": false,
       "range": {
        "start": 0,
        "end": 6,
@@ -748,6 +749,7 @@
      },
      {
       "child_index": 2,
+      "joins_previous": false,
       "range": {
        "start": 6,
        "end": 15,
@@ -1060,6 +1062,7 @@
     "nodes": [
      {
       "child_index": 0,
+      "joins_previous": false,
       "range": {
        "start": 0,
        "end": 1,
@@ -1245,6 +1248,7 @@
     "nodes": [
      {
       "child_index": 0,
+      "joins_previous": false,
       "range": {
        "start": 0,
        "end": 11,

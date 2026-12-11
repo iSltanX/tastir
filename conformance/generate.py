@@ -2315,7 +2315,7 @@ PROBE_PAGES = ROOT / "conformance/probe-pages/pages"
 # which the oracle does not itemise), `base-fonts` and `webfonts` (their fonts are not under
 # conformance/fonts), `system-font` (like `base-late`: faces without a file), and
 # `transform-scale.ref` (the same text as `transform-scale`).
-FRAGMENT_PAGES = ["abs-span", "arabic-wrap", "base-late", "clip-paint", "flex-direct", "letter-spacing",
+FRAGMENT_PAGES = ["abs-span", "arabic-wrap", "base-late", "br-break", "clip-paint", "flex-direct", "letter-spacing",
                   "marker-sensitive", "rtl-page", "split-text", "transform-scale"]
 # The fonts a case may give, by the faces of the fragments.
 FRAGMENT_FONTS = ["plex_ar", "noto_ar", "plex_la", "roboto_flex"]

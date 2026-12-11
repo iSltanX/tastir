@@ -11,6 +11,11 @@ The conversion, as the oracle reads it:
   (`font-file-unavailable`). A variable face is drawn at its `variations`, plus `wght` = its
   computed weight (clamped to the axis) when the page did not set `wght`; a location the font
   cannot take leaves the face unavailable as `not-computed`.
+- A piece is shaped with the text of its node around it as context, extended over the neighbouring
+  nodes the probe says it joins (`joins_previous`: only comments between them, so the browser shapes
+  across). `content` merges the element's direct text nodes, and what lies between two of them on
+  the page (a `<br>`, an element) is not in it: never shape across that. A line outside its node is
+  not set (`unsupported-by-adapter`).
 - For each line of each text node: the line's rendered clusters (those with a rectangle) on that
   line and inside its range, grouped into pieces where the face drawing them changes (by the node's
   `segments`, or its one `font`) or the code points stop being contiguous. Each piece is set from
@@ -158,11 +163,13 @@ def _pieces(node, local, line_range):
     return out
 
 
-def _run(font, content, start, end, language, size, origin):
-    """One piece shaped as one run, placed with its pen at `origin` (CSS px, y down)."""
+def _run(font, content, context, start, end, language, size, origin):
+    """One piece shaped as one run, within the text it is shaped in (`context`: its code point
+    range), placed with its pen at `origin` (CSS px, y down)."""
     script = _script(content[start:end])
     buf = hb.Buffer()
-    buf.add_codepoints([ord(ch) for ch in content], start, end - start)
+    ns, ne = context
+    buf.add_codepoints([ord(ch) for ch in content[ns:ne]], start - ns, end - start)
     buf.direction = "rtl" if script == "Arab" else "ltr"
     buf.script = script
     if language:
@@ -200,7 +207,23 @@ def _element(e, faces):
         if unknown is None:
             unknown = reason
 
-    for node in text.get("nodes") or []:
+    nodes = text.get("nodes") or []
+    ranges = []
+    for node in nodes:
+        r = node.get("range") or {}
+        ns, ne = _uint(r.get("start")), _uint(r.get("end"))
+        if ns is None or ne is None or ns > ne or ne > len(content):
+            ns, ne = 0, len(content)
+        ranges.append((ns, ne))
+    # Contexts: runs of nodes, each joining the one before it (and adjacent to it in `content`).
+    contexts, k = [], 0
+    while k < len(nodes):
+        end = k + 1
+        while end < len(nodes) and nodes[end].get("joins_previous") is True and ranges[end - 1][1] == ranges[end][0]:
+            end += 1
+        contexts += [(ranges[k][0], ranges[end - 1][1])] * (end - k)
+        k = end
+    for node, (ns, ne), context in zip(nodes, ranges, contexts):
         node_lines = node.get("lines")
         if not isinstance(node_lines, list):
             fail("unsupported-by-adapter")
@@ -223,6 +246,9 @@ def _element(e, faces):
             if size is None:
                 fail("not-computed")
                 continue
+            if a < ns or b > ne:
+                fail("unsupported-by-adapter")
+                continue
             for start, end, face, left in _pieces(node, local, (a, b)):
                 loaded = faces.get(face) if face is not None else None
                 if face is None or loaded is None:
@@ -231,7 +257,7 @@ def _element(e, faces):
                 if isinstance(loaded, str):
                     fail(loaded)
                     continue
-                run = _run(loaded.font, content, start, end, language, size, (left, float(baseline)))
+                run = _run(loaded.font, content, context, start, end, language, size, (left, float(baseline)))
                 run["row"][4], run["row"][5] = face, index
                 runs.append(run["row"])
                 ink, control = _union(ink, run["ink"]), _union(control, run["control"])
