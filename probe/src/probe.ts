@@ -1,6 +1,5 @@
 // The probe: a page in, a probe fragment out. See probe/README.md for the format.
 
-import { chromium } from 'playwright-core';
 import type { Browser, BrowserContext, CDPSession, Page } from 'playwright-core';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -16,6 +15,8 @@ import {
 import type { Linear, Matrix, Rect } from './geometry.ts';
 import { assignLines, exactBands, groupBands, offsetMap, utf16ToCodepoint } from './text.ts';
 import { paintOrder } from './paint-order.ts';
+import { launchChromium } from './browser.ts';
+import { sandboxOffWarning } from './sandbox.ts';
 import { dataUrlFonts, loadSystemFontIndex, readFontFile, sniffSfntExtension, webFontFromBytes } from './fonts.ts';
 import type { FontInfo } from './fonts.ts';
 import type { SystemFontIndex, WebFont } from './fonts.ts';
@@ -33,7 +34,10 @@ export type ProbeOptions = {
   fontsDir?: string;
   /** Resolve system fonts to files (macOS: system_profiler takes about ten seconds). Default true. */
   systemFonts?: boolean;
-  /** Path of the Chromium headless shell. Default: the one playwright-core 1.65.2 expects (build 1255). */
+  /**
+   * Path of the Chromium headless shell. Default: the one playwright-core 1.65.2 expects (build 1255).
+   * Chromium runs with its sandbox unless the environment has TASTIR_PROBE_NO_SANDBOX=1 (src/sandbox.ts).
+   */
   executablePath?: string;
   /** TESTING ONLY. Use the faulty marker of E4 and D2 (a `<span>` appended to the element), to show the suite rejects it. */
   naiveMarker?: boolean;
@@ -91,7 +95,9 @@ export async function probe(opts: ProbeOptions): Promise<{ fragment: Record<stri
   const viewport = opts.viewport ?? { width: 1280, height: 800 };
   const dpr = opts.deviceScaleFactor ?? 1;
 
-  const browser: Browser = await chromium.launch({ headless: true, executablePath: opts.executablePath });
+  // Chromium's sandbox is on unless TASTIR_PROBE_NO_SANDBOX=1, which is then said in the fragment too.
+  const { browser, sandbox }: { browser: Browser; sandbox: boolean } = await launchChromium(opts.executablePath);
+  if (!sandbox) warnings.push(sandboxOffWarning());
   try {
     const context: BrowserContext = await browser.newContext({ viewport, deviceScaleFactor: dpr });
     const page: Page = await context.newPage();

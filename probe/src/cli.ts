@@ -3,6 +3,7 @@
 
 import { basename, dirname, join, resolve } from 'node:path';
 import { probe, writeFragment } from './probe.ts';
+import { NO_SANDBOX_ENV, ProbeLaunchError, SandboxSettingError, sandboxEnabled } from './sandbox.ts';
 
 const HELP = `tastir-probe: a browser page to a probe fragment (tastir.probe-fragment/0.1)
 
@@ -20,6 +21,11 @@ usage: node probe/src/cli.ts <page.html|url> [options]
   --screenshot <png>  also write a PNG of the viewport at the page's device pixel ratio, taken
                       before the probe touches the document (the fragment does not change)
   -h, --help          this text
+
+Chromium runs with its sandbox, which limits what a hostile page can reach. Where the
+environment cannot give it one (a Docker container without privileges; Ubuntu 23.10 and later,
+which restrict user namespaces through AppArmor), the probe fails and says so. Then, and only for
+pages you trust, ${NO_SANDBOX_ENV}=1 runs Chromium without its sandbox; every run says it is off.
 `;
 
 function fail(msg: string): never {
@@ -65,6 +71,11 @@ for (let i = 0; i < args.length; i++) {
 }
 if (!source) fail('no page given\n\n' + HELP);
 if (!Number.isFinite(dpr) || dpr <= 0) fail('--dpr must be a positive number');
+try {
+  sandboxEnabled();
+} catch (e) {
+  fail((e as Error).message);
+}
 
 if (!noFonts && !fontsDir && out) {
   const o = resolve(out);
@@ -85,6 +96,8 @@ try {
     process.stdout.write(JSON.stringify(fragment, null, 1) + "\n");
   }
 } catch (e) {
-  process.stderr.write(`probe failed: ${(e as Error).stack ?? e}\n`);
+  // A launch that failed with the sandbox on says what to do; its stack would only hide that.
+  const said = e instanceof ProbeLaunchError || e instanceof SandboxSettingError;
+  process.stderr.write(`probe failed: ${said ? (e as Error).message : (e as Error).stack ?? e}\n`);
   process.exit(1);
 }
