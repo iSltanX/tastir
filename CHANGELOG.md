@@ -57,7 +57,7 @@
 - دقة القواعد على قوالب حقيقية (الإنذار الكاذب، وما يفوتها): لم تُقَس.
 - هامش السماح 0.5px في ملفات المجالات المرفقة: افتراض، وتغيّره في العقد.
 - هدف توسيط النص العربي: لا هدف افتراضيًّا، فتسمّيه أنت.
-- المواءمة بين العربية واللاتينية (ضبط حجم اللاتيني بالنسبة إلى العربي بمطابقة مقياس مسمّى من حبرهما): لا هدف افتراضيًّا.
+- المواءمة بين العربية واللاتينية (ضبط حجم اللاتيني بالنسبة إلى العربي بمطابقة مقياس مسمّى من حبرهما): لا هدف افتراضيًّا. ويُقاس هدفا `ink-height` و`ink-area` على نصوص الاختبار وعيّنات المحتوى، أو على العيّنات وحدها بـ`corpus: samples`. وما لا يرسمه الخط من المحارف لا يُقاس، وتذكره الخطة.
 - ملاءمة ارتفاع السطر المخطَّط للعين: لم تُختبر على قرّاء. وهو للعربية في خطوط الاختبار نحو 2.0–2.25 من حجم الخط.
 - نفع حلقة الفحص لوكلاء الذكاء الاصطناعي: لم يُقَس.
 
@@ -139,7 +139,7 @@ The mechanism works; whether the judgement or the default is right has not been 
 - How precise the rules are on real templates (false alarms and misses): not measured.
 - The 0.5px tolerance in the bundled profiles: an assumption, which you can change in the contract.
 - The centring target for Arabic text: no default, so you name it.
-- Harmonizing Arabic with Latin: no default target.
+- Harmonizing Arabic with Latin: no default target. The `ink-height` and `ink-area` targets measure the test corpus with the content samples, or the samples alone with `corpus: samples`. Characters the font has no glyph for are left out, and the plan says so.
 - Whether the planned line heights look right: not tested with readers. For Arabic they come to about 2.0–2.25 times the font size in the test fonts.
 - Whether the check loop helps AI agents: not measured.
 
