@@ -18,6 +18,8 @@
 
 - `tastir measure` يرسم الصفحة في Chromium ويكتب ملف المشهد: صناديق عناصرها، وأسطر نصها، وحدود حبرها. وعلى 576 حافة من أزرار الاختبار، كان خطأ حواف الحبر عن رسم Chromium 0.08px في الوسيط، و0.55px في المئين الـ95.
 - حبر النص يُحسب من ملف الخط بعد تشكيل النص، وتُفصل الحركات عن الحروف.
+- `<br>` الملاصق للنص يُنهي سياق التشكيل كما يُنهيه المتصفح، فلا يصل الحرف العربي قبله بالحرف بعده. وتقول قراءة المسبار أيّ عقد النص يشكّلها المتصفح نصًّا واحدًا (`joins_previous`)، كعقدتين لا يفصل بينهما إلا تعليق.
+- يعمل Chromium في المسبار بعزله (sandbox) افتراضيًّا، فيحدّ ما تبلغه صفحة عدائية. وحيث لا تعطيه البيئة عزلًا (حاوية Docker بلا امتيازات، أو Ubuntu 23.10 وما بعدها) يفشل القياس ويقول ذلك، ولا يعيد المحاولة بلا عزل. ويطفئه `TASTIR_PROBE_NO_SANDBOX=1` صراحةً، للصفحات التي تثق بها، ويُقال في كل تشغيل إنه مطفأ.
 
 **الفحص والإصلاح**
 
@@ -35,6 +37,7 @@
 - تقدير عدد أسطر الفقرة بخطأ سطر واحد: جاءت 348 فقرة من 348 ضمنه، منها 345 مطابقة تمامًا.
 - ثلاثة ملفات مجالات مرفقة: الواجهات، والعروض، والنشر التحريري.
 - عيّنة النص الأطول من 4096 محرفًا لا تُقدَّر، ويُذكر السبب (`sample-too-long`).
+- مقياس `ink-area` للمواءمة يعدّ الحبر المتراكب مرة واحدة: اتحاد الحروف، لا مجموع محيطاتها ([ADR-0024](docs/adr/0024-ink-area-v2.md)). والخط الذي يرسم أقل من نصف النصوص المقيسة لا يُخطَّط بقياسه، وتذكر الخطة السبب.
 
 **طرق الاستعمال والمخرجات**
 
@@ -50,7 +53,7 @@
 - `--max-bytes` يضع سقفًا لحجم المخرج، ويذكر ما حُذف منه. أما العقد داخل تقرير التخطيط فلا يُقصَّر، فقد يتجاوز المخرج السقف، ويذكر ذلك.
 - قراءة المسبار تتحوّل إلى بيانات المشهد في النواة نفسها، فيقيس `@tastir/core` وربط Python من الحزم: يعطيهما المضيف بايتات الخطوط، ويطابقها كل وجه ببصمته (SHA-256). والخط الغائب خطأ يسمّيه، إلا أن تأذن بغيابه فيصير حبر نصه مجهولًا ([ADR-0023](docs/adr/0023-measure-from-the-packages.md)).
 - `tastir measure` يجد المسبار المثبَّت وحده: في `node_modules` مجلد العمل أو ما فوقه، أو `tastir-probe` على `PATH`. و`TASTIR_PROBE` لمسار آخر.
-- النواة الأصلية وwasm32 وخادم MCP وPython تعطي أجوبة متطابقة بايتًا ببايت في اختبارات المطابقة: 1003 حالات في تسعة أنواع، منها 662 عربية اجتازت كلها.
+- النواة الأصلية وwasm32 وخادم MCP وPython تعطي أجوبة متطابقة بايتًا ببايت في اختبارات المطابقة: 1006 حالات في تسعة أنواع، منها 664 عربية اجتازت كلها.
 
 **التوزيع**
 
@@ -82,6 +85,7 @@
 - **Python:** تعلن الحزمة 3.10 فأحدث، وجُرِّبت على 3.12 وحده.
 - **Node:** حزمتا npm تحتاجان 24.16 أو أحدث.
 - **المسبار** لا يقرأ `iframe` ولا Shadow DOM ولا النص المولَّد من CSS، ولا يعرف أسطر النص المدوَّر أو العمودي.
+- **التشكيل عبر عنصر** (`ف<b>ي</b>`)، أو عبر مسافة مطوية لا صندوق لها، لا يُحاكى: نص العنصر الداخلي ليس في قراءة العنصر الذي يحتويه.
 - **قياس الصفحات وإصلاحها** من سطر الأوامر وخادم MCP وحدهما، ويحتاجان فوق الملف التنفيذي Node 24.16 أو أحدث والمسبار `@tastir/probe` وChromium. أما Python و`@tastir/core` فيحوّلان قراءة المسبار إلى بيانات المشهد، ولا يشغّلان متصفحًا.
 - **الإصلاح** تعديل CSS موضعي في HTML وحده.
 - **SARIF:** يجتاز مخطط OASIS وأداة Microsoft، مع تحذيرين إرشاديين (`SARIF2005` و`SARIF2017`).
@@ -111,6 +115,8 @@ Every capability below is either **stable** (established by computation and meas
 
 - `tastir measure` renders a page in Chromium and writes a *scene*: element boxes, text lines and ink bounds. Over 576 edges of the test buttons, ink edges differ from Chromium's raster by 0.08px at the median and 0.55px at the 95th percentile.
 - Text ink is computed from the font file after shaping, with marks separated from base letters.
+- A `<br>` with no space around it ends the shaping context, as it does in the browser, so an Arabic letter before it does not join the letter after it. The probe fragment says which text nodes the browser shapes as one text (`joins_previous`), such as two nodes with only a comment between them.
+- The probe runs Chromium with its sandbox on, which limits what a hostile page can reach. Where the environment cannot give it one (a Docker container without privileges, or Ubuntu 23.10 and later), measuring fails and says so, and never retries without the sandbox. `TASTIR_PROBE_NO_SANDBOX=1` turns it off explicitly, for pages you trust, and every run then says it is off.
 
 **Checking and repairing**
 
@@ -128,6 +134,7 @@ Every capability below is either **stable** (established by computation and meas
 - Line count estimates with a stated error of one line: 348 of 348 test paragraphs fall within it, 345 exactly.
 - Three bundled profiles: UI, slides and editorial.
 - A text sample longer than 4096 code points is not estimated, and the output says why (`sample-too-long`).
+- The `ink-area` harmonization measure counts overlapping ink once: the union of the glyphs, not the sum of their contours ([ADR-0024](docs/adr/0024-ink-area-v2.md)). A font that draws less than half of the measured texts is not planned from, and the plan says why.
 
 **Surfaces and outputs**
 
@@ -143,7 +150,7 @@ Every capability below is either **stable** (established by computation and meas
 - `--max-bytes` sets a size budget for the output and says what was left out. The contract inside a plan report is never cut, so that output can exceed the budget, and says so.
 - The core turns a probe fragment into a scene, so `@tastir/core` and the Python binding measure from the packages: the host gives the font bytes, and each face takes the font whose SHA-256 matches its own. A missing font is an error that names it, unless you allow it, in which case the ink of its text is unknown ([ADR-0023](docs/adr/0023-measure-from-the-packages.md)).
 - `tastir measure` finds an installed probe by itself: in the `node_modules` of the working directory or above, or `tastir-probe` on `PATH`. `TASTIR_PROBE` is for any other location.
-- The native core, wasm32, the MCP server and Python give byte-identical answers on the conformance suite: 1003 cases in nine kinds, including 662 Arabic ones, all passing.
+- The native core, wasm32, the MCP server and Python give byte-identical answers on the conformance suite: 1006 cases in nine kinds, including 664 Arabic ones, all passing.
 
 **Distribution**
 
@@ -175,6 +182,7 @@ The mechanism works; whether the judgement or the default is right has not been 
 - **Python:** the package declares 3.10 and later, and has been tested on 3.12 only.
 - **Node:** both npm packages need 24.16 or later.
 - **The probe** does not read `iframe`, shadow DOM or CSS generated content, and does not know the lines of rotated or vertical text.
+- **Shaping across an element** (`ف<b>ي</b>`), or across collapsed white space with no box, is not modelled: an inner element's text is not in the fragment of the element that contains it.
 - **Measuring and repairing pages** is available from the command line and the MCP server only, and needs, besides the binary, Node 24.16 or later, the probe (`@tastir/probe`) and Chromium. Python and `@tastir/core` turn a probe fragment into a scene, and run no browser.
 - **Repair** makes local CSS edits in HTML only.
 - **SARIF:** passes the OASIS schema and Microsoft's validator, with two advisory warnings (`SARIF2005`, `SARIF2017`).

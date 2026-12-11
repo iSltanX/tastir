@@ -59,6 +59,7 @@ Web font bytes are saved in `build/fragment.fonts/`, and the core reads them fro
 - **A web font that failed to load** produces a warning per face, which `tastir measure` prints. One example: a `<base>` that comes after the stylesheet, so Chromium never loads its fonts; the probe then measures the fallback font that was actually drawn.
 - **It does not read** `iframe` content, shadow DOM, or `::before` and `::after` text. Lines of rotated or vertical text are unknown.
 - **System font resolution** has only been tried on macOS.
+- **Chromium runs with its sandbox.** Where the environment cannot give it one (a Docker container without privileges, or Ubuntu 23.10 and later), measuring fails and says so. `TASTIR_PROBE_NO_SANDBOX=1` turns the sandbox off, for a page you trust or where something else isolates the browser, and every run then says it is off. `tastir measure`, `tastir repair` and the MCP server pass the variable on to the probe.
 
 Details, including the fragment format, are in [`probe/README.md`](../../../probe/README.md) (in Arabic).
 

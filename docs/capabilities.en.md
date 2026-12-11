@@ -22,7 +22,7 @@ Packages are built for four targets: **macOS (arm64), Linux (x86_64 and aarch64)
 | `48575177989` | The conformance suite (`scripts/conformance.sh`) and the probe's unit tests | Ubuntu 24.04 (x86_64) |
 | `48575176484` | The four packages built and installed outside the repository (`scripts/package-verify.sh`): the conformance suite (953 cases, all 623 Arabic ones passing) through the binary, `@tastir/core` and the Python wheel, and `measure` and `repair` through the installed probe | All four targets. The conformance answers are byte-identical across them |
 
-The conformance suite has grown since: on commit `87e6850`, on 2026-12-11, it passed on macOS (arm64) with **1003 cases of nine kinds**, 662 of them Arabic, and byte-identical answers from the native core, wasm32, MCP and Python. ‹يُستكمل عند الإطلاق: تشغيل Actions على التزام الإطلاق›
+The conformance suite has grown since: on commit `695d690`, on 2026-12-11, it passed on macOS (arm64) with **1006 cases of nine kinds**, 664 of them Arabic, and byte-identical answers from the native core, wasm32, MCP and Python. ‹يُستكمل عند الإطلاق: تشغيل Actions على التزام الإطلاق›
 
 **Not tested outside macOS:**
 
@@ -37,7 +37,7 @@ On every platform, the Python wheel has been tested with 3.12 only.
 
 | Reference | What it is | How to repeat it |
 |---|---|---|
-| Conformance: `<kind>` (count) | Cases in [`conformance/cases/`](../conformance/README.md), passed by the Python oracle and the core. The native core, wasm32, MCP and Python give byte-identical answers. 1003 cases in total; all 662 Arabic ones pass, on macOS at `87e6850` | `bash scripts/conformance.sh`. Needs a Python with `oracle/requirements.txt` (named in `PYTHON`), Node, and a maturin environment in `.venv-py`, without which the Python comparison is skipped |
+| Conformance: `<kind>` (count) | Cases in [`conformance/cases/`](../conformance/README.md), passed by the Python oracle and the core. The native core, wasm32, MCP and Python give byte-identical answers. 1006 cases in total; all 664 Arabic ones pass, on macOS at `695d690` | `bash scripts/conformance.sh`. Needs a Python with `oracle/requirements.txt` (named in `PYTHON`), Node, and a maturin environment in `.venv-py`, without which the Python comparison is skipped |
 | Gate | An acceptance script in `scripts/` | Needs the browser; some also need the local research archive |
 | Test | A test file or function in `crates/` | `cargo test --workspace` |
 | V0, V1, VP, R1, R2, R3 | Gates and experiments of the research track, all of which need human participants | [Roadmap](roadmap.md#المسار-البحثي-الموسّع-بعد-الإصدار-01) (in Arabic) |
@@ -48,7 +48,7 @@ On 2026-12-10 the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptance and the
 
 | Capability | Status | Evidence | Limits |
 |---|---|---|---|
-| Scene from HTML (the probe in Chromium, then `tastir measure`) | **Stable** | `scripts/m1-gate.sh`: ink edge error against Chromium's raster over 576 edges of the test buttons has a 0.08px median and a 0.55px 95th percentile. `scripts/probe.sh`: 62/62 adversarial probe tests. Conformance: `fragment-scene` (36), building the scene from a probe fragment | Does not read `iframe`, shadow DOM or generated content; lines of rotated or vertical text are unknown ([`probe/README.md`](../probe/README.md)) |
+| Scene from HTML (the probe in Chromium, then `tastir measure`) | **Stable** | `scripts/m1-gate.sh`: ink edge error against Chromium's raster over 576 edges of the test buttons has a 0.08px median and a 0.55px 95th percentile. `scripts/probe.sh`: 66/66 adversarial probe tests at `695d690`. Conformance: `fragment-scene` (39), building the scene from a probe fragment | Does not read `iframe`, shadow DOM or generated content; lines of rotated or vertical text are unknown; shaping across an element is not modelled. Chromium runs with its sandbox, so measuring fails where there is none until `TASTIR_PROBE_NO_SANDBOX=1` turns it off explicitly ([`probe/README.md`](../probe/README.md)) |
 | Web fonts, including those loaded through `<base>` | **Stable** | Probe pages `base-fonts` and `base-late`, in `scripts/probe.sh` | A font the browser did not load is warned about, and its file is not measured |
 | Analytic ink after shaping, mark separation, script ink statistics | **Stable** | Conformance: `measure-text` (379), `glyph-bounds` (79), `mark-split` (55), `script-ink` (23), `ink-prediction` (144, against Chromium's raster within 0.75px) | — |
 | Geometry and predicates (logical edges, alignment, centring, moments) | **Stable** | Conformance: `outline-moments` (49). Property tests for mirroring, translation and scaling in `crates/tastir-core/src/logical.rs`, `geom/` and `measure/` | — |

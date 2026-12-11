@@ -60,6 +60,8 @@ python3.12 -m venv .venv-py && .venv-py/bin/pip install maturin==1.16.0
 bash scripts/probe.sh
 ```
 
+وعلى Linux بلا user namespaces (حاوية Docker عادية، أو Ubuntu 23.10 وما بعدها كما تأتي) تفشل اختبارات المتصفح في `probe/test/sandbox.test.ts` عمدًا، لأن Chromium لا يجد عزله. فشغّلها في جهاز افتراضي أو بيئة يُتاح فيها العزل. ولا يحلّ ذلك `TASTIR_PROBE_NO_SANDBOX=1`: يُسقط اختبار «العزل مفعّل افتراضيًّا». ورفع قيد AppArmor (`kernel.apparmor_restrict_unprivileged_userns=0`) يُضعف حماية النظام كله، فلا تفعله إلا على جهاز للاختبار.
+
 ### شرط القبول الأول: المطابقة
 
 تسطير يعطي الجواب نفسه بايتًا ببايت من سطر الأوامر، وwasm32، وخادم MCP، وPython. و[اختبارات المطابقة](conformance/README.md) تحرس ذلك، ومعها مرجع مستقل بلغة Python في `oracle/` يُقارَن به ناتج النواة.
@@ -151,6 +153,8 @@ python3.12 -m venv .venv-py && .venv-py/bin/pip install maturin==1.16.0
 ```bash
 bash scripts/probe.sh
 ```
+
+On Linux without user namespaces (a plain Docker container, or Ubuntu 23.10 and later as installed), the browser tests in `probe/test/sandbox.test.ts` fail on purpose, because Chromium finds no sandbox. Run them in a virtual machine or an environment that allows the sandbox. `TASTIR_PROBE_NO_SANDBOX=1` does not solve it: the test that the sandbox is on by default then fails. Lifting the AppArmor restriction (`kernel.apparmor_restrict_unprivileged_userns=0`) weakens the whole system's protection, so do it only on a machine kept for testing.
 
 ### First requirement: conformance
 
