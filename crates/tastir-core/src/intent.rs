@@ -346,9 +346,24 @@ pub struct HarmonizationChoice {
     /// A declared factor (secondary size per unit of primary size), used as is.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub factor: Option<f64>,
+    /// The texts the ink targets (`ink-height`, `ink-area`) measure (ADR-0024). Absent: each
+    /// script's test corpora with the samples, as `corpus-and-samples` declares.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub corpus: Option<HarmonizationCorpus>,
     /// Sources cited.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sources: Vec<String>,
+}
+
+/// The texts the ink targets of a harmonization measure (ADR-0024).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+pub enum HarmonizationCorpus {
+    /// Each script's `corpus-ink/v1` test corpora, then the intent's samples in its languages.
+    CorpusAndSamples,
+    /// The intent's samples in each script's languages, alone: for a logo, a manuscript or a
+    /// font drawn for a few words, whose letters the test corpora do not describe.
+    Samples,
 }
 
 /// How safe line heights are planned: the declared clearance between the ink of two

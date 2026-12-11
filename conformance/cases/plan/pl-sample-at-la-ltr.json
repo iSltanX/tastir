@@ -168,11 +168,11 @@
   "expected": {
     "tokens": {
       "font.harmonized-size.body": [
-        16.360863289050013,
+        15.880632388245047,
         "px"
       ],
       "font.harmonized-size.label": [
-        13.293201422353135,
+        12.9030138154491,
         "px"
       ],
       "font.size.body": [
@@ -192,12 +192,12 @@
         "px"
       ]
     },
-    "harmonization": 1.0225539555656258,
+    "harmonization": 0.9925395242653154,
     "facts": {
       "harmonization.harmonization": {
-        "ink_area_per_advance.Arab": 200.21024151985188,
+        "ink_area_per_advance.Arab": 194.3111996872882,
         "units_per_em.Arab": 1000,
-        "ink_area_per_advance.Latn": 195.7943054546257,
+        "ink_area_per_advance.Latn": 195.77175007828396,
         "units_per_em.Latn": 1000
       },
       "token.line-height.body": {
@@ -264,7 +264,7 @@
         null,
         null,
         [
-          254.99795060590725,
+          247.51314412843647,
           "css-px"
         ]
       ]
@@ -307,7 +307,7 @@
     "harmonization": {
       "value": 1e-09,
       "unit": "ratio",
-      "reason": "a ratio of two ink measures in em; the measures agree to 1e-12 em between the oracle and Rust, the outline areas of ink-area included (fontTools AreaPen against Green's theorem on kurbo paths)"
+      "reason": "a ratio of two ink measures in em; the measures agree to 1e-12 em between the oracle and Rust, the painted areas of ink-area/v2 included (exact areas by fontTools AreaPen and by Green's theorem on kurbo paths, less the overlaps, which both flatten by the same chord rule of ADR-0024)"
     },
     "facts": {
       "value": 0.001,

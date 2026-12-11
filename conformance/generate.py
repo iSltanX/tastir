@@ -523,7 +523,8 @@ TOL_PLAN = {
     "harmonization": {
         "value": 1e-9, "unit": "ratio",
         "reason": "a ratio of two ink measures in em; the measures agree to 1e-12 em between the oracle and Rust, "
-        "the outline areas of ink-area included (fontTools AreaPen against Green's theorem on kurbo paths)",
+        "the painted areas of ink-area/v2 included (exact areas by fontTools AreaPen and by Green's theorem on kurbo "
+        "paths, less the overlaps, which both flatten by the same chord rule of ADR-0024)",
     },
     "facts": {
         "value": 1e-3, "unit": "font-unit",
@@ -646,6 +647,21 @@ def plan_cases(absolute, direction):
         intent = plan_harmonized_intent(name, primary, choices_h, mins, extra, corpus, absolute, direction)
         out.append((name, [primary, "Latn" if primary == "Arab" else "Arab"], "conformance/generate.py (PLAN_HARMONIZED)",
                     intent))
+    # The glyphs a font lacks and the texts the ink targets measure (ADR-0024).
+    for name, fonts, choices_h, scripts_with_samples in PLAN_COVERAGE:
+        intent = plan_coverage_intent(name, fonts, choices_h, scripts_with_samples, corpus, absolute, direction)
+        out.append((name, ["Arab", "Latn"], "conformance/generate.py (PLAN_COVERAGE)", intent))
+    # A safe line height in a font that sets less than half of the role's texts (ADR-0024): Noto Sans,
+    # declared for Arabic, sets only the spaces, and the line height is not planned (no harmonization here,
+    # so nothing else stops it first).
+    out.append(("line-height-no-coverage", ["Arab"], "conformance/generate.py (PLAN_COVERAGE)", plan_intent(
+        "plan-line-height-no-coverage", direction, [{"script": "Arab", "languages": ["ar"]}],
+        [("text", "noto_sans", ["Arab"])],
+        [{"id": "body", "select": {"css": ["#body"]}, "type_step": 0}],
+        [{"role": "body", "lang": "ar", "text": of("ar")[0]["text"]}],
+        {"type_scale": PLAN_SCALE, "rhythm": PLAN_RHYTHM, "line_height": {"clearance": {"value": 1, "unit": "css-px"}}},
+        [{"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body"]}}],
+        absolute)))
     # The limit on a sample's length (MR, PR.1): a label sample at MAX_SAMPLE_CHARS code points is measured, one
     # code point more is not, and what would measure it abstains with `sample-too-long` (its safe line height, the
     # ink-area harmonization over the samples, its line length), in Arabic and in Latin.
@@ -697,10 +713,10 @@ def plan_sample_limit_intent(name, lang, chars, harmonize, corpus, absolute, dir
 # The harmonized-size cases: (name, primary script, the harmonization's choices, the min-font-size limit in px,
 # roles beside body (16 px), label (13 px) and heading (25 px), all at steps of PLAN_SCALE).
 PLAN_HARMONIZED = [
-    # Latin at the ink-area factor of Noto Sans against Noto Sans Arabic (0.966): the label's 13 px meets the
-    # minimum, its Latin text (12.56 px) does not.
+    # Latin at the ink-area factor of Noto Sans against Noto Sans Arabic (0.939, ink-area/v2): the label's 13 px
+    # meets the minimum, its Latin text (12.20 px) does not.
     ("harmonized-min", "Arab", {"target": "ink-area"}, 13, []),
-    # The mirror pairing: Arabic set at the factor of a Latin-first page (1.035); the label's Arabic (13.45 px)
+    # The mirror pairing: Arabic set at the factor of a Latin-first page (1.065); the label's Arabic (13.85 px)
     # is below 15 px.
     ("harmonized-min-la", "Latn", {"target": "ink-area"}, 15, []),
     # A declared factor; a size declared in pt (the minimum in px converts) and one in rem (it does not), and a
@@ -739,6 +755,49 @@ def plan_harmonized_intent(name, primary, choices_h, mins, extra, corpus, absolu
          "harmonization": {"primary_script": primary, "secondary_script": secondary, **choices_h}},
         [{"id": "text.min-size", "kind": {"type": "min-font-size", "roles": sized, "min": {"value": mins, "unit": "px"}}},
          {"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body"]}}],
+        absolute)
+
+
+# The coverage cases (ADR-0024): (name, the Arabic and the Latin font instance, the harmonization's choices
+# beside its scripts, the scripts that have samples). Glyph 0 (.notdef) is left out of every planning measure;
+# the ink targets need the font to set at least half of the measured advance, and the plan says how much it
+# sets when it lacks a character.
+PLAN_COVERAGE = [
+    # The Roboto Flex subset lacks 16 characters of the Latin corpus (13 % of its advance): planned, with
+    # `coverage.Latn`; and on the ink height.
+    ("harmonized-coverage", ("noto_ar", "roboto_flex"), {"target": "ink-area"}, ("Arab", "Latn")),
+    ("ink-height-coverage", ("noto_ar", "roboto_flex"), {"target": "ink-height"}, ("Arab", "Latn")),
+    # Noto Sans has no Arabic letter: declared for Arabic, it sets 3 % of the Arabic advance (its spaces), and
+    # the harmonization is not planned.
+    ("harmonized-no-coverage", ("noto_sans", "noto_sans"), {"target": "ink-area"}, ("Arab", "Latn")),
+    # `corpus: samples`: the samples alone; and with no Latin sample, nothing to measure in Latin.
+    ("harmonized-samples", ("noto_ar", "noto_sans"), {"target": "ink-area", "corpus": "samples"}, ("Arab", "Latn")),
+    ("harmonized-samples-none", ("noto_ar", "noto_sans"), {"target": "ink-area", "corpus": "samples"}, ("Arab",)),
+    # The declared default, written out.
+    ("harmonized-corpus-declared", ("noto_ar", "noto_sans"), {"target": "ink-area", "corpus": "corpus-and-samples"},
+     ("Arab", "Latn")),
+]
+
+
+def plan_coverage_intent(name, fonts, choices_h, scripts_with_samples, corpus, absolute, direction):
+    lang = {"Arab": "ar", "Latn": "en"}
+    para = {"Arab": next(p for p in corpus["paragraphs"] if p["lang"] == "ar")["text"],
+            "Latn": next(p for p in corpus["paragraphs"] if p["lang"] == "la")["text"]}
+    words = {"Arab": ("حفظ", "إعدادات الحساب"), "Latn": ("Save", "Account settings")}
+    roles = [{"id": "body", "select": {"css": ["#body"]}, "type_step": 0},
+             {"id": "heading", "select": {"css": ["#heading"]}, "type_step": 2}]
+    content = []
+    for sc in scripts_with_samples:
+        content += [{"role": "body", "lang": lang[sc], "text": para[sc]},
+                    {"role": "heading", "lang": lang[sc], "text": words[sc][1]}]
+    return plan_intent(
+        f"plan-{name}", direction,
+        [{"script": "Arab", "languages": ["ar"]}, {"script": "Latn", "languages": ["en"]}],
+        [("arabic", fonts[0], ["Arab"]), ("latin", fonts[1], ["Latn"])],
+        roles, content,
+        {"type_scale": PLAN_SCALE, "rhythm": PLAN_RHYTHM, "line_height": {"clearance": {"value": 1, "unit": "css-px"}},
+         "harmonization": {"primary_script": "Arab", "secondary_script": "Latn", **choices_h}},
+        [{"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body", "heading"]}}],
         absolute)
 
 

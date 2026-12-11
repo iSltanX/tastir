@@ -191,15 +191,15 @@
   "expected": {
     "tokens": {
       "font.harmonized-size.body": [
-        15.462603650071292,
+        15.02084827999054,
         "px"
       ],
       "font.harmonized-size.heading": [
-        24.160318203236393,
+        23.470075437485217,
         "px"
       ],
       "font.harmonized-size.label": [
-        12.563365465682924,
+        12.204439227492314,
         "px"
       ],
       "font.size.body": [
@@ -227,12 +227,12 @@
         "px"
       ]
     },
-    "harmonization": 0.9664127281294558,
+    "harmonization": 0.9388030174994088,
     "facts": {
       "harmonization.harmonization": {
-        "ink_area_per_advance.Arab": 196.99452538568914,
+        "ink_area_per_advance.Arab": 191.319318116407,
         "units_per_em.Arab": 1000,
-        "ink_area_per_advance.Latn": 203.84098807036898,
+        "ink_area_per_advance.Latn": 203.7906936281524,
         "units_per_em.Latn": 1000
       },
       "token.line-height.body": {
@@ -268,7 +268,7 @@
         null,
         null,
         [
-          580.2116129032258,
+          574.4151735680681,
           "css-px"
         ]
       ],
@@ -278,7 +278,7 @@
         "feasible",
         null,
         [
-          15.462603650071292,
+          15.02084827999054,
           "css-px"
         ],
         [
@@ -292,7 +292,7 @@
         "infeasible",
         "below-minimum",
         [
-          12.563365465682924,
+          12.204439227492314,
           "css-px"
         ],
         [
@@ -306,7 +306,7 @@
         "feasible",
         null,
         [
-          24.160318203236393,
+          23.470075437485217,
           "css-px"
         ],
         [
@@ -367,7 +367,7 @@
     "harmonization": {
       "value": 1e-09,
       "unit": "ratio",
-      "reason": "a ratio of two ink measures in em; the measures agree to 1e-12 em between the oracle and Rust, the outline areas of ink-area included (fontTools AreaPen against Green's theorem on kurbo paths)"
+      "reason": "a ratio of two ink measures in em; the measures agree to 1e-12 em between the oracle and Rust, the painted areas of ink-area/v2 included (exact areas by fontTools AreaPen and by Green's theorem on kurbo paths, less the overlaps, which both flatten by the same chord rule of ADR-0024)"
     },
     "facts": {
       "value": 0.001,

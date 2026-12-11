@@ -58,7 +58,7 @@
       "font.harmonized-size.body": {
         "$type": "dimension",
         "$value": {
-          "value": 7.836034328522973,
+          "value": 7.645375212042538,
           "unit": "pt"
         },
         "$extensions": {
@@ -73,7 +73,7 @@
       "font.harmonized-size.caption": {
         "$type": "dimension",
         "$value": {
-          "value": 5.970311869350836,
+          "value": 5.825047780603838,
           "unit": "pt"
         },
         "$extensions": {
@@ -88,7 +88,7 @@
       "font.harmonized-size.heading": {
         "$type": "dimension",
         "$value": {
-          "value": 15.298924165211519,
+          "value": 14.926684937797335,
           "unit": "pt"
         },
         "$extensions": {
@@ -248,7 +248,7 @@
           "primary_script": "Arab",
           "secondary_script": "Latn",
           "target": "ink-area",
-          "factor": 0.7462889836688545,
+          "factor": 0.7281309725754798,
           "provenance": {
             "origin": "planned",
             "derivation": "harmonization.harmonization"
@@ -392,9 +392,9 @@
         "facts": [
           {
             "name": "ink_area_per_advance.Arab",
-            "value": 306.4794197792876,
+            "value": 299.0132555305968,
             "unit": "font-unit",
-            "source": "sha256:f3615b08cc3d78409474c28ed7c9e0fb5cc42435e12080a385e1a4163ab46708; ink-area/v1 (the absolute outline area of every shaped glyph over the summed advance) over ar-stacking, fa and 4 sample(s) of the intent"
+            "source": "sha256:f3615b08cc3d78409474c28ed7c9e0fb5cc42435e12080a385e1a4163ab46708; ink-area/v2 (the area a nonzero fill paints of every shaped run, overlaps counted once, over the summed advance; the overlaps measured within 0.00001 em) over ar-stacking, fa and 4 sample(s) of the intent"
           },
           {
             "name": "units_per_em.Arab",
@@ -404,9 +404,9 @@
           },
           {
             "name": "ink_area_per_advance.Latn",
-            "value": 200.52306474284975,
+            "value": 200.5169010468295,
             "unit": "font-unit",
-            "source": "sha256:0fa6d56e4d826f72c1bc6c287b43fa1ae85b4369339f989cfa5bdf1595f22673; ink-area/v1 (the absolute outline area of every shaped glyph over the summed advance) over la and 3 sample(s) of the intent"
+            "source": "sha256:0fa6d56e4d826f72c1bc6c287b43fa1ae85b4369339f989cfa5bdf1595f22673; ink-area/v2 (the area a nonzero fill paints of every shaped run, overlaps counted once, over the summed advance; the overlaps measured within 0.00001 em) over la and 3 sample(s) of the intent"
           },
           {
             "name": "units_per_em.Latn",
@@ -415,7 +415,7 @@
             "source": "sha256:0fa6d56e4d826f72c1bc6c287b43fa1ae85b4369339f989cfa5bdf1595f22673; head.unitsPerEm"
           }
         ],
-        "note": "the Latn size that gives the declared measure the value it has in Arab: 0.14964815418910526 em against 0.20052306474284975 em at one em; the target is the user's choice and the factor is not a recommendation (R3)",
+        "note": "the Latn size that gives the declared measure the value it has in Arab: 0.1460025661770492 em against 0.2005169010468295 em at one em; the target is the user's choice and the factor is not a recommendation (R3)",
         "from": {
           "primary_script": {
             "intent": "/choices/harmonization/primary_script"
@@ -503,7 +503,7 @@
         "id": "token.font.harmonized-size.body",
         "method": "harmonization.secondary-size/1",
         "inputs": {
-          "factor": 0.7462889836688545,
+          "factor": 0.7281309725754798,
           "font_size": {
             "unit": "pt",
             "value": 10.5
@@ -511,7 +511,7 @@
           "secondary_script": "Latn"
         },
         "facts": [],
-        "note": "the size of `Latn` text in the role: 10.5 pt × 0.7462889836688545 = 7.836034328522973 pt; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
+        "note": "the size of `Latn` text in the role: 10.5 pt × 0.7281309725754798 = 7.645375212042538 pt; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
         "from": {
           "factor": {
             "derivation": "harmonization.harmonization"
@@ -528,7 +528,7 @@
         "id": "token.font.harmonized-size.heading",
         "method": "harmonization.secondary-size/1",
         "inputs": {
-          "factor": 0.7462889836688545,
+          "factor": 0.7281309725754798,
           "font_size": {
             "unit": "pt",
             "value": 20.5
@@ -536,7 +536,7 @@
           "secondary_script": "Latn"
         },
         "facts": [],
-        "note": "the size of `Latn` text in the role: 20.5 pt × 0.7462889836688545 = 15.298924165211519 pt; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
+        "note": "the size of `Latn` text in the role: 20.5 pt × 0.7281309725754798 = 14.926684937797335 pt; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
         "from": {
           "factor": {
             "derivation": "harmonization.harmonization"
@@ -553,7 +553,7 @@
         "id": "token.font.harmonized-size.caption",
         "method": "harmonization.secondary-size/1",
         "inputs": {
-          "factor": 0.7462889836688545,
+          "factor": 0.7281309725754798,
           "font_size": {
             "unit": "pt",
             "value": 8.0
@@ -561,7 +561,7 @@
           "secondary_script": "Latn"
         },
         "facts": [],
-        "note": "the size of `Latn` text in the role: 8 pt × 0.7462889836688545 = 5.970311869350836 pt; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
+        "note": "the size of `Latn` text in the role: 8 pt × 0.7281309725754798 = 5.825047780603838 pt; not rounded, because the type scale's rounding is declared for its steps and this size is not one",
         "from": {
           "factor": {
             "derivation": "harmonization.harmonization"
@@ -857,7 +857,7 @@
         "value": 62.878590901692704,
         "unit": "mm"
       },
-      "detail": "the advance per character (chars/v1: code points not of General Category Mn, Me, Cf or Cc (Unicode 16.0)) of each sample is ar 1.3219770951704546 mm, fa 1.3973020200376156 mm, en 1.3068831033197332 mm; lines hold the declared characters in a measure between 62.878590901692704 and 98.01623274897999 mm; the narrowest measure of the space is 166 mm"
+      "detail": "the advance per character (chars/v1: code points not of General Category Mn, Me, Cf or Cc (Unicode 16.0)) of each sample is ar 1.3219770951704546 mm, fa 1.3973020200376156 mm, en 1.275085236264049 mm; lines hold the declared characters in a measure between 62.878590901692704 and 95.63139271980367 mm; the narrowest measure of the space is 166 mm"
     },
     {
       "constraint": "caption.legible",
@@ -887,14 +887,14 @@
         "intent": "/constraints/0"
       },
       "value": {
-        "value": 5.970311869350836,
+        "value": 5.825047780603838,
         "unit": "pt"
       },
       "limit": {
         "value": 7.0,
         "unit": "pt"
       },
-      "detail": "the secondary script at its harmonized size (`font.harmonized-size.caption`): planned 5.970311869350836 against a minimum of 7, in the same unit"
+      "detail": "the secondary script at its harmonized size (`font.harmonized-size.caption`): planned 5.825047780603838 against a minimum of 7, in the same unit"
     },
     {
       "constraint": "body.rhythm",
