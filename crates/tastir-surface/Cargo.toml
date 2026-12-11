@@ -1,6 +1,6 @@
 [package]
 name = "tastir-surface"
-description = "The tools behind every Tastir interface (validate, check, verify, plan, measure-text) with their output-size budget, so that all interfaces answer alike."
+description = "The tools behind every Tastir interface (validate, check, verify, plan, measure, measure-text), with their output-size budget, so that every interface answers alike."
 keywords = ["typography", "layout", "validation", "arabic"]
 categories = ["text-processing", "development-tools"]
 version.workspace = true
