@@ -1,4 +1,4 @@
-//! The output-size budget (charter §8): a deterministic, explicit way to make a document fit the
+//! The output-size budget: a deterministic, explicit way to make a document fit the
 //! few thousand tokens an agent can afford, without ever dropping anything silently.
 //!
 //! **The rule.** A document that fits (or a budget of 0, which means "no budget") is returned

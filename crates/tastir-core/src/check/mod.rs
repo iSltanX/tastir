@@ -1,4 +1,4 @@
-//! `check`: evaluate a contract on a scene into findings in three states (charter §5.3, ADR-0002).
+//! `check`: evaluate a contract on a scene into findings in three states (ADR-0002).
 //!
 //! Pure functions over two valid documents. Every finding names its rule, its elements (the
 //! subject first, then what it was measured against), the geometry it used, and — for a verdict —

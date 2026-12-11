@@ -45,7 +45,7 @@ fn flag(request: &Value, name: &str) -> Result<bool, String> {
         None => Ok(false),
         Some(v) => v
             .as_bool()
-            .ok_or_else(|| format!("`{name}` is true or false")),
+            .ok_or_else(|| format!("`{name}` must be true or false")),
     }
 }
 
@@ -339,10 +339,9 @@ mod tests {
         // An option of the wrong type is refused.
         let mut wrong = request;
         wrong["allow_missing_fonts"] = json!("yes");
-        assert!(
-            call(&mut i, &wrong.to_string())
-                .unwrap_err()
-                .contains("allow_missing_fonts")
+        assert_eq!(
+            call(&mut i, &wrong.to_string()).unwrap_err(),
+            "`allow_missing_fonts` must be true or false"
         );
     }
 

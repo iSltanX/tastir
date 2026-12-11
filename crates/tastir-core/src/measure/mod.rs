@@ -1,9 +1,9 @@
-//! Predicates: what a scene says about how elements relate (charter §5.2, layer `measure`).
+//! Predicates: what a scene says about how elements relate (the `measure` layer).
 //!
 //! Alignment on a logical edge, distance along a logical axis, containment, overlap, clipping and
 //! centring by a named target. Every predicate returns **the measured value with its unit and the
-//! geometry it was measured on** (charter §5.4, rule 1), never a verdict: judging a value against
-//! a tolerance is the business of `check` (M2). A predicate whose geometry is missing returns an
+//! geometry it was measured on**, never a verdict: judging a value against
+//! a tolerance is the business of `check`. A predicate whose geometry is missing returns an
 //! explicit unknown with its reason (rule 8), never a zero.
 //!
 //! Two levels:

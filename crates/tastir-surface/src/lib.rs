@@ -1,4 +1,4 @@
-//! What the gateway surfaces share (charter §8, roadmap P2.3).
+//! What the surfaces of Tastir share.
 //!
 //! The command line, the MCP server and the Python binding are three ways to call the same pure
 //! functions. This crate is where those functions live, so that the three answer alike by

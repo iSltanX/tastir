@@ -1,5 +1,5 @@
 //! The typographic system: the type scale, the font size and line height of each role, and the
-//! harmonization between scripts (phase PP.2, ADR-0017).
+//! harmonization between scripts (ADR-0017).
 //!
 //! - [`TYPE_SCALE_ROLE_SIZE`]: a role set at a step of the type scale takes the scale's value at
 //!   that step, computed and rounded exactly as `check` computes the scale (repeated
@@ -16,7 +16,7 @@
 //!   steps when a rhythm is planned.
 //! - [`HARMONIZATION_INK`]: the factor (secondary size per unit of primary size) that gives the
 //!   two scripts the same value of the declared ink measure. The target is the user's: there is
-//!   no default, and the factor is not a recommendation (charter ف-10, R3).
+//!   no default, and the factor is not a recommendation.
 //! - [`HARMONIZED_SIZE`] (ADR-0017 §8): when a harmonization is planned, each role that has a
 //!   size gets the size of the secondary script as its own token, [`harmonized_size_token`]: the
 //!   role's size times the factor, the very number the line heights and the estimates are measured

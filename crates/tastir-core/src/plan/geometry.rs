@@ -1,6 +1,6 @@
 //! The geometric system: the spacing scale, the vertical rhythm and a grid for each space entry,
 //! in logical coordinates (margins at `inline-start` and `inline-end`, so a mirror plans the same).
-//! Phase PP.3 (ADR-0018).
+//! The methods are those of ADR-0018.
 //!
 //! - [`GRID_SOLVE`]: a grid declared with **one** of its five parts left out (the columns, the
 //!   column width, the gutter, or a margin) is solved in whole numbers of its unit from the one

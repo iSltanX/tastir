@@ -1,4 +1,4 @@
-//! Text measures for the typographic methods of phase PP.2 (ADR-0017): which font and size each
+//! Text measures for the typographic methods (ADR-0017): which font and size each
 //! script of a role is set in, the ink of lines over a corpus, the shaped advance of a text, its
 //! characters, its break opportunities, and the greedy line count that estimates its lines.
 //!

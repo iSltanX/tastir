@@ -22,7 +22,7 @@ const textOf = (document) => (typeof document === 'string' ? document : JSON.str
 // silently mean "the default".
 function flag(value, name) {
   if (typeof value === 'boolean') return value;
-  throw new TastirError(`${name} is true or false`);
+  throw new TastirError(`${name} must be true or false`);
 }
 function budget(maxBytes) {
   if (Number.isSafeInteger(maxBytes) && maxBytes >= 0) return maxBytes;
