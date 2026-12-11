@@ -1,0 +1,22 @@
+name: "اقتراح · Proposal"
+description: "قدرة جديدة، أو تغيير في قدرة قائمة · A new capability, or a change to an existing one"
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: "ما الذي لا تستطيعه اليوم؟ · What can't you do today?"
+      description: "صف الحالة التي واجهتها. · Describe the case you ran into."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "ما تقترحه · What you propose"
+    validations:
+      required: true
+  - type: textarea
+    id: arabic
+    attributes:
+      label: "أثره في العربية · What it means for Arabic"
+      description: "هل يعمل على النص العربي كما يعمل على اللاتيني؟ ومثال إن أمكن. · Does it work for Arabic text as it does for Latin? An example helps."
