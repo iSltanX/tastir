@@ -65,11 +65,20 @@ const USAGE: &str = "usage:
        Over it the output is a tastir.truncated/0.1 envelope that says what it left out.
 
 experimental (docs/capabilities.md): the mechanism is stable; the default or the judgement is not
-yet calibrated with people, and stays the user's to declare:
-  plan        the harmonization (no default target before R3; the factor is not a recommendation),
-              the aesthetic adequacy of the planned line heights (Arabic 2.0-2.25 of the size: VP)
-  check, plan the 0.5 px tolerance of the shipped profiles' rules (assumption A-2: V0)
-  repair      --target for Arabic text (no default before R1)";
+yet calibrated with people, and stays yours to declare:
+  plan        cross-script harmonization (no default target; the factor is not a recommendation),
+              and whether the planned line heights look right (Arabic: 2.0-2.25 times the size)
+  check, plan the 0.5 px tolerance of the bundled profiles' rules (an assumption)
+  repair      --target for Arabic text (no default)";
+
+/// The codes of the research plan (experiments R1, R3, VP, V0, assumption A-2) a public text names:
+/// none should, as a reader without the plan cannot tell what they mean.
+#[cfg(test)]
+fn research_codes(text: &str) -> Vec<&str> {
+    text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '-'))
+        .filter(|w| ["R1", "R2", "R3", "VP", "V0", "A-2"].contains(w))
+        .collect()
+}
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -210,19 +219,21 @@ fn conformance_impl() -> ExitCode {
 
 #[cfg(test)]
 mod tests {
-    /// The experimental capabilities of docs/capabilities.md are labelled in the help (MR, PR.1).
+    /// The experimental capabilities of docs/capabilities.md are labelled in the help, in words a
+    /// reader of the help understands without the research plan (no experiment codes).
     #[test]
     fn the_help_labels_what_is_experimental() {
         for needle in [
             "experimental (docs/capabilities.md)",
-            "the harmonization (no default target before R3",
-            "aesthetic adequacy of the planned line heights",
-            "0.5 px tolerance",
-            "--target for Arabic text (no default before R1)",
+            "cross-script harmonization (no default target;",
+            "whether the planned line heights look right (Arabic: 2.0-2.25 times the size)",
+            "0.5 px tolerance of the bundled profiles' rules (an assumption)",
+            "--target for Arabic text (no default)",
             "tastir plan <intent.json> --profile <profile.json> [--out plan.json] [--contract contract.json]",
             "[--max-bytes n|agent]",
         ] {
             assert!(super::USAGE.contains(needle), "{needle}");
         }
+        assert_eq!(super::research_codes(super::USAGE), Vec::<&str>::new());
     }
 }

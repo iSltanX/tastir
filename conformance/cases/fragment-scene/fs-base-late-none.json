@@ -1,0 +1,59 @@
+{
+  "id": "fs-base-late-none",
+  "kind": "fragment-scene",
+  "scripts": [
+    "Arab",
+    "Latn"
+  ],
+  "source": "conformance/probe-pages/pages/base-late.html",
+  "input": {
+    "fragment": {
+      "$ref": "conformance/corpus/fragments/base-late.json"
+    }
+  },
+  "expected": {
+    "faces": [
+      [
+        "font-0",
+        false
+      ],
+      [
+        "font-1",
+        false
+      ]
+    ],
+    "elements": [
+      [
+        "#ar",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#la",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ]
+    ]
+  },
+  "tolerance": {
+    "elements": {
+      "value": 1e-06,
+      "unit": "css-px",
+      "reason": "the ink and control boxes are font-unit bounds (equal to 1e-6 font units between Rust and HarfBuzz+fontTools, as in measure-text) scaled by the font size over units per em and moved to the pen: 1e-6 CSS px leaves room for float noise and none for a misplaced glyph"
+    }
+  },
+  "annotations": {
+    "note": "the probe's fragment of conformance/probe-pages/pages/base-late.html (Chromium), with no font given",
+    "cross_checked_against": "tastir conformance-impl (Rust)"
+  }
+}

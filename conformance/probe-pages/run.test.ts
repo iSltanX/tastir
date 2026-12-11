@@ -94,6 +94,9 @@ function compareExpected(f: Json, exp: Json) {
     want.text.nodes.forEach((wn: Json, ni: number) => {
       const n = e.text.nodes[ni];
       const here = `${id} node ${ni}`;
+      // Whether the browser shapes the node with the one before it (recorded since the <br> fix;
+      // an older expectation without it does not compare it).
+      if ('joins_previous' in wn) assert.equal(n.joins_previous, wn.joins_previous, `${here} joins_previous`);
       assert.deepEqual(normalizedFaces(f, n.faces), wn.faces, `${here} faces`);
       assert.deepEqual(normalizedSegments(f, n.segments), wn.segments, `${here} segments`);
       assert.equal(n.lines.length, wn.lines.length, `${here} line count`);

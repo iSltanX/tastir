@@ -1,6 +1,8 @@
 [package]
 name = "tastir-core"
-description = "Tastir core: the Scene, Contract and Findings formats, the typesetting engine, and the pure functions over them."
+description = "Typography and layout core of Tastir: measure ink from font outlines, check a page against a declared contract, and plan a type and geometry system from intent. Arabic is an acceptance criterion."
+keywords = ["typography", "layout", "arabic", "rtl", "text-shaping"]
+categories = ["text-processing", "graphics", "development-tools"]
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,6 +10,8 @@ license.workspace = true
 repository.workspace = true
 homepage.workspace = true
 publish.workspace = true
+# The unit tests of `check` read examples/ of the repository, which the crate does not carry.
+include = ["src/**/*.rs", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "!src/check/tests.rs"]
 
 [dependencies]
 serde.workspace = true

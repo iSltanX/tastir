@@ -2,9 +2,17 @@
 
 [English](../en/python.md) · العربية · [فهرس الدليل](README.md)
 
-الوحدة `tastir` تستدعي الشيفرة التي يستدعيها سطر الأوامر وخادم MCP. تعطيها المستندات نصوص JSON أو كائنات Python، وتعيد المستند الذي يطبعه سطر الأوامر، إلا أن سطر الأوامر يسجّل معه مسارات الملفات التي قرأها (`uri`).
+الوحدة `tastir` تستدعي الشيفرة نفسها التي يستدعيها سطر الأوامر وخادم MCP. تعطيها المستندات نصوص JSON أو كائنات Python، فتعيد المستند الذي يطبعه سطر الأوامر، إلا أن سطر الأوامر يسجّل معه مسارات الملفات التي قرأها (`uri`).
 
-**ولا تقيس الصفحات:** القياس يحتاج متصفحًا، فقِس بـ[`tastir measure`](cli.md#measure) ثم افحص المشهد من Python.
+**ولا تشغّل متصفحًا:** يقرأ [المسبار](probe.md) الصفحة، ثم تبني `measure` بيانات المشهد من قراءته: [القياس من قراءة المسبار](#القياس-من-قراءة-المسبار).
+
+## التثبيت
+
+```bash
+pip install tastir
+```
+
+العجلة لأربع منصات: macOS (arm64)، وLinux (x86_64 وaarch64، بـglibc 2.28 فأحدث)، وWindows (x86_64). ولا حزمة مصدر لها (sdist)، فلا تُثبَّت على Mac بمعالج Intel، ولا على Windows بمعالج arm64، ولا على Linux بـmusl.
 
 ## التثبيت من المصدر
 
@@ -17,9 +25,9 @@ VIRTUAL_ENV=$PWD/.venv-py PATH=$PWD/.venv-py/bin:$PATH \
   maturin develop --release --locked -m crates/tastir-py/Cargo.toml
 ```
 
-البناء بواجهة `abi3` يعلن 3.10 فأحدث، والتجربة على Python 3.12 وحده، على المنصات الأربع.
+البناء بواجهة `abi3` يعلن Python 3.10 فأحدث، والتجربة على 3.12 وحده، على المنصات الأربع.
 
-ولتثبيته في بيئة أخرى ابنِ العجلة ثم ثبّتها: [التثبيت من الحزم](README.md#التثبيت-من-الحزم). **وهي لم تُنشر في PyPI بعد.**
+ولتثبيتها في بيئة أخرى، ابنِ العجلة ثم ثبّتها: [حزم تبنيها بنفسك](README.md#حزم-تبنيها-بنفسك).
 
 ## مثال
 
@@ -71,20 +79,50 @@ SARIF 2.1.0 20 results
 1863 [50.0, 0.0, 1843.0, 740.0]
 ```
 
+## القياس من قراءة المسبار
+
+الوحدة لا تشغّل متصفحًا، فتُقاس الصفحة في خطوتين، ثم تُفحص:
+
+1. **يقيس المسبار الصفحة في Chromium**، ويكتب قراءته (`tastir.probe-fragment/0.1`)، ويحفظ بايتات خطوط الويب في مجلد بجانبها ([المسبار](probe.md#الحزمة)):
+
+   ```bash
+   npx tastir-probe page.html --out fragment.json
+   ```
+
+2. **تحوّل `measure` قراءة المسبار إلى بيانات المشهد** ببايتات الخطوط التي رسمت الصفحة. وهي بيانات المشهد التي يكتبها `tastir measure` من القراءة نفسها والخطوط نفسها.
+3. **تفحصها `check`** بالعقد.
+
+```python
+from pathlib import Path
+import tastir
+
+fragment = Path("fragment.json").read_text(encoding="utf-8")
+# The probe saved the page's web fonts beside the fragment, as <sha256>.<ext>.
+fonts = sorted(Path("fragment.fonts").iterdir())
+scene = tastir.measure(fragment, fonts)
+findings = tastir.check(scene, Path("contract.json").read_text(encoding="utf-8"), as_object=True)
+print(findings["summary"])
+```
+
+- **الخطوط تُعرف ببصماتها:** تسمّي القراءة كل خط ببصمة SHA-256 لبايتاته. فأعطِ `fonts` كل خط، بأي ترتيب: بايتاته (`bytes`)، أو مسار ملفه. وخطوط الويب حفظها المسبار في `fragment.fonts/`، وخط النظام في المسار الذي تسجّله له القراءة (`file.path`).
+- **الخط الغائب خطأ:** إن لم تعطِ `fonts` خطًّا تسمّيه القراءة، رفعت `measure` الخطأ `ValueError` وسمّته: معرّفه، وعائلته، وبصمته. وبـ`allow_missing_fonts=True` تبني بيانات المشهد مع ذلك، ويبقى حبر النص المرسوم به مجهولًا بالسبب `font-file-unavailable`.
+- **وبـ`with_notes=True`** تعيد زوجًا `(scene, notes)`: بيانات المشهد، وما لم يُحسب فيها وسببه.
+
 ## الدوال
 
 | الدالة | تعيد |
 |---|---|
-| `validate(document)`: مشهد، أو عقد، أو نتائج، أو نية، أو ملف تعريفي، أو تقرير تخطيط | `{format, valid, issues}` |
+| `validate(document)`: بيانات مشهد، أو عقد، أو نتائج، أو مواصفات تصميم، أو ملف مجال، أو تقرير تخطيط | `{format, valid, issues}` |
 | `check(scene, contract, tokens=None, *, format="json", max_bytes=0)` | النتائج، أو SARIF بـ`format="sarif"` |
-| `plan(intent, profile, *, base=None, max_bytes=0)` | تقرير التخطيط. `base` المجلد الذي تُقرأ منه خطوط النية |
-| `verify(before, after, targets=None, objectives=None, tolerance=None, *, max_bytes=0)` | تقرير التحقق بين مشهدين |
-| `measure_text(font, text, variations=None)` | الحروف المشكَّلة، والتقدّم، وصندوقا الحبر والتحكم، بوحدات الخط. `font` مسار ملف |
-| `truncate(document, max_bytes)` | المستند مقصَّرًا إلى الميزانية |
+| `plan(intent, profile, *, base=None, max_bytes=0)` | تقرير التخطيط. و`base` المجلد الذي تُقرأ منه خطوط المواصفات |
+| `verify(before, after, targets=None, objectives=None, tolerance=None, *, max_bytes=0)` | تقرير التثبّت من التعديل بمقارنة بيانات مشهدين |
+| `measure(fragment, fonts=None, *, allow_missing_fonts=False, with_notes=False, max_bytes=0)` | بيانات المشهد من قراءة المسبار. و`fonts` بايتات الخطوط أو مسارات ملفاتها. |
+| `measure_text(font, text, variations=None)` | الحروف المشكَّلة، والتقدّم، وصندوقي الحبر والتحكم، بوحدات الخط. و`font` مسار ملف |
+| `truncate(document, max_bytes)` | المستند مقصَّرًا إلى السقف |
 
 - **كلها تقبل `as_object=True`** فتعيد كائن Python بدل نص JSON.
-- **`max_bytes=0`** (الافتراضي) بلا حد. و`tastir.AGENT_MAX_BYTES` هو حد الوكلاء المعلن: 32768.
-- **المستند غير الصالح** يرفع `ValueError` برسالة تقول السبب. مثلًا `tastir.check("{}", contract)`:
+- **`max_bytes=0`** (الافتراضي) بلا سقف. و`tastir.AGENT_MAX_BYTES` هو السقف المعلن للوكلاء: 32768.
+- **المستند غير الصالح** يرفع `ValueError` برسالة تذكر السبب. مثلًا `tastir.check("{}", contract)`:
 
   ```text
   ValueError: scene: not a Tastir document: no `format` string
@@ -92,6 +130,6 @@ SARIF 2.1.0 20 results
 
 - **`tastir.__version__`** نسخة النواة.
 
-> **تجريبي:** كما في سائر الأسطح، المواءمة بين الكتابات في `plan`، وكفاية ارتفاع السطر المخطَّط جماليًّا، والتسامح 0.5px في الملفات التعريفية المرفقة. [المصفوفة](../../capabilities.md).
+> **تجريبي:** كما في الطرق الأخرى: المواءمة بين الكتابتين في `plan` (ضبط حجم اللاتيني بالنسبة إلى العربي بمطابقة مقياس مسمّى من حبرهما)، وملاءمة ارتفاع السطر المخطَّط للعين، وهامش السماح 0.5px في ملفات المجالات المرفقة. [المصفوفة](../../capabilities.md).
 
 ووصف كل دالة في `help(tastir)`.

@@ -1,6 +1,5 @@
 //! The audit of a planned contract: every value is `planned` with a derivation, and every input of
-//! every derivation says where it was declared (charter §5.4, rule 9: no value without its
-//! derivation). `plan` runs it on what it returns, and validation runs it on any plan report.
+//! every derivation says where it was declared (no value without its derivation). `plan` runs it on what it returns, and validation runs it on any plan report.
 
 use crate::common::Provenance;
 use crate::contract::{Contract, ContractFormat};

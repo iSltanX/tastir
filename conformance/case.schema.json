@@ -8,7 +8,7 @@
   "required": ["id", "kind", "scripts", "source", "input", "expected", "tolerance"],
   "properties": {
     "id": { "type": "string", "minLength": 1, "description": "Equal to the file name without .json; unique across the suite." },
-    "kind": { "enum": ["measure-text", "ink-prediction", "glyph-bounds", "mark-split", "script-ink", "check", "outline-moments", "plan"], "description": "Equal to the directory the file sits in." },
+    "kind": { "enum": ["measure-text", "ink-prediction", "glyph-bounds", "mark-split", "script-ink", "check", "outline-moments", "plan", "fragment-scene"], "description": "Equal to the directory the file sits in." },
     "scripts": {
       "type": "array", "minItems": 1, "uniqueItems": true,
       "items": { "type": "string", "pattern": "^[A-Z][a-z]{3}$", "description": "ISO 15924 code (Arab, Latn...)." }
@@ -18,7 +18,7 @@
       "type": "object",
       "description": "Sent to the implementation. Any object of the form {\"$ref\": \"<repo-relative path>\"} is replaced by that JSON document before sending."
     },
-    "expected": { "type": "object", "description": "Per kind: measure-text {glyphs, advance, ink, control}; ink-prediction {ink}; glyph-bounds {ink, control}; mark-split {base_ink, marks_ink}; script-ink {ink_ascent, ink_descent, arabic_body, x_height, cap_height}; check {findings, rule_types}; outline-moments {area, centroid, covariance}; plan {tokens, harmonization, facts, feasibility, unplanned, grids, spacing, rhythm}." },
+    "expected": { "type": "object", "description": "Per kind: measure-text {glyphs, advance, ink, control}; ink-prediction {ink}; glyph-bounds {ink, control}; mark-split {base_ink, marks_ink}; script-ink {ink_ascent, ink_descent, arabic_body, x_height, cap_height}; check {findings, rule_types}; outline-moments {area, centroid, covariance}; plan {tokens, harmonization, facts, feasibility, unplanned, grids, spacing, rhythm}; fragment-scene {faces, elements}." },
     "tolerance": {
       "type": "object",
       "description": "Per expected field. A field without an entry is compared exactly.",
@@ -106,6 +106,20 @@
               "grids": { "type": "object", "additionalProperties": { "type": "array", "minItems": 8, "maxItems": 8 } },
               "spacing": { "type": ["array", "null"], "minItems": 4, "maxItems": 4 },
               "rhythm": { "type": ["array", "null"], "minItems": 4, "maxItems": 4 }
+            } } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "fragment-scene" } } },
+      "then": {
+        "properties": {
+          "input": { "type": "object", "additionalProperties": false, "required": ["fragment"],
+            "properties": { "fragment": { "type": "object", "description": "A tastir.probe-fragment/0.1 document (or a $ref to one)." },
+                            "font": { "type": "string", "description": "The one font the case gives (repository-relative): every face whose SHA-256 is this file's takes its bytes." } } },
+          "expected": { "type": "object", "additionalProperties": false, "required": ["faces", "elements"],
+            "properties": {
+              "faces": { "type": "array", "items": { "type": "array", "prefixItems": [{ "type": "string" }, { "type": "boolean" }], "items": false } },
+              "elements": { "type": "array", "items": { "type": "array", "minItems": 4, "maxItems": 4,
+                "description": "[id, ink, control, runs]; a box is [x0, y0, x1, y1] (CSS px), {unknown: reason} or null; a run is [start, end, script, direction, face, line, origin_x, origin_y, ink, glyph ids]." } }
             } } } }
     }
   ]

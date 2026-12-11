@@ -17,8 +17,8 @@
 //! `_meta` is answered in the stateful form, and a method may be called before `initialize`: the
 //! server holds no per-connection state beyond the optional conformance endpoint.
 //!
-//! **Tools.** `validate`, `plan`, `check`, `verify`, `measure`, `repair`: the verbs of the loop
-//! (charter §5.3), with the same documents and the same answers as the command line. The pure ones
+//! **Tools.** `validate`, `plan`, `check`, `verify`, `measure`, `repair`: the verbs of the loop,
+//! with the same documents and the same answers as the command line. The pure ones
 //! (`validate`, `plan`, `check`, `verify`) run in this process through `tastir-surface`, the layer
 //! all surfaces share (`plan` reads the font files its intent names, relative to the intent file,
 //! or for an intent given inline relative to the working directory and confined to it); `measure` and `repair` drive a browser through the probe, so they run this very
@@ -28,7 +28,7 @@
 //! `repair` writes `<page>.repaired.html` beside the page unless told otherwise, and overwrites
 //! the page itself only with `in_place: true` (ADR-0007).
 //!
-//! **A time limit on every tool** (MR, PR.1): a call that has not answered in `--timeout`
+//! **A time limit on every tool:** a call that has not answered in `--timeout`
 //! seconds ([`DEFAULT_TIMEOUT_S`] by default, 0 for none) is answered with a tool error whose text
 //! starts `timeout:` and names the tool and the limit, so that an agent is never left waiting. A
 //! pure tool runs on a worker thread, which is abandoned (its result discarded) when the limit
@@ -203,7 +203,7 @@ fn tools(conformance: bool) -> Vec<Value> {
         (
             "target",
             string_enum(
-                "What is centred: the ink of the text, its box, or its baseline. No default: for Arabic text the target is experimental before experiment R1, and the user's choice.",
+                "What is centred: the ink of the text, its box, or its baseline. No default: for Arabic text the target is experimental, and the user's choice.",
                 &["ink", "box", "baseline"],
             ),
         ),
@@ -276,7 +276,7 @@ fn tools(conformance: bool) -> Vec<Value> {
         json!({
             "name": "check",
             "title": "Check a scene against a contract",
-            "description": "Evaluate a contract on a scene: every finding is a violation, a pass or an abstention, with the geometry used, the measured and expected values, and the evidence. Returns the tastir.findings/0.2 document (or SARIF 2.1.0), cut to max_bytes with violations first. Experimental (docs/capabilities.md): the 0.5 px tolerance of the rules of the shipped profiles is assumption A-2, not calibrated before experiment V0 (declare your own in the contract); the mechanism of the verdicts is stable, their precision on real templates is not yet measured. Give exactly one of `scene` and `scene_path`, and one of `contract` and `contract_path`.",
+            "description": "Evaluate a contract on a scene: every finding is a violation, a pass or an abstention, with the geometry used, the measured and expected values, and the evidence. Returns the tastir.findings/0.2 document (or SARIF 2.1.0), cut to max_bytes with violations first. Experimental (docs/capabilities.md): the 0.5 px tolerance of the rules of the bundled profiles is an assumption, not yet calibrated (declare your own in the contract); the mechanism of the verdicts is stable, their precision on real templates is not yet measured. Give exactly one of `scene` and `scene_path`, and one of `contract` and `contract_path`.",
             "inputSchema": schema(vec![
                 ("scene", object("A tastir.scene/0.2 document.")),
                 ("scene_path", string("Path of a scene file (as `measure` wrote it).")),
@@ -292,7 +292,7 @@ fn tools(conformance: bool) -> Vec<Value> {
         json!({
             "name": "plan",
             "title": "Plan a contract from an intent",
-            "description": "Plan the typographic and geometric system of a design from an intent under a domain profile (ADR-0016, ADR-0017): a tastir.contract/0.4 whose every value has a derivation (the inputs with where each was declared, the facts measured in the fonts, the named method), the feasibility of every constraint (feasible, infeasible with its reason, or an abstention with its reason), and what was not planned and why. Line heights come from the ink of the script's corpus, never from the declared metrics; a harmonization is computed only for the target the intent declares. Experimental (docs/capabilities.md): the harmonization (no default target before experiment R3, and its factor is not a recommendation), the aesthetic adequacy of the planned line heights (the collision-free guarantee is computed; the Arabic ratios of about 2.0-2.25 of the size are untested before VP), and the 0.5 px tolerance of the shipped profiles' rules (assumption A-2, V0). A content sample over 4096 code points is not measured: what would measure it abstains with `sample-too-long`. Returns the tastir.plan/0.1 report, cut to max_bytes (infeasible items first; the contract is never cut, and `contract_out` writes it alone), then a summary. Give exactly one of `intent` and `intent_path`, and one of `profile` and `profile_path`. The intent's font files are read relative to the intent file, or, for an intent given inline, relative to the server's working directory (and must stay inside it). The contract's `intent` records the SHA-256 of the intent file's bytes; an intent given inline has no original bytes, and the digest is omitted.",
+            "description": "Plan the typographic and geometric system of a design from an intent under a domain profile (ADR-0016, ADR-0017): a tastir.contract/0.4 whose every value has a derivation (the inputs with where each was declared, the facts measured in the fonts, the named method), the feasibility of every constraint (feasible, infeasible with its reason, or an abstention with its reason), and what was not planned and why. Line heights come from the ink of the script's corpus, never from the declared metrics; a harmonization is computed only for the target the intent declares. Experimental (docs/capabilities.md): the harmonization (no default target, and its factor is not a recommendation), the aesthetic adequacy of the planned line heights (the collision-free guarantee is computed; the Arabic ratios of about 2.0-2.25 of the size are not yet calibrated), and the 0.5 px tolerance of the bundled profiles' rules (an assumption, not yet calibrated). A content sample over 4096 code points is not measured: what would measure it abstains with `sample-too-long`. Returns the tastir.plan/0.1 report, cut to max_bytes (infeasible items first; the contract is never cut, and `contract_out` writes it alone), then a summary. Give exactly one of `intent` and `intent_path`, and one of `profile` and `profile_path`. The intent's font files are read relative to the intent file, or, for an intent given inline, relative to the server's working directory (and must stay inside it). The contract's `intent` records the SHA-256 of the intent file's bytes; an intent given inline has no original bytes, and the digest is omitted.",
             "inputSchema": schema(vec![
                 ("intent", object("A tastir.intent/0.1 document.")),
                 ("intent_path", string("Path of an intent file; its font files are read relative to it.")),
@@ -322,14 +322,14 @@ fn tools(conformance: bool) -> Vec<Value> {
         json!({
             "name": "measure",
             "title": "Measure a page into a scene",
-            "description": "Render a page in a browser (the probe) and build its scene: boxes, lines, clusters, baselines, the faces that drew the text, and the analytic ink of every glyph. What cannot be computed is an explicit unknown with its reason. Returns the tastir.scene/0.2 document, cut to max_bytes; pass `out` to keep the whole scene in a file for `check`. Needs node, the probe's dependencies and Chromium.",
+            "description": "Render a page in a browser (the probe) and build its scene: boxes, lines, clusters, baselines, the faces that drew the text, and the analytic ink of every glyph. What cannot be computed is an explicit unknown with its reason. Returns the tastir.scene/0.2 document, cut to max_bytes; pass `out` to keep the whole scene in a file for `check`. A `page` needs Node, the probe (@tastir/probe, found as `tastir measure` finds it: TASTIR_PROBE, then node_modules, then PATH) and Chromium; a `fragment` the probe already wrote is converted here, without them.",
             "inputSchema": schema(measure, &[]),
             "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
         }),
         json!({
             "name": "repair",
             "title": "Repair a page and prove it by re-measuring",
-            "description": "Apply an edit to a copy of an HTML page, measure the copy, compare the two scenes, and accept the edit or reject it with its reasons: no repair without re-measurement. Edits are explicit (`edits`), or computed to centre elements (`centers`), or both in a `request`. A rejected edit (a sibling moved, a wrap changed, a clip appeared, an objective not met) never touches the page: the rejected copy is left at `out` (default `<page>.repaired.html`) for inspection, and the report says `output.is_a_repair: false`; with `in_place: true` nothing is written. Experimental (docs/capabilities.md): which target centres Arabic text (`ink`, `box` or `baseline`) is the user's choice, with no default before experiment R1. Returns the tastir.repair-report/0.1 document, cut to max_bytes. The page itself is overwritten only with `in_place: true`.",
+            "description": "Apply an edit to a copy of an HTML page, measure the copy, compare the two scenes, and accept the edit or reject it with its reasons: no repair without re-measurement. Edits are explicit (`edits`), or computed to centre elements (`centers`), or both in a `request`. A rejected edit (a sibling moved, a wrap changed, a clip appeared, an objective not met) never touches the page: the rejected copy is left at `out` (default `<page>.repaired.html`) for inspection, and the report says `output.is_a_repair: false`; with `in_place: true` nothing is written. Experimental (docs/capabilities.md): which target centres Arabic text (`ink`, `box` or `baseline`) is the user's choice, with no default. Returns the tastir.repair-report/0.1 document, cut to max_bytes. The page itself is overwritten only with `in_place: true`.",
             "inputSchema": schema(repair, &["page"]),
             "annotations": {"readOnlyHint": false, "idempotentHint": false, "openWorldHint": true}
         }),
@@ -728,7 +728,46 @@ fn stderr_notes(stderr: &str) -> Option<String> {
     (!t.is_empty()).then(|| format!("{t}\n"))
 }
 
+/// `measure` of a fragment the probe wrote: the shared conversion, in this process, with the fonts
+/// read from the files the fragment names (`tastir_surface::measure::convert_with_files`), so the
+/// scene is the one `tastir measure --fragment` writes. Its notes are the second text block, as
+/// the command line's `note:` lines.
+fn measure_fragment_tool(a: &Args, fragment: &str) -> Answer {
+    if a.str("screenshot").is_some() {
+        return Err("`screenshot` needs `page`: a fragment is converted without a browser".into());
+    }
+    let path = PathBuf::from(fragment);
+    let fonts_dir = a
+        .str("fonts_dir")
+        .map_or_else(|| path.with_extension("fonts"), PathBuf::from);
+    let measured = crate::measure::measure_fragment(&path, &fonts_dir)?;
+    let notes: String = measured
+        .notes
+        .iter()
+        .map(|n| format!("note: {n}\n"))
+        .collect();
+    // As `tastir measure --out`: the file is written whole, then the scene is judged valid or not.
+    if let Some(out) = a.str("out") {
+        crate::measure::write_scene(&measured.scene, Some(PathBuf::from(out).as_path()))?;
+    }
+    let measured = tastir_surface::measure::valid(measured)
+        .map_err(|e| format!("measure failed:\n{notes}{e}"))?;
+    let mut blocks = vec![tastir_surface::measure::render(
+        &measured.scene,
+        a.max_bytes(),
+    )];
+    if !notes.is_empty() {
+        blocks.push(notes);
+    }
+    Ok(blocks)
+}
+
 fn measure_tool(a: &Args, limit: Option<Duration>) -> Answer {
+    let page = match (a.str("page"), a.str("fragment")) {
+        (Some(p), None) => p,
+        (None, Some(f)) => return measure_fragment_tool(a, f),
+        _ => return Err("give `page` or `fragment`".into()),
+    };
     let mut cleanup = Cleanup(Vec::new());
     let out = match a.str("out") {
         Some(p) => PathBuf::from(p),
@@ -738,19 +777,7 @@ fn measure_tool(a: &Args, limit: Option<Duration>) -> Answer {
             p
         }
     };
-    let mut args = vec!["measure".to_owned()];
-    match (a.str("page"), a.str("fragment")) {
-        (Some(p), None) => args.push(p.to_owned()),
-        (None, Some(f)) => {
-            args.push("--fragment".into());
-            args.push(f.to_owned());
-            if let Some(d) = a.str("fonts_dir") {
-                args.push("--fonts-dir".into());
-                args.push(d.to_owned());
-            }
-        }
-        _ => return Err("give `page` or `fragment`".into()),
-    }
+    let mut args = vec!["measure".to_owned(), page.to_owned()];
     args.push("--out".into());
     args.push(out.to_string_lossy().into_owned());
     if let Some(s) = a.str("screenshot") {
@@ -1290,15 +1317,34 @@ mod tests {
         }
         let plan = description("plan");
         assert!(
-            plan.contains("harmonization (no default target before experiment R3"),
+            plan.contains("harmonization (no default target, and its factor"),
             "{plan}"
         );
         assert!(
             plan.contains("aesthetic adequacy of the planned line heights"),
             "{plan}"
         );
-        assert!(description("check").contains("assumption A-2"));
+        assert!(description("check").contains("is an assumption, not yet calibrated"));
+        // The profiles that come with Tastir are "bundled", as in the help and the documentation.
+        assert!(description("check").contains("the rules of the bundled profiles"));
+        assert!(plan.contains("the bundled profiles' rules (an assumption, not yet calibrated)"));
+        for t in &listed {
+            assert!(!t.to_string().contains("shipped"), "{t}");
+        }
         assert!(INSTRUCTIONS.contains("docs/capabilities.md"));
+        // No code of the research plan (R1, V0, A-2...) in what an agent reads.
+        let research = ["R1", "R2", "R3", "VP", "V0", "A-2"];
+        let mut texts = vec![INSTRUCTIONS.to_owned()];
+        for t in &listed {
+            texts.push(t.to_string());
+        }
+        for text in &texts {
+            let codes: Vec<&str> = text
+                .split(|c: char| !(c.is_ascii_alphanumeric() || c == '-'))
+                .filter(|w| research.contains(w))
+                .collect();
+            assert!(codes.is_empty(), "{codes:?} in {text}");
+        }
     }
 
     /// The plan report is cut to `max_bytes` like every other document (MR, PR.1): before, the
@@ -1351,6 +1397,87 @@ mod tests {
         );
         assert!(kept.len() < full["feasibility"].as_array().unwrap().len());
         assert_eq!(v["document"]["summary"]["infeasible"], 2);
+    }
+
+    /// `measure` of a fragment runs the shared conversion in this process: the scene is the one
+    /// `tastir measure --fragment` writes, its notes are the second block, and a screenshot
+    /// (which needs a browser) is refused.
+    #[test]
+    fn measure_converts_a_fragment_as_the_command_line_does() {
+        let dir = std::env::temp_dir().join(format!("tastir-mcp-fragment-{}", std::process::id()));
+        let fonts = dir.join("fragment.fonts");
+        std::fs::create_dir_all(&fonts).unwrap();
+        std::fs::copy(
+            "../../conformance/fonts/IBMPlexSansArabic-Regular.otf",
+            fonts.join("plex.otf"),
+        )
+        .unwrap();
+        let cluster = |a: u32, x0: f64, x1: f64| {
+            json!({"range": {"start": a, "end": a + 1, "unit": "codepoint"},
+                   "rect": {"x0": x0, "y0": 27.5, "x1": x1, "y1": 48.5}, "line": 0})
+        };
+        let sha = tastir_core::typeset::sha256_hex(&std::fs::read(fonts.join("plex.otf")).unwrap());
+        let fragment = json!({
+            "format": "tastir.probe-fragment/0.1",
+            "source": {"uri": "file:///page.html", "sha256": "00"},
+            "adapter": {"name": "tastir-probe", "version": "0.1.0", "engine": "Chromium"},
+            "page": {"viewport": {"extent": {"x0": 0, "y0": 0, "x1": 200, "y1": 100}},
+                     "device_pixel_ratio": 1, "direction": "rtl"},
+            "frames": [{"id": "page", "parent": null, "unit": "css-px", "y_axis": "down",
+                        "direction": "rtl", "transform": [1, 0, 0, 1, 0, 0]}],
+            "fonts": [{"id": "font-0", "family": "IBM Plex Sans Arabic", "weight": 400, "variations": {},
+                       "file": {"kind": "web", "uri": "file:///plex.otf"}, "sha256": sha,
+                       "units_per_em": 1000, "bytes_path": "plex.otf"},
+                      {"id": "font-1", "family": "Missing", "file": {"kind": "unresolved"},
+                       "sha256": {"unknown": "font-file-unavailable", "detail": "system fonts not resolved"}}],
+            "elements": [{
+                "id": "#save", "anchor": {"kind": "css-selector", "selector": "#save", "unique": true},
+                "tag": "span", "kind": "text", "parent": null, "frame": "page", "paint_order": 1,
+                "direction": "rtl", "language": "ar",
+                "geometry": {"layout": {"rect": {"x0": 34, "y0": 27.5, "x1": 60.09375, "y1": 48.5}, "source": "adapter"}},
+                "clip": null, "paint": {"color": "rgb(0, 0, 0)", "background": null, "opacity": 1},
+                "computed": {"font-size": "14px", "direction": "rtl"},
+                "text": {"content": "حفظ", "nodes": [{
+                    "range": {"start": 0, "end": 3, "unit": "codepoint"}, "font": "font-0",
+                    "lines": [{"range": {"start": 0, "end": 3, "unit": "codepoint"},
+                               "box": {"x0": 34, "y0": 27.5, "x1": 60.09375, "y1": 48.5}, "baseline": 42.5}],
+                    "clusters": [cluster(0, 51.203125, 60.09375), cluster(1, 45.015625, 51.21875),
+                                 cluster(2, 34.0, 45.03125)]
+                }]}
+            }],
+            "diagnostics": {}
+        });
+        let path = dir.join("fragment.json");
+        std::fs::write(&path, fragment.to_string()).unwrap();
+        let out = dir.join("scene.json");
+        let mut s = server();
+        let r = tool(
+            &mut s,
+            "measure",
+            json!({"fragment": path.to_string_lossy(), "out": out.to_string_lossy(), "max_bytes": 0}),
+        );
+        assert_eq!(r["result"]["isError"], false, "{r}");
+        let by_cli = crate::measure::measure_fragment(&path, &fonts).unwrap();
+        let expected = tastir_surface::measure::scene_text(&by_cli.scene);
+        assert_eq!(text(&r), expected);
+        assert_eq!(std::fs::read_to_string(&out).unwrap(), expected);
+        let notes = r["result"]["content"][1]["text"].as_str().unwrap();
+        assert!(
+            notes.starts_with("note: font font-1: font-file-unavailable"),
+            "{notes}"
+        );
+        let r = tool(
+            &mut s,
+            "measure",
+            json!({"fragment": path.to_string_lossy(), "screenshot": "x.png"}),
+        );
+        assert_eq!(r["result"]["isError"], true);
+        assert!(
+            text(&r).contains("`screenshot` needs `page`"),
+            "{}",
+            text(&r)
+        );
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

@@ -1,0 +1,191 @@
+{
+  "id": "fs-rtl-page-plex_ar",
+  "kind": "fragment-scene",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/probe-pages/pages/rtl-page.html",
+  "input": {
+    "fragment": {
+      "$ref": "conformance/corpus/fragments/rtl-page.json"
+    },
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf"
+  },
+  "expected": {
+    "faces": [
+      [
+        "font-0",
+        true
+      ],
+      [
+        "font-1",
+        true
+      ],
+      [
+        "font-2",
+        false
+      ]
+    ],
+    "elements": [
+      [
+        "#title",
+        [
+          1101.170625,
+          20.36,
+          1238.738625,
+          52.68
+        ],
+        [
+          1101.170625,
+          20.36,
+          1238.738625,
+          52.68
+        ],
+        [
+          [
+            0,
+            11,
+            "Arab",
+            "rtl",
+            "font-0",
+            0,
+            1099.890625,
+            45.0,
+            [
+              1101.170625,
+              20.36,
+              1238.738625,
+              52.68
+            ],
+            [
+              672,
+              291,
+              334,
+              799,
+              475,
+              284,
+              1698,
+              1296,
+              806,
+              640
+            ]
+          ]
+        ]
+      ],
+      [
+        "#note",
+        [
+          1067.6375,
+          79.25999999999999,
+          1239.0975,
+          106.12
+        ],
+        [
+          1067.6375,
+          79.25999999999999,
+          1239.0975,
+          106.12
+        ],
+        [
+          [
+            0,
+            22,
+            "Arab",
+            "rtl",
+            "font-1",
+            0,
+            1066.4375,
+            100.0,
+            [
+              1067.6375,
+              79.25999999999999,
+              1239.0975,
+              106.12
+            ],
+            [
+              910,
+              334,
+              622,
+              452,
+              475,
+              284,
+              1698,
+              533,
+              914,
+              622,
+              452,
+              475,
+              284,
+              1698,
+              1424,
+              1698,
+              910,
+              357,
+              387
+            ]
+          ]
+        ]
+      ],
+      [
+        "#latin",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#inner",
+        [
+          1043.14375,
+          140.82,
+          1081.42375,
+          158.82
+        ],
+        [
+          1043.14375,
+          140.82,
+          1081.42375,
+          158.82
+        ],
+        [
+          [
+            0,
+            5,
+            "Arab",
+            "rtl",
+            "font-1",
+            0,
+            1042.34375,
+            150.0,
+            [
+              1043.14375,
+              140.82,
+              1081.42375,
+              158.82
+            ],
+            [
+              1210,
+              452,
+              768,
+              953
+            ]
+          ]
+        ]
+      ]
+    ]
+  },
+  "tolerance": {
+    "elements": {
+      "value": 1e-06,
+      "unit": "css-px",
+      "reason": "the ink and control boxes are font-unit bounds (equal to 1e-6 font units between Rust and HarfBuzz+fontTools, as in measure-text) scaled by the font size over units per em and moved to the pen: 1e-6 CSS px leaves room for float noise and none for a misplaced glyph"
+    }
+  },
+  "annotations": {
+    "note": "the probe's fragment of conformance/probe-pages/pages/rtl-page.html (Chromium), with IBMPlexSansArabic-Regular.otf",
+    "cross_checked_against": "tastir conformance-impl (Rust)"
+  }
+}

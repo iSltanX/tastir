@@ -1,0 +1,10 @@
+tools: validate, check, plan, verify, measure, repair
+before: 3 violation, 0 pass, 0 abstain
+  violation #publish  1.00px from centre
+  violation #draft    1.00px from centre
+  violation #cancel   1.16px from centre
+repair: accepted, 3 element(s)
+after: 0 violation, 3 pass, 0 abstain
+  pass      #publish  0.00px from centre
+  pass      #draft    0.00px from centre
+  pass      #cancel   0.00px from centre

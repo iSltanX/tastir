@@ -19,6 +19,10 @@ raster. The expected statuses of `check` come from the research labels, never fr
 The expected values of `outline-moments` come from the oracle and are checked against exact rational
 arithmetic (and, for the hand-made paths, against closed forms worked out on paper); that kind reads only
 the fonts under conformance/fonts, not the research archive.
+The expected values of `fragment-scene` come from the oracle and are compared with Rust like the text
+kinds. Their fragments are the probe's, kept under conformance/corpus/fragments (captured once, in
+Chromium, by `--capture-fragments`, which needs Node, probe/node_modules and the browser), and fragments
+built here for the edges of the conversion.
 """
 import argparse
 import hashlib
@@ -197,7 +201,7 @@ def gen_fonts(w):
     for lic in sorted(licenses):
         w.bytes(f"fonts/{lic}", licenses[lic])
     lines = [
-        "# خطوط حزمة المطابقة",
+        "# خطوط اختبارات المطابقة",
         "",
         "نسخ حرفية من الأرشيف البحثي المحلي (للقراءة فقط)، بلا تنزيل. كل الخطوط مرخَّصة بترخيص SIL Open Font "
         "License 1.1، ونصوص الترخيص بجوارها. تحقق منها بـ`shasum -a 256 *.otf *.ttf`. ويولّد هذا الملف "
@@ -519,7 +523,8 @@ TOL_PLAN = {
     "harmonization": {
         "value": 1e-9, "unit": "ratio",
         "reason": "a ratio of two ink measures in em; the measures agree to 1e-12 em between the oracle and Rust, "
-        "the outline areas of ink-area included (fontTools AreaPen against Green's theorem on kurbo paths)",
+        "the painted areas of ink-area/v2 included (exact areas by fontTools AreaPen and by Green's theorem on kurbo "
+        "paths, less the overlaps, which both flatten by the same chord rule of ADR-0024)",
     },
     "facts": {
         "value": 1e-3, "unit": "font-unit",
@@ -642,6 +647,21 @@ def plan_cases(absolute, direction):
         intent = plan_harmonized_intent(name, primary, choices_h, mins, extra, corpus, absolute, direction)
         out.append((name, [primary, "Latn" if primary == "Arab" else "Arab"], "conformance/generate.py (PLAN_HARMONIZED)",
                     intent))
+    # The glyphs a font lacks and the texts the ink targets measure (ADR-0024).
+    for name, fonts, choices_h, scripts_with_samples in PLAN_COVERAGE:
+        intent = plan_coverage_intent(name, fonts, choices_h, scripts_with_samples, corpus, absolute, direction)
+        out.append((name, ["Arab", "Latn"], "conformance/generate.py (PLAN_COVERAGE)", intent))
+    # A safe line height in a font that sets less than half of the role's texts (ADR-0024): Noto Sans,
+    # declared for Arabic, sets only the spaces, and the line height is not planned (no harmonization here,
+    # so nothing else stops it first).
+    out.append(("line-height-no-coverage", ["Arab"], "conformance/generate.py (PLAN_COVERAGE)", plan_intent(
+        "plan-line-height-no-coverage", direction, [{"script": "Arab", "languages": ["ar"]}],
+        [("text", "noto_sans", ["Arab"])],
+        [{"id": "body", "select": {"css": ["#body"]}, "type_step": 0}],
+        [{"role": "body", "lang": "ar", "text": of("ar")[0]["text"]}],
+        {"type_scale": PLAN_SCALE, "rhythm": PLAN_RHYTHM, "line_height": {"clearance": {"value": 1, "unit": "css-px"}}},
+        [{"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body"]}}],
+        absolute)))
     # The limit on a sample's length (MR, PR.1): a label sample at MAX_SAMPLE_CHARS code points is measured, one
     # code point more is not, and what would measure it abstains with `sample-too-long` (its safe line height, the
     # ink-area harmonization over the samples, its line length), in Arabic and in Latin.
@@ -693,10 +713,10 @@ def plan_sample_limit_intent(name, lang, chars, harmonize, corpus, absolute, dir
 # The harmonized-size cases: (name, primary script, the harmonization's choices, the min-font-size limit in px,
 # roles beside body (16 px), label (13 px) and heading (25 px), all at steps of PLAN_SCALE).
 PLAN_HARMONIZED = [
-    # Latin at the ink-area factor of Noto Sans against Noto Sans Arabic (0.966): the label's 13 px meets the
-    # minimum, its Latin text (12.56 px) does not.
+    # Latin at the ink-area factor of Noto Sans against Noto Sans Arabic (0.939, ink-area/v2): the label's 13 px
+    # meets the minimum, its Latin text (12.20 px) does not.
     ("harmonized-min", "Arab", {"target": "ink-area"}, 13, []),
-    # The mirror pairing: Arabic set at the factor of a Latin-first page (1.035); the label's Arabic (13.45 px)
+    # The mirror pairing: Arabic set at the factor of a Latin-first page (1.065); the label's Arabic (13.85 px)
     # is below 15 px.
     ("harmonized-min-la", "Latn", {"target": "ink-area"}, 15, []),
     # A declared factor; a size declared in pt (the minimum in px converts) and one in rem (it does not), and a
@@ -735,6 +755,49 @@ def plan_harmonized_intent(name, primary, choices_h, mins, extra, corpus, absolu
          "harmonization": {"primary_script": primary, "secondary_script": secondary, **choices_h}},
         [{"id": "text.min-size", "kind": {"type": "min-font-size", "roles": sized, "min": {"value": mins, "unit": "px"}}},
          {"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body"]}}],
+        absolute)
+
+
+# The coverage cases (ADR-0024): (name, the Arabic and the Latin font instance, the harmonization's choices
+# beside its scripts, the scripts that have samples). Glyph 0 (.notdef) is left out of every planning measure;
+# the ink targets need the font to set at least half of the measured advance, and the plan says how much it
+# sets when it lacks a character.
+PLAN_COVERAGE = [
+    # The Roboto Flex subset lacks 16 characters of the Latin corpus (13 % of its advance): planned, with
+    # `coverage.Latn`; and on the ink height.
+    ("harmonized-coverage", ("noto_ar", "roboto_flex"), {"target": "ink-area"}, ("Arab", "Latn")),
+    ("ink-height-coverage", ("noto_ar", "roboto_flex"), {"target": "ink-height"}, ("Arab", "Latn")),
+    # Noto Sans has no Arabic letter: declared for Arabic, it sets 3 % of the Arabic advance (its spaces), and
+    # the harmonization is not planned.
+    ("harmonized-no-coverage", ("noto_sans", "noto_sans"), {"target": "ink-area"}, ("Arab", "Latn")),
+    # `corpus: samples`: the samples alone; and with no Latin sample, nothing to measure in Latin.
+    ("harmonized-samples", ("noto_ar", "noto_sans"), {"target": "ink-area", "corpus": "samples"}, ("Arab", "Latn")),
+    ("harmonized-samples-none", ("noto_ar", "noto_sans"), {"target": "ink-area", "corpus": "samples"}, ("Arab",)),
+    # The declared default, written out.
+    ("harmonized-corpus-declared", ("noto_ar", "noto_sans"), {"target": "ink-area", "corpus": "corpus-and-samples"},
+     ("Arab", "Latn")),
+]
+
+
+def plan_coverage_intent(name, fonts, choices_h, scripts_with_samples, corpus, absolute, direction):
+    lang = {"Arab": "ar", "Latn": "en"}
+    para = {"Arab": next(p for p in corpus["paragraphs"] if p["lang"] == "ar")["text"],
+            "Latn": next(p for p in corpus["paragraphs"] if p["lang"] == "la")["text"]}
+    words = {"Arab": ("حفظ", "إعدادات الحساب"), "Latn": ("Save", "Account settings")}
+    roles = [{"id": "body", "select": {"css": ["#body"]}, "type_step": 0},
+             {"id": "heading", "select": {"css": ["#heading"]}, "type_step": 2}]
+    content = []
+    for sc in scripts_with_samples:
+        content += [{"role": "body", "lang": lang[sc], "text": para[sc]},
+                    {"role": "heading", "lang": lang[sc], "text": words[sc][1]}]
+    return plan_intent(
+        f"plan-{name}", direction,
+        [{"script": "Arab", "languages": ["ar"]}, {"script": "Latn", "languages": ["en"]}],
+        [("arabic", fonts[0], ["Arab"]), ("latin", fonts[1], ["Latn"])],
+        roles, content,
+        {"type_scale": PLAN_SCALE, "rhythm": PLAN_RHYTHM, "line_height": {"clearance": {"value": 1, "unit": "css-px"}},
+         "harmonization": {"primary_script": "Arab", "secondary_script": "Latn", **choices_h}},
+        [{"id": "text.no-collision", "kind": {"type": "no-ink-collision", "roles": ["body", "heading"]}}],
         absolute)
 
 
@@ -2243,6 +2306,311 @@ def gen_check_rules(w):
     print(f"check (six rules): {n} cases ({n // 2} LTR + {n // 2} RTL mirrors)")
 
 
+# ---------------------------------------------------------------- fragment-scene (L1)
+
+FRAGMENTS = ROOT / "conformance/corpus/fragments"
+PROBE_PAGES = ROOT / "conformance/probe-pages/pages"
+# The probe pages whose fragments the suite keeps (`--capture-fragments` writes them). Left out:
+# `astral`, `bidi-line` and `nested-inline` (their lines mix scripts or directions in one piece,
+# which the oracle does not itemise), `base-fonts` and `webfonts` (their fonts are not under
+# conformance/fonts), `system-font` (like `base-late`: faces without a file), and
+# `transform-scale.ref` (the same text as `transform-scale`).
+FRAGMENT_PAGES = ["abs-span", "arabic-wrap", "base-late", "br-break", "clip-paint", "flex-direct", "letter-spacing",
+                  "marker-sensitive", "rtl-page", "split-text", "transform-scale"]
+# The fonts a case may give, by the faces of the fragments.
+FRAGMENT_FONTS = ["plex_ar", "noto_ar", "plex_la", "roboto_flex"]
+TOL_FRAGMENT = {
+    "value": 1e-6, "unit": "css-px",
+    "reason": "the ink and control boxes are font-unit bounds (equal to 1e-6 font units between Rust and "
+    "HarfBuzz+fontTools, as in measure-text) scaled by the font size over units per em and moved to the pen: "
+    "1e-6 CSS px leaves room for float noise and none for a misplaced glyph",
+}
+TOL_FRAGMENT_VARIED = {
+    "value": 1e-4, "unit": "css-px",
+    "reason": "a face at a non-default variation location: the outline deltas are summed in f32 by the core and in "
+    "f64 by fontTools, at most 3.4e-4 font units on measure-text (1e-3 font units there), i.e. 1.4e-5 CSS px at 40 px; "
+    "1e-4 CSS px leaves room for that and none for a misplaced glyph",
+}
+
+
+def capture_fragments():
+    """Run the probe on FRAGMENT_PAGES and keep its fragments under conformance/corpus/fragments.
+
+    Needs Node, probe/node_modules and Chromium (scripts/probe.sh). Done once; the fragments are
+    then the generator's input, like corpus/plan.json. No path of this machine is kept: file URLs
+    under the repository are written as under `file:///tastir/`, and the run's duration as 0.
+    """
+    FRAGMENTS.mkdir(parents=True, exist_ok=True)
+    root_url = ROOT.resolve().as_uri() + "/"
+    for name in FRAGMENT_PAGES:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "fragment.json"
+            subprocess.run(["node", "probe/src/cli.ts", str(PROBE_PAGES / f"{name}.html"), "--out", str(out),
+                            "--no-system-fonts", "--no-fonts"], cwd=ROOT, check=True, stderr=subprocess.DEVNULL)
+            text = out.read_text(encoding="utf-8")
+        text = text.replace(root_url, "file:///tastir/")
+        fragment = json.loads(text)
+        fragment["diagnostics"]["elapsed_ms"] = 0
+        flat = json.dumps(fragment, ensure_ascii=False).replace("file:///tastir/", "")
+        local = [m for m in (str(ROOT.resolve()), str(Path.home()), "file://", "/Users/", "/Volumes/", "/private/",
+                             "/home/", "C:/Users", "C:\\\\Users") if m in flat]
+        if local:
+            sys.exit(f"{name}: the fragment still names local paths: {local[:3]}")
+        (FRAGMENTS / f"{name}.json").write_text(json.dumps(fragment, indent=1, ensure_ascii=False) + "\n",
+                                                 encoding="utf-8")
+        print(f"captured {name}: {len(fragment['elements'])} elements, {len(fragment['fonts'])} faces")
+
+
+def fragment_text_scripts(fragment):
+    return scripts_of("".join(e["text"]["content"] for e in fragment["elements"] if isinstance(e.get("text"), dict)))
+
+
+def varied(fragment, key):
+    """Whether a face the font `key` draws is set at a non-default variation location."""
+    path = font_source(key)
+    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    tt = TTFont(path)
+    if "fvar" not in tt:
+        return False
+    default = {a.axisTag: a.defaultValue for a in tt["fvar"].axes}
+    for face in fragment["fonts"]:
+        if face.get("sha256") != sha:
+            continue
+        loc = dict(face.get("variations") or {})
+        if "wght" not in loc and isinstance(face.get("weight"), (int, float)):
+            loc["wght"] = face["weight"]
+        if any(default.get(k) != v for k, v in loc.items()):
+            return True
+    return False
+
+
+# Synthetic fragments: the edges of the conversion, which real pages rarely show. Each is one text
+# element, with a cluster rectangle per code point (`width` px apart, in visual order) on one or
+# more lines, every face of one font file of the suite.
+
+def synthetic_fragment(*, text, lang, direction, faces, segments, lines, size="16px", collapsed=(), width=8.0):
+    """`faces`: [(id, font key, weight, variations, kind)]; `segments`: [(start, end, face id)];
+    `lines`: [(start, end, baseline)]; `collapsed`: code points without a rectangle."""
+    clusters, x = [], 40.0
+    line_boxes = []
+    for li, (a, b, baseline) in enumerate(lines):
+        cps = list(range(a, b))
+        order = list(reversed(cps)) if direction == "rtl" else cps
+        left = x
+        for cp in order:
+            rect = None if cp in collapsed else {"x0": x, "y0": baseline - 14.0, "x1": x + width, "y1": baseline + 4.0}
+            clusters.append((cp, {"range": {"start": cp, "end": cp + 1, "unit": "codepoint"}, "rect": rect, "line": li}))
+            x += width if cp not in collapsed else 0.0
+        line_boxes.append({"range": {"start": a, "end": b, "unit": "codepoint"},
+                           "box": {"x0": left, "y0": baseline - 14.0, "x1": x, "y1": baseline + 4.0},
+                           "baseline": baseline})
+        x = 40.0
+    clusters = [c for _cp, c in sorted(clusters, key=lambda t: t[0])]
+    fonts = []
+    for fid, key, weight, variations, kind in faces:
+        path = font_source(key)
+        data = path.read_bytes()
+        file = {"kind": kind, "uri": f"file:///tastir/{font_ref(key)}"} if kind == "web" else \
+            {"kind": kind, "path": f"/fonts/{FONTS[key][0]}", **({"collection": True} if kind == "system-collection" else {})}
+        if kind == "system-collection":
+            file["kind"] = "system"
+        face = {"id": fid, "family": TTFont(path)["name"].getBestFamilyName(), "weight": weight,
+                "variations": variations, "file": file, "units_per_em": TTFont(path)["head"].unitsPerEm}
+        face["sha256"] = hashlib.sha256(data).hexdigest() if kind != "unresolved" else \
+            {"unknown": "font-file-unavailable", "detail": "system fonts were not resolved"}
+        fonts.append(face)
+    n = len(text)
+    return {
+        "format": "tastir.probe-fragment/0.1",
+        "source": {"uri": "file:///tastir/synthetic.html", "sha256": "0" * 64},
+        "adapter": {"name": "@tastir/probe", "version": "0.1.0", "engine": "synthetic"},
+        "page": {"viewport": {"extent": {"x0": 0, "y0": 0, "x1": 800, "y1": 600}, "unit": "css-px"},
+                 "device_pixel_ratio": 1, "direction": direction},
+        "frames": [{"id": "page", "parent": None, "unit": "css-px", "y_axis": "down", "direction": direction,
+                    "transform": [1, 0, 0, 1, 0, 0]}],
+        "fonts": fonts,
+        "elements": [{
+            "id": "#t", "anchor": {"kind": "css-selector", "selector": "#t", "unique": True},
+            "tag": "p", "kind": "text", "parent": None, "frame": "page", "paint_order": 1,
+            "direction": direction, "language": lang,
+            "geometry": {"layout": {"rect": {"x0": 40, "y0": 0, "x1": 400, "y1": 200}, "source": "adapter"}},
+            "clip": None, "paint": {"color": "rgb(0, 0, 0)", "background": None, "opacity": 1},
+            "computed": {"font-size": size, "direction": direction},
+            "text": {"content": text, "nodes": [{
+                "range": {"start": 0, "end": n, "unit": "codepoint"}, "font": segments[0][2],
+                "segments": [{"range": {"start": a, "end": b, "unit": "codepoint"}, "font": f} for a, b, f in segments],
+                "lines": line_boxes, "clusters": clusters,
+            }]},
+        }],
+        "diagnostics": {"warnings": []},
+    }
+
+
+AR_EDGE = "حفظ الملف الآن "   # 15 code points: three words and the white space after each
+LA_EDGE = "Save the file "     # 14 code points
+
+
+def edge_cases():
+    """(name, scripts, the font the case gives, fragment, what it pins)."""
+    ar = dict(text=AR_EDGE, lang="ar", direction="rtl")
+    la = dict(text=LA_EDGE, lang="en", direction="ltr")
+    web = lambda fid, key, weight=400, variations=None: (fid, key, weight, variations or {}, "web")  # noqa: E731
+    out = []
+
+    def case(name, script, key, fragment, note, mutate=None):
+        if mutate:
+            mutate(fragment)
+        out.append((name, [script], key, fragment, note))
+
+    # Two lines (the break at a space), collapsed white space at the ends of each.
+    A, L = len(AR_EDGE), len(LA_EDGE)
+    for script, base, key, n in (("Arab", ar, "plex_ar", A), ("Latn", la, "plex_la", L)):
+        tag = "ar" if script == "Arab" else "la"
+        cut = 4 if script == "Arab" else 5
+        case(f"wrap-{tag}", script, key,
+             synthetic_fragment(**base, faces=[web("font-0", key)], segments=[(0, n, "font-0")],
+                                lines=[(0, cut, 30.0), (cut, n, 60.0)], collapsed={cut - 1, n - 1}),
+             "two lines; the white space each line ends with is collapsed (no rectangle) and left out of the shaped range")
+    # One line drawn by two faces of one variable font: two pieces, each from its own leftmost cluster.
+    case("two-faces-ar", "Arab", "noto_ar",
+         synthetic_fragment(**ar, faces=[web("font-0", "noto_ar", 400), web("font-1", "noto_ar", 700)],
+                            segments=[(0, 4, "font-0"), (4, 10, "font-1"), (10, A, "font-0")],
+                            lines=[(0, A, 30.0)]),
+         "one line, three pieces where the face changes (wght 400, 700, 400 of Noto Sans Arabic)")
+    # A variable face set at wght = its computed weight, and at its explicit variations.
+    case("weight-ar", "Arab", "noto_ar",
+         synthetic_fragment(**ar, faces=[web("font-0", "noto_ar", 900)], segments=[(0, A, "font-0")],
+                            lines=[(0, A, 30.0)]),
+         "a variable face with no explicit wght is set at wght = its computed font-weight (900)")
+    case("variations-ar", "Arab", "noto_ar",
+         synthetic_fragment(**ar, faces=[web("font-0", "noto_ar", 400, {"wght": 700, "wdth": 62.5})],
+                            segments=[(0, A, "font-0")], lines=[(0, A, 30.0)]),
+         "explicit font-variation-settings (wght 700, wdth 62.5) win over the computed weight")
+    case("weight-la", "Latn", "roboto_flex",
+         synthetic_fragment(**la, faces=[web("font-0", "roboto_flex", 700)], segments=[(0, L, "font-0")],
+                            lines=[(0, L, 30.0)]),
+         "a variable Latin face (Roboto Flex) set at wght = its computed font-weight (700)")
+    # What makes the ink unknown: the first reason, for the whole element.
+    def baseline_unknown(f):
+        f["elements"][0]["text"]["nodes"][0]["lines"][1]["baseline"] = {
+            "unknown": "adapter-perturbed", "detail": "the marker moved the line"}
+    for script, base, key, n in (("Arab", ar, "plex_ar", A), ("Latn", la, "plex_la", L)):
+        tag = "ar" if script == "Arab" else "la"
+        cut = 4 if script == "Arab" else 5
+        case(f"baseline-unknown-{tag}", script, key,
+             synthetic_fragment(**base, faces=[web("font-0", key)], segments=[(0, n, "font-0")],
+                                lines=[(0, cut, 30.0), (cut, n, 60.0)]),
+             "the second line has no baseline (the probe's reason, adapter-perturbed): the element's ink is unknown "
+             "with that reason, though its first line was set", baseline_unknown)
+    case("size-not-px-ar", "Arab", "plex_ar",
+         synthetic_fragment(**ar, faces=[web("font-0", "plex_ar")], segments=[(0, A, "font-0")],
+                            lines=[(0, A, 30.0)], size="1.2em"),
+         "a computed font-size not in px: not-computed")
+    case("no-face-ar", "Arab", "plex_ar",
+         synthetic_fragment(**ar, faces=[web("font-0", "plex_ar")], segments=[(0, 9, "font-0")],
+                            lines=[(0, A, 30.0)]),
+         "clusters 9..15 fall in no segment (no single face drew them): not-computed, after the first piece was set")
+    case("unknown-face-ar", "Arab", "plex_ar",
+         synthetic_fragment(**ar, faces=[web("font-0", "plex_ar")], segments=[(0, A, "font-9")],
+                            lines=[(0, A, 30.0)]),
+         "a segment names a face the fragment does not list: not-computed")
+    case("unresolved-ar", "Arab", "plex_ar",
+         synthetic_fragment(**ar, faces=[("font-0", "plex_ar", 400, {}, "unresolved")], segments=[(0, A, "font-0")],
+                            lines=[(0, A, 30.0)]),
+         "the probe found no file for the face: font-file-unavailable, whatever font the case gives")
+    case("collection-ar", "Arab", "plex_ar",
+         synthetic_fragment(**ar, faces=[("font-0", "plex_ar", 400, {}, "system-collection")],
+                            segments=[(0, A, "font-0")], lines=[(0, A, 30.0)]),
+         "a face inside a font collection is not read, though its file has the font's SHA-256: font-file-unavailable")
+    case("system-ar", "Arab", "plex_ar",
+         synthetic_fragment(**ar, faces=[("font-0", "plex_ar", 400, {}, "system")], segments=[(0, A, "font-0")],
+                            lines=[(0, A, 30.0)]),
+         "a system font the probe resolved to a single-face file takes the bytes of its SHA-256")
+
+    def no_lines(f):
+        f["elements"][0]["text"]["nodes"][0]["lines"] = None
+    case("lines-unknown-ar", "Arab", "plex_ar",
+         synthetic_fragment(**ar, faces=[web("font-0", "plex_ar")], segments=[(0, A, "font-0")],
+                            lines=[(0, A, 30.0)]),
+         "the probe could not tell the node's lines: unsupported-by-adapter", no_lines)
+
+    def no_box(f):
+        f["elements"][0]["text"]["nodes"][0]["lines"][0]["box"] = {"unknown": "not-computed"}
+    case("box-unknown-ar", "Arab", "plex_ar",
+         synthetic_fragment(**ar, faces=[web("font-0", "plex_ar")], segments=[(0, A, "font-0")],
+                            lines=[(0, A, 30.0)]),
+         "a line without a box is not a line of the scene: unsupported-by-adapter", no_box)
+    case("not-given-ar", "Arab", None,
+         synthetic_fragment(**ar, faces=[web("font-0", "plex_ar")], segments=[(0, A, "font-0")],
+                            lines=[(0, A, 30.0)]),
+         "no font given: the face is unavailable (font-file-unavailable), as when its file is missing")
+    return out
+
+
+def gen_fragment_scene(w, rust):
+    from tastir_oracle.check import Unsupported
+    from tastir_oracle.fragment import fragment_scene
+    n, skipped = 0, []
+
+    def emit(case_id, scripts, source, fragment, fragment_ref, key, note):
+        nonlocal n
+        tol = TOL_FRAGMENT_VARIED if key and varied(fragment, key) else TOL_FRAGMENT
+        abs_inp = {"fragment": fragment}
+        rel_inp = {"fragment": fragment_ref}
+        if key:
+            abs_inp["font"], rel_inp["font"] = str(font_source(key)), font_ref(key)
+        out = fragment_scene(abs_inp)
+        tolerance = {"elements": tol}
+        rust.compare(case_id, "fragment-scene", abs_inp, out, tolerance)
+        w.json(f"cases/fragment-scene/{case_id}.json", {
+            "id": case_id,
+            "kind": "fragment-scene",
+            "scripts": scripts,
+            "source": source,
+            "input": rel_inp,
+            "expected": out,
+            "tolerance": tolerance,
+            "annotations": {"note": note, "cross_checked_against": "tastir conformance-impl (Rust)"},
+        })
+        n += 1
+
+    for name in FRAGMENT_PAGES:
+        ref = f"conformance/corpus/fragments/{name}.json"
+        fragment = json.loads((ROOT / ref).read_text(encoding="utf-8"))
+        shas = {f["sha256"] for f in fragment["fonts"] if isinstance(f.get("sha256"), str)}
+        keys = [k for k in FRAGMENT_FONTS if hashlib.sha256(font_source(k).read_bytes()).hexdigest() in shas]
+        for key in keys or [None]:
+            try:
+                fragment_scene({"fragment": fragment, **({"font": str(font_source(key))} if key else {})})
+            except Unsupported as e:
+                skipped.append(f"{name}/{key}: {e}")
+                continue
+            # The scripts of what the given font draws (a case counts for the script it measures).
+            drawn = scripts_of("".join(fragment_scene_drawn(fragment, key))) if key else fragment_text_scripts(fragment)
+            emit(f"fs-{name}-{key or 'none'}", drawn or fragment_text_scripts(fragment),
+                 f"conformance/probe-pages/pages/{name}.html", fragment, {"$ref": ref}, key,
+                 f"the probe's fragment of conformance/probe-pages/pages/{name}.html (Chromium), "
+                 f"{'with ' + FONTS[key][0] if key else 'with no font given'}")
+    for name, scripts, key, fragment, note in edge_cases():
+        emit(f"fs-edge-{name}", scripts, "conformance/generate.py#edge_cases", fragment, fragment, key, note)
+    print(f"fragment-scene: {n} cases; not kept (the oracle does not itemise them): {skipped}")
+
+
+def fragment_scene_drawn(fragment, key):
+    """The text drawn by the faces of font `key`, by the segments of every text node."""
+    sha = hashlib.sha256(font_source(key).read_bytes()).hexdigest()
+    ids = {f["id"] for f in fragment["fonts"] if f.get("sha256") == sha}
+    for e in fragment["elements"]:
+        text = e.get("text")
+        if not isinstance(text, dict):
+            continue
+        for node in text.get("nodes") or []:
+            segs = node.get("segments") or [{"range": node.get("range"), "font": node.get("font")}]
+            for s in segs:
+                if s.get("font") in ids and isinstance(s.get("range"), dict):
+                    yield text["content"][s["range"]["start"]:s["range"]["end"]]
+
+
 # ---------------------------------------------------------------- main
 
 def generate(out):
@@ -2255,6 +2623,7 @@ def generate(out):
         gen_mark_split(w, rust)
         gen_script_ink(w, rust)
         gen_plan(w, rust)
+        gen_fragment_scene(w, rust)
     finally:
         rust.impl.close()
     rust.finish()
@@ -2272,7 +2641,12 @@ def tree(path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--check", action="store_true", help="generate to a temp dir and compare, without rewriting")
+    ap.add_argument("--capture-fragments", action="store_true",
+                    help="run the probe on the pages of fragment-scene and keep their fragments (needs Chromium)")
     args = ap.parse_args()
+    if args.capture_fragments:
+        capture_fragments()
+        return
     if not args.check:
         generate(ROOT / "conformance")
         return

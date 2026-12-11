@@ -1,5 +1,5 @@
 //! `verify`: the difference between two scenes of the same document, before and after an edit
-//! (charter §5.3, ADR-0007). Pure functions; no I/O.
+//! (ADR-0007). Pure functions; no I/O.
 //!
 //! Elements are matched by their identifiers. The elements an edit was aimed at are the
 //! **targets**; an element inside a target moves with it and counts as part of it. Everything

@@ -1,0 +1,277 @@
+{
+  "id": "fs-br-break-plex_ar",
+  "kind": "fragment-scene",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/probe-pages/pages/br-break.html",
+  "input": {
+    "fragment": {
+      "$ref": "conformance/corpus/fragments/br-break.json"
+    },
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf"
+  },
+  "expected": {
+    "faces": [
+      [
+        "font-0",
+        true
+      ],
+      [
+        "font-1",
+        false
+      ],
+      [
+        "font-2",
+        false
+      ]
+    ],
+    "elements": [
+      [
+        "#plex",
+        [
+          1156.174375,
+          38.0,
+          1248.910375,
+          92.686625
+        ],
+        [
+          1156.174375,
+          38.0,
+          1248.910375,
+          92.686625
+        ],
+        [
+          [
+            0,
+            5,
+            "Arab",
+            "rtl",
+            "font-0",
+            0,
+            1215.453125,
+            47.0,
+            [
+              1216.893125,
+              38.0,
+              1248.909125,
+              54.344
+            ],
+            [
+              1596,
+              910,
+              334,
+              1596,
+              918
+            ]
+          ],
+          [
+            5,
+            20,
+            "Arab",
+            "rtl",
+            "font-0",
+            1,
+            1154.734375,
+            85.390625,
+            [
+              1156.174375,
+              61.750625,
+              1248.910375,
+              92.686625
+            ],
+            [
+              1650,
+              904,
+              1595,
+              640,
+              291,
+              708,
+              1595,
+              319,
+              1595,
+              392,
+              1698,
+              1076,
+              1595,
+              806
+            ]
+          ]
+        ]
+      ],
+      [
+        "#noto",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#latin",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#comment",
+        [
+          1194.474375,
+          285.112,
+          1248.918625,
+          312.28
+        ],
+        [
+          1194.474375,
+          285.112,
+          1248.918625,
+          312.28
+        ],
+        [
+          [
+            0,
+            5,
+            "Arab",
+            "rtl",
+            "font-0",
+            0,
+            1218.390625,
+            307.0,
+            [
+              1217.910625,
+              298.0,
+              1248.918625,
+              312.28
+            ],
+            [
+              1596,
+              914,
+              334,
+              1596,
+              918
+            ]
+          ],
+          [
+            5,
+            9,
+            "Arab",
+            "rtl",
+            "font-0",
+            1,
+            1194.234375,
+            307.0,
+            [
+              1194.474375,
+              285.112,
+              1218.378375,
+              307.72
+            ],
+            [
+              1076,
+              1595,
+              794
+            ]
+          ]
+        ]
+      ],
+      [
+        "#adjacent",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#latin-comment",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#empty-node",
+        [
+          1160.585,
+          409.24,
+          1248.918875,
+          432.76
+        ],
+        [
+          1160.585,
+          409.24,
+          1248.918875,
+          432.76
+        ],
+        [
+          [
+            0,
+            3,
+            "Arab",
+            "rtl",
+            "font-0",
+            0,
+            1229.046875,
+            427.0,
+            [
+              1228.566875,
+              413.872,
+              1248.918875,
+              431.824
+            ],
+            [
+              332,
+              334,
+              387
+            ]
+          ],
+          [
+            3,
+            8,
+            "Arab",
+            "rtl",
+            "font-0",
+            1,
+            1159.625,
+            427.0,
+            [
+              1160.585,
+              409.24,
+              1229.033,
+              432.76
+            ],
+            [
+              533,
+              407,
+              452,
+              730,
+              357
+            ]
+          ]
+        ]
+      ]
+    ]
+  },
+  "tolerance": {
+    "elements": {
+      "value": 1e-06,
+      "unit": "css-px",
+      "reason": "the ink and control boxes are font-unit bounds (equal to 1e-6 font units between Rust and HarfBuzz+fontTools, as in measure-text) scaled by the font size over units per em and moved to the pen: 1e-6 CSS px leaves room for float noise and none for a misplaced glyph"
+    }
+  },
+  "annotations": {
+    "note": "the probe's fragment of conformance/probe-pages/pages/br-break.html (Chromium), with IBMPlexSansArabic-Regular.otf",
+    "cross_checked_against": "tastir conformance-impl (Rust)"
+  }
+}

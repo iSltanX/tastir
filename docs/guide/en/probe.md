@@ -39,6 +39,8 @@ tastir measure --fragment build/fragment.json --out build/scene.json
 
 Web font bytes are saved in `build/fragment.fonts/`, and the core reads them from there.
 
+`measure` in [`@tastir/core`](npm-core.md#measuring-from-a-probe-fragment) and in [Python](python.md#measuring-from-a-probe-fragment) builds the scene from the fragment too.
+
 ## Options
 
 | Option | Meaning |
@@ -57,14 +59,19 @@ Web font bytes are saved in `build/fragment.fonts/`, and the core reads them fro
 - **A web font that failed to load** produces a warning per face, which `tastir measure` prints. One example: a `<base>` that comes after the stylesheet, so Chromium never loads its fonts; the probe then measures the fallback font that was actually drawn.
 - **It does not read** `iframe` content, shadow DOM, or `::before` and `::after` text. Lines of rotated or vertical text are unknown.
 - **System font resolution** has only been tried on macOS.
+- **Chromium runs with its sandbox.** Where the environment cannot give it one (a Docker container without privileges, or Ubuntu 23.10 and later), measuring fails and says so. `TASTIR_PROBE_NO_SANDBOX=1` turns the sandbox off, for a page you trust or where something else isolates the browser, and every run then says it is off. `tastir measure`, `tastir repair` and the MCP server pass the variable on to the probe.
 
 Details, including the fragment format, are in [`probe/README.md`](../../../probe/README.md) (in Arabic).
 
 ## The package
 
-> **`@tastir/probe` is not on npm.** You build it from the repository.
+In your project:
 
-At the repository root:
+```bash
+npm install @tastir/probe
+```
+
+To build it from the repository instead, run this at the repository root:
 
 ```bash
 bash scripts/package.sh --only probe
@@ -76,7 +83,7 @@ Then in your project, with the repository's path in place of `/path/to/tastir`:
 npm install /path/to/tastir/target/package/dist/tastir-probe-0.1.0.tgz
 ```
 
-The package neither contains a browser nor downloads one on install:
+The package neither contains a browser nor downloads one on install, so download it yourself:
 
 ```bash
 npx playwright-core@1.65.2 install chromium-headless-shell
@@ -86,7 +93,7 @@ npx playwright-core@1.65.2 install chromium-headless-shell
 npx tastir-probe page.html --out fragment.json
 ```
 
-To have the command line measure and repair pages with it, from your project directory:
+The command line finds this package by itself, and measures and repairs pages with it, when you run it from your project directory or one below it ([where it looks](cli.md#measure)). To run it from anywhere else, name the package's script, from your project directory:
 
 ```bash
 export TASTIR_PROBE="$PWD/node_modules/@tastir/probe/dist/cli.js"

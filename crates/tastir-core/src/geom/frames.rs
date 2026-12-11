@@ -1,4 +1,4 @@
-//! Frame transforms: composing `Frame.transform` into the root frame (ADR-0006, charter §5.1).
+//! Frame transforms: composing `Frame.transform` into the root frame (ADR-0006).
 //!
 //! `Frame.transform` maps a frame's coordinates to its parent's: `x' = a·x + c·y + e`,
 //! `y' = b·x + d·y + f` (the coefficient order of [`kurbo::Affine`]). The transform of a frame to

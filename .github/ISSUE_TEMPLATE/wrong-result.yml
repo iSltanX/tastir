@@ -1,0 +1,66 @@
+name: "نتيجة خاطئة · Wrong result"
+description: "مخالفة ليست مخالفة، أو مخالفة فاتت، أو قياس لا يطابق ما تراه · A false alarm, a missed violation, or a measurement that does not match what you see"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        دقة القواعد على قوالب حقيقية لم تُقَس بعد، فهذه البلاغات تدلّ على موضع الخطأ.
+
+        How precise the rules are on real templates has not been measured yet, so these reports show where they go wrong.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: "ما الخطأ؟ · What is wrong?"
+      options:
+        - "مخالفة ليست مخالفة · False alarm"
+        - "مخالفة لم تُكشف · Missed violation"
+        - "امتناع عن حكم كان ممكنًا · Abstained when it could have decided"
+        - "قياس لا يطابق ما رسمه المتصفح · Measurement differs from the browser"
+        - "قيمة مخطَّطة خاطئة · Wrong planned value"
+    validations:
+      required: true
+  - type: dropdown
+    id: script
+    attributes:
+      label: "كتابة النص · Script"
+      options:
+        - "عربية · Arabic"
+        - "لاتينية · Latin"
+        - "العربية واللاتينية معًا · Both"
+        - "غيرهما · Other"
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: "أصغر مثال يُظهره · The smallest example that shows it"
+      description: "صفحة HTML أو ملف المشهد، ومعه العقد أو مواصفات التصميم. لا ترفق ما لا تملك حق نشره. · The HTML page or scene file, with the contract or intent. Attach only what you have the right to publish."
+    validations:
+      required: true
+  - type: textarea
+    id: got
+    attributes:
+      label: "ما قاله تسطير · What Tastir said"
+      description: "النتيجة أو القيمة كما خرجت. · The finding or value as printed."
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "الصحيح في رأيك، ولماذا · What you think is right, and why"
+      description: "لقطة شاشة تساعد. · A screenshot helps."
+    validations:
+      required: true
+  - type: input
+    id: font
+    attributes:
+      label: "الخط · Font"
+      description: "اسمه، ورابطه إن كان متاحًا. · Its name, and a link if it is available."
+  - type: input
+    id: version
+    attributes:
+      label: "الإصدار أو الالتزام، ونظام التشغيل · Version or commit, and operating system"
+    validations:
+      required: true

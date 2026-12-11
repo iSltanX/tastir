@@ -2,15 +2,17 @@
 
 [English](../en/npm-core.md) · العربية · [فهرس الدليل](README.md)
 
-النواة نفسها مبنيةً إلى WebAssembly، لـNode 24.16 فأحدث وللمتصفح. حزمة المطابقة تمرّ بها متطابقةً مع سطر الأوامر في Node 24 و26، وأجوبتها في Chromium 159 متطابقة مع Node.
+النواة نفسها مبنيّةً إلى WebAssembly، لـNode 24.16 فأحدث وللمتصفح. وتجتاز اختباراتِ المطابقة بأجوبة مطابقة لأجوبة سطر الأوامر في Node 24 و26، وأجوبتها في Chromium 159 مطابقة لأجوبتها في Node.
 
-**ولا تقرأ ملفًّا ولا تقيس صفحة:** تعطيها المستندات وبايتات الخطوط. وقياس الصفحات يحتاج [المسبار](probe.md).
+**ولا تقرأ ملفًّا ولا تشغّل متصفحًا:** تعطيها المستندات وبايتات الخطوط. ويقرأ [المسبار](probe.md) الصفحة، ثم تبني `measure` بيانات المشهد من قراءته: [القياس من قراءة المسبار](#القياس-من-قراءة-المسبار).
 
 ## التثبيت
 
-> **`@tastir/core` لم تُنشر في npm.** تبنيها من المستودع.
+```bash
+npm install @tastir/core
+```
 
-في جذر المستودع:
+ولتبنيها من المستودع، شغّل في جذره:
 
 ```bash
 bash scripts/package.sh --only core
@@ -24,7 +26,7 @@ npm install /path/to/tastir/target/package/dist/tastir-core-0.1.0.tgz
 
 ## مثال
 
-يقرأ المثال ملفاته من المستودع. فاحفظه باسم `demo.mjs` في مشروعك، وغيّر `root` إلى مسار المستودع، ثم `node demo.mjs`:
+يقرأ المثال ملفاته من المستودع. فاحفظه باسم `demo.mjs` في مشروعك، وغيّر `root` إلى مسار المستودع، ثم شغّله بـ`node demo.mjs`:
 
 ```js
 import { readFile } from 'node:fs/promises';
@@ -59,21 +61,53 @@ console.log(word.advance, word.ink);
 1863 [ 50, 0, 1843, 740 ]
 ```
 
-## الواجهة
+## القياس من قراءة المسبار
+
+النواة هنا لا تشغّل متصفحًا، فتُقاس الصفحة في خطوتين، ثم تُفحص:
+
+1. **يقيس المسبار الصفحة في Chromium**، ويكتب قراءته (`tastir.probe-fragment/0.1`)، ويحفظ بايتات خطوط الويب في مجلد بجانبها ([المسبار](probe.md#الحزمة)):
+
+   ```bash
+   npx tastir-probe page.html --out fragment.json
+   ```
+
+2. **تحوّل `measure` قراءة المسبار إلى بيانات المشهد** ببايتات الخطوط التي رسمت الصفحة. وهي بيانات المشهد التي يكتبها `tastir measure` من القراءة نفسها والخطوط نفسها.
+3. **تفحصها `check`** بالعقد.
+
+```js
+import { readFile, readdir } from 'node:fs/promises';
+import { createTastir } from '@tastir/core';
+
+const tastir = await createTastir();
+// The probe saved the page's web fonts beside the fragment, as <sha256>.<ext>.
+for (const name of await readdir('fragment.fonts')) {
+  tastir.addFont(name, await readFile(`fragment.fonts/${name}`));
+}
+const scene = tastir.measure(await readFile('fragment.json', 'utf8'));
+const findings = tastir.check(scene, await readFile('contract.json', 'utf8'), { asObject: true });
+console.log(findings.summary);
+```
+
+- **الخطوط تُعرف ببصماتها:** تسمّي القراءة كل خط ببصمة SHA-256 لبايتاته، فأعطِ `addFont` كل خط بأي اسم. وخطوط الويب حفظها المسبار في `fragment.fonts/`، وخط النظام في المسار الذي تسجّله له القراءة (`file.path`).
+- **الخط الغائب خطأ:** إن لم تعطِ `addFont` خطًّا تسمّيه القراءة، فشلت `measure` بالخطأ `TastirError`، وسمّته: معرّفه، وعائلته، وبصمته. وبـ`{ allowMissingFonts: true }` تبني بيانات المشهد مع ذلك، ويبقى حبر النص المرسوم به مجهولًا بالسبب `font-file-unavailable`.
+- **وبـ`{ withNotes: true }`** تعيد `{ scene, notes }`: بيانات المشهد، وما لم يُحسب فيها وسببه.
+
+## الواجهة البرمجية
 
 `createTastir()` تعيد نسخة من النواة، وفيها:
 
 | الدالة | ما تفعله |
 |---|---|
-| `validate(document)` | تتحقق من مستند |
-| `check(scene, contract, { tokens, format, maxBytes })` | تفحص مشهدًا بعقد. و`format: 'sarif'` لـSARIF |
-| `verify(before, after, { targets, objectives, tolerance, maxBytes })` | تقارن مشهدين |
-| `plan(intent, profile, { maxBytes })` | تخطّط. أعطها قبلها كل خط تسمّيه النية بـ`addFont`، بالاسم نفسه |
-| `measureText(font, text, { variations })` | تشكّل نصًّا بخط أضيف، وتعيد حبره |
-| `truncate(document, maxBytes)` | تقصّر مستندًا إلى ميزانية |
+| `validate(document)` | تتحقق من صحة مستند |
+| `check(scene, contract, { tokens, format, maxBytes })` | تفحص بيانات مشهد بعقد. و`format: 'sarif'` لـSARIF |
+| `verify(before, after, { targets, objectives, tolerance, maxBytes })` | تقارن بيانات مشهدين |
+| `plan(intent, profile, { maxBytes })` | تخطّط من مواصفات التصميم. وأعطها قبلها بـ`addFont` كل خط تسمّيه المواصفات، بالاسم نفسه |
+| `measure(fragment, { allowMissingFonts, withNotes, maxBytes })` | تبني بيانات المشهد من قراءة المسبار، بالخطوط التي أضفتها بـ`addFont`. |
+| `measureText(font, text, { variations })` | تشكّل نصًّا بخط أضفته بـ`addFont`، وتعيد حبره |
+| `truncate(document, maxBytes)` | تقصّر مستندًا إلى سقف |
 | `addFont(name, bytes)` | تعطي النواة خطًّا |
-| `handleLine(line)` | سطر من [ميثاق المطابقة](../../../conformance/README.md#الميثاق-json-lines) |
+| `handleLine(line)` | سطر من [بروتوكول اختبارات المطابقة](../../../conformance/README.md#الميثاق-json-lines) |
 
-وكلها تعيد نص JSON، أو كائنًا بـ`{ asObject: true }`. والفشل `TastirError`. والأنواع في `index.d.ts`.
+وكلها تعيد نص JSON، أو كائنًا بـ`{ asObject: true }`. وتفشل بالخطأ `TastirError`. والأنواع في `index.d.ts`.
 
-**في المتصفح** تجلب `createTastir()` الملف `tastir.wasm` من جانب الوحدة. وإن نقلته أداة التجميع، فمرّر إلى الدالة بايتاته أو `Response`.
+**في المتصفح** تجلب `createTastir()` الملف `tastir.wasm` من جانب الوحدة. فإن نقلته أداة التجميع، فمرّر إلى الدالة بايتاته أو كائن `Response`.

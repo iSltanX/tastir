@@ -1,9 +1,9 @@
 //! Feasibility: each constraint of the profile and the intent, per role or space entry, in three
 //! states. A constraint that compares values is decided here, on the values as planned (declared,
-//! or computed by a method); the typographic ones measure the fonts (PP.2, ADR-0017): the safe
+//! or computed by a method); the typographic ones measure the fonts (ADR-0017): the safe
 //! line height for `no-ink-collision`, the shaped advance of the samples for `line-length`, the
 //! greedy line count for `max-lines`; the grid ones read the grid as planned, declared or solved
-//! (PP.3, ADR-0018). An intent is never declared feasible by silence.
+//! (ADR-0018). An intent is never declared feasible by silence.
 
 use crate::common::{Quantity, Unit};
 use crate::contract::{Dimension, InputSource, TokenValue};

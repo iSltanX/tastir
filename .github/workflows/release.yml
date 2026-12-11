@@ -1,0 +1,87 @@
+# A version tag builds and verifies the packages of every platform (packages.yml) and collects them
+# in a DRAFT release: the command line archives and the wheels of the four targets, the two npm
+# packages, and one SHA256SUMS. Only people who can write to the repository see a draft; publishing
+# it is a click on GitHub, and nothing here does it. Nothing here uploads to a registry either
+# (publish.yml, by hand).
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# Two runs of one tag would race to create the draft; the later one waits.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: the tag names the version of the sources
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare the tag with the workspace's version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(python3 -I tools/check_versions.py --print)"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::the tag is $TAG, the sources are version $version"
+            exit 1
+          fi
+          # Said now, not after the four platforms are built (tools/package/assemble_release.py).
+          case "$version" in *-*) echo "::error::pre-releases are not supported"; exit 1 ;; esac
+
+  packages:
+    needs: version
+    uses: ./.github/workflows/packages.yml
+
+  draft:
+    name: the draft release
+    needs: packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # to create the draft release and attach its files: this job alone
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: tastir-*
+          path: ${{ runner.temp }}/artifacts
+      - name: One directory of release files, every checksum verified, and the release notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 -I tools/package/assemble_release.py "$RUNNER_TEMP/artifacts" "$RUNNER_TEMP/release" \
+            --version "${TAG#v}" --commit "$GITHUB_SHA" --notes "$RUNNER_TEMP/notes.md"
+      # The same files as a run artifact: scripts/release-verify.sh --run takes them from here.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-assets
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          retention-days: 90
+          overwrite: true # "re-run failed jobs" uploads it again
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # A release of this tag, draft or published, is never overwritten.
+          existing="$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[].tag_name')"
+          if grep -qxF -- "$TAG" <<< "$existing"; then
+            echo "::error::a release for $TAG already exists; delete the draft by hand to build it again"
+            exit 1
+          fi
+          gh release create "$TAG" --draft --verify-tag \
+            --title "Tastir ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP"/release/*

@@ -11,9 +11,11 @@
 // dropped none). `attributes` are the element's attributes as parsed, for the caller to confirm the
 // start tag it found is this element's.
 
-import { chromium } from 'playwright-core';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+
+import { launchChromium } from './browser.ts';
+import { ProbeLaunchError, SandboxSettingError } from './sandbox.ts';
 
 export type Location = {
   selector: string;
@@ -34,7 +36,7 @@ export async function locate(
   selectors: string[],
   opts: { viewport?: { width: number; height: number }; executablePath?: string } = {},
 ): Promise<Location[]> {
-  const browser = await chromium.launch({ headless: true, executablePath: opts.executablePath });
+  const { browser } = await launchChromium(opts.executablePath); // sandboxed unless TASTIR_PROBE_NO_SANDBOX=1
   try {
     const page = await browser.newPage({ viewport: opts.viewport ?? { width: 1280, height: 800 } });
     await page.goto(sourceUri(source), { waitUntil: 'load' });
@@ -76,7 +78,8 @@ if (import.meta.main) {
   try {
     process.stdout.write(JSON.stringify(await locate(source!, selectors, { viewport, executablePath: chrome })) + '\n');
   } catch (e) {
-    process.stderr.write(`locate failed: ${(e as Error).stack ?? e}\n`);
+    const said = e instanceof ProbeLaunchError || e instanceof SandboxSettingError;
+    process.stderr.write(`locate failed: ${said ? (e as Error).message : (e as Error).stack ?? e}\n`);
     process.exit(1);
   }
 }

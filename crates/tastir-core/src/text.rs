@@ -1,6 +1,7 @@
 //! Text offsets with a declared unit (ADR-0006).
 //!
-//! D1 found 119 of 204 shaping "mismatches" that were only cluster numbering: harfrust counts
+//! A comparison of the engine with HarfBuzz once found 119 of 204 shaping "mismatches" that were
+//! only cluster numbering: harfrust counts
 //! UTF-8 bytes, uharfbuzz counts code points and the DOM counts UTF-16 code units. Every text
 //! range therefore carries its unit, scenes use code points, and adapters convert at the border
 //! with the functions below. A conversion that would land inside a character is an error, never

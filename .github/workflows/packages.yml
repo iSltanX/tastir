@@ -1,18 +1,19 @@
 # Build the four packages on every platform, install each one cleanly and hold it to the answers
 # of the repository's own CLI (scripts/package-verify.sh: the whole conformance suite, the Arabic
-# cases included). Publishes nothing: no secret, no upload to a registry, no release; the packages
-# are kept as artifacts of the run.
+# cases included); and package the four crates of crates.io and build them from their own files.
+# Publishes nothing: no secret, no upload to a registry, no release; the packages are kept as
+# artifacts of the run.
 #
-# Run by hand (Actions ▸ packages ▸ Run workflow) or by pushing a version tag. Not on every push:
-# on a private repository the macOS minutes are about ten times the price of the Linux ones.
+# Run by hand (Actions ▸ packages ▸ Run workflow), or by release.yml when a version tag is pushed.
+# Not on every push: on a private repository the macOS minutes are about ten times the price of
+# the Linux ones.
 # A run by hand needs this file on the repository's default branch (`gh workflow run packages.yml
 # --ref <branch>`), and GitHub lists it only after a push to that branch that changes this file.
 name: packages
 
 on:
   workflow_dispatch:
-  push:
-    tags: ["v*"]
+  workflow_call:
 
 permissions:
   contents: read
@@ -29,6 +30,31 @@ defaults:
     shell: bash
 
 jobs:
+  crates:
+    name: crates.io packages (nothing is uploaded)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PYTHON: python
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+      - name: Package the crates and build each from its own files
+        run: bash scripts/package.sh --only crates
+      # Not named tastir-*: release.yml takes the artifacts of that pattern as the platforms'.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: crates
+          path: target/package/crates/
+          if-no-files-found: error
+          retention-days: 30
+
   native:
     name: ${{ matrix.target }}
     strategy:
@@ -120,6 +146,15 @@ jobs:
         run: |
           npm --prefix probe ci
           node probe/node_modules/playwright-core/cli.js install --with-deps chromium-headless-shell
+      # The probe runs Chromium with its sandbox (TASTIR_PROBE_NO_SANDBOX=1 is the exit, not used here). Ubuntu
+      # 24.04 may restrict unprivileged user namespaces through AppArmor, and Chromium's sandbox needs them:
+      # lift that restriction on this throwaway runner, so the verification measures with the sandbox on, as
+      # users do by default. Not yet run on Actions (the repository is private and Actions is off for now).
+      - name: Let Chromium's sandbox use user namespaces
+        run: |
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
       # Verified on the runner, another distribution than the one the binary was built in.
       - name: Install each package cleanly and verify it
         run: bash scripts/package-verify.sh

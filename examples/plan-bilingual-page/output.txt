@@ -1,0 +1,14 @@
+plan: 19 planned, 0 unplanned; feasibility: 10 feasible, 0 infeasible, 0 abstain
+font.family.arabic             Amiri, serif
+font.family.latin              Noto Serif, serif
+font.harmonized-size.body      16.752px
+font.harmonized-size.heading   25.966px
+font.harmonized-size.label     16.752px
+font.size.body                 20px
+font.size.heading              31px
+font.size.label                20px
+line-height.body               44px
+line-height.heading            68px
+line-height.label              44px
+probe: 6 elements, 2 web font file(s) -> <tmp>/fragment.json
+check: 0 violation, 7 pass, 0 abstain

@@ -18,7 +18,7 @@
 //!   schema's `uri-reference` format requires): every byte that is not allowed there (a space, a
 //!   backslash, a backtick, any non-ASCII byte) is percent-encoded, and nothing else changes. A
 //!   scene whose source is a description rather than a path (the conformance documents) stays
-//!   readable, and validates (MR, PR.1: found by the SARIF validators of `scripts/surface-verify.sh`).
+//!   readable, and validates (checked by the SARIF validators of `scripts/surface-verify.sh`).
 
 use serde_json::{Value, json};
 

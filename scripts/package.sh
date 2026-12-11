@@ -5,8 +5,11 @@
 #   probe   npm  @tastir/probe  the browser probe, as JavaScript
 #   wheel   PyPI-shaped wheel `tastir` (abi3, Python >= 3.10) for the target
 #   cli     the `tastir` binary for the target, with the licenses, as a .tar.gz
+#   crates  the four crates of crates.io (core, conformance, surface, cli), each built again from
+#           its own packaged files. Not part of a default run: `--only crates`.
 #
-# Everything is written under target/package/ (dist/ holds the four artifacts and SHA256SUMS).
+# Everything is written under target/package/ (dist/ holds the four artifacts and SHA256SUMS;
+# crates/ holds the .crate files and theirs).
 # A run with `--only` keeps the other artifacts already in dist/.
 # `--target` is a Rust target triple for the wheel and the binary (default: this machine); the
 # npm packages do not depend on it. Building for another platform needs its linker; each platform
@@ -23,8 +26,10 @@
 # bytes in whatever directory it is built with the same tools (TASTIR_VERIFY_REPRO=1 of
 # package-verify.sh checks it). Another Node compresses the npm tarballs differently.
 #
-# Publishing stays closed: `publish = false` in Cargo, `"private": true` in every package.json,
-# and no upload step here or anywhere (ADR-0009).
+# Publishing stays closed until the launch (ADR-0022): `publish = false` in Cargo, `"private": true`
+# in every package.json. Nothing here uploads; .github/workflows/publish.yml does, by hand, and
+# refuses while those are closed. (The crates are packaged from a copy in which cargo's guard is
+# opened: cargo does not package crates that depend on each other while it is closed.)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$(pwd -P)"
@@ -38,7 +43,7 @@ case "$HOST" in *windows*) VENV_BIN=Scripts; HOST_EXE=".exe" ;; esac
 TARGET="$HOST"
 ONLY="core probe wheel cli"
 
-usage() { echo 'usage: bash scripts/package.sh [--target <triple>] [--only "core probe wheel cli"]' >&2; exit 2; }
+usage() { echo 'usage: bash scripts/package.sh [--target <triple>] [--only "core probe wheel cli crates"]' >&2; exit 2; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --target) [ $# -ge 2 ] || usage; TARGET="$2"; shift 2 ;;
@@ -48,7 +53,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "${ONLY// /}" ] || usage
 for name in $ONLY; do
-  case "$name" in core | probe | wheel | cli) ;; *) usage ;; esac
+  case "$name" in core | probe | wheel | cli | crates) ;; *) usage ;; esac
 done
 want() { case " $ONLY " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 
@@ -166,8 +171,9 @@ if want cli; then
   "$PY" -I tools/package/archive.py "$D" "$DIST/$NAME.tar.gz"
 fi
 
-step "SHA-256 of every artifact"
-"$PY" -I - "$DIST" <<'PY'
+# The SHA256SUMS of one directory, printed with the sizes.
+checksums() {
+  "$PY" -I - "$1" <<'PY'
 import hashlib, pathlib, sys
 dist = pathlib.Path(sys.argv[1])
 files = sorted(f for f in dist.iterdir() if f.is_file() and f.name != "SHA256SUMS")
@@ -176,5 +182,26 @@ lines = [f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n" for f in fi
 for f, line in zip(files, lines):
     print(f"{line.rstrip()}  ({f.stat().st_size} bytes)")
 PY
+}
 
-printf '\npackage: built into target/package/dist (nothing was published)\n'
+if want crates; then
+  step "the crates of crates.io, packaged and built from their own files"
+  SRC="$STAGE/crates"
+  "$PY" -I tools/package/stage_crates.py "$SRC" --open
+  SELECT=()
+  for crate in $("$PY" -I tools/package/stage_crates.py --list | tr -d '\r'); do SELECT+=(-p "$crate"); done
+  rm -rf "$OUT/crates" "$CARGO_TARGET_DIR/package"
+  mkdir -p "$OUT/crates"
+  # Dependencies first: cargo verifies each crate against the packaged ones before it.
+  (cd "$SRC" && cargo package --locked "${SELECT[@]}")
+  cp "$CARGO_TARGET_DIR"/package/*.crate "$OUT/crates/"
+  step "SHA-256 of every crate"
+  checksums "$OUT/crates"
+fi
+
+if want core || want probe || want wheel || want cli; then
+  step "SHA-256 of every artifact"
+  checksums "$DIST"
+fi
+
+printf '\npackage: built into target/package/ (nothing was published)\n'

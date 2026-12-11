@@ -2,27 +2,27 @@
 
 [English](../en/mcp.md) · العربية · [فهرس الدليل](README.md)
 
-خادم [Model Context Protocol](https://modelcontextprotocol.io) على الدخل والخرج القياسيين، يعطي الوكيل أفعال تسطير (Tastir) أدواتٍ.
+خادم [Model Context Protocol](https://modelcontextprotocol.io) على الدخل والخرج القياسيين، يتيح للوكيل أوامر تسطير (Tastir) أدواتٍ يستدعيها.
 
 ## الإعداد
 
-في إعداد عميل MCP، بمسارين مطلقين:
+في إعداد عميل MCP، بمسارين مطلقين. ومسار الملف التنفيذي يطبعه `command -v tastir`:
 
 ```json
 {
   "mcpServers": {
     "tastir": {
-      "command": "/path/to/tastir/target/release/tastir",
+      "command": "/path/to/bin/tastir",
       "args": ["mcp"],
-      "env": {"TASTIR_PROBE": "/path/to/tastir/probe/src/cli.ts"}
+      "env": {"TASTIR_PROBE": "/path/to/project/node_modules/@tastir/probe/dist/cli.js"}
     }
   }
 }
 ```
 
 - `validate` و`plan` و`check` و`verify` لا تحتاج غير الملف التنفيذي.
-- `measure` و`repair` تشغّلان [المسبار](probe.md)، فتحتاجان Node وChromium، ومعهما `TASTIR_PROBE`.
-- المسارات النسبية تُحلّ من مجلد عمل الخادم، فالأَوْلى المطلقة. **إلا موضعين** لا يقبلان غير مسار نسبي داخل مجلد عمل الخادم، بلا `..`: `contract_out`، وخطوط النية المعطاة كائنًا في `intent`.
+- `measure` و`repair` تشغّلان [المسبار](probe.md)، فتحتاجان Node وChromium، والمسبار حيث يجده الملف التنفيذي ([أين يبحث عنه](cli.md#measure)). ومجلد عمل الخادم يختاره عميل MCP، فسمِّ المسبار في `TASTIR_PROBE` كما في المثال، إلا إن كان الأمر `tastir-probe` على `PATH` الخادم.
+- المسارات النسبية تُقرأ من مجلد عمل الخادم، فالمطلقة أسلم. **إلا موضعين** لا يقبلان إلا مسارًا نسبيًّا داخل مجلد عمل الخادم، بلا `..`: `contract_out`، وخطوط مواصفات التصميم حين تُعطى المواصفات كائنًا في `intent`.
 
 وللوكيل الذي يقرأ المهارات: [مهارة تسطير](../../../integrations/agent-skill/tastir/SKILL.md).
 
@@ -30,22 +30,22 @@
 
 | الأداة | ما تفعله | مدخلاتها الأساسية | تكتب ملفات؟ |
 |---|---|---|---|
-| `validate` | تتحقق من مستند: مشهد، أو عقد، أو نتائج، أو نية، أو ملف تعريفي، أو تقرير تخطيط | `document` أو `path` | لا |
-| `plan` | تخطّط عقدًا من نية | `intent` أو `intent_path`، و`profile` أو `profile_path` | `contract_out` إن طُلب |
-| `check` | تفحص مشهدًا بعقد | `scene` أو `scene_path`، و`contract` أو `contract_path`. و`format: "sarif"` اختياري | لا |
-| `measure` | تقيس صفحة | `page` أو `fragment`. و`out` يحفظ المشهد كله | `out` و`screenshot` إن طُلبا |
+| `validate` | تتحقق من صحة مستند: بيانات مشهد، أو عقد، أو نتائج، أو مواصفات تصميم، أو ملف مجال، أو تقرير تخطيط | `document` أو `path` | لا |
+| `plan` | تخطّط عقدًا من مواصفات التصميم | `intent` أو `intent_path`، و`profile` أو `profile_path` | `contract_out` إن طُلب |
+| `check` | تفحص بيانات مشهد بعقد | `scene` أو `scene_path`، و`contract` أو `contract_path`. و`format: "sarif"` اختياري | لا |
+| `measure` | تقيس صفحة | `page` أو `fragment`. و`out` يحفظ ملف المشهد كاملًا | `out` و`screenshot` إن طُلبا |
 | `repair` | تعدّل نسخة من صفحة وتعيد قياسها | `page`، ومعها `edits` أو `centers` أو `request` | نعم: النسخة المعدَّلة |
-| `verify` | تقارن مشهدين | `before` أو `before_path`، و`after` أو `after_path` | لا |
+| `verify` | تقارن بيانات مشهدين | `before` أو `before_path`، و`after` أو `after_path` | لا |
 
-مخطط مدخلات كل أداة مغلق: المعطى غير المعروف خطأ لا يُتجاهل. وتفاصيل المعطيات في `tools/list`.
+ولا تقبل الأداة إلا المعطيات التي يعرّفها مخططها: والمعطى غير المعروف خطأ، لا يُتجاهل. وتفاصيل المعطيات في `tools/list`.
 
-**`repair` لا تكتب فوق صفحة المستخدم** إلا بـ`in_place: true`، وبعد قبول التعديل وحده. والتعديل المرفوض تبقى نسخته في `out` (افتراضها `<page>.repaired.html`) للمعاينة.
+**`repair` لا تكتب فوق صفحة المستخدم** إلا بـ`in_place: true`، وبعد قبول التعديل وحده. والتعديل المرفوض تبقى نسخته في `out` (وافتراضيًّا `<page>.repaired.html`) لتعاينها.
 
 **القدرات التجريبية موسومة في أوصاف الأدوات** `plan` و`check` و`repair`، ليقرأها الوكيل قبل أن يعتمد عليها.
 
 ## مثال
 
-رسالة في كل سطر. هذا استدعاء `check` على المشهد ذي الانحرافات الثلاثة، بميزانية 3000 بايت:
+رسالة في كل سطر. هذا استدعاء `check` على ملف المشهد ذي الانحرافات الثلاثة، بسقف 3000 بايت:
 
 ```json
 {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"demo","version":"0"}}}
@@ -53,7 +53,7 @@
 {"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"check","arguments":{"scene_path":"examples/research/drift.scene.json","contract_path":"examples/research/template.contract.json","max_bytes":3000}}}
 ```
 
-والجواب على الاستدعاء نتيجة أداة نصّها المستند. وهذا النص مختصرًا:
+ويعود الجواب نتيجةَ أداة، نصُّها هو المستند. وهذا النص مختصرًا:
 
 ```json
 {
@@ -71,27 +71,27 @@
 }
 ```
 
-الخلاصة تعدّ النتائج كلها، و`omitted` يقول ما حُذف. [تفاصيل الميزانية](outputs.md#ميزانية-الحجم---max-bytes). والافتراضي في MCP **32768 بايتًا**، و`max_bytes: 0` يعيد المستند كاملًا.
+الخلاصة تعدّ النتائج كلها، و`omitted` يذكر ما حُذف. [تفاصيل سقف الحجم](outputs.md#سقف-الحجم---max-bytes). والسقف الافتراضي في MCP **32768 بايتًا**، و`max_bytes: 0` يعيد المستند كاملًا.
 
 ## المهلة
 
-لكل استدعاء أداة مهلة: **120 ثانية** افتراضًا، وتغيّرها بـ`--timeout`، والصفر بلا حد:
+لكل استدعاء أداة مهلة: **120 ثانية** افتراضيًّا، وتغيّرها بـ`--timeout`، والصفر يلغيها:
 
 ```json
-{"command": "/path/to/tastir/target/release/tastir", "args": ["mcp", "--timeout", "300"]}
+{"command": "/path/to/bin/tastir", "args": ["mcp", "--timeout", "300"]}
 ```
 
-الاستدعاء الذي يتجاوزها يعود بخطأ أداة (`isError: true`) يبدأ نصّه بـ`timeout:`، والخادم يجيب الطلب التالي. وهذا ما أعاده خادم شُغّل بـ`--timeout 2` على `measure` مع انتظار 20 ثانية:
+الاستدعاء الذي يتجاوز المهلة يعود بخطأ أداة (`isError: true`) يبدأ نصّه بـ`timeout:`، ويبقى الخادم يجيب ما بعده. وهذا ما أعاده خادم شُغِّل بـ`--timeout 2` على `measure` مع انتظار 20 ثانية:
 
 ```text
 timeout: the `measure` tool did not finish in 2 s, the server's limit (`tastir mcp --timeout <seconds>`, 0 for none); the process it ran was stopped, with the browser it drove
 ```
 
-- **`measure` و`repair`:** تُوقَف عمليتهما ومعها المتصفح. والقتل في منتصف كتابة `repair` قد يترك نسخته ناقصة.
-- **الأدوات الأخرى:** يُترك حسابها يكمل في الخلفية ويُهمل جوابه. وإن تراكم استدعاءان متروكان، رُفض التالي بخطأ يبدأ بـ`busy:` حتى ينتهيا.
+- **`measure` و`repair`:** تُوقَف عمليتهما ومعها المتصفح. وإيقاف `repair` في منتصف الكتابة قد يترك نسخته ناقصة.
+- **الأدوات الأخرى:** يكمل حسابها في الخلفية ويُهمل جوابه. وإن تراكم استدعاءان متروكان، رُفض التالي بخطأ يبدأ بـ`busy:` حتى ينتهيا.
 
 ## نسخ البروتوكول
 
 `2025-11-25` و`2025-06-18` بمصافحة `initialize`، و`2026-07-28` بلا حالة.
 
-وقد جُرّب الخادم بعميلَي MCP الرسميين، `@modelcontextprotocol/sdk` 1.32.2 و`@modelcontextprotocol/client` 2.5.0، بأدواته الست. ويُعاد ذلك بالسكربت `scripts/surface-verify.sh`.
+وقد جُرِّب الخادم بأدواته الست مع عميلَي MCP الرسميين، `@modelcontextprotocol/sdk` 1.32.2 و`@modelcontextprotocol/client` 2.5.0. ويعيد السكربت `scripts/surface-verify.sh` هذه التجربة.
