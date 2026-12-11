@@ -4,16 +4,14 @@
 
 تسطير مكتبة تقيس ما يرسمه المتصفح فعلًا من صفحة HTML، وتفحصه بعقد تصميم يعلنه المصمم. وتخطّط قبل بناء الصفحة نظامها الطباعي والهندسي من مواصفات التصميم. وهذا الدليل يشرح استعمالها بكل طريقة متاحة.
 
-> **الإصدار 0.1 لم يُنشر بعد.** التثبيت اليوم من المصدر، أو من حزم تبنيها بنفسك. وأوامر التثبيت المعلَّمة «بعد النشر» أدناه لا تعمل الآن.
-
 ## اختر طريقة الاستعمال
 
 | الطريقة | لمن | تقيس الصفحات؟ | الصفحة |
 |---|---|---|---|
 | سطر الأوامر `tastir` | للطرفية والسكربتات وخطوط CI | نعم، بالمسبار | [cli.md](cli.md) |
 | خادم MCP `tastir mcp` | لوكلاء الذكاء الاصطناعي | نعم، بالمسبار | [mcp.md](mcp.md) |
-| Python | لمن يستدعي النواة من Python | لا. تفحص بيانات مشهد جاهزة وتخطّط | [python.md](python.md) |
-| npm `@tastir/core` (wasm32) | لـNode والمتصفح | لا | [npm-core.md](npm-core.md) |
+| Python | لمن يستدعي النواة من Python | تبني بيانات المشهد من قراءة المسبار، ولا تشغّل متصفحًا | [python.md](python.md) |
+| npm `@tastir/core` (wasm32) | لـNode والمتصفح | تبني بيانات المشهد من قراءة المسبار، ولا تشغّل متصفحًا | [npm-core.md](npm-core.md) |
 | المسبار `@tastir/probe` | يقرأ الصفحة في Chromium | يقرؤها، والنواة تبني من قراءته بيانات المشهد | [probe.md](probe.md) |
 
 ومخرج SARIF وسقف الحجم `--max-bytes` مشتركان بين الطرق كلها: [outputs.md](outputs.md).
@@ -34,6 +32,62 @@
 **وما جُرِّب على macOS وحده:** دقة القياس مقارنةً برسم المتصفح، واختبارات القبول، وربط خطوط النظام بملفاتها. **ومهلة أدوات MCP على Windows لم تُختبر.** والتفصيل في [مصفوفة القدرات](../../capabilities.md#المنصات).
 
 وأوامر هذا الدليل مكتوبة بصيغة macOS وLinux.
+
+## التثبيت من الحزم
+
+الإصدار 0.1.0 منشور في crates.io وnpm وPyPI، وملفاته التنفيذية على [صفحة الإصدار](https://github.com/iSltanX/tastir/releases/tag/v0.1.0) في GitHub. ثبّت ما تحتاجه:
+
+| لتستعمل | ثبّت | ويلزم |
+|---|---|---|
+| سطر الأوامر وخادم MCP | `cargo install tastir-cli --locked`، أو [الملف التنفيذي من صفحة الإصدار](#الملف-التنفيذي-من-صفحة-الإصدار) | Rust 1.96 فأحدث، لـcargo |
+| النواة لـJavaScript | `npm install @tastir/core` | Node 24.16 فأحدث |
+| Python | `pip install tastir` | Python 3.10 فأحدث |
+| المسبار، لقياس الصفحات وإصلاحها | `npm install @tastir/probe`، ثم [المتصفح](#المسبار-والمتصفح) | Node 24.16 فأحدث |
+
+- **عجلة Python** لأربع منصات: macOS (arm64)، وLinux (x86_64 وaarch64)، وWindows (x86_64). ولا حزمة مصدر لها (sdist)، فلا تُثبَّت على Mac بمعالج Intel، ولا على Windows بمعالج arm64، ولا على Linux بـmusl. وتعلن 3.10 فأحدث، وجُرِّبت على 3.12 وحده.
+- **الملف التنفيذي غير موقّع، ولم توثّقه Apple.**
+
+### الملف التنفيذي من صفحة الإصدار
+
+مثاله لـmacOS (arm64):
+
+```bash
+curl -LO https://github.com/iSltanX/tastir/releases/download/v0.1.0/tastir-0.1.0-aarch64-apple-darwin.tar.gz
+```
+
+```bash
+curl -LO https://github.com/iSltanX/tastir/releases/download/v0.1.0/SHA256SUMS
+```
+
+```bash
+shasum -a 256 -c SHA256SUMS --ignore-missing
+```
+
+```bash
+tar -xzf tastir-0.1.0-aarch64-apple-darwin.tar.gz
+```
+
+ثم ضع المجلد المفكوك `tastir-0.1.0-aarch64-apple-darwin` في `PATH`، ففيه الملف `tastir`. وللمنصات الأخرى غيّر الهدف في اسم الملف إلى `x86_64-unknown-linux-gnu`، أو `aarch64-unknown-linux-gnu`، أو `x86_64-pc-windows-msvc`. وعلى Linux تتحقق من البصمة بـ`sha256sum -c SHA256SUMS --ignore-missing`.
+
+### المسبار والمتصفح
+
+في مجلد مشروعك:
+
+```bash
+npm install @tastir/probe
+```
+
+```bash
+npx playwright-core install chromium-headless-shell
+```
+
+وعلى Linux جديد، لتُثبَّت معه مكتبات النظام التي يحتاجها:
+
+```bash
+npx playwright-core install --with-deps chromium-headless-shell
+```
+
+ثم يجد `tastir measure` المسبار وحده حين تشغّله من مجلد المشروع أو مجلد تحته: [أين يبحث عنه](cli.md#measure).
 
 ## التثبيت من المصدر
 
@@ -71,9 +125,9 @@ node probe/node_modules/playwright-core/cli.js install chromium-headless-shell
 
 **Python:** خطواته في [python.md](python.md).
 
-## التثبيت من الحزم
+### حزم تبنيها بنفسك
 
-للإصدار 0.1.0 أربع حزم **تبنيها على جهازك**، ولم تُنشر في أي مستودع حزم:
+للإصدار 0.1.0 أربع حزم تستطيع أن **تبنيها على جهازك** من المصدر:
 
 ```bash
 python3.12 -m venv .venv-py
@@ -91,13 +145,6 @@ bash scripts/package.sh
 | المسبار | `npm install /path/to/tastir/target/package/dist/tastir-probe-0.1.0.tgz` |
 | Python | `pip install /path/to/tastir/target/package/dist/tastir-0.1.0-cp310-abi3-macosx_11_0_arm64.whl` |
 | سطر الأوامر | `tar -xzf /path/to/tastir/target/package/dist/tastir-0.1.0-aarch64-apple-darwin.tar.gz`، ثم ضع المجلد المفكوك في `PATH` |
-
-- **الملف التنفيذي غير موقّع، ولم توثّقه Apple.**
-- **عجلة Python** تعلن 3.10 فأحدث، وجُرِّبت على 3.12 وحده.
-
-### بعد النشر
-
-حين يُنشر الإصدار تصير الأوامر `pip install tastir` و`npm install @tastir/core` و`npm install @tastir/probe`. **لا تشغّلها اليوم:** لم يُنشر شيء، والأسماء لم تُحجز، فما قد تجده بهذه الأسماء في مستودع حزم ليس من تسطير.
 
 ## أين التفاصيل
 

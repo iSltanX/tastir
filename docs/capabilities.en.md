@@ -2,7 +2,7 @@
 
 English · [العربية](capabilities.md)
 
-> **Version 0.1 is not published yet.** The matrix describes what it will contain, following [ADR-0019](adr/0019-product-readiness-apart-from-extended-validation.md).
+> The matrix describes what version 0.1.0 contains, following [ADR-0019](adr/0019-product-readiness-apart-from-extended-validation.md).
 
 | Status | Meaning |
 |---|---|
@@ -22,6 +22,8 @@ Packages are built for four targets: **macOS (arm64), Linux (x86_64 and aarch64)
 | `48575177989` | The conformance suite (`scripts/conformance.sh`) and the probe's unit tests | Ubuntu 24.04 (x86_64) |
 | `48575176484` | The four packages built and installed outside the repository (`scripts/package-verify.sh`): the conformance suite (953 cases, all 623 Arabic ones passing) through the binary, `@tastir/core` and the Python wheel, and `measure` and `repair` through the installed probe | All four targets. The conformance answers are byte-identical across them |
 
+The conformance suite has grown since: on commit `87e6850`, on 2026-12-11, it passed on macOS (arm64) with **1003 cases of nine kinds**, 662 of them Arabic, and byte-identical answers from the native core, wasm32, MCP and Python. ‹يُستكمل عند الإطلاق: تشغيل Actions على التزام الإطلاق›
+
 **Not tested outside macOS:**
 
 - **The local gates do not run on Actions:** measurement accuracy against the browser's rendering (M1), the M2, MP, PP.2 and PP.3 gates, the repair acceptance, the adversarial probe pages and `scripts/surface-verify.sh`. Their figures below all come from **macOS (arm64) with Chromium 159.0.8154.6**.
@@ -35,18 +37,18 @@ On every platform, the Python wheel has been tested with 3.12 only.
 
 | Reference | What it is | How to repeat it |
 |---|---|---|
-| Conformance: `<kind>` (count) | Cases in [`conformance/cases/`](../conformance/README.md), passed by the Python oracle and the core. The native core, wasm32, MCP and Python give byte-identical answers. 953 cases in total; all 623 Arabic ones pass | `bash scripts/conformance.sh`. Needs a Python with `oracle/requirements.txt` (named in `PYTHON`), Node, and a maturin environment in `.venv-py`, without which the Python comparison is skipped |
+| Conformance: `<kind>` (count) | Cases in [`conformance/cases/`](../conformance/README.md), passed by the Python oracle and the core. The native core, wasm32, MCP and Python give byte-identical answers. 1003 cases in total; all 662 Arabic ones pass, on macOS at `87e6850` | `bash scripts/conformance.sh`. Needs a Python with `oracle/requirements.txt` (named in `PYTHON`), Node, and a maturin environment in `.venv-py`, without which the Python comparison is skipped |
 | Gate | An acceptance script in `scripts/` | Needs the browser; some also need the local research archive |
 | Test | A test file or function in `crates/` | `cargo test --workspace` |
 | V0, V1, VP, R1, R2, R3 | Gates and experiments of the research track, all of which need human participants | [Roadmap](roadmap.md#المسار-البحثي-الموسّع-بعد-الإصدار-01) (in Arabic) |
 
-On 2026-12-10 the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptance and the probe tests passed on commit `2b3f871`, and the conformance suite passed on it and again on `590ce91`, after the packages landed. `scripts/surface-verify.sh` was last run during the surface hardening phase (MR, PR.1), and `scripts/package-verify.sh` during the packaging phase (MR, PR.2).
+On 2026-12-10 the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptance and the probe tests passed on commit `2b3f871`, and the conformance suite passed on it and again on `590ce91`, after the packages landed. On 2026-12-11 all of them passed again on `87e6850`, along with `scripts/surface-verify.sh`, with the same figures as in the tables below. The last run of `scripts/package-verify.sh` on all four targets is run `48575176484` above. ‹يُستكمل عند الإطلاق: تشغيل Actions على التزام الإطلاق›
 
 ## Measurement and the scene
 
 | Capability | Status | Evidence | Limits |
 |---|---|---|---|
-| Scene from HTML (the probe in Chromium, then `tastir measure`) | **Stable** | `scripts/m1-gate.sh`: ink edge error against Chromium's raster over 576 edges of the test buttons has a 0.08px median and a 0.55px 95th percentile. `scripts/probe.sh`: 62/62 adversarial probe tests | Does not read `iframe`, shadow DOM or generated content; lines of rotated or vertical text are unknown ([`probe/README.md`](../probe/README.md)) |
+| Scene from HTML (the probe in Chromium, then `tastir measure`) | **Stable** | `scripts/m1-gate.sh`: ink edge error against Chromium's raster over 576 edges of the test buttons has a 0.08px median and a 0.55px 95th percentile. `scripts/probe.sh`: 62/62 adversarial probe tests. Conformance: `fragment-scene` (36), building the scene from a probe fragment | Does not read `iframe`, shadow DOM or generated content; lines of rotated or vertical text are unknown ([`probe/README.md`](../probe/README.md)) |
 | Web fonts, including those loaded through `<base>` | **Stable** | Probe pages `base-fonts` and `base-late`, in `scripts/probe.sh` | A font the browser did not load is warned about, and its file is not measured |
 | Analytic ink after shaping, mark separation, script ink statistics | **Stable** | Conformance: `measure-text` (379), `glyph-bounds` (79), `mark-split` (55), `script-ink` (23), `ink-prediction` (144, against Chromium's raster within 0.75px) | — |
 | Geometry and predicates (logical edges, alignment, centring, moments) | **Stable** | Conformance: `outline-moments` (49). Property tests for mirroring, translation and scaling in `crates/tastir-core/src/logical.rs`, `geom/` and `measure/` | — |
@@ -77,7 +79,7 @@ On 2026-12-10 the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptance and the
 
 | Capability | Status | Evidence | Limits |
 |---|---|---|---|
-| Intent, profile, a derivation for every value, feasibility findings | **Stable** | [ADR-0016](adr/0016-intent-profile-derivation.md). Conformance: `plan` (74, of which 58 contain Arabic and 46 Latin). `scripts/mp-gate.sh` | — |
+| Intent, profile, a derivation for every value, feasibility findings | **Stable** | [ADR-0016](adr/0016-intent-profile-derivation.md). Conformance: `plan` (88, of which 72 contain Arabic and 58 Latin). `scripts/mp-gate.sh` | — |
 | Sample length limit (4096 code points), abstaining with `sample-too-long` | **Stable** | `crates/tastir-surface/tests/plan_limits.rs` and 12 `pl-sample-*` conformance cases. [ADR-0020](adr/0020-sample-limit-and-tool-timeout.md) | The limit is per sample, not on the number of samples |
 | Type scale with pixel-aware rounding, and the `opsz` axis | **Stable** | [ADR-0017](adr/0017-typographic-planning.md) §1, `plan` conformance | — |
 | Line height free of ink collisions | **Stable** within what was measured | `scripts/pp2-gate.sh`: no pair of lines collides at the planned height on the test corpus at 16px, for the characters the font covers | One pair in a subset build of Roboto Flex collides at every height: its characters are not in the font, so the browser draws them with a system font. Characters the font has no glyph for are left out, and the plan reports how much of the advance the font covers in a `coverage` fact; below half, the line height is not planned |
@@ -94,11 +96,11 @@ On 2026-12-10 the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptance and the
 | `tastir` command line ([guide](guide/en/cli.md)) | **Stable** | Conformance (native core) on all four platforms; the M2 and MP gates on macOS | On Linux the binary needs glibc 2.28 or later; tested on Ubuntu 24.04 |
 | `tastir mcp` server ([guide](guide/en/mcp.md)) | **Stable** | Byte-identical conformance. `scripts/surface-verify.sh`: both official MCP clients (`@modelcontextprotocol/sdk` 1.32.2, `@modelcontextprotocol/client` 2.5.0), all six tools, all three protocol versions | — |
 | MCP tool timeout (`--timeout`) | **Stable** | Tests `a_call_over_the_limit_…`, `a_subprocess_over_the_limit_is_killed` and `abandoned_workers_are_bounded` in `crates/tastir-cli/src/mcp.rs`. [ADR-0020](adr/0020-sample-limit-and-tool-timeout.md) | On Windows only the direct child is killed; untested |
-| Python binding ([guide](guide/en/python.md)) | **Stable** | Byte-identical conformance | Does not measure pages. Tested on Python 3.12 only, though it declares 3.10 and later |
-| The core on wasm32, and its package `@tastir/core` ([guide](guide/en/npm-core.md)) | **Stable** | Byte-identical conformance. `scripts/package-verify.sh`: the installed package passes all 953 cases identically to the command line in Node 24.16 and 26.14, and answers in Chromium 159 exactly as in Node | Does not measure pages |
+| Python binding ([guide](guide/en/python.md)) | **Stable** | Byte-identical conformance | Runs no browser: it builds the scene from a probe fragment (`measure`). Tested on Python 3.12 only, though it declares 3.10 and later |
+| The core on wasm32, and its package `@tastir/core` ([guide](guide/en/npm-core.md)) | **Stable** | Byte-identical conformance. `scripts/package-verify.sh`: the installed package passes all 953 cases identically to the command line in Node 24.16 and 26.14, and answers in Chromium 159 exactly as in Node. On macOS at `87e6850`, the installed package passed all 1003 cases in Node 26.14. ‹يُستكمل عند الإطلاق: تشغيل Actions على التزام الإطلاق› | Runs no browser: it builds the scene from a probe fragment (`measure`) |
 | SARIF 2.1.0 ([guide](guide/en/outputs.md#sarif)) | **Stable** | `scripts/surface-verify.sh`: whole and truncated output pass the OASIS 2.1.0 schema and Microsoft SARIF Multitool 5.10.0 | Two advisory warnings: `SARIF2005`, `SARIF2017` |
-| Size budget `--max-bytes` ([guide](guide/en/outputs.md#size-budget---max-bytes)) | **Stable** | Tests in `crates/tastir-surface/src/budget.rs` | The contract in a plan report is never cut, so the output can exceed the limit, and says so |
-| Packages: `@tastir/core`, `@tastir/probe`, the Python wheel, the command line binary ([install](guide/en/README.md#install-from-packages)) | **Stable**, not published | `scripts/package.sh` builds them; `scripts/package-verify.sh` installs them outside the repository and compares: the wheel and the binary pass all 953 cases, and the installed probe's fragments match the repository probe's on its 17 pages (but for elapsed time); `tastir measure` and `repair` work with it. Passed on all four targets (run `48575176484`) | The binary is neither code-signed nor notarized. On Linux: glibc 2.28 or later, tested on Ubuntu 24.04. Publishing is a separate decision ([ADR-0009](adr/0009-licensing-and-publication.md)) |
+| Output budget `--max-bytes` ([guide](guide/en/outputs.md#output-budget---max-bytes)) | **Stable** | Tests in `crates/tastir-surface/src/budget.rs` | The contract in a plan report is never cut, so the output can exceed the limit, and says so |
+| Packages: `@tastir/core`, `@tastir/probe`, the Python wheel, the command line binary, and the crates on crates.io ([install](guide/en/README.md#install-from-packages)) | **Stable** | `scripts/package.sh` builds them; `scripts/package-verify.sh` installs them outside the repository and compares: the wheel and the binary pass all 953 cases, and the installed probe's fragments match the repository probe's on its 17 pages (but for elapsed time); `tastir measure` and `repair` work with it. Passed on all four targets (run `48575176484`). On macOS at `87e6850`, the installed binary and wheel passed all 1003 cases. ‹يُستكمل عند الإطلاق: تشغيل Actions على التزام الإطلاق› | The binary is neither code-signed nor notarized. On Linux: glibc 2.28 or later, tested on Ubuntu 24.04. `scripts/package.sh --only crates` rebuilds each of the four crates of crates.io from its packaged files; `package-verify.sh` does not install them |
 
 ## Not in 0.1
 

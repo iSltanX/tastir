@@ -12,12 +12,12 @@ mkdir -p build
 
 | Command | What it does | Needs a browser? |
 |---|---|---|
-| [`validate`](#validate) | Checks a document against its format | No |
+| [`validate`](#validate) | Validates a document: its structure against its schema, its meaning against its rules | No |
 | [`check`](#check) | Checks a scene against a contract | No |
 | [`plan`](#plan) | Plans a contract from an intent and a profile | No |
 | [`measure`](#measure) | Renders a page and writes its scene | Yes |
 | [`repair`](#repair) | Edits a copy of a page, measures it again, and judges the edit | Yes |
-| [`verify`](#verify) | Compares two scenes of one document | No |
+| [`verify`](#verify) | Compares two scenes of one document, before and after an edit | No |
 | [`mcp`](mcp.md) | MCP server on standard input and output | For the `measure` and `repair` tools |
 | `schema` | Writes the JSON Schemas (`--out`) or verifies them (`--check`) | No |
 
@@ -93,7 +93,7 @@ One of the violations in `build/findings.json`, abridged:
 | `--annotate out.svg` | Draws an annotated SVG from the scene's geometry |
 | `--background page.png` | Puts the page screenshot behind the annotations |
 | `--tokens tokens.json` | Imports DTCG 2025.10 tokens into the contract first. Repeatable |
-| `--max-bytes n\|agent` | [Size budget for the printed output](outputs.md#size-budget---max-bytes) |
+| `--max-bytes n\|agent` | [Output budget for what is printed](outputs.md#output-budget---max-bytes) |
 
 ## plan
 
@@ -109,7 +109,7 @@ plan: 20 planned, 0 unplanned; feasibility: 15 feasible, 0 infeasible, 0 abstain
 ```
 
 - `--out` writes the whole report; `--contract` writes the contract alone, ready for `check`.
-- Fonts the intent names with `file` are read relative to the intent file.
+- Fonts the intent names with `file` are read relative to the intent file's directory.
 - The body line height in this example is 40px: the highest and lowest ink of Amiri's stacked-mark corpus, plus 1px clearance, rounded up to the rhythm.
 
 ### When a constraint is infeasible
@@ -128,7 +128,7 @@ Exit code 1. The reason is in `feasibility`: at its harmonized size the Latin te
 
 ### When a sample is too long
 
-A content sample in the intent is measured up to **4096 code points**. A longer one is neither measured nor truncated: what would have measured it abstains with `sample-too-long`, and what depends on an abstaining value abstains with `depends-on-unplanned`. This is what happens to the demo intent (`demos/mp-intent-to-page/intent.json`) when its first sample is lengthened to 4999 code points:
+A content sample in the intent is measured up to **4096 code points**. A longer one is neither measured nor truncated: what would have been computed from it stays unplanned with `sample-too-long`, and what depends on an unplanned value stays unplanned with `depends-on-unplanned`. This is what happens to the demo intent (`demos/mp-intent-to-page/intent.json`) when its first sample is lengthened to 4999 code points:
 
 ```text
 plan: 12 planned, 8 unplanned; feasibility: 7 feasible, 0 infeasible, 8 abstain
@@ -148,7 +148,7 @@ plan: 12 planned, 8 unplanned; feasibility: 7 feasible, 0 infeasible, 8 abstain
 
 ## measure
 
-Renders the page in Chromium through the [probe](probe.md), then the core adds what the browser does not know: the ink of every glyph, computed from the font file after shaping. The output is the **scene** (`tastir.scene/0.2`).
+Renders the page in Chromium through the [probe](probe.md), then the core adds what the browser does not know: the ink of every glyph, computed from the font file after shaping. The output is the **scene** (`tastir.scene/0.2`): what the browser drew, kept as numbers.
 
 ```bash
 tastir measure demos/mp-intent-to-page/page.html --viewport 1280x1100 --dpr 2 \
@@ -172,15 +172,18 @@ check: 0 violation, 11 pass, 0 abstain
 | `--screenshot f.png` | Screenshot of the viewport |
 | `--system-fonts` | Resolves system fonts to files so their ink can be computed. Slower |
 | `--fragment f.json` | Builds the scene from a probe fragment, without a browser |
-| `--max-bytes n\|agent` | Size budget for the printed output. The `--out` file is always whole |
+| `--max-bytes n\|agent` | Output budget for what is printed. The `--out` file is always whole |
 
 Anything that cannot be computed stays in the scene as an explicit *unknown* with its reason, and the command prints it as a note on standard error.
 
-**Outside the repository:** the command looks for the probe at `probe/src/cli.ts` under the working directory. Point it there:
+**Where it finds the probe:** `measure` and `repair` look for it in this order, and run the first one they find with `node`:
 
-```bash
-export TASTIR_PROBE=/path/to/tastir/probe/src/cli.ts
-```
+1. The path in `TASTIR_PROBE`, if you set it.
+2. The `@tastir/probe` package in the `node_modules` of the working directory or of a directory above it (`npm install @tastir/probe`).
+3. The `tastir-probe` command on `PATH` (`npm install --global @tastir/probe`).
+4. `probe/src/cli.ts` under the working directory, in a checkout of the repository.
+
+So you need `TASTIR_PROBE` only for a probe somewhere else. If the command finds none, it says how to install it.
 
 ## repair
 
@@ -238,7 +241,7 @@ The ink was 0.92px off centre; after re-measurement it is 0.014px off. The edit 
 
 **Centring an element in its own box** (`--in` naming the element itself, or its `container` in a request file) is refused before anything is measured. Moving the element moves its box with its text, so the deviation inside the box does not change. Give an explicit edit that moves the text inside the box instead (`padding`, say), which is checked against the objective, as the badge request `demos/m2-slides/badges.request.json` does.
 
-**Rejection reasons** include `sibling-moved`, `wrap-changed` (text now breaks differently), `new-clip`, `objective-not-met` and `no-effect`.
+**Rejection reasons** include `sibling-moved` (another element moved), `wrap-changed` (text now breaks differently), `new-clip` (something is now clipped), `objective-not-met` (the objective is still outside its tolerance) and `no-effect` (the edit changed nothing).
 
 **Where the copy goes:** beside the page, as `<page>.repaired.html`. If you send it to another directory with `--out`, relative URLs in the page (fonts, images) resolve from the new directory, may fail to load, and get the edit rejected. The report's notes say so.
 

@@ -39,6 +39,8 @@ tastir measure --fragment build/fragment.json --out build/scene.json
 
 وتُحفظ بايتات خطوط الويب في `build/fragment.fonts/`، ومنها تقرأ النواة.
 
+وتبني بيانات المشهد من هذه القراءة أيضًا الدالة `measure` في [`@tastir/core`](npm-core.md#القياس-من-قراءة-المسبار) و[Python](python.md#القياس-من-قراءة-المسبار).
+
 ## الخيارات
 
 | الخيار | المعنى |
@@ -62,9 +64,13 @@ tastir measure --fragment build/fragment.json --out build/scene.json
 
 ## الحزمة
 
-> **`@tastir/probe` لم تُنشر في npm.** تبنيها من المستودع.
+في مشروعك:
 
-في جذر المستودع:
+```bash
+npm install @tastir/probe
+```
+
+ولتبنيها من المستودع، شغّل في جذره:
 
 ```bash
 bash scripts/package.sh --only probe
@@ -86,7 +92,7 @@ npx playwright-core@1.65.2 install chromium-headless-shell
 npx tastir-probe page.html --out fragment.json
 ```
 
-ولكي يقيس سطر الأوامر الصفحات ويصلحها بهذه الحزمة، شغّل من مجلد مشروعك:
+ويجد سطر الأوامر هذه الحزمة وحده، فيقيس الصفحات ويصلحها بها، حين تشغّله من مجلد مشروعك أو مجلد تحته ([أين يبحث عنها](cli.md#measure)). فإن شغّلته من مكان آخر، فسمِّ له نصّها بهذا الأمر من مجلد مشروعك:
 
 ```bash
 export TASTIR_PROBE="$PWD/node_modules/@tastir/probe/dist/cli.js"
