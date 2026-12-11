@@ -1,0 +1,16 @@
+{
+  "format": "tastir.contract/0.3",
+  "id": "article-toolbar",
+  "profile": { "id": "ui", "version": "0" },
+  "roles": [
+    { "id": "button-text", "select": { "elements": ["#publish", "#draft", "#cancel"] } }
+  ],
+  "rules": [
+    {
+      "id": "button.ink-centred",
+      "applies_to": ["button-text"],
+      "kind": { "type": "center", "axis": "block", "target": "ink" },
+      "tolerance": { "value": 0.75, "unit": "css-px", "reason": "an offset under 0.75 CSS px is accepted" }
+    }
+  ]
+}

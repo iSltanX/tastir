@@ -1,0 +1,3 @@
+probe: 10 elements, 1 web font file(s) -> <tmp>/fragment.json
+note: #paid: ink unsupported-by-adapter (lines unknown)
+check: 1 violation, 1 pass, 1 abstain

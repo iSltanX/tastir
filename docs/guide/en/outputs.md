@@ -1,4 +1,4 @@
-# Outputs: SARIF and the size budget
+# Outputs: SARIF and the output budget
 
 English · [العربية](../ar/outputs.md) · [Guide index](README.md)
 
@@ -23,19 +23,20 @@ Over MCP: `"format": "sarif"`. In Python: `format="sarif"`.
 | Abstain because the contract set the rule aside (an exception, or a proposed value) | `kind: "notApplicable"` |
 | Abstain for any other reason | `kind: "open"` |
 
-Each result is located by the element's anchor (`logicalLocations`) in the source document, and the complete finding is in `properties.tastir`.
+Each result is located by the element's source anchor (`logicalLocations`), and the complete finding is in `properties.tastir`.
 
 **Validation:** the output, whole and truncated, passes the OASIS 2.1.0 schema and Microsoft SARIF Multitool 5.10.0 (`scripts/surface-verify.sh`). Two advisory Multitool warnings remain: `SARIF2005` (no `informationUri`) and `SARIF2017` (no `region`).
 
-## Size budget: `--max-bytes`
+## Output budget: `--max-bytes`
 
-A single scene can run to hundreds of kilobytes, and an agent's context is limited. The budget shortens the output **and says what it left out**.
+A single scene can run to hundreds of kilobytes, and an agent's context is limited. The output budget shortens the output **and says what it left out**.
 
 | Surface | How to ask | Default |
 |---|---|---|
 | Command line: `measure`, `check`, `plan`, `verify`, `repair` | `--max-bytes n` or `--max-bytes agent` | No limit |
 | MCP | `max_bytes` | 32768 |
 | Python | `max_bytes=n` | No limit |
+| `@tastir/core` | `maxBytes: n` | No limit |
 
 `agent` means 32768 bytes, and `0` means no limit. **Files you ask to have written** (`--out`, `--contract`, `--report`…) **are always whole.**
 

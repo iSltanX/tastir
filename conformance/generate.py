@@ -201,7 +201,7 @@ def gen_fonts(w):
     for lic in sorted(licenses):
         w.bytes(f"fonts/{lic}", licenses[lic])
     lines = [
-        "# خطوط حزمة المطابقة",
+        "# خطوط اختبارات المطابقة",
         "",
         "نسخ حرفية من الأرشيف البحثي المحلي (للقراءة فقط)، بلا تنزيل. كل الخطوط مرخَّصة بترخيص SIL Open Font "
         "License 1.1، ونصوص الترخيص بجوارها. تحقق منها بـ`shasum -a 256 *.otf *.ttf`. ويولّد هذا الملف "

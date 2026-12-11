@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>حالة الطلب</title>
+<style>
+@font-face { font-family: "IBM Plex Sans Arabic"; src: url("../../conformance/fonts/IBMPlexSansArabic-Regular.otf"); }
+body { margin: 0; padding: 24px; background: #fff; color: #111; font-family: "IBM Plex Sans Arabic"; }
+h1 { margin: 0 0 16px; font-size: 20px; line-height: 32px; }
+.badges { display: flex; gap: 8px; }
+.badge { display: flex; align-items: center; justify-content: center; min-width: 96px; height: 32px; padding-inline: 12px; background: #eee; border-radius: 16px; font-size: 14px; line-height: 20px; }
+.tilted { transform: rotate(-6deg); }
+</style>
+<body>
+<h1 id="title">طلبك في الطريق</h1>
+<div class="badges">
+  <span class="badge"><span id="new">جديد</span></span>
+  <span class="badge"><span id="delivery">قيد التوصيل</span></span>
+  <span class="badge tilted"><span id="paid">مدفوع</span></span>
+</div>
+</body>
+</html>

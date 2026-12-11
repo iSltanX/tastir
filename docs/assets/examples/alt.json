@@ -1,0 +1,16 @@
+{
+  "ar": {
+    "ink": "شارة عربية فيها كلمة «جديد» مكبّرة مرتين. كما رسمها المتصفح: حبر الكلمة تحت منتصف الشارة بمقدار 3.32px. وبعد الإصلاح: الحبر على بعد 0.01px من المنتصف.",
+    "lines": "سطران عربيان مشكولان مرتين. بارتفاع سطر 1.2 يتداخل حبرهما 12.85px وتتصادم بعض الحركات. وبالارتفاع الذي خطّطه تسطير، 40px، يبقى بين حبرهما 5.56px.",
+    "outcomes": "ثلاث شارات تحكمها قاعدة واحدة. «جديد»: مخالفة، فحبرها على بعد 1.91px من المنتصف. «قيد التوصيل»: مطابقة، على بعد 0.29px. «مدفوع» المائلة: امتناع عن الحكم.",
+    "plan": "ثلاث خطوات: تعلن سلّم الأحجام والخطين وأدنى فراغ بين سطرين، فيخطّط تسطير ارتفاع السطر 40px وحجم اللاتيني 14.79px والشبكة، ثم تبني الصفحة وتفحصها: 11 مطابقة، و0 مخالفة.",
+    "share": "تسطير: المتصفح يوسّط الصندوق، وتسطير يقيس الحبر. شارة «جديد» قبل الإصلاح وبعده."
+  },
+  "en": {
+    "ink": "An Arabic badge reading «جديد», enlarged twice. As the browser drew it, the word’s ink sits 3.32px below the middle of the badge. After the repair it is 0.01px from the middle.",
+    "lines": "Two lines of fully vowelled Arabic, shown twice. At line height 1.2 their ink overlaps by 12.85px and some marks collide. At the height Tastir planned, 40px, 5.56px separate them.",
+    "outcomes": "Three badges under one rule. «جديد» is a violation, 1.91px from centre. «قيد التوصيل» passes, 0.29px from centre. The rotated «مدفوع» is an abstention.",
+    "plan": "Three steps: you declare a type scale, two fonts and the minimum space between lines; Tastir plans a 40px line height, a 14.79px Latin size and the grid; you build the page and check it: 11 pass, 0 violations.",
+    "share": "Tastir: the browser centres the box, Tastir measures the ink. The badge «جديد» before and after the repair."
+  }
+}

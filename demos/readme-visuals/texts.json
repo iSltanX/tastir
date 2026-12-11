@@ -1,0 +1,136 @@
+{
+  "ar": {
+    "ink": {
+      "title": "تسطير يقيس الحبر لا الصندوق",
+      "sub": "وسّط المتصفح صندوق النص في الشارة، فنزل حبر الكلمة {before}px تحت منتصفها.",
+      "before_label": "كما رسمها المتصفح",
+      "before_note": "الحبر تحت المنتصف بمقدار {before}px",
+      "after_label": "بعد `tastir repair`",
+      "after_note": "الحبر على بعد {after}px من المنتصف",
+      "legend_box": "صندوق النص",
+      "legend_ink": "حدود الحبر ومنتصفه",
+      "legend_centre": "منتصف الشارة",
+      "note": "",
+      "alt": "شارة عربية فيها كلمة «جديد» مكبّرة مرتين. كما رسمها المتصفح: حبر الكلمة تحت منتصف الشارة بمقدار {before}px. وبعد الإصلاح: الحبر على بعد {after}px من المنتصف."
+    },
+    "lines": {
+      "title": "ارتفاع سطر لا تتصادم فيه الحركات",
+      "sub": "يخطّط تسطير ارتفاع السطر من أعلى حبر الحروف والحركات وأعمقه، لا من حجم الخط وحده.",
+      "default_label": "`line-height: 1.2`، أي {default_px}px",
+      "default_note": "يتداخل حبر السطرين {overlap}px، وتحيط الدوائر بمواضع التصادم",
+      "planned_label": "الارتفاع الذي خطّطه تسطير: {planned}px",
+      "planned_note": "لا تصادم: بين حبر السطرين {gap}px",
+      "legend_first": "أسفل حبر السطر الأول",
+      "legend_second": "أعلى حبر السطر الثاني",
+      "note": "ملاءمة الارتفاع المخطَّط للعين تجريبية: لم تُختبر على قرّاء.",
+      "alt": "سطران عربيان مشكولان مرتين. بارتفاع سطر 1.2 يتداخل حبرهما {overlap}px وتتصادم بعض الحركات. وبالارتفاع الذي خطّطه تسطير، {planned}px، يبقى بين حبرهما {gap}px."
+    },
+    "outcomes": {
+      "title": "مخالفة، أو مطابقة، أو امتناع عن الحكم",
+      "sub": "قاعدة واحدة في العقد على ثلاث شارات: حبر النص في منتصف الشارة، بهامش سماح {tolerance}px.",
+      "violation_name": "مخالفة",
+      "violation_note": "الحبر على بعد {violation}px من المنتصف.",
+      "pass_name": "مطابقة",
+      "pass_note": "الحبر على بعد {pass}px من المنتصف، داخل هامش السماح.",
+      "abstain_name": "امتناع عن الحكم",
+      "abstain_note": "الشارة مائلة، فمواضع أسطرها مجهولة. لا يخمّن تسطير.",
+      "legend_ink": "حدود الحبر ومنتصفه",
+      "legend_centre": "منتصف الشارة",
+      "note": "",
+      "alt": "ثلاث شارات تحكمها قاعدة واحدة. «جديد»: مخالفة، فحبرها على بعد {violation}px من المنتصف. «قيد التوصيل»: مطابقة، على بعد {pass}px. «مدفوع» المائلة: امتناع عن الحكم."
+    },
+    "plan": {
+      "title": "من مواصفات التصميم إلى صفحة مفحوصة",
+      "sub": "يحسب `tastir plan` القيم قبل بناء الصفحة، ثم يفحصها `tastir check` بعد بنائها.",
+      "declare_title": "1. تعلن",
+      "declare_items": [
+        "سلّم أحجام: أساسه {base}px ونسبته {ratio}",
+        "خط للعربية ({font_a})، وخط للاتينية ({font_b})",
+        "أدنى فراغ بين حبر سطرين: {clearance}px"
+      ],
+      "plan_title": "2. يخطّط تسطير",
+      "plan_items": [
+        "ارتفاع سطر المتن: {planned}px",
+        "حجم اللاتيني ليوائم حبر العربي: {latin_size}px (تجريبي)",
+        "شبكة الهاتف: {columns} أعمدة، عرض كل منها {column}px"
+      ],
+      "page_title": "3. تبني وتفحص",
+      "page_note": "{passes} مطابقة، و{violations} مخالفة",
+      "note": "الصفحة بناها وكيل من العقد المخطَّط، وتُعرض كما هي.",
+      "alt": "ثلاث خطوات: تعلن سلّم الأحجام والخطين وأدنى فراغ بين سطرين، فيخطّط تسطير ارتفاع السطر {planned}px وحجم اللاتيني {latin_size}px والشبكة، ثم تبني الصفحة وتفحصها: {passes} مطابقة، و{violations} مخالفة."
+    },
+    "share": {
+      "title": "المتصفح يوسّط الصندوق،\nوتسطير يقيس الحبر",
+      "before_note": "{before}px تحت المنتصف",
+      "after_note": "في المنتصف",
+      "alt": "تسطير: المتصفح يوسّط الصندوق، وتسطير يقيس الحبر. شارة «جديد» قبل الإصلاح وبعده."
+    }
+  },
+  "en": {
+    "ink": {
+      "title": "Tastir measures the ink, not the box",
+      "sub": "The browser centred the text box in the badge, so the word’s ink landed {before}px below the middle.",
+      "before_label": "As the browser drew it",
+      "before_note": "Ink {before}px below centre",
+      "after_label": "After `tastir repair`",
+      "after_note": "Ink {after}px from centre",
+      "legend_box": "Text box",
+      "legend_ink": "Ink bounds and centre",
+      "legend_centre": "Badge centre",
+      "note": "",
+      "alt": "An Arabic badge reading «جديد», enlarged twice. As the browser drew it, the word’s ink sits {before}px below the middle of the badge. After the repair it is {after}px from the middle."
+    },
+    "lines": {
+      "title": "A line height where the marks never collide",
+      "sub": "Tastir plans line height from the highest and deepest ink of letters and vowel marks, not from font size alone.",
+      "default_label": "`line-height: 1.2`, or {default_px}px",
+      "default_note": "The two lines overlap by {overlap}px; circles mark the collisions",
+      "planned_label": "Planned by Tastir: {planned}px",
+      "planned_note": "No collision: {gap}px between the two lines’ ink",
+      "legend_first": "Bottom of the first line’s ink",
+      "legend_second": "Top of the second line’s ink",
+      "note": "Whether the planned height looks right is experimental: it has not been tested with readers.",
+      "alt": "Two lines of fully vowelled Arabic, shown twice. At line height 1.2 their ink overlaps by {overlap}px and some marks collide. At the height Tastir planned, {planned}px, {gap}px separate them."
+    },
+    "outcomes": {
+      "title": "Violation, pass, or abstain",
+      "sub": "One contract rule on three badges: the text’s ink sits in the middle of its badge, within {tolerance}px.",
+      "violation_name": "Violation",
+      "violation_note": "The ink is {violation}px from centre.",
+      "pass_name": "Pass",
+      "pass_note": "The ink is {pass}px from centre, within tolerance.",
+      "abstain_name": "Abstain",
+      "abstain_note": "The badge is rotated, so its lines are unknown. Tastir does not guess.",
+      "legend_ink": "Ink bounds and centre",
+      "legend_centre": "Badge centre",
+      "note": "",
+      "alt": "Three badges under one rule. «جديد» is a violation, {violation}px from centre. «قيد التوصيل» passes, {pass}px from centre. The rotated «مدفوع» is an abstention."
+    },
+    "plan": {
+      "title": "From design intent to a checked page",
+      "sub": "`tastir plan` computes the values before the page exists; `tastir check` verifies the page afterwards.",
+      "declare_title": "1. You declare",
+      "declare_items": [
+        "A type scale: base {base}px, ratio {ratio}",
+        "Two fonts: {font_a} for Arabic, {font_b} for Latin",
+        "Minimum space between two lines’ ink: {clearance}px"
+      ],
+      "plan_title": "2. Tastir plans",
+      "plan_items": [
+        "Body line height: {planned}px",
+        "Latin size matched to the Arabic ink: {latin_size}px (experimental)",
+        "Phone grid: {columns} columns, {column}px each"
+      ],
+      "page_title": "3. Build and check",
+      "page_note": "{passes} pass, {violations} violations",
+      "note": "An agent built the page from the planned contract; it is shown as it is.",
+      "alt": "Three steps: you declare a type scale, two fonts and the minimum space between lines; Tastir plans a {planned}px line height, a {latin_size}px Latin size and the grid; you build the page and check it: {passes} pass, {violations} violations."
+    },
+    "share": {
+      "title": "The browser centres the box.\nTastir measures the ink.",
+      "before_note": "{before}px below centre",
+      "after_note": "Centred",
+      "alt": "Tastir: the browser centres the box, Tastir measures the ink. The badge «جديد» before and after the repair."
+    }
+  }
+}

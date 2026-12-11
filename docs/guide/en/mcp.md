@@ -6,22 +6,22 @@ A [Model Context Protocol](https://modelcontextprotocol.io) server on standard i
 
 ## Setup
 
-In your MCP client's configuration, with absolute paths:
+In your MCP client's configuration, with absolute paths. `command -v tastir` prints the binary's:
 
 ```json
 {
   "mcpServers": {
     "tastir": {
-      "command": "/path/to/tastir/target/release/tastir",
+      "command": "/path/to/bin/tastir",
       "args": ["mcp"],
-      "env": {"TASTIR_PROBE": "/path/to/tastir/probe/src/cli.ts"}
+      "env": {"TASTIR_PROBE": "/path/to/project/node_modules/@tastir/probe/dist/cli.js"}
     }
   }
 }
 ```
 
 - `validate`, `plan`, `check` and `verify` need only the binary.
-- `measure` and `repair` run the [probe](probe.md), so they need Node, Chromium and `TASTIR_PROBE`.
+- `measure` and `repair` run the [probe](probe.md), so they need Node, Chromium, and the probe where the binary finds it ([where it looks](cli.md#measure)). The MCP client chooses the server's working directory, so name the probe in `TASTIR_PROBE` as above, unless the `tastir-probe` command is on the server's `PATH`.
 - Relative paths resolve from the server's working directory, so prefer absolute ones. **Two places are the exception** and take only a relative path inside that directory, without `..`: `contract_out`, and the font files of an intent passed as an object in `intent`.
 
 For agents that read skills, there is a [Tastir agent skill](../../../integrations/agent-skill/tastir/SKILL.md).
@@ -71,14 +71,14 @@ The call returns a tool result whose text is the document. Abridged:
 }
 ```
 
-The summary still counts everything, and `omitted` says what was left out. [About the budget](outputs.md#size-budget---max-bytes). Over MCP the default is **32768 bytes**; `max_bytes: 0` returns the whole document.
+The summary still counts everything, and `omitted` says what was left out. [About the output budget](outputs.md#output-budget---max-bytes). Over MCP the default is **32768 bytes**; `max_bytes: 0` returns the whole document.
 
 ## Timeout
 
 Every tool call has a time limit: **120 seconds** by default, changed with `--timeout`; `0` means no limit:
 
 ```json
-{"command": "/path/to/tastir/target/release/tastir", "args": ["mcp", "--timeout", "300"]}
+{"command": "/path/to/bin/tastir", "args": ["mcp", "--timeout", "300"]}
 ```
 
 A call that exceeds it returns a tool error (`isError: true`) whose text starts with `timeout:`, and the server answers the next request. This is what a server started with `--timeout 2` returned for a `measure` call that waits 20 seconds:

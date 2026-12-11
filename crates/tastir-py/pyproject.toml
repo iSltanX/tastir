@@ -4,7 +4,8 @@ build-backend = "maturin"
 
 [project]
 name = "tastir"
-description = "Measure what a page really draws, and check it against a contract: the Tastir core for Python."
+description = "Check a page's typography and layout against a declared contract, and plan a system from intent: the Tastir core for Python. Arabic is an acceptance criterion."
+keywords = ["typography", "layout", "arabic", "rtl", "linter"]
 requires-python = ">=3.10"
 readme = "README.md"
 license = "MIT OR Apache-2.0"

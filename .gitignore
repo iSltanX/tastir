@@ -1,7 +1,4 @@
-# .gitignore — أنشأته أداة git-policy وفق سياسة Git المعتمدة (2026-12-09).
-# المبدأ: يُستثنى ما يُولَّد أو يخص جهازًا أو يحمل سرًّا، ويُبقى ما يلزم لإعادة بناء المشروع وفهمه.
-# التقنيات المكتشفة: node, python, swift, rust, maven, docker, astro, vite, playwright, turbo, pnpm
-# بعد إضافة تقنية جديدة: ~/.claude/git-policy/git-policy init --merge
+# ما لا يدخل Git: المولَّد، وما يخص جهازًا، وما قد يحمل سرًّا. ويبقى ما يلزم لإعادة البناء.
 
 # ── ملفات مؤقتة وسجلات ونسخ احتياطية (مولّدة) [git-policy:temp] ──
 *.log
@@ -188,6 +185,9 @@ research/decisive/*
 /demos/*/*.titles.html
 /demos/*/*.badges.html
 /demos/*/*.repaired.html
+# مخرجات الأمثلة حين تُشغَّل (scripts/examples.sh)، ونسخ الإصلاح أينما كُتبت
+/examples/*/build/
+*.repaired.html
 
 # ── بيئة Python الافتراضية لبناء ربط PyO3 بـmaturin، تخص الجهاز؛ تُنشأ بالأمر المكتوب في رأس scripts/conformance.sh (P2.3) ──
 .venv-py/

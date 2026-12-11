@@ -6,22 +6,22 @@
 
 ## الإعداد
 
-في إعداد عميل MCP، بمسارين مطلقين:
+في إعداد عميل MCP، بمسارين مطلقين. ومسار الملف التنفيذي يطبعه `command -v tastir`:
 
 ```json
 {
   "mcpServers": {
     "tastir": {
-      "command": "/path/to/tastir/target/release/tastir",
+      "command": "/path/to/bin/tastir",
       "args": ["mcp"],
-      "env": {"TASTIR_PROBE": "/path/to/tastir/probe/src/cli.ts"}
+      "env": {"TASTIR_PROBE": "/path/to/project/node_modules/@tastir/probe/dist/cli.js"}
     }
   }
 }
 ```
 
 - `validate` و`plan` و`check` و`verify` لا تحتاج غير الملف التنفيذي.
-- `measure` و`repair` تشغّلان [المسبار](probe.md)، فتحتاجان Node وChromium، ومعهما `TASTIR_PROBE`.
+- `measure` و`repair` تشغّلان [المسبار](probe.md)، فتحتاجان Node وChromium، والمسبار حيث يجده الملف التنفيذي ([أين يبحث عنه](cli.md#measure)). ومجلد عمل الخادم يختاره عميل MCP، فسمِّ المسبار في `TASTIR_PROBE` كما في المثال، إلا إن كان الأمر `tastir-probe` على `PATH` الخادم.
 - المسارات النسبية تُقرأ من مجلد عمل الخادم، فالمطلقة أسلم. **إلا موضعين** لا يقبلان إلا مسارًا نسبيًّا داخل مجلد عمل الخادم، بلا `..`: `contract_out`، وخطوط مواصفات التصميم حين تُعطى المواصفات كائنًا في `intent`.
 
 وللوكيل الذي يقرأ المهارات: [مهارة تسطير](../../../integrations/agent-skill/tastir/SKILL.md).
@@ -78,7 +78,7 @@
 لكل استدعاء أداة مهلة: **120 ثانية** افتراضيًّا، وتغيّرها بـ`--timeout`، والصفر يلغيها:
 
 ```json
-{"command": "/path/to/tastir/target/release/tastir", "args": ["mcp", "--timeout", "300"]}
+{"command": "/path/to/bin/tastir", "args": ["mcp", "--timeout", "300"]}
 ```
 
 الاستدعاء الذي يتجاوز المهلة يعود بخطأ أداة (`isError: true`) يبدأ نصّه بـ`timeout:`، ويبقى الخادم يجيب ما بعده. وهذا ما أعاده خادم شُغِّل بـ`--timeout 2` على `measure` مع انتظار 20 ثانية:
