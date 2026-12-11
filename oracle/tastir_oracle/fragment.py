@@ -11,6 +11,10 @@ The conversion, as the oracle reads it:
   (`font-file-unavailable`). A variable face is drawn at its `variations`, plus `wght` = its
   computed weight (clamped to the axis) when the page did not set `wght`; a location the font
   cannot take leaves the face unavailable as `not-computed`.
+- Each text node is its own text: `content` merges the element's direct text nodes, and what lies
+  between two of them on the page (a `<br>`, an inline element) is not in it, so a piece is shaped
+  with the text of its own node around it as context, never across a forced break. A line outside
+  its node is not set (`unsupported-by-adapter`).
 - For each line of each text node: the line's rendered clusters (those with a rectangle) on that
   line and inside its range, grouped into pieces where the face drawing them changes (by the node's
   `segments`, or its one `font`) or the code points stop being contiguous. Each piece is set from
@@ -158,11 +162,13 @@ def _pieces(node, local, line_range):
     return out
 
 
-def _run(font, content, start, end, language, size, origin):
-    """One piece shaped as one run, placed with its pen at `origin` (CSS px, y down)."""
+def _run(font, content, node, start, end, language, size, origin):
+    """One piece shaped as one run, within the text of its node (`node`: its code point range),
+    placed with its pen at `origin` (CSS px, y down)."""
     script = _script(content[start:end])
     buf = hb.Buffer()
-    buf.add_codepoints([ord(ch) for ch in content], start, end - start)
+    ns, ne = node
+    buf.add_codepoints([ord(ch) for ch in content[ns:ne]], start - ns, end - start)
     buf.direction = "rtl" if script == "Arab" else "ltr"
     buf.script = script
     if language:
@@ -201,6 +207,10 @@ def _element(e, faces):
             unknown = reason
 
     for node in text.get("nodes") or []:
+        r = node.get("range") or {}
+        ns, ne = _uint(r.get("start")), _uint(r.get("end"))
+        if ns is None or ne is None or ns > ne or ne > len(content):
+            ns, ne = 0, len(content)
         node_lines = node.get("lines")
         if not isinstance(node_lines, list):
             fail("unsupported-by-adapter")
@@ -223,6 +233,9 @@ def _element(e, faces):
             if size is None:
                 fail("not-computed")
                 continue
+            if a < ns or b > ne:
+                fail("unsupported-by-adapter")
+                continue
             for start, end, face, left in _pieces(node, local, (a, b)):
                 loaded = faces.get(face) if face is not None else None
                 if face is None or loaded is None:
@@ -231,7 +244,7 @@ def _element(e, faces):
                 if isinstance(loaded, str):
                     fail(loaded)
                     continue
-                run = _run(loaded.font, content, start, end, language, size, (left, float(baseline)))
+                run = _run(loaded.font, content, (ns, ne), start, end, language, size, (left, float(baseline)))
                 run["row"][4], run["row"][5] = face, index
                 runs.append(run["row"])
                 ink, control = _union(ink, run["ink"]), _union(control, run["control"])

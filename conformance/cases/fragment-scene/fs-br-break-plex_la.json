@@ -1,0 +1,124 @@
+{
+  "id": "fs-br-break-plex_la",
+  "kind": "fragment-scene",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/probe-pages/pages/br-break.html",
+  "input": {
+    "fragment": {
+      "$ref": "conformance/corpus/fragments/br-break.json"
+    },
+    "font": "conformance/fonts/IBMPlexSans-Regular.otf"
+  },
+  "expected": {
+    "faces": [
+      [
+        "font-0",
+        false
+      ],
+      [
+        "font-1",
+        false
+      ],
+      [
+        "font-2",
+        true
+      ]
+    ],
+    "elements": [
+      [
+        "#plex",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#noto",
+        {
+          "unknown": "font-file-unavailable"
+        },
+        {
+          "unknown": "font-file-unavailable"
+        },
+        []
+      ],
+      [
+        "#latin",
+        [
+          30.696,
+          170.24,
+          92.352,
+          226.678625
+        ],
+        [
+          30.696,
+          170.24,
+          92.352,
+          226.678625
+        ],
+        [
+          [
+            0,
+            6,
+            "Latn",
+            "ltr",
+            "font-2",
+            0,
+            30.0,
+            188.0,
+            [
+              31.392,
+              170.24,
+              92.352,
+              188.288
+            ],
+            [
+              44,
+              7,
+              176,
+              4,
+              6
+            ]
+          ],
+          [
+            6,
+            10,
+            "Latn",
+            "ltr",
+            "font-2",
+            1,
+            30.0,
+            226.390625,
+            [
+              30.696,
+              208.630625,
+              62.184,
+              226.678625
+            ],
+            [
+              176,
+              15,
+              6
+            ]
+          ]
+        ]
+      ]
+    ]
+  },
+  "tolerance": {
+    "elements": {
+      "value": 1e-06,
+      "unit": "css-px",
+      "reason": "the ink and control boxes are font-unit bounds (equal to 1e-6 font units between Rust and HarfBuzz+fontTools, as in measure-text) scaled by the font size over units per em and moved to the pen: 1e-6 CSS px leaves room for float noise and none for a misplaced glyph"
+    }
+  },
+  "annotations": {
+    "note": "the probe's fragment of conformance/probe-pages/pages/br-break.html (Chromium), with IBMPlexSans-Regular.otf",
+    "cross_checked_against": "tastir conformance-impl (Rust)"
+  }
+}

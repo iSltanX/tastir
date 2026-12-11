@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>Forced line breaks between joining letters</title>
+<!-- A <br> with no space around it, between two Arabic letters that join on both sides: the last letter of the
+     first line and the first of the next are two text nodes of one element, and the browser does not join them
+     (the forced break ends the text it shapes). In two Arabic fonts, and in Latin for comparison. The probe
+     reports two text nodes per element, one line each. -->
+<style>
+@font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
+@font-face{font-family:noto_ar;src:url("../../fonts/NotoSansArabic.ttf")}
+@font-face{font-family:plex_la;src:url("../../fonts/IBMPlexSans-Regular.otf")}
+html,body{margin:0}
+p{margin:0;position:absolute;width:300px;font-size:24px;line-height:1.6}
+</style>
+<body>
+<p id="plex" style="right:30px;top:20px;font-family:plex_ar">مِيمِ<br>فَلا تَتَصادَمُ</p>
+<p id="noto" style="right:360px;top:20px;font-family:noto_ar">بين<br>سطرين</p>
+<p id="latin" dir="ltr" style="left:30px;top:160px;font-family:plex_la">Office<br>file</p>
+</body>

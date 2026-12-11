@@ -75,6 +75,13 @@ export const PAGES: Record<string, PageConfig> = {
     tolerance: TOL,
     extra: { invariants: ['all', 'line-pitch'], line_pitch: { selectors: ['#plex', '#noto', '#latin'], note: 'consecutive baselines differ by line-height' }, independent: INDEPENDENT },
   },
+  'br-break': {
+    selectors: ['#plex', '#noto', '#latin'],
+    purpose: 'A <br> with no space around it, between two Arabic letters that join on both sides: two text nodes of one element, one line each, which the browser does not join (the forced break ends the text it shapes); in two Arabic fonts, and Latin for comparison.',
+    provenance: 'Chromium 159 measurements; line pitch equals line-height (24px × 1.6 = 38.4px), independent of the font; baselines match the independent ascent rule',
+    tolerance: TOL,
+    extra: { invariants: ['all', 'line-pitch'], line_pitch: { selectors: ['#plex', '#noto', '#latin'], note: 'consecutive baselines differ by line-height' }, independent: INDEPENDENT },
+  },
   'transform-scale': {
     selectors: ['#scaled', '#inner', '#plain'],
     purpose: 'A transformed subtree (scale 1.5): its own frame, everything inside in that frame\'s units.',

@@ -20,6 +20,14 @@
 //! - A line drawn with several faces is set piece by piece, one call per face, each piece from its
 //!   own leftmost cluster.
 //! - The base direction of a line is the text element's computed `direction`.
+//! - Each text node is its own context for shaping and bidi. `content` merges the element's direct
+//!   text nodes, but what lies between two of them on the page (a `<br>`, an inline element, a
+//!   comment) is not in it: shaped as one text, `مِيمِ<br>فَلا` would join the last letter of one
+//!   line to the first of the next, which the browser, ending the text at the forced break, does
+//!   not. A piece is therefore shaped, and its bidi resolved, within its node. (A word that an
+//!   inline element splits, `ف<b>ي</b>`, is joined by the browser and not here: the fragment does
+//!   not carry the text of the element between.) A line outside its node is not set
+//!   (`unsupported-by-adapter`).
 //! - A variable font with a `wght` axis and no explicit `wght` in `font-variation-settings` is set
 //!   at `wght` = the computed `font-weight` (what Chromium does for a variable face).
 //! - `TextLine.layout` is the probe's line box: the union of the line's Range rectangles, i.e.
@@ -481,7 +489,21 @@ fn text_block(
         notes.push(format!("{id}: ink {} ({why})", reason_str(reason)));
         ink_unknown.get_or_insert(reason);
     };
+    let length = content.chars().count() as u32;
     for node in text["nodes"].as_array().into_iter().flatten() {
+        // The node's own text: its shaping and bidi context (see the module documentation).
+        let (ns, ne) = match (
+            node["range"]["start"].as_u64(),
+            node["range"]["end"].as_u64(),
+        ) {
+            (Some(s), Some(e)) if s <= e && e <= u64::from(length) => (s as u32, e as u32),
+            _ => (0, length),
+        };
+        let own: String = content
+            .chars()
+            .skip(ns as usize)
+            .take((ne - ns) as usize)
+            .collect();
         let Some(node_lines) = node["lines"].as_array() else {
             fail(
                 UnknownReason::UnsupportedByAdapter,
@@ -527,6 +549,14 @@ fn text_block(
                 );
                 continue;
             };
+            if (a as u32) < ns || (b as u32) > ne {
+                fail(
+                    UnknownReason::UnsupportedByAdapter,
+                    format!("line {index}: outside its text node"),
+                    notes,
+                );
+                continue;
+            }
             for piece in pieces(node, local as u64, (a as u32, b as u32)) {
                 let Some(face) = piece.font.as_deref() else {
                     fail(
@@ -552,8 +582,8 @@ fn text_block(
                     }
                 };
                 let req = LineRequest {
-                    text: content,
-                    line: TextRange::codepoints(piece.start, piece.end),
+                    text: &own,
+                    line: TextRange::codepoints(piece.start - ns, piece.end - ns),
                     base_direction: Some(dir),
                     language: lang.as_deref(),
                     font_size: size,
@@ -577,7 +607,13 @@ fn text_block(
                     control = Some(union(control, r));
                 }
                 for run in &set.runs {
-                    let r = run.to_scene(FontId::from(face), size, Some(index), lang.clone());
+                    let mut r = run.to_scene(FontId::from(face), size, Some(index), lang.clone());
+                    // Back to code points of the block's content.
+                    r.range.start += ns;
+                    r.range.end += ns;
+                    for g in r.shaping.iter_mut().flat_map(|s| s.glyphs.iter_mut()) {
+                        g.cluster += ns;
+                    }
                     runs.push(serde_json::to_value(r).map_err(|e| e.to_string())?);
                 }
             }
@@ -737,6 +773,85 @@ mod tests {
         assert_eq!(
             face_fingerprint(&unhashed),
             Err("the probe recorded no SHA-256 for its file".to_owned())
+        );
+    }
+
+    /// `مِيمِ<br>فَلا`: two text nodes of one element, merged in `content`. Each line is shaped
+    /// within its own node, as the browser shapes it: the first line's glyphs are those of «مِيمِ»
+    /// alone, not those of a word joined to the «ف» of the next line.
+    #[test]
+    fn a_forced_break_between_text_nodes_is_a_shaping_boundary() {
+        let cluster = |a: u32, x0: f64, line: u32| {
+            json!({"range": {"start": a, "end": a + 1, "unit": "codepoint"},
+                   "rect": {"x0": x0, "y0": 10.0, "x1": x0 + 8.0, "y1": 40.0}, "line": line})
+        };
+        let node = |start: u32, end: u32, baseline: f64| {
+            json!({"range": {"start": start, "end": end, "unit": "codepoint"}, "font": "font-0",
+                   "lines": [{"range": {"start": start, "end": end, "unit": "codepoint"},
+                              "box": {"x0": 0, "y0": baseline - 30.0, "x1": 100, "y1": baseline + 8.0},
+                              "baseline": baseline}],
+                   "clusters": (start..end).map(|a| cluster(a, 100.0 - 8.0 * f64::from(a - start + 1), 0)).collect::<Vec<_>>()})
+        };
+        let with = |content: &str, nodes: Vec<Value>| {
+            let mut f = fragment("web");
+            f["elements"][0]["text"] = json!({"content": content, "nodes": nodes});
+            scene_from_fragment(&f, &mut read_plex).unwrap()
+        };
+        let glyphs = |m: &Converted, run: usize| -> Vec<u32> {
+            let r = &m.scene.elements[0].text.as_ref().unwrap().runs[run];
+            r.shaping
+                .as_ref()
+                .unwrap()
+                .glyphs
+                .iter()
+                .map(|g| g.glyph_id)
+                .collect()
+        };
+        let two = with("مِيمِفَلا", vec![node(0, 5, 30.0), node(5, 9, 70.0)]);
+        let alone = with("مِيمِ", vec![node(0, 5, 30.0)]);
+        let second = with("فَلا", vec![node(0, 4, 70.0)]);
+        assert_eq!(glyphs(&two, 0), glyphs(&alone, 0));
+        assert_eq!(glyphs(&two, 1), glyphs(&second, 0));
+        // The ranges and clusters still count from the start of the block's content.
+        let run = &two.scene.elements[0].text.as_ref().unwrap().runs[1];
+        assert_eq!((run.range.start, run.range.end), (5, 9));
+        assert!(
+            run.shaping
+                .as_ref()
+                .unwrap()
+                .glyphs
+                .iter()
+                .all(|g| (5..9).contains(&g.cluster))
+        );
+        // Shaped as one text, as before the fix, the first line's glyphs differ.
+        let joined = with(
+            "مِيمِفَلا",
+            vec![json!({
+            "range": {"start": 0, "end": 9, "unit": "codepoint"}, "font": "font-0",
+            "lines": [{"range": {"start": 0, "end": 5, "unit": "codepoint"},
+                       "box": {"x0": 0, "y0": 0, "x1": 100, "y1": 38}, "baseline": 30.0}],
+            "clusters": (0..5).map(|a| cluster(a, 100.0 - 8.0 * f64::from(a + 1), 0)).collect::<Vec<_>>()})],
+        );
+        assert_ne!(glyphs(&joined, 0), glyphs(&alone, 0));
+    }
+
+    /// A line the probe places outside its node is not set: its ink is unknown, said.
+    #[test]
+    fn a_line_outside_its_text_node_is_not_set() {
+        let mut f = fragment("web");
+        f["elements"][0]["text"]["nodes"][0]["range"] =
+            json!({"start": 0, "end": 4, "unit": "codepoint"});
+        let m = scene_from_fragment(&f, &mut read_plex).unwrap();
+        assert_eq!(
+            m.scene.elements[0].geometry.ink,
+            Some(M::unknown(UnknownReason::UnsupportedByAdapter))
+        );
+        assert!(
+            m.notes
+                .iter()
+                .any(|n| n.ends_with("(line 0: outside its text node)")),
+            "{:?}",
+            m.notes
         );
     }
 
