@@ -1,4 +1,9 @@
-# Tastir
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/tastir-header-dark.svg">
+    <img alt="تسطير (Tastir)" src="docs/assets/brand/tastir-header-light.svg" width="838">
+  </picture>
+</h1>
 
 **Measure what the eye sees.**
 
