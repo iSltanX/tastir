@@ -4,7 +4,7 @@
 
 ## العربية
 
-### 0.1.0 (لم يُنشر بعد)
+### 0.1.0 (‹تاريخ الإطلاق›)
 
 أول إصدار من تسطير (Tastir). يخطّط النظام الطباعي والهندسي لصفحة قبل تصميمها، ثم يقيس ما رسمه المتصفح من صفحة HTML ويفحصه بعقد تصميم يعلنه المصمم.
 
@@ -42,13 +42,24 @@
 |---|---|
 | `tastir` | سطر الأوامر |
 | `tastir mcp` | خادم MCP بست أدوات، ومهلة لكل استدعاء (120 ثانية، وتغيّرها بـ`--timeout`) |
-| Python `tastir` | يفحص، ويتثبّت من التعديل، ويخطّط |
-| `@tastir/core` | النواة على wasm32 لـNode والمتصفح |
+| Python `tastir` | يفحص، ويتثبّت من التعديل، ويخطّط، ويحوّل قراءة المسبار إلى بيانات المشهد |
+| `@tastir/core` | النواة على wasm32 لـNode والمتصفح، وتقدّم ما يقدّمه ربط Python |
 | `@tastir/probe` | المسبار الذي يقرأ الصفحة في Chromium |
 
 - مخرج `check` بصيغة JSON أو SARIF 2.1.0.
 - `--max-bytes` يضع سقفًا لحجم المخرج، ويذكر ما حُذف منه. أما العقد داخل تقرير التخطيط فلا يُقصَّر، فقد يتجاوز المخرج السقف، ويذكر ذلك.
-- النواة الأصلية وwasm32 وخادم MCP وPython تعطي أجوبة متطابقة بايتًا ببايت في اختبارات المطابقة: 953 حالة، منها 623 عربية اجتازت كلها.
+- قراءة المسبار تتحوّل إلى بيانات المشهد في النواة نفسها، فيقيس `@tastir/core` وربط Python من الحزم: يعطيهما المضيف بايتات الخطوط، ويطابقها كل وجه ببصمته (SHA-256). والخط الغائب خطأ يسمّيه، إلا أن تأذن بغيابه فيصير حبر نصه مجهولًا ([ADR-0023](docs/adr/0023-measure-from-the-packages.md)).
+- `tastir measure` يجد المسبار المثبَّت وحده: في `node_modules` مجلد العمل أو ما فوقه، أو `tastir-probe` على `PATH`. و`TASTIR_PROBE` لمسار آخر.
+- النواة الأصلية وwasm32 وخادم MCP وPython تعطي أجوبة متطابقة بايتًا ببايت في اختبارات المطابقة: 1003 حالات في تسعة أنواع، منها 662 عربية اجتازت كلها.
+
+**التوزيع**
+
+| القناة | ما نُشر فيها |
+|---|---|
+| crates.io | `tastir-cli`، و`tastir-core`، و`tastir-surface`، و`tastir-conformance` |
+| npm | `@tastir/core`، و`@tastir/probe` |
+| PyPI | `tastir`: عجلات لـmacOS (arm64)، وLinux (x86_64 وaarch64)، وWindows (x86_64)، بلا نسخة مصدرية |
+| صفحة الإصدار في GitHub | الملف التنفيذي للمنصات الأربع، والعجلات، وحزمتا npm، وبصماتها في `SHA256SUMS` |
 
 #### التجريبي
 
@@ -71,7 +82,7 @@
 - **Python:** تعلن الحزمة 3.10 فأحدث، وجُرِّبت على 3.12 وحده.
 - **Node:** حزمتا npm تحتاجان 24.16 أو أحدث.
 - **المسبار** لا يقرأ `iframe` ولا Shadow DOM ولا النص المولَّد من CSS، ولا يعرف أسطر النص المدوَّر أو العمودي.
-- **قياس الصفحات وإصلاحها** من سطر الأوامر وخادم MCP وحدهما، ويحتاجان فوق الملف التنفيذي Node 24.16 أو أحدث والمسبار `@tastir/probe` وChromium. أما Python و`@tastir/core` فيعملان على قياس جاهز.
+- **قياس الصفحات وإصلاحها** من سطر الأوامر وخادم MCP وحدهما، ويحتاجان فوق الملف التنفيذي Node 24.16 أو أحدث والمسبار `@tastir/probe` وChromium. أما Python و`@tastir/core` فيحوّلان قراءة المسبار إلى بيانات المشهد، ولا يشغّلان متصفحًا.
 - **الإصلاح** تعديل CSS موضعي في HTML وحده.
 - **SARIF:** يجتاز مخطط OASIS وأداة Microsoft، مع تحذيرين إرشاديين (`SARIF2005` و`SARIF2017`).
 
@@ -86,7 +97,7 @@
 
 ## English
 
-### 0.1.0 (unreleased)
+### 0.1.0 (‹launch date›)
 
 The first release of Tastir. It plans a page's typographic and geometric system before the page is designed, then measures what the browser drew from the HTML and checks it against a contract the designer declared.
 
@@ -124,13 +135,24 @@ Every capability below is either **stable** (established by computation and meas
 |---|---|
 | `tastir` | The command line |
 | `tastir mcp` | An MCP server with six tools and a per-call time limit (120 s, change it with `--timeout`) |
-| Python `tastir` | Checks, verifies and plans |
-| `@tastir/core` | The core as wasm32, for Node and the browser |
+| Python `tastir` | Checks, verifies, plans, and turns a probe fragment into a scene |
+| `@tastir/core` | The core as wasm32, for Node and the browser; it does what the Python binding does |
 | `@tastir/probe` | The probe that reads a page in Chromium |
 
 - `check` writes JSON or SARIF 2.1.0.
 - `--max-bytes` sets a size budget for the output and says what was left out. The contract inside a plan report is never cut, so that output can exceed the budget, and says so.
-- The native core, wasm32, the MCP server and Python give byte-identical answers on the conformance suite: 953 cases, including 623 Arabic ones, all passing.
+- The core turns a probe fragment into a scene, so `@tastir/core` and the Python binding measure from the packages: the host gives the font bytes, and each face takes the font whose SHA-256 matches its own. A missing font is an error that names it, unless you allow it, in which case the ink of its text is unknown ([ADR-0023](docs/adr/0023-measure-from-the-packages.md)).
+- `tastir measure` finds an installed probe by itself: in the `node_modules` of the working directory or above, or `tastir-probe` on `PATH`. `TASTIR_PROBE` is for any other location.
+- The native core, wasm32, the MCP server and Python give byte-identical answers on the conformance suite: 1003 cases in nine kinds, including 662 Arabic ones, all passing.
+
+**Distribution**
+
+| Channel | What is published there |
+|---|---|
+| crates.io | `tastir-cli`, `tastir-core`, `tastir-surface` and `tastir-conformance` |
+| npm | `@tastir/core` and `@tastir/probe` |
+| PyPI | `tastir`: wheels for macOS (arm64), Linux (x86_64 and aarch64) and Windows (x86_64), with no source distribution |
+| GitHub release page | The binary for the four platforms, the wheels, the two npm packages, and their checksums in `SHA256SUMS` |
 
 #### Experimental
 
@@ -153,7 +175,7 @@ The mechanism works; whether the judgement or the default is right has not been 
 - **Python:** the package declares 3.10 and later, and has been tested on 3.12 only.
 - **Node:** both npm packages need 24.16 or later.
 - **The probe** does not read `iframe`, shadow DOM or CSS generated content, and does not know the lines of rotated or vertical text.
-- **Measuring and repairing pages** is available from the command line and the MCP server only, and needs, besides the binary, Node 24.16 or later, the probe (`@tastir/probe`) and Chromium. Python and `@tastir/core` work on an already measured scene.
+- **Measuring and repairing pages** is available from the command line and the MCP server only, and needs, besides the binary, Node 24.16 or later, the probe (`@tastir/probe`) and Chromium. Python and `@tastir/core` turn a probe fragment into a scene, and run no browser.
 - **Repair** makes local CSS edits in HTML only.
 - **SARIF:** passes the OASIS schema and Microsoft's validator, with two advisory warnings (`SARIF2005`, `SARIF2017`).
 

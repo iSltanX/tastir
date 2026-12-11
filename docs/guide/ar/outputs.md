@@ -36,6 +36,7 @@ tastir check examples/research/drift.scene.json examples/research/template.contr
 | سطر الأوامر، في `measure` و`check` و`plan` و`verify` و`repair` | `--max-bytes n` أو `--max-bytes agent` | بلا سقف |
 | MCP | `max_bytes` | 32768 |
 | Python | `max_bytes=n` | بلا سقف |
+| `@tastir/core` | `maxBytes: n` | بلا سقف |
 
 و`agent` تعني 32768 بايتًا، والصفر يلغي السقف. **والملفات التي تطلب كتابتها** (`--out` و`--contract` و`--report`…) **كاملة دائمًا.**
 

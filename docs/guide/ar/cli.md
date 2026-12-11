@@ -176,11 +176,14 @@ check: 0 violation, 11 pass, 0 abstain
 
 وما لا يمكن حسابه يبقى في ملف المشهد «مجهولًا» مع سببه، ويطبعه الأمر ملاحظةً على مخرج الأخطاء.
 
-**من خارج المستودع:** يبحث الأمر عن المسبار في `probe/src/cli.ts` من مجلد العمل، فدلّه عليه:
+**أين يجد المسبار:** يبحث عنه `measure` و`repair` بهذا الترتيب، ويشغّلان أول ما يجدانه بـ`node`:
 
-```bash
-export TASTIR_PROBE=/path/to/tastir/probe/src/cli.ts
-```
+1. المسار الذي في `TASTIR_PROBE`، إن وضعته.
+2. الحزمة `@tastir/probe` في `node_modules` مجلد العمل أو مجلد فوقه (`npm install @tastir/probe`).
+3. الأمر `tastir-probe` على `PATH` (`npm install --global @tastir/probe`).
+4. `probe/src/cli.ts` تحت مجلد العمل، في نسخة من المستودع.
+
+فلا يلزم `TASTIR_PROBE` إلا لمسبار في مكان آخر. وإن لم يجده الأمر قال كيف يُثبَّت.
 
 ## repair
 
