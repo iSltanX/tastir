@@ -40,6 +40,16 @@
 
 ### التثبيت
 
+**Homebrew (macOS، Apple Silicon):** لتثبيت أداة سطر الأوامر وخادم MCP.
+
+<div dir="ltr">
+
+```bash
+brew install isltanx/tap/tastir
+```
+
+</div>
+
 **سطر الأوامر وخادم MCP،** ويبنيه `cargo` بـRust 1.96 فأحدث، أو [نزّل الملف التنفيذي](#تنزيل-الملف-التنفيذي):
 
 <div dir="ltr">
@@ -271,6 +281,12 @@ A badge from the [slide deck demo](demos/m2-slides/README.md#english) as Chromiu
 - **One answer whatever the surface:** the native core, wasm32, the MCP server and the Python binding give byte-identical answers on the conformance suite (1006 cases).
 
 ### Install
+
+**Homebrew (macOS, Apple Silicon):** installs the CLI and MCP server.
+
+```bash
+brew install isltanx/tap/tastir
+```
 
 **Command line and MCP server.** `cargo` builds it with Rust 1.96 or later, or [download the binary](#download-the-binary):
 
