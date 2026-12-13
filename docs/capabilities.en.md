@@ -24,11 +24,11 @@ Packages are built for four targets: **macOS (arm64), Linux (x86_64 and aarch64)
 
 The conformance suite has grown since: on commit `695d690`, on 2026-12-11, it passed on macOS (arm64) with **1006 cases of nine kinds**, 664 of them Arabic, and byte-identical answers from the native core, wasm32, MCP and Python. On the launch commit `8c6b71a`, on 2026-12-11, GitHub Actions passed CI on macOS, Linux and Windows, and built, installed and verified the packages on all four targets, measuring and repairing with the installed probe, its sandbox on.
 
-**After 0.1.0, before the next release:** on 2026-12-13 the conformance suite passed on macOS (arm64) with **1043 cases of nine kinds**, 684 of them Arabic, and so did every local gate, with a new one, `scripts/ink-gate.sh`. They have not run on Linux or Windows yet.
+**In 0.2.0:** on commit `b3123b1`, on 2026-12-13, the packages were built, installed and verified on all four targets (run `49071641387`), and passed **1043 cases of nine kinds**, 684 of them Arabic. The two measured pages got the same verdict on every platform, and `scripts/ink-gate.sh` passed on all four: in 40 texts, all the ink given is within 0.55px of Chromium's raster.
 
 **Not tested outside macOS:**
 
-- **The local gates do not run on Actions:** measurement accuracy against the browser's rendering (M1 and `scripts/ink-gate.sh`), the M2, MP, PP.2 and PP.3 gates, the repair acceptance, the adversarial probe pages and `scripts/surface-verify.sh`. Their figures below all come from **macOS (arm64) with Chromium 159.0.8154.6**.
+- **The local gates do not run on Actions, except `scripts/ink-gate.sh`:** measurement accuracy on the test buttons (M1), the comparison of 301 pages with the browser's rendering ([ADR-0025](adr/0025-ink-only-where-the-browser-put-it.md), in Arabic), the M2, MP, PP.2 and PP.3 gates, the repair acceptance, the adversarial probe pages and `scripts/surface-verify.sh`. Their figures below all come from **macOS (arm64) with Chromium 159.0.8154.6**.
 - **The MCP tool timeout on Windows** is untested.
 - **System font resolution** has only been tried on macOS.
 - **Byte-for-byte reproducible builds** have been checked on macOS only.
