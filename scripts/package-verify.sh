@@ -346,8 +346,13 @@ if command -v cygpath > /dev/null; then BIN_DIR="$(cygpath -u "$BIN_DIR")"; fi
 cmp "$M/ar.repo.scene.json" "$M/ar.path.scene.json"
 (cd "$T/probe" && env -u TASTIR_PROBE "$CLI" measure "$M/la.html" --out "$M/la.node-modules.scene.json" 2> /dev/null)
 cmp "$M/la.repo.scene.json" "$M/la.node-modules.scene.json"
+# Node alone on PATH. A probe installed globally on this machine sits beside it: then a link to Node, by itself.
+NODE_DIR="$(dirname "$(command -v node)")"
+if [ -e "$NODE_DIR/tastir-probe" ]; then
+  mkdir "$T/node-alone"; ln -s "$NODE_DIR/node" "$T/node-alone/node"; NODE_DIR="$T/node-alone"
+fi
 set +e
-(cd "$M" && env -u TASTIR_PROBE PATH="$(dirname "$(command -v node)")" "$CLI" measure ar.html > /dev/null 2> "$M/not-found.log")
+(cd "$M" && env -u TASTIR_PROBE PATH="$NODE_DIR" "$CLI" measure ar.html > /dev/null 2> "$M/not-found.log")
 status=$?
 set -e
 [ "$status" -eq 2 ] && grep -q 'npm install @tastir/probe' "$M/not-found.log" || { cat "$M/not-found.log" >&2; fail "without a probe, the binary did not say how to install it (exit $status)"; }

@@ -7,7 +7,7 @@
  },
  "adapter": {
   "name": "@tastir/probe",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "engine": "Chromium 159.0.8154.6",
   "platform": "darwin arm64",
   "playwright_core": "1.65.2",

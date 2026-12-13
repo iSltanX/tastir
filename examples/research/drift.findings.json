@@ -10,7 +10,7 @@
   },
   "engine": {
     "name": "tastir",
-    "version": "tastir-core 0.1.0"
+    "version": "tastir-core 0.2.0"
   },
   "findings": [
     {

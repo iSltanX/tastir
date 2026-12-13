@@ -81,7 +81,7 @@ bash scripts/package.sh --only probe
 ثم في مشروعك، وضع مسار المستودع مكان `/path/to/tastir`:
 
 ```bash
-npm install /path/to/tastir/target/package/dist/tastir-probe-0.1.0.tgz
+npm install /path/to/tastir/target/package/dist/tastir-probe-0.2.0.tgz
 ```
 
 الحزمة لا تحمل المتصفح ولا تنزّله عند التثبيت، فنزّله بنفسك:

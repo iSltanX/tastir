@@ -21,7 +21,7 @@
 
 ### التثبيت
 
-الإصدار 0.1.0 منشور على npm وPyPI وcrates.io. ثبّت سطر الأوامر أولًا: `cargo install tastir-cli --locked`، أو [الملف التنفيذي من صفحة الإصدار](../docs/guide/ar/README.md#الملف-التنفيذي-من-صفحة-الإصدار). ثم انسخ المستودع، وضع الأمثلة وخطوطها في مجلد مستقل تثبّت فيه بقية الحزم:
+الإصدار 0.2.0 منشور على npm وPyPI وcrates.io. ثبّت سطر الأوامر أولًا: `cargo install tastir-cli --locked`، أو [الملف التنفيذي من صفحة الإصدار](../docs/guide/ar/README.md#الملف-التنفيذي-من-صفحة-الإصدار). ثم انسخ المستودع، وضع الأمثلة وخطوطها في مجلد مستقل تثبّت فيه بقية الحزم:
 
 ```bash
 git clone https://github.com/iSltanX/tastir
@@ -104,7 +104,7 @@ The other folders (`intent/`, `planned/`, `profiles/`, `research/` and so on) ar
 
 ### Install
 
-Version 0.1.0 is on npm, PyPI and crates.io. Install the command line first: `cargo install tastir-cli --locked`, or [the binary from the release page](../docs/guide/en/README.md#the-binary-from-the-release-page). Then clone the repository, and put the examples and their fonts in a folder of their own, where you install the other packages:
+Version 0.2.0 is on npm, PyPI and crates.io. Install the command line first: `cargo install tastir-cli --locked`, or [the binary from the release page](../docs/guide/en/README.md#the-binary-from-the-release-page). Then clone the repository, and put the examples and their fonts in a folder of their own, where you install the other packages:
 
 ```bash
 git clone https://github.com/iSltanX/tastir

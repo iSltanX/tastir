@@ -1,14 +1,14 @@
-# Capability matrix: what is stable, what is experimental, what is not in 0.1
+# Capability matrix: what is stable, what is experimental, what is not in 0.2
 
 English · [العربية](capabilities.md)
 
-> The matrix describes what version 0.1.0 contains, following [ADR-0019](adr/0019-product-readiness-apart-from-extended-validation.md).
+> The matrix describes what version 0.2.0 contains, following [ADR-0019](adr/0019-product-readiness-apart-from-extended-validation.md).
 
 | Status | Meaning |
 |---|---|
 | **Stable** | Established by computation and measurement: the conformance suite and its independent oracle, an automated gate, or a test |
-| **Experimental** | Rests on a perceptual judgement or a metric not yet calibrated with people. The research track calibrates it after 0.1 |
-| **Not in 0.1** | Not built, or waiting on research before it is built |
+| **Experimental** | Rests on a perceptual judgement or a metric not yet calibrated with people. The research track calibrates it |
+| **Not in 0.2** | Not built, or waiting on research before it is built |
 
 **No default where nothing has been settled:** what no experiment has decided stays a choice the user declares, with no recommendation.
 
@@ -74,8 +74,8 @@ On 2026-12-10 the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptance and the
 |---|---|---|---|
 | Verification by re-measurement, with side effect detection (`verify`) | **Stable** | Tests in `crates/tastir-core/src/verify.rs`. `scripts/m2-repair.sh`: 11 cases (7 rejections, 4 acceptances), all judged as expected | An edit that resizes or restyles a rotated or vertical text is rejected (`unverifiable`), since its lines are unknown. Paint order is not checked: an element that comes to lie over another without moving is not seen |
 | Repair on explicit request (`repair`) | **Stable** | [ADR-0007](adr/0007-no-repair-without-remeasurement.md). `scripts/m2-repair.sh`: after repairing to the `ink` target with a 0.75px tolerance, button labels fall within it on the new raster, 96/96 Arabic and 48/48 Latin | Local CSS edits in HTML only |
-| Automatic repair without a request | **Not in 0.1** | [ADR-0019](adr/0019-product-readiness-apart-from-extended-validation.md): waits for a rule that passes the precision gate (V0) | — |
-| `propose`: inferring a draft contract from a page | **Not in 0.1** | ADR-0019: depends on the R2 research track | — |
+| Automatic repair without a request | **Not in 0.2** | [ADR-0019](adr/0019-product-readiness-apart-from-extended-validation.md): waits for a rule that passes the precision gate (V0) | — |
+| `propose`: inferring a draft contract from a page | **Not in 0.2** | ADR-0019: depends on the R2 research track | — |
 
 ## Planning
 
@@ -89,7 +89,7 @@ On 2026-12-10 the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptance and the
 | Cross-script harmonization | **Experimental** | [ADR-0017](adr/0017-typographic-planning.md) §3 and §8, and [ADR-0024](adr/0024-ink-area-v2.md) for the `ink-area` measure. R3 settles it | **No default target.** On Amiri the three targets give factors far apart: 0.38, 0.82 and 1.64. `ink-height` and `ink-area` are measured on the test corpus together with the content samples, or on the samples alone with `corpus: samples`. Characters the font has no glyph for are left out of the measure, and the plan reports how much of the advance the font covers; below half, the harmonization is not planned |
 | Line length and line count estimates | **Stable**, with a stated error | `scripts/pp2-gate.sh`: 348 of 348 within one line, 345 exact | The stated error is one line |
 | Integer grid solving; rhythm and spacing from a base unit | **Stable** | [ADR-0018](adr/0018-geometric-planning.md). `scripts/pp3-gate.sh`: 16 pages with no violation, and all 21 planted defects caught | — |
-| Fractional grids (print layouts in millimetres) | **Not in 0.1** | ADR-0018 | — |
+| Fractional grids (print layouts in millimetres) | **Not in 0.2** | ADR-0018 | — |
 
 ## Surfaces and outputs
 
@@ -104,13 +104,13 @@ On 2026-12-10 the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptance and the
 | Output budget `--max-bytes` ([guide](guide/en/outputs.md#output-budget---max-bytes)) | **Stable** | Tests in `crates/tastir-surface/src/budget.rs` | The contract in a plan report is never cut, so the output can exceed the limit, and says so |
 | Packages: `@tastir/core`, `@tastir/probe`, the Python wheel, the command line binary, and the crates on crates.io ([install](guide/en/README.md#install-from-packages)) | **Stable** | `scripts/package.sh` builds them; `scripts/package-verify.sh` installs them outside the repository and compares: the wheel and the binary pass all 953 cases, and the installed probe's fragments match the repository probe's on its 17 pages (but for elapsed time); `tastir measure` and `repair` work with it. Passed on all four targets (run `48575176484`). On macOS at `87e6850`, the installed binary and wheel passed all 1003 cases. On the launch commit `8c6b71a`, on 2026-12-11, GitHub Actions passed CI on macOS, Linux and Windows, and built, installed and verified the packages on all four targets, measuring and repairing with the installed probe, its sandbox on. | The binary is neither code-signed nor notarized. On Linux: glibc 2.28 or later, tested on Ubuntu 24.04. `scripts/package.sh --only crates` rebuilds each of the four crates of crates.io from its packaged files; `package-verify.sh` does not install them |
 
-## Not in 0.1
+## Not in 0.2
 
 | Capability | When | Reference |
 |---|---|---|
-| SVG adapter, PDF adapter, cross-page consistency | After 0.1, as usage calls for it | [Roadmap, M3](roadmap.md#m3--التوسّع-بعد-الإصدار-01-بحسب-الاستعمال-adr-0019) |
-| Profiles for identity, signage, packaging and data visualization (three ship: UI, slides, editorial) | After 0.1 | Roadmap, M3 |
-| A browser playground and a GitHub Action | After 0.1 | Roadmap, M3 |
+| SVG adapter, PDF adapter, cross-page consistency | A later release, as usage calls for it | [Roadmap, M3](roadmap.md#m3--التوسّع-بعد-الإصدار-01-بحسب-الاستعمال-adr-0019) |
+| Profiles for identity, signage, packaging and data visualization (three ship: UI, slides, editorial) | A later release | Roadmap, M3 |
+| A browser playground and a GitHub Action | A later release | Roadmap, M3 |
 | `propose` and automatic repair | After the research track | ADR-0019 |
 
 ## Research track (after 0.1)

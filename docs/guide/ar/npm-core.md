@@ -21,7 +21,7 @@ bash scripts/package.sh --only core
 ثم في مشروعك، وضع مسار المستودع مكان `/path/to/tastir`:
 
 ```bash
-npm install /path/to/tastir/target/package/dist/tastir-core-0.1.0.tgz
+npm install /path/to/tastir/target/package/dist/tastir-core-0.2.0.tgz
 ```
 
 ## مثال

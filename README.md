@@ -106,22 +106,22 @@ cargo add tastir-core
 #### تنزيل الملف التنفيذي
 
 <details>
-<summary>من <a href="https://github.com/iSltanX/tastir/releases/tag/v0.1.0">صفحة الإصدار</a>، مع التحقق من البصمة</summary>
+<summary>من <a href="https://github.com/iSltanX/tastir/releases/tag/v0.2.0">صفحة الإصدار</a>، مع التحقق من البصمة</summary>
 
 اسم الملف لـmacOS (arm64). والأهداف الأخرى: `x86_64-unknown-linux-gnu`، و`aarch64-unknown-linux-gnu`، و`x86_64-pc-windows-msvc`.
 
 <div dir="ltr">
 
 ```bash
-curl -LO https://github.com/iSltanX/tastir/releases/download/v0.1.0/tastir-0.1.0-aarch64-apple-darwin.tar.gz
-curl -LO https://github.com/iSltanX/tastir/releases/download/v0.1.0/SHA256SUMS
+curl -LO https://github.com/iSltanX/tastir/releases/download/v0.2.0/tastir-0.2.0-aarch64-apple-darwin.tar.gz
+curl -LO https://github.com/iSltanX/tastir/releases/download/v0.2.0/SHA256SUMS
 shasum -a 256 -c SHA256SUMS --ignore-missing
-tar -xzf tastir-0.1.0-aarch64-apple-darwin.tar.gz
+tar -xzf tastir-0.2.0-aarch64-apple-darwin.tar.gz
 ```
 
 </div>
 
-ثم ضع `tastir-0.1.0-aarch64-apple-darwin/tastir` في `PATH`. وعلى Linux تتحقق البصمة بـ`sha256sum -c SHA256SUMS --ignore-missing`. **والملف التنفيذي غير موقّع، ولم توثّقه Apple.**
+ثم ضع `tastir-0.2.0-aarch64-apple-darwin/tastir` في `PATH`. وعلى Linux تتحقق البصمة بـ`sha256sum -c SHA256SUMS --ignore-missing`. **والملف التنفيذي غير موقّع، ولم توثّقه Apple.**
 
 </details>
 
@@ -198,7 +198,7 @@ check: 0 violation, 11 pass, 0 abstain
 
 وإن لم يجده عميلك، فاكتب المسار المطلق للملف التنفيذي. ويتيح الخادم للوكيل ست أدوات: `validate` و`plan` و`check` و`measure` و`repair` و`verify`. والقياس والإصلاح يحتاجان المسبار، ويجده الخادم في `node_modules` مجلد عمله أو ما فوقه، أو على `PATH` إن ثبّتّه عامًّا (`npm install -g @tastir/probe`). والتفاصيل في [دليل MCP](docs/guide/ar/mcp.md)، وللوكيل الذي يقرأ المهارات [مهارة تسطير](integrations/agent-skill/tastir/SKILL.md).
 
-### حدود الإصدار 0.1
+### حدود الإصدار 0.2
 
 - **ما لم يُعايَر على بشر موسوم تجريبيًّا:** المواءمة بين الكتابتين، وملاءمة ارتفاع السطر المخطَّط للعين، وهامش السماح الافتراضي، وهدف توسيط العربية. فلا هدف افتراضيًّا لتوسيط العربية ولا لمواءمة اللاتيني معها: تعلنه أنت.
 - **دقة القواعد على قوالب حقيقية** (الإنذار الكاذب وما يفوتها) **لم تُقَس بعد،** ولا نفع حلقة الفحص للوكلاء.
@@ -324,18 +324,18 @@ The Python wheel and the binary are built for macOS (arm64), Linux (x86_64 and a
 #### Download the binary
 
 <details>
-<summary>From the <a href="https://github.com/iSltanX/tastir/releases/tag/v0.1.0">release page</a>, checking its checksum</summary>
+<summary>From the <a href="https://github.com/iSltanX/tastir/releases/tag/v0.2.0">release page</a>, checking its checksum</summary>
 
 The file name is for macOS (arm64). The other targets are `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu` and `x86_64-pc-windows-msvc`.
 
 ```bash
-curl -LO https://github.com/iSltanX/tastir/releases/download/v0.1.0/tastir-0.1.0-aarch64-apple-darwin.tar.gz
-curl -LO https://github.com/iSltanX/tastir/releases/download/v0.1.0/SHA256SUMS
+curl -LO https://github.com/iSltanX/tastir/releases/download/v0.2.0/tastir-0.2.0-aarch64-apple-darwin.tar.gz
+curl -LO https://github.com/iSltanX/tastir/releases/download/v0.2.0/SHA256SUMS
 shasum -a 256 -c SHA256SUMS --ignore-missing
-tar -xzf tastir-0.1.0-aarch64-apple-darwin.tar.gz
+tar -xzf tastir-0.2.0-aarch64-apple-darwin.tar.gz
 ```
 
-Then put `tastir-0.1.0-aarch64-apple-darwin/tastir` on your `PATH`. On Linux, check the checksum with `sha256sum -c SHA256SUMS --ignore-missing`. **The binary is neither code-signed nor notarized.**
+Then put `tastir-0.2.0-aarch64-apple-darwin/tastir` on your `PATH`. On Linux, check the checksum with `sha256sum -c SHA256SUMS --ignore-missing`. **The binary is neither code-signed nor notarized.**
 
 </details>
 
@@ -392,7 +392,7 @@ Add it to your MCP client's configuration:
 
 If your client cannot find it, give the binary's absolute path. The server gives an agent six tools: `validate`, `plan`, `check`, `measure`, `repair` and `verify`. Measuring and repairing need the probe, which the server finds in the `node_modules` of its working directory or above, or on `PATH` if you installed it globally (`npm install -g @tastir/probe`). See the [MCP guide](docs/guide/en/mcp.md), and for agents that read skills, the [Tastir skill](integrations/agent-skill/tastir/SKILL.md).
 
-### Limits of 0.1
+### Limits of 0.2
 
 - **Anything not yet calibrated with people is labelled experimental:** cross-script harmonization, whether the planned line heights look right, the default tolerance, and the centring target for Arabic. There is no default target for centring Arabic or for harmonizing Latin with it: you declare it.
 - **How precise the rules are on real templates** (false alarms and misses) **has not been measured,** nor has whether the check loop helps agents.

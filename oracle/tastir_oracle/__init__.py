@@ -4,4 +4,4 @@ It never calls the Rust code. Shaping is HarfBuzz (uharfbuzz), outlines come fro
 Protocol: JSON Lines over stdin/stdout, see conformance/README.md.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

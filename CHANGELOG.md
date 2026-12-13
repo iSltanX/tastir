@@ -4,9 +4,17 @@
 
 ## العربية
 
-### غير منشور
+### 0.2.0: سلامة القياس (2026-12-13)
 
 إصلاحات بعد فحص الإصدار 0.1.0 كله. أهمها أن `tastir measure` كان يعطي حبرًا خاطئًا لنصوص يغيّر CSS مواضع حروفها، ولا ينبّه إلى ذلك. فأعد قياس صفحاتك إن بنيت حكمًا على حبر نصوصها.
+
+**عند الترقية من 0.1.0**
+
+- **ارفع النواة والمسبار معًا.** مع مسبار 0.1.0 تمتنع نواة 0.2.0 عن حبر نصوص تقيسها مع مسبارها، كالنص تحت `zoom`. ونواة 0.1.0 تبقى على أخطائها مع أي مسبار.
+- **نصوص كان لحبرها رقم صار حبرها مجهولًا،** فتمتنع القواعد التي تقيسه عن الحكم. وأكثر ذلك في اللاتينية ذات `letter-spacing` أو `uppercase`، وفي الغامق الذي لا ملف خط له.
+- **يُرفض ما كان يُقبل:** ما جاوز حدّي السلّم والشبكة، والكائن المكتوب مصفوفةً، والإطارات التي تعود آباؤها إليها. ويرفض `repair` شرطة مائلة عكسية خارج سلسلة، و`url(…)` غير مقتبس فيه فراغ أو قوس أو علامة اقتباس.
+- **تقرير `verify`** يصف العنصر المدوَّر بأركانه الأربعة، وخط أساسه بطرفيه، وكانا مجهولين. وفي Rust زاد بهما تعداد `tastir_core::verify::Shape` صيغتين.
+- **أرقام الصيغ كما هي.** وزادت المخططات الحدود الدنيا والعليا للأعداد المقبولة.
 
 **القياس** ([ADR-0025](docs/adr/0025-ink-only-where-the-browser-put-it.md))
 
@@ -49,6 +57,8 @@
 
 - `scripts/ink-gate.sh`: اختبار قبول يقارن حبر النصوص برسم Chromium.
 - مشغّل المطابقة يكشف الحقل الزائد والقاعدة الغريبة، وخيار `--require-all` يُفشل كل حالة لم يُجَب عنها. وصارت الحالات 1043، منها 684 عربية.
+- اختبارات القبول تستعمل مسبار المستودع، ولو كان على الجهاز مسبار آخر مثبَّت. وكانت تأخذ المثبَّت أولًا.
+- `tools/check_versions.py` يفحص أيضًا أرقام الإصدار في روابط التثبيت وأوامره في الأدلة، وعنوان ملاحظات الإصدار.
 
 ### 0.1.0 (2026-12-11)
 
@@ -147,9 +157,17 @@
 
 ## English
 
-### Unreleased
+### 0.2.0: Measurement Integrity (2026-12-13)
 
 Fixes from a review of all of 0.1.0. The main one: `tastir measure` gave wrong ink for texts whose letters CSS places elsewhere than the font alone would, and did not say so. Measure your pages again if you rely on the ink of their texts.
+
+**Upgrading from 0.1.0**
+
+- **Upgrade the core and the probe together.** With the 0.1.0 probe, the 0.2.0 core abstains on the ink of texts it measures with its own probe, such as text under `zoom`. The 0.1.0 core keeps its errors whichever probe it runs.
+- **Some ink that was a number is now unknown,** so the rules that measure it abstain. Latin text with `letter-spacing` or `uppercase` is the most common case, and bold text with no bold font file.
+- **Some documents are now refused:** scales and grids past their limits, objects written as arrays, and frames whose parents lead back to them. `repair` refuses a backslash outside a string, and an unquoted `url(…)` that holds a space, a parenthesis or a quote.
+- **The `verify` report** gives a rotated element by its four corners, and its baseline by its two ends; both used to be unknown. In Rust, `tastir_core::verify::Shape` has two more variants for them.
+- **The format versions are unchanged.** The schemas now state the lowest and highest numbers that are accepted.
 
 **Measuring** ([ADR-0025](docs/adr/0025-ink-only-where-the-browser-put-it.md), in Arabic)
 
@@ -192,6 +210,8 @@ Fixes from a review of all of 0.1.0. The main one: `tastir measure` gave wrong i
 
 - `scripts/ink-gate.sh`: a gate that compares the ink of texts with Chromium's raster.
 - The conformance runner catches extra fields and unknown rules, and `--require-all` fails on every unanswered case. The suite now has 1043 cases, 684 of them Arabic.
+- The gates use the checkout's probe even where another one is installed on the machine. They used to take the installed one first.
+- `tools/check_versions.py` also checks the version in the install links and commands of the guides, and the title of the release notes.
 
 ### 0.1.0 (2026-12-11)
 

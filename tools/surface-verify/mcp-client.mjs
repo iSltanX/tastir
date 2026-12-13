@@ -74,6 +74,8 @@ function tap(transport, log, rewrite) {
 }
 
 const env = { ...getDefaultEnvironment() };
+// Not in the default environment: the probe that scripts/surface-verify.sh names.
+if (process.env.TASTIR_PROBE) env.TASTIR_PROBE = process.env.TASTIR_PROBE;
 function serverParams() {
   return { command: TASTIR, args: ['mcp'], cwd: ROOT, env, stderr: 'pipe' };
 }

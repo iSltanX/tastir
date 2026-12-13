@@ -16,7 +16,7 @@ cargo add tastir-core
 
 Most people want a ready surface instead: the command line and MCP server ([`tastir-cli`](https://crates.io/crates/tastir-cli)), the npm package [`@tastir/core`](https://www.npmjs.com/package/@tastir/core), or the Python package [`tastir`](https://pypi.org/project/tastir/). They all call this crate and answer byte for byte alike on the conformance suite.
 
-The API of 0.x may change between minor versions. What is stable and what is experimental: the [capability matrix](https://github.com/iSltanX/tastir/blob/v0.1.0/docs/capabilities.en.md).
+The API of 0.x may change between minor versions. What is stable and what is experimental: the [capability matrix](https://github.com/iSltanX/tastir/blob/v0.2.0/docs/capabilities.en.md).
 
 ## بالعربية
 

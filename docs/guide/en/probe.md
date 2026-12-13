@@ -81,7 +81,7 @@ bash scripts/package.sh --only probe
 Then in your project, with the repository's path in place of `/path/to/tastir`:
 
 ```bash
-npm install /path/to/tastir/target/package/dist/tastir-probe-0.1.0.tgz
+npm install /path/to/tastir/target/package/dist/tastir-probe-0.2.0.tgz
 ```
 
 The package neither contains a browser nor downloads one on install, so download it yourself:

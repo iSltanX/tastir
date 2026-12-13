@@ -1,6 +1,6 @@
 # Publish a release to the registries: PyPI, npm and crates.io. BY HAND ONLY, from a version tag:
 #
-#   gh workflow run publish.yml --ref v0.1.0 -f pypi=true -f npm=true -f crates=true
+#   gh workflow run publish.yml --ref vX.Y.Z -f pypi=true -f npm=true -f crates=true
 #
 # A published version cannot be taken back (PyPI never accepts a file name twice, npm and crates.io
 # never a version twice), so `gate` refuses unless all of these hold:

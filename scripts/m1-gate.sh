@@ -6,6 +6,8 @@
 # Usage: bash scripts/m1-gate.sh [<summary.json>]
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# This checkout's probe, not one installed on this machine, which `tastir` would find first.
+export TASTIR_PROBE="${TASTIR_PROBE:-$PWD/probe/src/cli.ts}"
 RESEARCH="${TASTIR_RESEARCH_ROOT:-research}"
 PY="${PYTHON:-$RESEARCH/.venv/bin/python}"
 work="$(mktemp -d)"

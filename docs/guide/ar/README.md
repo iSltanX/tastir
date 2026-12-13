@@ -35,7 +35,7 @@
 
 ## التثبيت من الحزم
 
-الإصدار 0.1.0 منشور في crates.io وnpm وPyPI، وملفاته التنفيذية على [صفحة الإصدار](https://github.com/iSltanX/tastir/releases/tag/v0.1.0) في GitHub. ثبّت ما تحتاجه:
+الإصدار 0.2.0 منشور في crates.io وnpm وPyPI، وملفاته التنفيذية على [صفحة الإصدار](https://github.com/iSltanX/tastir/releases/tag/v0.2.0) في GitHub. ثبّت ما تحتاجه:
 
 | لتستعمل | ثبّت | ويلزم |
 |---|---|---|
@@ -52,11 +52,11 @@
 مثاله لـmacOS (arm64):
 
 ```bash
-curl -LO https://github.com/iSltanX/tastir/releases/download/v0.1.0/tastir-0.1.0-aarch64-apple-darwin.tar.gz
+curl -LO https://github.com/iSltanX/tastir/releases/download/v0.2.0/tastir-0.2.0-aarch64-apple-darwin.tar.gz
 ```
 
 ```bash
-curl -LO https://github.com/iSltanX/tastir/releases/download/v0.1.0/SHA256SUMS
+curl -LO https://github.com/iSltanX/tastir/releases/download/v0.2.0/SHA256SUMS
 ```
 
 ```bash
@@ -64,10 +64,10 @@ shasum -a 256 -c SHA256SUMS --ignore-missing
 ```
 
 ```bash
-tar -xzf tastir-0.1.0-aarch64-apple-darwin.tar.gz
+tar -xzf tastir-0.2.0-aarch64-apple-darwin.tar.gz
 ```
 
-ثم ضع المجلد المفكوك `tastir-0.1.0-aarch64-apple-darwin` في `PATH`، ففيه الملف `tastir`. وللمنصات الأخرى غيّر الهدف في اسم الملف إلى `x86_64-unknown-linux-gnu`، أو `aarch64-unknown-linux-gnu`، أو `x86_64-pc-windows-msvc`. وعلى Linux تتحقق من البصمة بـ`sha256sum -c SHA256SUMS --ignore-missing`.
+ثم ضع المجلد المفكوك `tastir-0.2.0-aarch64-apple-darwin` في `PATH`، ففيه الملف `tastir`. وللمنصات الأخرى غيّر الهدف في اسم الملف إلى `x86_64-unknown-linux-gnu`، أو `aarch64-unknown-linux-gnu`، أو `x86_64-pc-windows-msvc`. وعلى Linux تتحقق من البصمة بـ`sha256sum -c SHA256SUMS --ignore-missing`.
 
 ### المسبار والمتصفح
 
@@ -127,7 +127,7 @@ node probe/node_modules/playwright-core/cli.js install chromium-headless-shell
 
 ### حزم تبنيها بنفسك
 
-للإصدار 0.1.0 أربع حزم تستطيع أن **تبنيها على جهازك** من المصدر:
+للإصدار 0.2.0 أربع حزم تستطيع أن **تبنيها على جهازك** من المصدر:
 
 ```bash
 python3.12 -m venv .venv-py
@@ -141,13 +141,13 @@ bash scripts/package.sh
 
 | الحزمة | التثبيت |
 |---|---|
-| النواة لـJavaScript | `npm install /path/to/tastir/target/package/dist/tastir-core-0.1.0.tgz` |
-| المسبار | `npm install /path/to/tastir/target/package/dist/tastir-probe-0.1.0.tgz` |
-| Python | `pip install /path/to/tastir/target/package/dist/tastir-0.1.0-cp310-abi3-macosx_11_0_arm64.whl` |
-| سطر الأوامر | `tar -xzf /path/to/tastir/target/package/dist/tastir-0.1.0-aarch64-apple-darwin.tar.gz`، ثم ضع المجلد المفكوك في `PATH` |
+| النواة لـJavaScript | `npm install /path/to/tastir/target/package/dist/tastir-core-0.2.0.tgz` |
+| المسبار | `npm install /path/to/tastir/target/package/dist/tastir-probe-0.2.0.tgz` |
+| Python | `pip install /path/to/tastir/target/package/dist/tastir-0.2.0-cp310-abi3-macosx_11_0_arm64.whl` |
+| سطر الأوامر | `tar -xzf /path/to/tastir/target/package/dist/tastir-0.2.0-aarch64-apple-darwin.tar.gz`، ثم ضع المجلد المفكوك في `PATH` |
 
 ## أين التفاصيل
 
 - [صيغ البيانات ومخططاتها](../../formats/README.md): بيانات المشهد، والعقد، والنتائج، ومواصفات التصميم، وتقرير التخطيط.
-- [مصفوفة القدرات](../../capabilities.md): ما المستقر، وما التجريبي، وما ليس في 0.1.
+- [مصفوفة القدرات](../../capabilities.md): ما المستقر، وما التجريبي، وما ليس في 0.2.
 - [المسرد](../../glossary.md): مصطلحات تسطير بالعربية، ومقابلها الإنجليزي، ومعرّفها في الشيفرة.

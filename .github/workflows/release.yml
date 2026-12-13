@@ -83,5 +83,8 @@ jobs:
             echo "::error::a release for $TAG already exists; delete the draft by hand to build it again"
             exit 1
           fi
+          # The release is named by the title of its notes (tools/check_versions.py holds it to the version).
+          title="$(sed -n '/^# /{s/^# //p;q;}' "$RUNNER_TEMP/notes.md")"
+          [ -n "$title" ] || { echo "::error::docs/releases/${TAG#v}.md has no title"; exit 1; }
           gh release create "$TAG" --draft --verify-tag \
-            --title "Tastir ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP"/release/*
+            --title "$title" --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP"/release/*

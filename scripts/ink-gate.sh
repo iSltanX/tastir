@@ -9,6 +9,8 @@
 # the repository.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# This checkout's probe, not one installed on this machine, which `tastir` would find first.
+export TASTIR_PROBE="${TASTIR_PROBE:-$PWD/probe/src/cli.ts}"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 PAGE=conformance/ink-pages/text-setting.html
