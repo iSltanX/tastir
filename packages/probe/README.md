@@ -42,11 +42,11 @@ Chromium runs with its sandbox, which limits what a hostile page can reach. Wher
 
 `TASTIR_PROBE_NO_SANDBOX=1` runs Chromium without its sandbox. Use it for a page you trust where no sandbox is possible, or where something else isolates the browser, such as a container or virtual machine kept for measuring. Every run then says the sandbox is off, on standard error and in the fragment's warnings. Any value other than `1` or `0` is refused. `tastir measure`, `tastir repair` and the MCP server pass the variable on to the probe.
 
-Documentation: the [probe guide](https://github.com/iSltanX/tastir/blob/v0.1.0/docs/guide/en/probe.md) in the Tastir repository.
+Documentation: the [probe guide](https://github.com/iSltanX/tastir/blob/v0.2.0/docs/guide/en/probe.md) in the Tastir repository.
 
 ## بالعربية
 
-مسبار تسطير (Tastir): يفتح صفحة HTML في Chromium ويكتب ما يعرفه المتصفح عن الصناديق، وأسطر النص، وخطوط الأساس، والخطوط التي رُسم بها النص فعلًا. **يحتاج Chromium** (headless shell بناء 1255)، ولا يحمله ولا ينزّله عند التثبيت. ويجده سطر الأوامر `tastir` مثبَّتًا في مجلد مشروعك أو على `PATH`. ويعمل Chromium فيه بعزله افتراضيًّا، ويطفئه `TASTIR_PROBE_NO_SANDBOX=1` صراحةً للصفحات التي تثق بها. والدليل العربي في [المستودع](https://github.com/iSltanX/tastir/blob/v0.1.0/docs/guide/ar/probe.md).
+مسبار تسطير (Tastir): يفتح صفحة HTML في Chromium ويكتب ما يعرفه المتصفح عن الصناديق، وأسطر النص، وخطوط الأساس، والخطوط التي رُسم بها النص فعلًا. **يحتاج Chromium** (headless shell بناء 1255)، ولا يحمله ولا ينزّله عند التثبيت. ويجده سطر الأوامر `tastir` مثبَّتًا في مجلد مشروعك أو على `PATH`. ويعمل Chromium فيه بعزله افتراضيًّا، ويطفئه `TASTIR_PROBE_NO_SANDBOX=1` صراحةً للصفحات التي تثق بها. والدليل العربي في [المستودع](https://github.com/iSltanX/tastir/blob/v0.2.0/docs/guide/ar/probe.md).
 
 ## License
 

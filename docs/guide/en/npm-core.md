@@ -21,7 +21,7 @@ bash scripts/package.sh --only core
 Then in your project, with the repository's path in place of `/path/to/tastir`:
 
 ```bash
-npm install /path/to/tastir/target/package/dist/tastir-core-0.1.0.tgz
+npm install /path/to/tastir/target/package/dist/tastir-core-0.2.0.tgz
 ```
 
 ## Example

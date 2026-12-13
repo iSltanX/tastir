@@ -6,6 +6,14 @@ import type { Browser } from 'playwright-core';
 
 import { launchFailure, sandboxEnabled, sandboxOffWarning } from './sandbox.ts';
 
+/**
+ * Letters go where their fonts put them, on every platform. Headless Chromium on Linux hints fonts by
+ * default, and then rounds the advance of every glyph to a whole pixel: a line drifts by pixels from
+ * the same line on macOS and Windows, and from what its font says (ADR-0025). Elsewhere the switch
+ * changes nothing.
+ */
+export const LAUNCH_ARGS = ['--font-render-hinting=none'];
+
 export type Launched = { browser: Browser; sandbox: boolean };
 
 /**
@@ -23,7 +31,7 @@ export async function launchChromium(
   const sandbox = sandboxEnabled(env);
   if (!sandbox) process.stderr.write(`probe: warning: ${sandboxOffWarning()}\n`);
   try {
-    return { browser: await chromium.launch({ headless: true, executablePath, chromiumSandbox: sandbox }), sandbox };
+    return { browser: await chromium.launch({ headless: true, executablePath, chromiumSandbox: sandbox, args: LAUNCH_ARGS }), sandbox };
   } catch (e) {
     throw launchFailure(e, sandbox);
   }

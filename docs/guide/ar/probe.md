@@ -59,6 +59,7 @@ tastir measure --fragment build/fragment.json --out build/scene.json
 - **خط الويب الذي لم يُحمَّل** يُنبَّه إليه لكل وجه من وجوه الخط، ويطبع `tastir measure` التنبيه. ومثاله وسم `<base>` يأتي بعد ورقة الأنماط، فلا يحمّل Chromium خطوطها، ويقيس المسبار الخط البديل الذي رُسم فعلًا.
 - **لا يقرأ** ما في `iframe` ولا Shadow DOM، ولا نص `::before` و`::after`، ولا نص حقول النماذج (`input` و`textarea` و`select`). وأسطر النص المدوَّر أو العمودي تبقى مجهولة.
 - **حبر النص يُعلن حيث يوافق الخطُّ المتصفحَ وحده.** تقارن النواة موضع كل حرف بما رسمه المتصفح، ضمن نصف بكسل. وما يغيّره CSS ولا يحاكيه تسطير يبقى حبره مجهولًا، وتذكر الملاحظة السبب: `letter-spacing` في اللاتينية، و`text-transform`، و`font-feature-settings`، وغامق أو مائل ليس في ملف الخط فجسّمه المتصفح. أما `justify` و`word-spacing` و`zoom` فتُقاس.
+- **على Linux** يطفئ المسبار تلميح الخطوط (hinting) في Chromium، فتقع الحروف حيث تقع على macOS وWindows. وقد يضعها متصفح الزائر على Linux على بُعد بضعة بكسلات من ذلك، إن كان نظامه يقرّب عرض الحروف إلى بكسل كامل.
 - **خطوط النظام** جُرِّب ربطها بملفاتها على macOS وحده.
 - **يعمل Chromium بعزله (sandbox).** وحيث لا تعطيه البيئة عزلًا (حاوية Docker بلا امتيازات، أو Ubuntu 23.10 وما بعدها) يفشل القياس ويقول ذلك. ويطفئه `TASTIR_PROBE_NO_SANDBOX=1`، لصفحة تثق بها أو حيث يعزل المتصفحَ شيءٌ آخر، ويُقال في كل تشغيل إنه مطفأ. ويرثه المسبار حين يشغّله `tastir measure` أو `tastir repair` أو خادم MCP.
 
@@ -81,7 +82,7 @@ bash scripts/package.sh --only probe
 ثم في مشروعك، وضع مسار المستودع مكان `/path/to/tastir`:
 
 ```bash
-npm install /path/to/tastir/target/package/dist/tastir-probe-0.1.0.tgz
+npm install /path/to/tastir/target/package/dist/tastir-probe-0.2.0.tgz
 ```
 
 الحزمة لا تحمل المتصفح ولا تنزّله عند التثبيت، فنزّله بنفسك:

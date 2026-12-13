@@ -10,11 +10,11 @@ With Rust 1.96 or later:
 cargo install tastir-cli --locked
 ```
 
-Or download the binary for macOS (arm64), Linux (x86_64, aarch64; glibc 2.28 or later) or Windows (x86_64) from the [release page](https://github.com/iSltanX/tastir/releases/tag/v0.1.0), check it against `SHA256SUMS`, and put `tastir` on your `PATH`. The binary is neither code-signed nor notarized.
+Or download the binary for macOS (arm64), Linux (x86_64, aarch64; glibc 2.28 or later) or Windows (x86_64) from the [release page](https://github.com/iSltanX/tastir/releases/tag/v0.2.0), check it against `SHA256SUMS`, and put `tastir` on your `PATH`. The binary is neither code-signed nor notarized.
 
 ## Example
 
-With a scene and a contract (the repository's [`examples/`](https://github.com/iSltanX/tastir/tree/v0.1.0/examples) has both):
+With a scene and a contract (the repository's [`examples/`](https://github.com/iSltanX/tastir/tree/v0.2.0/examples) has both):
 
 ```bash
 tastir check scene.json contract.json
@@ -40,11 +40,11 @@ tastir measure page.html --out scene.json
 { "mcpServers": { "tastir": { "command": "tastir", "args": ["mcp"] } } }
 ```
 
-Documentation: the [user guide](https://github.com/iSltanX/tastir/blob/v0.1.0/docs/guide/en/README.md) and the [capability matrix](https://github.com/iSltanX/tastir/blob/v0.1.0/docs/capabilities.en.md), which says what is stable and what is experimental.
+Documentation: the [user guide](https://github.com/iSltanX/tastir/blob/v0.2.0/docs/guide/en/README.md) and the [capability matrix](https://github.com/iSltanX/tastir/blob/v0.2.0/docs/capabilities.en.md), which says what is stable and what is experimental.
 
 ## بالعربية
 
-سطر أوامر تسطير (Tastir): يقيس صفحة HTML، ويفحصها بعقد تصميم معلن، ويتثبّت من الإصلاح، ويخطّط نظامًا طباعيًّا وهندسيًّا من وصف التصميم المطلوب، ويتيح ذلك كله للوكلاء عبر MCP. ثبّته بـ`cargo install tastir-cli --locked`، أو نزّل ملفه التنفيذي من صفحة الإصدار. وقياس الصفحات يحتاج المسبار وChromium. والدليل العربي في [المستودع](https://github.com/iSltanX/tastir/blob/v0.1.0/docs/guide/ar/README.md).
+سطر أوامر تسطير (Tastir): يقيس صفحة HTML، ويفحصها بعقد تصميم معلن، ويتثبّت من الإصلاح، ويخطّط نظامًا طباعيًّا وهندسيًّا من وصف التصميم المطلوب، ويتيح ذلك كله للوكلاء عبر MCP. ثبّته بـ`cargo install tastir-cli --locked`، أو نزّل ملفه التنفيذي من صفحة الإصدار. وقياس الصفحات يحتاج المسبار وChromium. والدليل العربي في [المستودع](https://github.com/iSltanX/tastir/blob/v0.2.0/docs/guide/ar/README.md).
 
 ## License
 

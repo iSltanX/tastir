@@ -9,7 +9,7 @@ members = ["crates/tastir-core", "crates/tastir-cli", "crates/tastir-conformance
 exclude = ["research", "crates/tastir-py"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.96"
 license = "MIT OR Apache-2.0"
@@ -22,9 +22,9 @@ publish = true
 [workspace.dependencies]
 # The exact version: the surfaces answer alike because they are released together
 # (tools/check_versions.py holds these to the workspace's version).
-tastir-core = { path = "crates/tastir-core", version = "=0.1.0" }
-tastir-conformance = { path = "crates/tastir-conformance", version = "=0.1.0" }
-tastir-surface = { path = "crates/tastir-surface", version = "=0.1.0" }
+tastir-core = { path = "crates/tastir-core", version = "=0.2.0" }
+tastir-conformance = { path = "crates/tastir-conformance", version = "=0.2.0" }
+tastir-surface = { path = "crates/tastir-surface", version = "=0.2.0" }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = { version = "1.0.150", features = ["float_roundtrip"] }
 schemars = "1.2.3"

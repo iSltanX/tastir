@@ -8,6 +8,8 @@
 # Usage: bash scripts/pp3-gate.sh [<work dir>] [<summary.json>]
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# This checkout's probe, not one installed on this machine, which `tastir` would find first.
+export TASTIR_PROBE="${TASTIR_PROBE:-$PWD/probe/src/cli.ts}"
 PY="${PYTHON:-python3}"
 work="${1:-$(mktemp -d)}"
 cargo build -q --release --locked -p tastir-cli

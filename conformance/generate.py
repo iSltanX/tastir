@@ -2686,7 +2686,7 @@ def synthetic_fragment(*, text, lang, direction, faces, segments, lines, size="1
     return {
         "format": "tastir.probe-fragment/0.1",
         "source": {"uri": "file:///tastir/synthetic.html", "sha256": "0" * 64},
-        "adapter": {"name": "@tastir/probe", "version": "0.1.0", "engine": "synthetic"},
+        "adapter": {"name": "@tastir/probe", "version": "0.2.0", "engine": "synthetic"},
         "page": {"viewport": {"extent": {"x0": 0, "y0": 0, "x1": 800, "y1": 600}, "unit": "css-px"},
                  "device_pixel_ratio": 1, "direction": direction},
         "frames": [{"id": "page", "parent": None, "unit": "css-px", "y_axis": "down", "direction": direction,

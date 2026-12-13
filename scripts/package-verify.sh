@@ -332,6 +332,10 @@ for page in ar la; do
   without_uris "$M/$page.core.findings.json" "$M/$page.core.no-uri.json"
   cmp "$M/$page.repo.no-uri.json" "$M/$page.core.no-uri.json"
   summary="$("$PY" -I -c 'import json,sys; s=json.load(open(sys.argv[1],encoding="utf-8"))["summary"]; print("%d violation, %d pass, %d abstain" % (s["violation"], s["pass"], s["abstain"]))' "$M/$page.core.findings.json")"
+  # The same pages, so the same verdict on every platform. The surfaces agreeing with each other does not show it: on
+  # Linux they once agreed on abstaining, where the browser had rounded the place of every letter.
+  case "$page" in ar) expected="4 violation, 10 pass, 0 abstain" ;; la) expected="2 violation, 12 pass, 0 abstain" ;; esac
+  [ "$summary" = "$expected" ] || fail "$page: $summary; every platform must give $expected"
   echo "$page: one scene from the CLI, the binary, @tastir/core and the wheel, sha256 $(sha "$M/$page.repo.scene.json"); one verdict: $summary"
 done
 
@@ -346,8 +350,13 @@ if command -v cygpath > /dev/null; then BIN_DIR="$(cygpath -u "$BIN_DIR")"; fi
 cmp "$M/ar.repo.scene.json" "$M/ar.path.scene.json"
 (cd "$T/probe" && env -u TASTIR_PROBE "$CLI" measure "$M/la.html" --out "$M/la.node-modules.scene.json" 2> /dev/null)
 cmp "$M/la.repo.scene.json" "$M/la.node-modules.scene.json"
+# Node alone on PATH. A probe installed globally on this machine sits beside it: then a link to Node, by itself.
+NODE_DIR="$(dirname "$(command -v node)")"
+if [ -e "$NODE_DIR/tastir-probe" ]; then
+  mkdir "$T/node-alone"; ln -s "$NODE_DIR/node" "$T/node-alone/node"; NODE_DIR="$T/node-alone"
+fi
 set +e
-(cd "$M" && env -u TASTIR_PROBE PATH="$(dirname "$(command -v node)")" "$CLI" measure ar.html > /dev/null 2> "$M/not-found.log")
+(cd "$M" && env -u TASTIR_PROBE PATH="$NODE_DIR" "$CLI" measure ar.html > /dev/null 2> "$M/not-found.log")
 status=$?
 set -e
 [ "$status" -eq 2 ] && grep -q 'npm install @tastir/probe' "$M/not-found.log" || { cat "$M/not-found.log" >&2; fail "without a probe, the binary did not say how to install it (exit $status)"; }

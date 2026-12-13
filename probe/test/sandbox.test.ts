@@ -111,7 +111,10 @@ describe('no other way to launch Chromium (static)', () => {
     const launching = [...sources('probe/src', /\.ts$/), ...sources('probe/tools', /\.ts$/), ...sources('conformance/probe-pages', /\.ts$/)]
       .filter((f) => LAUNCH.test(read(f)));
     assert.deepEqual(launching, [join('probe/src', 'browser.ts')]);
-    assert.match(read('probe/src/browser.ts'), /chromium\.launch\(\{ headless: true, executablePath, chromiumSandbox: sandbox \}\)/);
+    const launcher = read('probe/src/browser.ts');
+    assert.match(launcher, /chromium\.launch\(\{ headless: true, executablePath, chromiumSandbox: sandbox, args: LAUNCH_ARGS \}\)/);
+    // Nothing else is passed: a switch here could undo the sandbox.
+    assert.match(launcher, /LAUNCH_ARGS = \['--font-render-hinting=none'\];/);
   });
   it('the browser of the package verification runs with the sandbox too', () => {
     const text = read('tools/package/browser.mjs');
@@ -216,6 +219,12 @@ describe('launching Chromium (browser)', { skip: noBrowser }, () => {
     if (process.platform === 'darwin') {
       for (const p of procs.filter((q) => q.type === 'renderer')) assert.match(p.args, /--seatbelt-client=/);
     }
+  });
+  it('starts it with unhinted fonts, so letters are placed alike on every platform', { skip: noPs }, async () => {
+    const { procs } = await launchAndList(undefined);
+    const browser = procs.find((p) => p.type === 'browser');
+    assert.ok(browser, 'no Chromium process found');
+    assert.ok(browser.args.includes('--font-render-hinting=none'), browser.args);
   });
   it('starts it without its sandbox only for TASTIR_PROBE_NO_SANDBOX=1', { skip: noPs }, async () => {
     const { sandbox, procs } = await launchAndList('1');

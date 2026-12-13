@@ -45,11 +45,11 @@ Fonts are matched to the fragment's faces by the SHA-256 of their bytes. A font 
 
 The module also has `validate`, `verify`, `plan` and `truncate`; `help(tastir)` describes them.
 
-Documentation: the [Python guide](https://github.com/iSltanX/tastir/blob/v0.1.0/docs/guide/en/python.md) in the Tastir repository.
+Documentation: the [Python guide](https://github.com/iSltanX/tastir/blob/v0.2.0/docs/guide/en/python.md) in the Tastir repository.
 
 ## بالعربية
 
-نواة تسطير (Tastir) لـPython: تفحص بيانات المشهد بعقد تصميم معلن، وتتثبّت من التعديل، وتخطّط نظامًا طباعيًّا وهندسيًّا من وصف التصميم المطلوب، وتحوّل قراءة المسبار إلى بيانات المشهد، وتشكّل النص وتحسب حبره. والعربية فيها معيار للقبول، وتخضع لمعايير الدقة نفسها التي تخضع لها اللاتينية. والدليل العربي في [المستودع](https://github.com/iSltanX/tastir/blob/v0.1.0/docs/guide/ar/python.md).
+نواة تسطير (Tastir) لـPython: تفحص بيانات المشهد بعقد تصميم معلن، وتتثبّت من التعديل، وتخطّط نظامًا طباعيًّا وهندسيًّا من وصف التصميم المطلوب، وتحوّل قراءة المسبار إلى بيانات المشهد، وتشكّل النص وتحسب حبره. والعربية فيها معيار للقبول، وتخضع لمعايير الدقة نفسها التي تخضع لها اللاتينية. والدليل العربي في [المستودع](https://github.com/iSltanX/tastir/blob/v0.2.0/docs/guide/ar/python.md).
 
 ## License
 

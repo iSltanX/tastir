@@ -29,13 +29,13 @@ For a violation whose correct value the contract settles, `tastir repair` edits 
 
 Tastir and its packages have been built and tested on **macOS (Apple silicon, arm64), Linux (x86_64 and aarch64) and Windows (x86_64)**, with Chromium 159.0.8154.6. The Linux binary and wheel need glibc 2.28 or later, and were tested on Ubuntu 24.04.
 
-**Tried on macOS only:** measurement accuracy against the browser's rendering, the acceptance gates, and system font resolution. **The MCP tool timeout is untested on Windows.** The [capability matrix](../../capabilities.en.md#platforms) has the details.
+**Accuracy against the browser's rendering** was checked on all four platforms for 40 texts, within 0.55px. **Tried on macOS only:** the wider accuracy measurements, the other acceptance gates, and system font resolution. **The MCP tool timeout is untested on Windows.** The [capability matrix](../../capabilities.en.md#platforms) has the details.
 
 The commands in this guide are written for macOS and Linux.
 
 ## Install from packages
 
-Version 0.1.0 is on crates.io, npm and PyPI, and its binaries are on the GitHub [release page](https://github.com/iSltanX/tastir/releases/tag/v0.1.0). Install what you need:
+Version 0.2.0 is on crates.io, npm and PyPI, and its binaries are on the GitHub [release page](https://github.com/iSltanX/tastir/releases/tag/v0.2.0). Install what you need:
 
 | For | Install | Requires |
 |---|---|---|
@@ -52,11 +52,11 @@ Version 0.1.0 is on crates.io, npm and PyPI, and its binaries are on the GitHub 
 For macOS (arm64):
 
 ```bash
-curl -LO https://github.com/iSltanX/tastir/releases/download/v0.1.0/tastir-0.1.0-aarch64-apple-darwin.tar.gz
+curl -LO https://github.com/iSltanX/tastir/releases/download/v0.2.0/tastir-0.2.0-aarch64-apple-darwin.tar.gz
 ```
 
 ```bash
-curl -LO https://github.com/iSltanX/tastir/releases/download/v0.1.0/SHA256SUMS
+curl -LO https://github.com/iSltanX/tastir/releases/download/v0.2.0/SHA256SUMS
 ```
 
 ```bash
@@ -64,10 +64,10 @@ shasum -a 256 -c SHA256SUMS --ignore-missing
 ```
 
 ```bash
-tar -xzf tastir-0.1.0-aarch64-apple-darwin.tar.gz
+tar -xzf tastir-0.2.0-aarch64-apple-darwin.tar.gz
 ```
 
-Then put the unpacked `tastir-0.1.0-aarch64-apple-darwin` directory, which holds `tastir`, on your `PATH`. For another platform, change the target in the file name to `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu` or `x86_64-pc-windows-msvc`. On Linux, check the hash with `sha256sum -c SHA256SUMS --ignore-missing`.
+Then put the unpacked `tastir-0.2.0-aarch64-apple-darwin` directory, which holds `tastir`, on your `PATH`. For another platform, change the target in the file name to `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu` or `x86_64-pc-windows-msvc`. On Linux, check the hash with `sha256sum -c SHA256SUMS --ignore-missing`.
 
 ### The probe and its browser
 
@@ -127,7 +127,7 @@ The second command downloads the browser the probe expects. Skip it if you alrea
 
 ### Packages you build yourself
 
-You can also **build the four packages of 0.1.0 on your machine** from source:
+You can also **build the four packages of 0.2.0 on your machine** from source:
 
 ```bash
 python3.12 -m venv .venv-py
@@ -141,13 +141,13 @@ Then, from your own project, install what you need, putting the repository's pat
 
 | Package | Install |
 |---|---|
-| The core for JavaScript | `npm install /path/to/tastir/target/package/dist/tastir-core-0.1.0.tgz` |
-| The probe | `npm install /path/to/tastir/target/package/dist/tastir-probe-0.1.0.tgz` |
-| Python | `pip install /path/to/tastir/target/package/dist/tastir-0.1.0-cp310-abi3-macosx_11_0_arm64.whl` |
-| Command line | `tar -xzf /path/to/tastir/target/package/dist/tastir-0.1.0-aarch64-apple-darwin.tar.gz`, then put the unpacked directory on your `PATH` |
+| The core for JavaScript | `npm install /path/to/tastir/target/package/dist/tastir-core-0.2.0.tgz` |
+| The probe | `npm install /path/to/tastir/target/package/dist/tastir-probe-0.2.0.tgz` |
+| Python | `pip install /path/to/tastir/target/package/dist/tastir-0.2.0-cp310-abi3-macosx_11_0_arm64.whl` |
+| Command line | `tar -xzf /path/to/tastir/target/package/dist/tastir-0.2.0-aarch64-apple-darwin.tar.gz`, then put the unpacked directory on your `PATH` |
 
 ## Reference
 
 - [Data formats and schemas](../../formats/README.md) (in Arabic): scene, contract, findings, intent, plan report.
-- [Capability matrix](../../capabilities.en.md): what is stable, what is experimental, what is not in 0.1.
+- [Capability matrix](../../capabilities.en.md): what is stable, what is experimental, what is not in 0.2.
 - [Glossary](../../glossary.md) (Arabic terms with their English names).

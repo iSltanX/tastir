@@ -22,6 +22,8 @@
 # Usage: bash scripts/mp-gate.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# This checkout's probe, not one installed on this machine, which `tastir` would find first.
+export TASTIR_PROBE="${TASTIR_PROBE:-$PWD/probe/src/cli.ts}"
 D=demos/mp-intent-to-page
 OUT=$D/out
 PY="${PYTHON:-${TASTIR_RESEARCH_ROOT:-research}/.venv/bin/python}"

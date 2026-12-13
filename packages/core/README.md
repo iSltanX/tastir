@@ -54,11 +54,11 @@ Fonts are matched to the fragment's faces by the SHA-256 of their bytes. A font 
 
 `validate`, `check` (JSON or SARIF), `verify`, `plan`, `measure`, `measureText`, `truncate`, and `handleLine` (the conformance-suite protocol). Types are in `index.d.ts`. It reads no file and opens no connection beyond loading its own `.wasm`.
 
-Documentation: the [user guide](https://github.com/iSltanX/tastir/blob/v0.1.0/docs/guide/en/npm-core.md) in the Tastir repository.
+Documentation: the [user guide](https://github.com/iSltanX/tastir/blob/v0.2.0/docs/guide/en/npm-core.md) in the Tastir repository.
 
 ## بالعربية
 
-نواة تسطير (Tastir) مبنيّةً إلى WebAssembly، تعمل في Node وفي المتصفح: تفحص بيانات المشهد بعقد تصميم معلن، وتتثبّت من التعديل، وتخطّط نظامًا طباعيًّا وهندسيًّا من وصف التصميم المطلوب، وتحوّل قراءة المسبار إلى بيانات المشهد، وتشكّل النص وتحسب حبره. والعربية فيها معيار للقبول، وتخضع لمعايير الدقة نفسها التي تخضع لها اللاتينية. والدليل العربي في [المستودع](https://github.com/iSltanX/tastir/blob/v0.1.0/docs/guide/ar/npm-core.md).
+نواة تسطير (Tastir) مبنيّةً إلى WebAssembly، تعمل في Node وفي المتصفح: تفحص بيانات المشهد بعقد تصميم معلن، وتتثبّت من التعديل، وتخطّط نظامًا طباعيًّا وهندسيًّا من وصف التصميم المطلوب، وتحوّل قراءة المسبار إلى بيانات المشهد، وتشكّل النص وتحسب حبره. والعربية فيها معيار للقبول، وتخضع لمعايير الدقة نفسها التي تخضع لها اللاتينية. والدليل العربي في [المستودع](https://github.com/iSltanX/tastir/blob/v0.2.0/docs/guide/ar/npm-core.md).
 
 ## License
 
