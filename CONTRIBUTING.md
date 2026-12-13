@@ -60,6 +60,12 @@ python3.12 -m venv .venv-py && .venv-py/bin/pip install maturin==1.16.0
 bash scripts/probe.sh
 ```
 
+**وإن مسّ تغييرك حبر النص** (المسبار، أو `crates/tastir-core/src/fragment.rs`، أو تشكيل النص) فقارنه برسم المتصفح. فالمرجع المستقل مكتوب من تعريف التحويل نفسه، ولا يكشف خطأً فيه:
+
+```bash
+bash scripts/ink-gate.sh
+```
+
 وعلى Linux بلا user namespaces (حاوية Docker عادية، أو Ubuntu 23.10 وما بعدها كما تأتي) تفشل اختبارات المتصفح في `probe/test/sandbox.test.ts` عمدًا، لأن Chromium لا يجد عزله. فشغّلها في جهاز افتراضي أو بيئة يُتاح فيها العزل. ولا يحلّ ذلك `TASTIR_PROBE_NO_SANDBOX=1`: يُسقط اختبار «العزل مفعّل افتراضيًّا». ورفع قيد AppArmor (`kernel.apparmor_restrict_unprivileged_userns=0`) يُضعف حماية النظام كله، فلا تفعله إلا على جهاز للاختبار.
 
 ### شرط القبول الأول: المطابقة
@@ -152,6 +158,12 @@ python3.12 -m venv .venv-py && .venv-py/bin/pip install maturin==1.16.0
 
 ```bash
 bash scripts/probe.sh
+```
+
+**If your change touches the ink of text** (the probe, `crates/tastir-core/src/fragment.rs`, or shaping), compare it with the browser's raster. The oracle is written from the same definition of the conversion, so it cannot catch a mistake in it:
+
+```bash
+bash scripts/ink-gate.sh
 ```
 
 On Linux without user namespaces (a plain Docker container, or Ubuntu 23.10 and later as installed), the browser tests in `probe/test/sandbox.test.ts` fail on purpose, because Chromium finds no sandbox. Run them in a virtual machine or an environment that allows the sandbox. `TASTIR_PROBE_NO_SANDBOX=1` does not solve it: the test that the sandbox is on by default then fails. Lifting the AppArmor restriction (`kernel.apparmor_restrict_unprivileged_userns=0`) weakens the whole system's protection, so do it only on a machine kept for testing.

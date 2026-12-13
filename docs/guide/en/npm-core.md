@@ -110,4 +110,8 @@ console.log(findings.summary);
 
 All return JSON text, or an object with `{ asObject: true }`. Failures throw `TastirError`. Types are in `index.d.ts`.
 
+- **A document given as an object cannot hold `NaN` or `Infinity`:** JSON has no way to write them, so the document is refused with an error that names the field.
+- **Tokens a contract has no place for** (colours, for example) are left out by `check` without a word, because its answer is the findings alone. The command line and the MCP server say what was left out and why. A rule that names such a token is an error everywhere.
+- **`truncate`** returns a document that fits whole but written anew: indented, with its keys in alphabetical order.
+
 **In the browser**, `createTastir()` fetches `tastir.wasm` from beside the module. If your bundler moves it, pass the bytes or a `Response`.

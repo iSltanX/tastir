@@ -1,0 +1,462 @@
+{
+  "id": "fs-edge-justified-ar",
+  "kind": "fragment-scene",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/generate.py#edge_cases",
+  "input": {
+    "fragment": {
+      "format": "tastir.probe-fragment/0.1",
+      "source": {
+        "uri": "file:///tastir/synthetic.html",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "adapter": {
+        "name": "@tastir/probe",
+        "version": "0.1.0",
+        "engine": "synthetic"
+      },
+      "page": {
+        "viewport": {
+          "extent": {
+            "x0": 0,
+            "y0": 0,
+            "x1": 800,
+            "y1": 600
+          },
+          "unit": "css-px"
+        },
+        "device_pixel_ratio": 1,
+        "direction": "rtl"
+      },
+      "frames": [
+        {
+          "id": "page",
+          "parent": null,
+          "unit": "css-px",
+          "y_axis": "down",
+          "direction": "rtl",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "fonts": [
+        {
+          "id": "font-0",
+          "family": "IBM Plex Sans Arabic",
+          "weight": 400,
+          "variations": {},
+          "file": {
+            "kind": "web",
+            "uri": "file:///tastir/conformance/fonts/IBMPlexSansArabic-Regular.otf"
+          },
+          "units_per_em": 1000,
+          "sha256": "43e49963739117096e589ab50e776535d8028fd10a1cd716320616c15168f60e"
+        }
+      ],
+      "elements": [
+        {
+          "id": "#t",
+          "anchor": {
+            "kind": "css-selector",
+            "selector": "#t",
+            "unique": true
+          },
+          "tag": "p",
+          "kind": "text",
+          "parent": null,
+          "frame": "page",
+          "paint_order": 1,
+          "direction": "rtl",
+          "language": "ar",
+          "geometry": {
+            "layout": {
+              "rect": {
+                "x0": 40,
+                "y0": 0,
+                "x1": 400,
+                "y1": 200
+              },
+              "source": "adapter"
+            }
+          },
+          "clip": null,
+          "paint": {
+            "color": "rgb(0, 0, 0)",
+            "background": null,
+            "opacity": 1
+          },
+          "computed": {
+            "font-size": "16px",
+            "direction": "rtl",
+            "text-align": "justify"
+          },
+          "text": {
+            "content": "حفظ الملف الآن ",
+            "nodes": [
+              {
+                "range": {
+                  "start": 0,
+                  "end": 15,
+                  "unit": "codepoint"
+                },
+                "font": "font-0",
+                "segments": [
+                  {
+                    "range": {
+                      "start": 0,
+                      "end": 15,
+                      "unit": "codepoint"
+                    },
+                    "font": "font-0"
+                  }
+                ],
+                "lines": [
+                  {
+                    "range": {
+                      "start": 0,
+                      "end": 15,
+                      "unit": "codepoint"
+                    },
+                    "box": {
+                      "x0": 40.0,
+                      "y0": 16.0,
+                      "x1": 169.06800000000004,
+                      "y1": 34.0
+                    },
+                    "baseline": 30.0
+                  }
+                ],
+                "clusters": [
+                  {
+                    "range": {
+                      "start": 0,
+                      "end": 1,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 158.921875,
+                      "y0": 16.0,
+                      "x1": 169.0625,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 1,
+                      "end": 2,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 151.859375,
+                      "y0": 16.0,
+                      "x1": 158.921875,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 2,
+                      "end": 3,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 139.265625,
+                      "y0": 16.0,
+                      "x1": 151.859375,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 3,
+                      "end": 4,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 122.984375,
+                      "y0": 16.0,
+                      "x1": 139.265625,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 4,
+                      "end": 5,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 119.40625,
+                      "y0": 16.0,
+                      "x1": 122.984375,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 5,
+                      "end": 6,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 117.40625,
+                      "y0": 16.0,
+                      "x1": 119.40625,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 6,
+                      "end": 7,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 115.40625,
+                      "y0": 16.0,
+                      "x1": 117.40625,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 7,
+                      "end": 8,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 110.375,
+                      "y0": 16.0,
+                      "x1": 115.40625,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 8,
+                      "end": 9,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 94.9375,
+                      "y0": 16.0,
+                      "x1": 110.375,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 9,
+                      "end": 10,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 78.65625,
+                      "y0": 16.0,
+                      "x1": 94.9375,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 10,
+                      "end": 11,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 75.078125,
+                      "y0": 16.0,
+                      "x1": 78.65625,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 11,
+                      "end": 12,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 70.9375,
+                      "y0": 16.0,
+                      "x1": 75.078125,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 12,
+                      "end": 13,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 66.78125,
+                      "y0": 16.0,
+                      "x1": 70.9375,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 13,
+                      "end": 14,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 56.28125,
+                      "y0": 16.0,
+                      "x1": 66.78125,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 14,
+                      "end": 15,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 40.0,
+                      "y0": 16.0,
+                      "x1": 56.28125,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "diagnostics": {
+        "warnings": []
+      }
+    },
+    "font": "conformance/fonts/IBMPlexSansArabic-Regular.otf"
+  },
+  "expected": {
+    "faces": [
+      [
+        "font-0",
+        true
+      ]
+    ],
+    "elements": [
+      [
+        "#t",
+        [
+          56.92125,
+          17.904,
+          168.753625,
+          32.56
+        ],
+        [
+          56.92125,
+          17.904,
+          168.753625,
+          32.56
+        ],
+        [
+          [
+            0,
+            3,
+            "Arab",
+            "rtl",
+            "font-0",
+            0,
+            139.265625,
+            30.0,
+            [
+              140.065625,
+              18.16,
+              168.753625,
+              30.0
+            ],
+            [
+              727,
+              794,
+              622
+            ]
+          ],
+          [
+            4,
+            9,
+            "Arab",
+            "rtl",
+            "font-0",
+            0,
+            94.9375,
+            30.0,
+            [
+              95.6255,
+              18.16,
+              121.7855,
+              31.008
+            ],
+            [
+              786,
+              379,
+              483,
+              284
+            ]
+          ],
+          [
+            10,
+            14,
+            "Arab",
+            "rtl",
+            "font-0",
+            0,
+            56.28125,
+            30.0,
+            [
+              56.92125,
+              17.904,
+              77.46525,
+              32.56
+            ],
+            [
+              500,
+              1069,
+              284
+            ]
+          ]
+        ]
+      ]
+    ]
+  },
+  "tolerance": {
+    "elements": {
+      "value": 1e-06,
+      "unit": "css-px",
+      "reason": "the ink and control boxes are font-unit bounds (equal to 1e-6 font units between Rust and HarfBuzz+fontTools, as in measure-text) scaled by the font size over units per em and moved to the pen: 1e-6 CSS px leaves room for float noise and none for a misplaced glyph"
+    }
+  },
+  "annotations": {
+    "note": "12.5 px more at every space: each word is where the font puts it, from its own first cluster",
+    "cross_checked_against": "tastir conformance-impl (Rust)"
+  }
+}

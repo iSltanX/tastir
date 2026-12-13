@@ -4,6 +4,52 @@
 
 ## العربية
 
+### غير منشور
+
+إصلاحات بعد فحص الإصدار 0.1.0 كله. أهمها أن `tastir measure` كان يعطي حبرًا خاطئًا لنصوص يغيّر CSS مواضع حروفها، ولا ينبّه إلى ذلك. فأعد قياس صفحاتك إن بنيت حكمًا على حبر نصوصها.
+
+**القياس** ([ADR-0025](docs/adr/0025-ink-only-where-the-browser-put-it.md))
+
+- **حبر الفقرة العربية الملتفة** كان منزاحًا بعرض مسافة في كل سطر عدا الأخير (نحو 7px عند حجم 32px)، فتخرج `no-overflow` بمخالفة لا أصل لها. وصار ضمن دقة القياس المعلنة.
+- **الحبر يُعلن حيث يوافق الخطُّ المتصفحَ وحده:** تقارن النواة موضع كل حرف بما رسمه المتصفح ضمن 0.5px. وما يغيّره CSS ولا يحاكيه تسطير (`letter-spacing` في اللاتينية، و`text-transform`، و`font-size-adjust`، وميزات الخط، والغامق أو المائل الذي يجسّمه المتصفح، وعلامة الحذف) صار حبره مجهولًا بسببه، وكان رقمًا خاطئًا.
+- **تُقاس الآن** نصوص كان حبرها خاطئًا: `justify`، و`word-spacing`، و`zoom`، والأعمدة، و`unicode-bidi: plaintext`، والأرقام بعد كلمة عربية في سطر بخطين، ووزن خط متغير خارج مدى قاعدته.
+- سطر جديد داخل مصدر الفقرة لم يعد يُفشل قياس الصفحة.
+- العنصر داخل عنصر مدوَّر يُقرأ بمقاسه هو، وكان يُقرأ أوسع منه.
+- تُقرأ نصوص `display: contents`، والصفحات التي تمرّر نفسها عند التحميل. والقصّ على محور واحد (`overflow-x: clip`) لا يقصّ المحور الآخر.
+
+**الفحص**
+
+- **`spacing` وعضو مجهول القياس:** كان يُحذف، فيُحكم على جاريه كأنهما متتاليان، وتخرج مخالفة كاذبة. وصار يبقى في موضعه، ويمتنع الحكم على الزوجين اللذين هو فيهما.
+- **الفرق المساوي لهامش السماح يقع ضمنه.** كان 16.1 مقابل 16 بهامش 0.1 مخالفة، و15.9 مطابقة، بسبب التمثيل الثنائي للأعداد.
+- المحددات في العقد تقبل المعرّف المكتوب بتهريب CSS كما يكتبه المسبار: `#\32 024` للعنصر الذي معرّفه `2024`.
+- أحجام النص تحت `zoom` يُحكم عليها كما رُسمت.
+
+**التثبّت من التعديل والإصلاح**
+
+- **`verify` و`repair` يريان حركة العنصر المدوَّر.** كانا يقبلان تعديلًا حرّكه.
+- التعديل الذي يغيّر مقاس نص مدوَّر أو عمودي أو خطه يُرفض بـ`unverifiable`، لأن أسطره مجهولة والتفافه لا يُرى. وكان يُقبل.
+- التعديل المكتوب بكلمة مفتاحية يعيدها المتصفح بصيغة أخرى (`color: red` و`font-weight: bold`) لم يعد يُرفض بـ`edit-not-applied`.
+
+**رموز التصميم والعقد**
+
+- ملف DTCG ترث فيه مجموعةٌ مجموعةً تحتويها (`$extends`) صار خطأً مسمّى. وكان يُسقط سطر الأوامر وخادم MCP وعملية Python.
+- للسلّم الموحّد 4096 درجة عن أساسه، وللشبكة 4096 عمودًا، ويرفض `validate` ما زاد بالرمز `over-limit`. وكان مستند صغير يُبقي `check` يحسب بلا نهاية، ويشغل خادم MCP عن كل طلب بعده.
+- الكائن المكتوب مصفوفةً يُرفض كما يقول المخطط. وكان المستطيل `[x, y, width, height]` يُقرأ بمعنى آخر ويُحكم به. ويرفض `validate` أيضًا إطارات تعود آباؤها إليها (`frame-cycle`).
+- يُقرأ الاسم المستعار لاسم مستعار بنوع قيمته، و`$ref` المكتوب بترميز مئوي.
+
+**الأوامر والحزم**
+
+- `repair` يرفض قيمة CSS تحمل أكثر من تصريح. وكانت قيمة كهذه تغيّر عنصرًا آخر ويُقبل التعديل.
+- خادم MCP يجيب السطر التالف والطلب غير الصالح بخطأ ويستمر، وكان بايت واحد تالف ينهيه. و`max_bytes` يشمل الملاحظات بجانب المستند.
+- إغلاق المخرج قبل نهايته (`| head`) لا يُسقط الأمر، ورمز الخروج يبقى كما هو.
+- الأرقام في المخرج المقصَّر هي أرقام المستند الكامل حتى آخر خانة.
+- `@tastir/core` يرفض `NaN` و`Infinity` داخل المستند، وكانا يصيران `null`.
+
+**للمساهمين**
+
+- `scripts/ink-gate.sh`: اختبار قبول يقارن حبر النصوص برسم Chromium.
+- مشغّل المطابقة يكشف الحقل الزائد والقاعدة الغريبة، وخيار `--require-all` يُفشل كل حالة لم يُجَب عنها. وصارت الحالات 1043، منها 684 عربية.
+
 ### 0.1.0 (2026-12-11)
 
 أول إصدار من تسطير (Tastir). يخطّط النظام الطباعي والهندسي لصفحة قبل تصميمها، ثم يقيس ما رسمه المتصفح من صفحة HTML ويفحصه بعقد تصميم يعلنه المصمم.
@@ -100,6 +146,52 @@
 ---
 
 ## English
+
+### Unreleased
+
+Fixes from a review of all of 0.1.0. The main one: `tastir measure` gave wrong ink for texts whose letters CSS places elsewhere than the font alone would, and did not say so. Measure your pages again if you rely on the ink of their texts.
+
+**Measuring** ([ADR-0025](docs/adr/0025-ink-only-where-the-browser-put-it.md), in Arabic)
+
+- **The ink of a wrapped Arabic paragraph** was off by the width of a space on every line but the last (about 7px at 32px), so `no-overflow` reported a violation that was not there. It is now within the stated accuracy.
+- **Ink is given only where the font and the browser agree:** the core compares the place of every letter with the browser's, within 0.5px. What CSS changes and Tastir does not model (`letter-spacing` on Latin text, `text-transform`, `font-size-adjust`, font features, a bold or an italic the browser synthesises, an ellipsis) now has unknown ink, with the reason. It used to be a wrong number.
+- **Now measured,** where the ink was wrong: `justify`, `word-spacing`, `zoom`, columns, `unicode-bidi: plaintext`, numbers after an Arabic word on a line of two fonts, and a variable font asked for a weight outside the range its rule declares.
+- A line feed in the source of a paragraph no longer fails the whole page.
+- An element inside a rotated one is read at its own size. It used to be read larger.
+- Text in `display: contents` elements is read, and so are pages that scroll themselves on load. Clipping on one axis (`overflow-x: clip`) no longer clips the other.
+
+**Checking**
+
+- **`spacing` with a member whose geometry is unknown:** the member was dropped and its neighbours judged as consecutive, which gave a false violation. It now keeps its place, and the two pairs it is in abstain.
+- **A deviation equal to the tolerance is within it.** 16.1 against 16 with a tolerance of 0.1 was a violation, and 15.9 a pass, because of how binary numbers represent decimals.
+- Contract selectors accept ids with CSS escapes, as the probe writes them: `#\32 024` for the element whose id is `2024`.
+- Text sizes under `zoom` are judged as drawn.
+
+**Verifying and repairing**
+
+- **`verify` and `repair` see a rotated element move.** They used to accept an edit that moved one.
+- An edit that resizes or restyles a rotated or vertical text is rejected as `unverifiable`: its lines are unknown, so a change in how it wraps cannot be seen. It used to be accepted.
+- An edit written as a keyword that the browser computes to another form (`color: red`, `font-weight: bold`) is no longer rejected as `edit-not-applied`.
+
+**Design tokens and contracts**
+
+- A DTCG file in which a group extends one that contains it (`$extends`) is now a named error. It used to crash the command line, the MCP server and the Python process.
+- A modular scale reaches at most 4096 steps from its base, and a grid has at most 4096 columns; `validate` refuses more with `over-limit`. A small document could keep `check` computing without end, and the MCP server too busy for any request after it.
+- An object written as an array is refused, as the schema says. A rectangle written `[x, y, width, height]` used to be misread and judged. `validate` also refuses frames whose parents lead back to them (`frame-cycle`).
+- An alias of an alias has the type of its value, and a percent-encoded `$ref` is read.
+
+**Commands and packages**
+
+- `repair` refuses a CSS value that holds more than one declaration. Such a value could change another element and still be accepted.
+- The MCP server answers a malformed line or an invalid request with an error and goes on; one bad byte used to end it. `max_bytes` covers the notes beside the document.
+- Closing the output early (`| head`) no longer makes a command panic, and its exit code stands.
+- The numbers in a truncated output are those of the whole document to the last digit.
+- `@tastir/core` refuses `NaN` and `Infinity` inside a document. They used to become `null`.
+
+**For contributors**
+
+- `scripts/ink-gate.sh`: a gate that compares the ink of texts with Chromium's raster.
+- The conformance runner catches extra fields and unknown rules, and `--require-all` fails on every unanswered case. The suite now has 1043 cases, 684 of them Arabic.
 
 ### 0.1.0 (2026-12-11)
 

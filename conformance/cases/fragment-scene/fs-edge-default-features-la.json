@@ -1,0 +1,414 @@
+{
+  "id": "fs-edge-default-features-la",
+  "kind": "fragment-scene",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/generate.py#edge_cases",
+  "input": {
+    "fragment": {
+      "format": "tastir.probe-fragment/0.1",
+      "source": {
+        "uri": "file:///tastir/synthetic.html",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "adapter": {
+        "name": "@tastir/probe",
+        "version": "0.1.0",
+        "engine": "synthetic"
+      },
+      "page": {
+        "viewport": {
+          "extent": {
+            "x0": 0,
+            "y0": 0,
+            "x1": 800,
+            "y1": 600
+          },
+          "unit": "css-px"
+        },
+        "device_pixel_ratio": 1,
+        "direction": "ltr"
+      },
+      "frames": [
+        {
+          "id": "page",
+          "parent": null,
+          "unit": "css-px",
+          "y_axis": "down",
+          "direction": "ltr",
+          "transform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "fonts": [
+        {
+          "id": "font-0",
+          "family": "IBM Plex Sans",
+          "weight": 400,
+          "variations": {},
+          "file": {
+            "kind": "web",
+            "uri": "file:///tastir/conformance/fonts/IBMPlexSans-Regular.otf"
+          },
+          "units_per_em": 1000,
+          "sha256": "c2d471ed566d2b4ca41edd775812edb1139fe9378398778a3c22dd1b1ef09203"
+        }
+      ],
+      "elements": [
+        {
+          "id": "#t",
+          "anchor": {
+            "kind": "css-selector",
+            "selector": "#t",
+            "unique": true
+          },
+          "tag": "p",
+          "kind": "text",
+          "parent": null,
+          "frame": "page",
+          "paint_order": 1,
+          "direction": "ltr",
+          "language": "en",
+          "geometry": {
+            "layout": {
+              "rect": {
+                "x0": 40,
+                "y0": 0,
+                "x1": 400,
+                "y1": 200
+              },
+              "source": "adapter"
+            }
+          },
+          "clip": null,
+          "paint": {
+            "color": "rgb(0, 0, 0)",
+            "background": null,
+            "opacity": 1
+          },
+          "computed": {
+            "font-size": "16px",
+            "direction": "ltr",
+            "font-feature-settings": "\"kern\" 1, \"liga\" on, \"smcp\" 0"
+          },
+          "text": {
+            "content": "Save the file ",
+            "nodes": [
+              {
+                "range": {
+                  "start": 0,
+                  "end": 14,
+                  "unit": "codepoint"
+                },
+                "font": "font-0",
+                "segments": [
+                  {
+                    "range": {
+                      "start": 0,
+                      "end": 14,
+                      "unit": "codepoint"
+                    },
+                    "font": "font-0"
+                  }
+                ],
+                "lines": [
+                  {
+                    "range": {
+                      "start": 0,
+                      "end": 14,
+                      "unit": "codepoint"
+                    },
+                    "box": {
+                      "x0": 40.0,
+                      "y0": 16.0,
+                      "x1": 131.264,
+                      "y1": 34.0
+                    },
+                    "baseline": 30.0
+                  }
+                ],
+                "clusters": [
+                  {
+                    "range": {
+                      "start": 0,
+                      "end": 1,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 40.0,
+                      "y0": 16.0,
+                      "x1": 49.296875,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 1,
+                      "end": 2,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 49.296875,
+                      "y0": 16.0,
+                      "x1": 57.71875,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 2,
+                      "end": 3,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 57.71875,
+                      "y0": 16.0,
+                      "x1": 65.453125,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 3,
+                      "end": 4,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 65.453125,
+                      "y0": 16.0,
+                      "x1": 74.234375,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 4,
+                      "end": 5,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 74.234375,
+                      "y0": 16.0,
+                      "x1": 78.015625,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 5,
+                      "end": 6,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 78.015625,
+                      "y0": 16.0,
+                      "x1": 83.625,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 6,
+                      "end": 7,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 83.625,
+                      "y0": 16.0,
+                      "x1": 92.71875,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 7,
+                      "end": 8,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 92.71875,
+                      "y0": 16.0,
+                      "x1": 101.5,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 8,
+                      "end": 9,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 101.5,
+                      "y0": 16.0,
+                      "x1": 105.28125,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 9,
+                      "end": 10,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 105.28125,
+                      "y0": 16.0,
+                      "x1": 109.8125,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 10,
+                      "end": 11,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 109.8125,
+                      "y0": 16.0,
+                      "x1": 114.359375,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 11,
+                      "end": 12,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 114.359375,
+                      "y0": 16.0,
+                      "x1": 118.703125,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 12,
+                      "end": 13,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 118.703125,
+                      "y0": 16.0,
+                      "x1": 127.484375,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  },
+                  {
+                    "range": {
+                      "start": 13,
+                      "end": 14,
+                      "unit": "codepoint"
+                    },
+                    "rect": {
+                      "x0": 127.484375,
+                      "y0": 16.0,
+                      "x1": 131.265625,
+                      "y1": 34.0
+                    },
+                    "line": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "diagnostics": {
+        "warnings": []
+      }
+    },
+    "font": "conformance/fonts/IBMPlexSans-Regular.otf"
+  },
+  "expected": {
+    "faces": [
+      [
+        "font-0",
+        true
+      ]
+    ],
+    "elements": [
+      [
+        "#t",
+        [
+          40.672,
+          18.16,
+          126.736,
+          30.192
+        ],
+        [
+          40.672,
+          18.16,
+          126.736,
+          30.192
+        ],
+        [
+          [
+            0,
+            13,
+            "Latn",
+            "ltr",
+            "font-0",
+            0,
+            40.0,
+            30.0,
+            [
+              40.672,
+              18.16,
+              126.736,
+              30.192
+            ],
+            [
+              48,
+              1,
+              25,
+              6,
+              905,
+              23,
+              11,
+              6,
+              905,
+              176,
+              15,
+              6
+            ]
+          ]
+        ]
+      ]
+    ]
+  },
+  "tolerance": {
+    "elements": {
+      "value": 1e-06,
+      "unit": "css-px",
+      "reason": "the ink and control boxes are font-unit bounds (equal to 1e-6 font units between Rust and HarfBuzz+fontTools, as in measure-text) scaled by the font size over units per em and moved to the pen: 1e-6 CSS px leaves room for float noise and none for a misplaced glyph"
+    }
+  },
+  "annotations": {
+    "note": "default features asked on and another asked off is what every shaper does: the ink is given",
+    "cross_checked_against": "tastir conformance-impl (Rust)"
+  }
+}

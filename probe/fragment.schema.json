@@ -159,13 +159,13 @@
             { "type": "object", "required": ["family", "weight", "style", "stretch", "unicode_range"], "additionalProperties": false, "properties": { "family": { "type": "string" }, "weight": { "type": "string" }, "style": { "type": "string" }, "stretch": { "type": "string" }, "unicode_range": { "type": "string" } } },
             { "$ref": "#/$defs/Unknown" }
           ],
-          "description": "The @font-face descriptors of the rule whose `src` holds this file."
+          "description": "The @font-face descriptors of the rule the text is drawn by: its `src` names this file, and its family is one the element asks for. A descriptor the rule leaves out is `auto`."
         },
         "file_weight_class": { "$ref": "#/$defs/MeasuredNumber" },
         "variable": { "type": "boolean" },
         "synthesis": {
           "oneOf": [
-            { "type": "object", "required": ["bold", "italic"], "additionalProperties": false, "properties": { "bold": { "$ref": "#/$defs/MeasuredBool" }, "italic": { "$ref": "#/$defs/MeasuredBool" } }, "description": "True when the browser must fake bold (or italic) because the file is not that weight (slant)." },
+            { "type": "object", "required": ["bold", "italic"], "additionalProperties": false, "properties": { "bold": { "$ref": "#/$defs/MeasuredBool" }, "italic": { "$ref": "#/$defs/MeasuredBool" } }, "description": "True when the browser fakes a bold (or an italic): the face, as its @font-face rule declares it, is not of the weight (slant) asked for, its file is not either, and `font-synthesis` allows it." },
             { "$ref": "#/$defs/Unknown" }
           ]
         }
@@ -260,6 +260,7 @@
         },
         "computed": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Computed values of the properties the core needs, verbatim." },
         "language": { "type": "string", "description": "Nearest `lang` attribute." },
+        "zoom": { "type": "number", "exclusiveMinimum": 0, "description": "The CSS `zoom` in force on the element (its own times its ancestors'), when it is not 1. Boxes and clusters include it; the lengths in `computed` do not: its text is drawn at `font-size` times this." },
         "opaque": { "type": "string", "description": "The element is painted by the engine itself (svg, canvas, iframe, img…): its children are not in the fragment." },
         "generated_content": { "type": "array", "items": { "type": "string" }, "description": "Pseudo-elements with generated content: their text is NOT in the fragment." },
         "text": {

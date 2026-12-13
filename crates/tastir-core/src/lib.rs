@@ -97,8 +97,55 @@ impl std::fmt::Display for ReadError {
 
 impl std::error::Error for ReadError {}
 
-fn parse<T: DeserializeOwned>(value: serde_json::Value) -> Result<T, ReadError> {
-    serde_json::from_value(value).map_err(ReadError::Invalid)
+/// Read a value as `T`, as strictly as the schemas say: what is an object there is written as an
+/// object. Every surface reads documents, objectives and repair requests through here.
+///
+/// serde reads a struct from an array of its fields in order as well, so a rectangle written
+/// `[x, y, width, height]` would be taken for `[x0, y0, x1, y1]`, silently, and judged. The shape
+/// given is compared with the shape `T` writes: an array where an object is written is an error
+/// that names its place.
+pub fn read<T: DeserializeOwned + serde::Serialize>(
+    value: &serde_json::Value,
+) -> Result<T, serde_json::Error> {
+    use serde::de::Error;
+    let read = T::deserialize(value)?;
+    let written = serde_json::to_value(&read)?;
+    match array_for_object(value, &written) {
+        None => Ok(read),
+        Some(path) => Err(serde_json::Error::custom(format!(
+            "invalid type: an array at `{path}`, expected an object"
+        ))),
+    }
+}
+
+/// Where `given` has an array and `written` an object (as a JSON pointer), if anywhere.
+fn array_for_object(given: &serde_json::Value, written: &serde_json::Value) -> Option<String> {
+    use serde_json::Value;
+    match (given, written) {
+        (Value::Array(_), Value::Object(_)) => Some(String::new()),
+        (Value::Array(g), Value::Array(w)) => g
+            .iter()
+            .zip(w)
+            .enumerate()
+            .find_map(|(i, (g, w))| array_for_object(g, w).map(|p| format!("/{i}{p}"))),
+        (Value::Object(g), Value::Object(w)) => g.iter().find_map(|(k, g)| {
+            let found = match w.get(k) {
+                Some(w) => array_for_object(g, w),
+                // Left out of what is written because it is the default: an empty list, or an
+                // object that says nothing new. Only an object is left out with items in it.
+                None => g
+                    .as_array()
+                    .is_some_and(|items| !items.is_empty())
+                    .then(String::new),
+            };
+            found.map(|p| format!("/{}{p}", k.replace('~', "~0").replace('/', "~1")))
+        }),
+        _ => None,
+    }
+}
+
+fn parse<T: DeserializeOwned + serde::Serialize>(value: serde_json::Value) -> Result<T, ReadError> {
+    read(&value).map_err(ReadError::Invalid)
 }
 
 impl Document {

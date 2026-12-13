@@ -1,0 +1,734 @@
+{
+  "format": "tastir.scene/0.2",
+  "source": {
+    "media": "html",
+    "uri": "conformance/generate.py: constructed page `on-tolerance-la`"
+  },
+  "adapter": {
+    "name": "conformance/generate.py (geometry constructed, not measured)",
+    "version": "P2.1"
+  },
+  "root_frame": "page",
+  "frames": [
+    {
+      "id": "page",
+      "unit": "css-px",
+      "y_axis": "down",
+      "direction": "ltr",
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "device_pixel_ratio": 1,
+      "extent": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 720,
+        "y1": 560
+      }
+    }
+  ],
+  "fonts": [
+    {
+      "id": "f",
+      "requested": "system-ui",
+      "family": {
+        "unknown": "not-computed"
+      },
+      "file": {
+        "kind": "unresolved"
+      },
+      "sha256": {
+        "unknown": "font-file-unavailable"
+      },
+      "units_per_em": {
+        "unknown": "font-file-unavailable"
+      }
+    }
+  ],
+  "elements": [
+    {
+      "id": "s-above",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#s-above"
+      },
+      "frame": "page",
+      "paint_order": 0,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 24,
+            "x1": 448,
+            "y1": 48
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "Measuring edges and intervals",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 29,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 16.1,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s-below",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#s-below"
+      },
+      "frame": "page",
+      "paint_order": 1,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 56,
+            "x1": 448,
+            "y1": 80
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "Measuring edges and intervals",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 29,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 15.9,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s-past",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#s-past"
+      },
+      "frame": "page",
+      "paint_order": 2,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 88,
+            "x1": 448,
+            "y1": 112
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "Measuring edges and intervals",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 29,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 16.11,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "m-on",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#m-on"
+      },
+      "frame": "page",
+      "paint_order": 3,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 120,
+            "x1": 448,
+            "y1": 144
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "Measuring edges and intervals",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 29,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 14.4,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "m-past",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#m-past"
+      },
+      "frame": "page",
+      "paint_order": 4,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 152,
+            "x1": 448,
+            "y1": 176
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "Measuring edges and intervals",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 29,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 14.41,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "c0.3-on-box",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#c0.3-on-box"
+      },
+      "frame": "page",
+      "paint_order": 5,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 200,
+            "x1": 248,
+            "y1": 240
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "c0.3-on",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#c0.3-on"
+      },
+      "frame": "page",
+      "parent": "c0.3-on-box",
+      "paint_order": 6,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 88.3,
+            "y0": 210.3,
+            "x1": 208.3,
+            "y1": 230.3
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "Edges",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "c0.3-past-box",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#c0.3-past-box"
+      },
+      "frame": "page",
+      "paint_order": 7,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 256,
+            "x1": 248,
+            "y1": 296
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "c0.3-past",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#c0.3-past"
+      },
+      "frame": "page",
+      "parent": "c0.3-past-box",
+      "paint_order": 8,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 88.31,
+            "y0": 266.31,
+            "x1": 208.31,
+            "y1": 286.31
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "Edges",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "c0.7-on-box",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#c0.7-on-box"
+      },
+      "frame": "page",
+      "paint_order": 9,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 312,
+            "x1": 248,
+            "y1": 352
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "c0.7-on",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#c0.7-on"
+      },
+      "frame": "page",
+      "parent": "c0.7-on-box",
+      "paint_order": 10,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 88.7,
+            "y0": 322.7,
+            "x1": 208.7,
+            "y1": 342.7
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "Edges",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "c0.7-past-box",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#c0.7-past-box"
+      },
+      "frame": "page",
+      "paint_order": 11,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 368,
+            "x1": 248,
+            "y1": 408
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "c0.7-past",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#c0.7-past"
+      },
+      "frame": "page",
+      "parent": "c0.7-past-box",
+      "paint_order": 12,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 88.71,
+            "y0": 378.71,
+            "x1": 208.70999999999998,
+            "y1": 398.71
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "Edges",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "out-on-box",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#out-on-box"
+      },
+      "frame": "page",
+      "paint_order": 13,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 333,
+            "y0": 424,
+            "x1": 533,
+            "y1": 464
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "out-on",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#out-on"
+      },
+      "frame": "page",
+      "parent": "out-on-box",
+      "paint_order": 14,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 413.6,
+            "y0": 434,
+            "x1": 533.6,
+            "y1": 454
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "Pitch",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "out-past-box",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#out-past-box"
+      },
+      "frame": "page",
+      "paint_order": 15,
+      "tag": "div",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 333,
+            "y0": 480,
+            "x1": 533,
+            "y1": 520
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "out-past",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#out-past"
+      },
+      "frame": "page",
+      "parent": "out-past-box",
+      "paint_order": 16,
+      "tag": "span",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 413.61,
+            "y0": 490,
+            "x1": 533.61,
+            "y1": 510
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "Pitch",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 5,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

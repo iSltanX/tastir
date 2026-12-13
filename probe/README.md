@@ -53,18 +53,19 @@ node probe/src/cli.ts <page.html|url> --out fragment.json
 |---|---|
 | `id` | **ثابت**: محدد CSS فريد للعنصر نفسه (`#id` إن كان فريدًا في المستند، وإلا المسار بـ`:nth-of-type` ثم `:nth-child`). يُتحقق من أنه يطابقه وحده |
 | `anchor` | `{kind: "css-selector", selector, unique}` (موضع العنصر في المصدر، كما في بيانات المشهد) |
-| `tag` · `kind` | الوسم؛ و`box` أو `text` (له نص مباشر) أو `image` (يرسمه المحرك: `svg` و`img` و`canvas` و`iframe` و`video`… ولا يُنزَل إلى أبنائه) |
+| `tag` · `kind` | الوسم؛ و`box` أو `text` (له نص مباشر) أو `image` (يرسمه المحرك: `svg` و`img` و`canvas` و`iframe` و`video`، وحقول النماذج `input` و`textarea` و`select`… ولا يُنزَل إلى أبنائه) |
 | `parent` · `frame` | أقرب سلف له صندوق؛ والإطار الذي إحداثيات العنصر فيه |
 | `paint_order` · `paint_order_text` | ترتيب الرسم (انظر أدناه) لصندوق العنصر ولنصّه |
 | `stacking_context` | سبب بدء سياق تكديس (`root`، `z-index`، `opacity`، `transform`…) أو `null` |
 | `direction` | اتجاه العنصر المحسوب |
-| `geometry.layout` | صندوق الحدود في إطار العنصر `{rect, source:"adapter"}`؛ ولعنصر يبدأ إطارًا `[0,0,w,h]` بحجمه غير المكبَّر (كسري، من رباعية المتصفح لا من الصندوق المقرَّب) |
+| `geometry.layout` | صندوق الحدود في إطار العنصر `{rect, source:"adapter"}`، بمقاسه هو ولو كان الإطار مدوَّرًا؛ ومجهول لعنصر `display: contents` (لا صندوق له، ويُقرأ نصه عليه)؛ ولعنصر يبدأ إطارًا `[0,0,w,h]` بحجمه غير المكبَّر (كسري، من رباعية المتصفح لا من الصندوق المقرَّب) |
 | `geometry.bounds_page` | حدود الصندوق بعد التحويل في إحداثيات الصفحة (ما يعيده `getBoundingClientRect`) |
 | `geometry.fragments` | لعنصر ملتف (inline) على أكثر من سطر: مستطيلاته |
-| `clip` · `clip_by` | تقاطع حدود حشو الأسلاف التي تقصّ (`overflow` غير `visible` أو `contain: paint`) في إطار العنصر، أو `null` إن لم يقصّه شيء |
+| `clip` · `clip_by` | تقاطع حدود حشو الأسلاف التي تقصّ (`overflow` غير `visible` أو `contain: paint`) في إطار العنصر، أو `null` إن لم يقصّه شيء. والمحور الذي لا يُقصّ (`overflow: clip visible`) حداه ±33554432، أي أبعد ما ينسّقه المحرك |
 | `paint` | `color` و`background` (`null` إن شفاف) و`opacity` و`effective_opacity` (حاصل ضرب الأسلاف) |
 | `computed` | الأنماط المحسوبة حرفيًّا: الخط (`font-family` و`font-size` و`font-weight` و`font-style` و`font-stretch` و`font-variation-settings` و`font-feature-settings` وما يتبعها) والنص (`line-height` و`letter-spacing` و`word-spacing` و`text-align` و`text-transform` و`white-space` و`overflow-wrap` و`word-break`…) والاتجاه (`direction` و`unicode-bidi` و`writing-mode`) والصندوق والهوامش والحشو والحدود والطلاء |
 | `language` | أقرب `lang` |
+| `zoom` | تكبير CSS النافذ على العنصر (تكبيره مضروبًا في تكبير أسلافه) إن لم يكن 1. تدخل فيه الصناديق والعناقيد، ولا تدخل فيه أطوال `computed`: فالنص يُرسم بحجم `font-size` مضروبًا فيه |
 | `generated_content` | العناصر الزائفة التي لها محتوى مولَّد (`::before`…): **نصها ليس في القراءة** |
 
 ### النص (`text`)
@@ -75,7 +76,7 @@ node probe/src/cli.ts <page.html|url> --out fragment.json
 |---|---|
 | `child_index` · `range` · `content` | موضعها بين أبناء العنصر؛ ومداها في `text.content` بنقاط الشيفرة؛ ونصها كما في DOM (المسافات غير مطوية: الخلايا بلا صندوق تُرى في `clusters`) |
 | `lines` | الأسطر بترتيب الكتلة: `range` (يقسم العقدة بلا فجوة)، و`box` (اتحاد مستطيلات Range للسطر: صندوق **محتوى الخط**، أي صعود+هبوط الخط المستعمل، لا صندوق السطر في CSS)، و`fragments` (المستطيلات كما أعادها المتصفح، وللسطر ثنائي الاتجاه عدة قطع)، و`baseline` |
-| `clusters` | عناقيد الحروف (Intl.Segmenter، الامتداد الكامل) بترتيب منطقي: `range` و`rect` (من `Range.getClientRects`) و`line`. **منها تحسب النواة أصل قلم كل مجرى**: الحافة `inline-start` لأول عنقود فيه. داخل رباط (ligature) يقسم المتصفح تقدّمه على نقاط الشيفرة |
+| `clusters` | عناقيد الحروف (Intl.Segmenter، الامتداد الكامل) بترتيب منطقي: `range` و`rect` (من `Range.getClientRects`) و`line`. **منها تحسب النواة أصل قلم كل مجرى**، وبها تتثبّت من أن المتصفح وضع الحروف حيث يضعها الخط. والعنقود عند كسر السطر على سطر واحد: المسافة التي انكسر عندها السطر بلا عرض، في آخر سطرها. داخل رباط (ligature) يقسم المتصفح تقدّمه على نقاط الشيفرة |
 | `joins_previous` | صحيح حين لا يفصل العقدة عن العقدة النصية السابقة في العنصر إلا تعليقات أو عقد نص فارغة، فيشكّلهما المتصفح نصًّا واحدًا. وخطأ بعد `<br>`، لأن السطر القسري ينهي النص الذي يشكّله المتصفح. وغيابه في قراءة أقدم يعني أن كل عقدة تُشكَّل وحدها |
 | `font` · `faces` · `segments` | الوجه الذي رُسم به النص فعلًا (CDP `CSS.getPlatformFontsForNode`). `font` معرّف الوجه إن رُسمت العقدة بوجه واحد. وإلا يُسأل المتصفح عن كل عنقود (تُلفّ العناقيد مؤقتًا ثم يُستعاد المستند) فتأتي `segments` بمدى لكل وجه؛ وعنقود رسمه أكثر من وجه `unknown`. و`faces` عدد الغليفات لكل وجه كما أبلغ المتصفح |
 
@@ -103,8 +104,8 @@ node probe/src/cli.ts <page.html|url> --out fragment.json
 | `file` | `{kind:"web", uri, origin:"network"\|"data-url"}` أو `{kind:"system", path, collection, face_index?}` أو `{kind:"unresolved"}` |
 | `sha256` · `byte_length` · `format` · `units_per_em` | بصمة بايتات الملف (كما استلمها المتصفح لخط الويب؛ وللنظام الملف على القرص) وعددها والصيغة (`sfnt` و`woff` و`woff2` و`collection`) و`head.unitsPerEm`؛ أو مجهول بسببه |
 | `bytes_path` | اسم ملف البايتات في `--fonts-dir` (لخطوط الويب) |
-| `font_face` | واصفات `@font-face` للقاعدة التي فيها هذا الملف |
-| `file_weight_class` · `variable` · `synthesis` | وزن الملف (OS/2) وهل هو خط متغير، وهل سيُجسِّم المتصفح الغامق أو المائل (`font-synthesis: auto`) |
+| `font_face` | واصفات قاعدة `@font-face` التي رُسم بها النص: مصدرها هذا الملف، وعائلتها مما يطلبه العنصر. والواصف الذي لا تكتبه القاعدة `auto` |
+| `file_weight_class` · `variable` · `synthesis` | وزن الملف (OS/2) وهل هو خط متغير، وهل جسّم المتصفح الغامق أو المائل: طُلب وزن 600 فأكثر (أو ميل 14 درجة فأكثر)، ولا تعلنه القاعدة، وليس في الملف، ويسمح به `font-synthesis` |
 
 الخطوط تُطابَق بين ما أبلغ به المتصفح وبين الملفات **باسم PostScript** مقروءًا من جدول `name` في الملف نفسه (SFNT وWOFF وWOFF2، ولمجموعات الخطوط `.ttc` الوجه المسمّى). وملف ويب يتطابق عليه ملفان مختلفان، أو لا يتطابق، يبقى `unresolved` بسببه. وخطوط النظام تُحلّ بفهرس النظام (macOS: `system_profiler`؛ Linux: `fc-list` ولم يُجرَّب هنا؛ غيرهما: مجهول بسببه).
 
@@ -115,15 +116,15 @@ node probe/src/cli.ts <page.html|url> --out fragment.json
 ## الحدود المعروفة (غير محلولة، ولا تُقدَّر بصمت)
 
 - النص داخل إطار مدوَّر أو مائل، أو `writing-mode` غير أفقي: `lines` و`clusters` مجهولة (`unsupported-by-adapter`). أما التكبير والقلب والإزاحة فمدعومة تامة.
-- تحويل ثلاثي الأبعاد أو منظور: هندسة العنصر مجهولة، وتبقى `bounds_page`.
+- تحويل ثلاثي الأبعاد أو منظور أو `offset-path`: هندسة العنصر وأسطر نصه وكل ما تحته مجهولة، وتبقى `bounds_page`.
 - ظلال DOM (`attachShadow`) وما في `iframe`: لا يُنزَل إليها.
 - `::before` و`::after` نصًّا مولَّدًا: يُبلَّغ عنه في `generated_content` ولا نص له.
 - `clip-path` و`clip` و`overflow-clip-margin` لا تدخل في `clip`.
 - ترتيب الرسم: خوارزمية CSS 2.1 الملحق E على شجرة DOM، بلا اختبار إصابة. تبسيط: عنصر موضعي `z-index: auto` يُعامل سياق تكديس كاملًا (والمواصفة تجعل أبناءه الموضعيين في سياق أبيه)، وكذلك العائمات وكتل inline والعناصر في flex/grid؛ ولا يُنمذَج `order` ولا الطبقة العليا (dialog وpopover).
 - تحريك CSS أو JS: يُقرأ الوضع لحظة القياس (`diagnostics.warnings` يبلّغ عن وجود حركة).
-- النص المرئي بعد `text-transform` أو `white-space` مطوية: `content` هو بيانات DOM؛ والصندوق المرئي في `clusters` (عنقود بلا مستطيل = مسافة مطوية).
+- النص المرئي بعد `text-transform` أو `white-space` مطوية: `content` هو بيانات DOM، والصندوق المرئي في `clusters` (مسافة بلا مستطيل أو بلا عرض = مسافة مطوية). وتقارن النواة مواضع العناقيد بما يعطيه الخط، فما لم توافقه (بسبب `letter-spacing` أو `text-transform` مثلًا) يبقى حبره مجهولًا ([ADR-0025](../docs/adr/0025-ink-only-where-the-browser-put-it.md)).
 - الأخطاء الخاصة بنظام التشغيل: خطوط النظام وترحيل `.ttc` جُرّبا على macOS فقط.
-- التشكيل عبر عنصر (`ف<b>ي</b>`)، أو عبر عقدة نص لا صندوق لها (مسافة مطوية): نص العنصر الداخلي ليس في `content`، فالوصل والكيرننغ وbidi عبرهما لا تُحاكى. والسطر الذي يقع خارج عقدته لا يُضبط (`unsupported-by-adapter`، بملاحظة `line N: outside its text node`).
+- التشكيل عبر عنصر (`ف<b>ي</b>`)، أو عبر عقدة نص لا صندوق لها (مسافة مطوية): نص العنصر الداخلي ليس في `content`، فالوصل والكيرننغ وbidi عبرهما لا تُحاكى، ويصير حبر النص مجهولًا حيث حرّكت عنقودًا. والسطر الذي يقع خارج عقدته لا يُضبط (`unsupported-by-adapter`، بملاحظة `line N: outside its text node`).
 
 ## أدوات الإصلاح (P2.2) والتخطيط (PP.2)
 

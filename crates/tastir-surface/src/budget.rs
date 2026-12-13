@@ -240,16 +240,98 @@ pub fn finish(text: String, max_bytes: usize) -> String {
     if max_bytes == 0 || text.len() <= max_bytes {
         return text;
     }
+    within(text, max_bytes, max_bytes)
+}
+
+/// [`finish`] for an answer that comes with notes beside the document (one line each, as a second
+/// block of text): the two together fit `max_bytes`, or the envelope says `below_minimum`. The
+/// document comes first. When it fits with room to say that notes were left out, it is whole and
+/// the notes take what it leaves; otherwise they take a quarter of the budget at most, and the
+/// document is cut to the rest. Notes are kept whole lines, from the first, with the last one (the
+/// command's own summary), and a line in the place of the others says how many were left out.
+/// Returns the blocks: the document, then the notes when there are any.
+pub fn finish_with_notes(text: String, notes: &[String], max_bytes: usize) -> Vec<String> {
+    if notes.is_empty() {
+        return vec![finish(text, max_bytes)];
+    }
+    let whole: String = notes.iter().map(|n| format!("{n}\n")).collect();
+    if max_bytes == 0 || text.len() + whole.len() <= max_bytes {
+        return vec![text, whole];
+    }
+    let room = if text.len() + LEFT_OUT_BYTES <= max_bytes {
+        max_bytes - text.len()
+    } else {
+        max_bytes / 4
+    };
+    let notes = cut_notes(notes, room);
+    let document = if text.len() + notes.len() <= max_bytes {
+        text
+    } else {
+        within(text, max_bytes.saturating_sub(notes.len()), max_bytes)
+    };
+    vec![document, notes]
+}
+
+/// Room enough for the line that says notes were left out.
+const LEFT_OUT_BYTES: usize = 160;
+
+/// The longest run of `notes` from the first, with the last, that fits `room` with the line that
+/// counts the others; that line alone when no more fits.
+fn cut_notes(notes: &[String], room: usize) -> String {
+    let total: usize = notes.iter().map(|n| n.len() + 1).sum();
+    if total <= room {
+        return notes.iter().map(|n| format!("{n}\n")).collect();
+    }
+    let left_out = |lines: usize, bytes: usize| {
+        format!(
+            "note: {lines} more line(s), {bytes} bytes, left out by max_bytes (0 returns all)\n"
+        )
+    };
+    let (first, last) = notes.split_at(notes.len() - 1);
+    // With the last line if it can be kept at all.
+    for tail in [last, &[]] {
+        let head = if tail.is_empty() { notes } else { first };
+        let tail_bytes: usize = tail.iter().map(|n| n.len() + 1).sum();
+        // Sizes of the first k lines; the last k that fits is the answer.
+        let mut kept = 0;
+        let mut best = None;
+        for k in 0..head.len() {
+            let gap = left_out(head.len() - k, total - kept - tail_bytes);
+            if kept + gap.len() + tail_bytes <= room {
+                best = Some((k, gap));
+            }
+            kept += head[k].len() + 1;
+            if kept > room {
+                break;
+            }
+        }
+        if let Some((k, gap)) = best {
+            let lines =
+                |part: &[String]| -> String { part.iter().map(|n| format!("{n}\n")).collect() };
+            return lines(&head[..k]) + &gap + &lines(tail);
+        }
+    }
+    left_out(notes.len(), total)
+}
+
+/// The document `text` cut to `limit` bytes, in an envelope that names `max_bytes`, the budget the
+/// caller asked for; as it is when it is not JSON or its format has no sections.
+fn within(text: String, limit: usize, max_bytes: usize) -> String {
     let Ok(doc) = serde_json::from_str::<Value>(&text) else {
         return text;
     };
-    truncate(&doc, max_bytes, text.len()).unwrap_or(text)
+    cut(&doc, limit, max_bytes, text.len()).unwrap_or(text)
 }
 
 /// The truncated envelope of `doc` for `max_bytes` as pretty text, or `None` when the format has
 /// no sections to cut. `full_bytes` is the size of the whole document's text, reported in the
 /// envelope.
 pub fn truncate(doc: &Value, max_bytes: usize, full_bytes: usize) -> Option<String> {
+    cut(doc, max_bytes, max_bytes, full_bytes)
+}
+
+/// [`truncate`] to `limit` bytes, the envelope naming the budget `max_bytes`.
+fn cut(doc: &Value, limit: usize, max_bytes: usize, full_bytes: usize) -> Option<String> {
     let spec = spec_for(doc)?;
     // The lists that exist, with their items.
     let mut lists: Vec<(&Section, &Vec<Value>)> = Vec::new();
@@ -323,14 +405,14 @@ pub fn truncate(doc: &Value, max_bytes: usize, full_bytes: usize) -> Option<Stri
         envelope_text(&Value::Object(budget), &document)
     };
 
-    if build(0, false).len() > max_bytes {
+    if build(0, false).len() > limit {
         return Some(build(0, true));
     }
     // The longest prefix of the ranked items that fits.
     let (mut lo, mut hi) = (0, order.len());
     while lo < hi {
         let mid = (lo + hi).div_ceil(2);
-        if build(mid, false).len() <= max_bytes {
+        if build(mid, false).len() <= limit {
             lo = mid;
         } else {
             hi = mid - 1;
@@ -495,5 +577,77 @@ mod tests {
             "{\n  \"format\": \"tastir.contract/0.3\",\n  \"x\": \"yyyyyyyyyyyyyyyyyyyyyyy\"\n}\n";
         assert_eq!(finish(text.into(), 20), text);
         assert_eq!(finish("not json".into(), 3), "not json");
+    }
+
+    /// The notes beside a document are part of what is returned: 300 colours in a token file gave
+    /// 55 KB of notes under a budget of 3000 bytes.
+    #[test]
+    fn notes_are_inside_the_budget_and_say_what_they_left_out() {
+        let text = findings(3, 30);
+        let notes: Vec<String> = (0..500)
+            .map(|i| format!("note: the note number {i}"))
+            .chain(["the summary".to_owned()])
+            .collect();
+        // No budget, or room for all: both as they are.
+        let whole: String = notes.iter().map(|n| format!("{n}\n")).collect();
+        for max in [0, text.len() + whole.len()] {
+            assert_eq!(
+                finish_with_notes(text.clone(), &notes, max),
+                [text.clone(), whole.clone()]
+            );
+        }
+        assert_eq!(
+            finish_with_notes(text.clone(), &[], 2500),
+            [finish(text.clone(), 2500)]
+        );
+        // A document that fits with room to spare stays whole, whatever the notes weigh.
+        let blocks = finish_with_notes(text.clone(), &notes, text.len() + 400);
+        assert_eq!(blocks[0], text);
+        for max in [2500, 4000, text.len(), text.len() + 10, text.len() + 400] {
+            let blocks = finish_with_notes(text.clone(), &notes, max);
+            let size: usize = blocks.iter().map(String::len).sum();
+            assert!(size <= max, "{size} bytes of {max}");
+            let lines: Vec<&str> = blocks[1].lines().collect();
+            assert_eq!(*lines.last().unwrap(), "the summary");
+            let gap = lines
+                .iter()
+                .position(|l| l.contains("left out by max_bytes"));
+            let gap = gap.expect("the gap is declared");
+            let left: usize = lines[gap].split(' ').nth(1).unwrap().parse().unwrap();
+            assert_eq!(gap + left + 1, notes.len(), "every line is kept or counted");
+            assert_eq!(lines[..gap], notes[..gap], "from the first, in order");
+            if blocks[0] != text {
+                let v: Value = serde_json::from_str(&blocks[0]).unwrap();
+                assert_eq!(
+                    v["budget"]["max_bytes"], max,
+                    "the budget that was asked for"
+                );
+                assert!(v["budget"].get("below_minimum").is_none());
+            }
+        }
+        // Under the document's skeleton the budget is not met, and both say so.
+        let blocks = finish_with_notes(text.clone(), &notes, 100);
+        let v: Value = serde_json::from_str(&blocks[0]).unwrap();
+        assert_eq!(v["budget"]["below_minimum"], true);
+        assert!(
+            blocks[1].starts_with("note: 501 more line(s), "),
+            "{}",
+            blocks[1]
+        );
+    }
+
+    /// The numbers of a document are the same inside the envelope: reading the text back used to
+    /// move some by the last digit, so a contract in an envelope was not the contract written.
+    #[test]
+    fn a_cut_document_keeps_its_numbers_to_the_last_digit() {
+        let numbers =
+            "[14.786504733195759,28.751536981213974,990.8701741838819,1189.1369811100747]";
+        let text = format!(
+            "{{\"format\":\"tastir.plan/0.1\",\"contract\":{{\"v\":{numbers}}},\"feasibility\":[{{\"detail\":\"{}\"}}]}}",
+            "x".repeat(2000)
+        );
+        let out = finish(text, 1500);
+        let squeezed: String = out.split_whitespace().collect();
+        assert!(squeezed.contains(numbers), "{out}");
     }
 }

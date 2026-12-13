@@ -34,6 +34,8 @@ export type FontInfo = {
   instancePostscriptNames: string[];
   /** The font has an `fvar` table. */
   variable: boolean;
+  /** The axes of a variable font: tag to [least, greatest]. */
+  axes: Record<string, [number, number]>;
 };
 
 export function sha256Hex(buf: Uint8Array): string {
@@ -169,7 +171,7 @@ function instanceNames(fvar: Buffer, name: Buffer | null): string[] {
 }
 
 export function parseFontBytes(buf: Buffer, wantPostScript?: string): FontInfo {
-  const unknown: FontInfo = { format: 'unknown', postscriptName: null, family: null, fullName: null, unitsPerEm: null, collection: false, faceIndex: null, weightClass: null, italic: null, variable: false, instancePostscriptNames: [] };
+  const unknown: FontInfo = { format: 'unknown', postscriptName: null, family: null, fullName: null, unitsPerEm: null, collection: false, faceIndex: null, weightClass: null, italic: null, variable: false, instancePostscriptNames: [], axes: {} };
   let reader: (TableReader & { faceIndex: number | null }) | null;
   try { reader = readerFor(buf, wantPostScript); } catch { return unknown; }
   if (!reader) return unknown;
@@ -181,6 +183,7 @@ export function parseFontBytes(buf: Buffer, wantPostScript?: string): FontInfo {
     weightClass: os2 && os2.length >= 6 ? os2.readUInt16BE(4) : null,
     italic: os2 && os2.length >= 64 ? (os2.readUInt16BE(62) & 1) === 1 : null,
     variable: reader.get('fvar') !== null,
+    axes: (() => { const f = reader.get('fvar'); try { return f ? axisRanges(f) : {}; } catch { return {}; } })(),
     instancePostscriptNames: (() => { const f = reader.get('fvar'); try { return f ? instanceNames(f, name) : []; } catch { return []; } })(),
     format: reader.format,
     collection: reader.collection,
@@ -213,6 +216,72 @@ export function webFontFromBytes(url: string, origin: WebFont['origin'], bytes: 
 }
 
 /** The `data:` font URLs inside an @font-face `src` descriptor. */
+/** The axes of an `fvar` table: tag to [least, greatest]. */
+function axisRanges(fvar: Buffer): Record<string, [number, number]> {
+  const at = fvar.readUInt16BE(4), count = fvar.readUInt16BE(8), size = fvar.readUInt16BE(10);
+  const out: Record<string, [number, number]> = {};
+  for (let i = 0; i < count; i++) {
+    const o = at + i * size;
+    out[fvar.toString('latin1', o, o + 4)] = [fvar.readInt32BE(o + 4) / 65536, fvar.readInt32BE(o + 12) / 65536];
+  }
+  return out;
+}
+
+/** The families of a computed `font-family`, in order, unquoted. */
+export function familyList(v: string): string[] {
+  return Array.from(v.matchAll(/\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|([^,"']+))/g))
+    .map((m) => (m[1] ?? m[2] ?? m[3] ?? '').replace(/\\(.)/g, '$1').trim())
+    .filter((f) => f !== '');
+}
+
+/** A `font-weight` descriptor as the weights it declares, `null` for `auto` (the file's own). */
+export function weightRange(v: string): [number, number] | null {
+  const w = v.trim().split(/\s+/).map((t) => (t === 'normal' ? 400 : t === 'bold' ? 700 : Number(t)));
+  if (w.length === 0 || w.length > 2 || w.some((n) => !Number.isFinite(n))) return null;
+  return [w[0], w[w.length - 1]];
+}
+
+/** What an element asks of a face: its computed weight, style and `font-synthesis-*`. */
+export type FaceRequest = { weight: number | null; style: string; synthesisWeight: string; synthesisStyle: string };
+
+/** Chromium synthesises a bold for a weight of at least this from a face of less. */
+const BOLD = 600;
+/** And an oblique for a slant of at least this many degrees from an upright face (14 is what `italic` asks). */
+const SLANT = 14;
+
+/**
+ * Whether the browser draws a faux bold or a faux italic: the weight or the slant asked for is one the face does
+ * not have, and `font-synthesis` allows it. For a web font the face has what its `@font-face` rule declares, and the
+ * file's own when the rule leaves the descriptor out (`auto`); a file that is itself bold is not emboldened again.
+ * `null` is what cannot be told. Checked against Chromium 159's raster on static and variable files, with and
+ * without descriptors (probe/test/unit.test.ts holds the cases).
+ */
+export function synthesis(info: FontInfo, request: FaceRequest, rule: { weight: string; style: string } | null, web: boolean): { bold: boolean | null; italic: boolean | null } {
+  const bold = (): boolean | null => {
+    if (request.synthesisWeight === 'none') return false;
+    if (request.weight === null) return null;
+    if (request.weight < BOLD) return false;
+    const declared = web && rule ? weightRange(rule.weight) : null;
+    if (info.variable) {
+      if (declared) return declared[1] < BOLD;
+      if (!web) return null;
+      return info.axes.wght ? info.axes.wght[1] < BOLD : info.weightClass === null ? null : info.weightClass < BOLD;
+    }
+    if (info.weightClass === null) return declared ? declared[1] < BOLD : null;
+    return info.weightClass < BOLD && (declared === null || declared[1] < BOLD);
+  };
+  const italic = (): boolean | null => {
+    if (request.synthesisStyle === 'none') return false;
+    const asked = /^oblique\s+(-?[\d.]+)deg/.exec(request.style);
+    if (request.style === 'normal' || (asked && Math.abs(Number(asked[1])) < SLANT)) return false;
+    if (info.italic === true) return false;
+    if (web && rule && !/^(auto|normal)$/.test(rule.style.trim())) return false;
+    if (info.variable && (!web || info.axes.slnt || info.axes.ital)) return null;
+    return info.italic === null ? null : true;
+  };
+  return { bold: bold(), italic: italic() };
+}
+
 export function dataUrlFonts(src: string): { url: string; bytes: Buffer }[] {
   const out: { url: string; bytes: Buffer }[] = [];
   for (const m of src.matchAll(/url\(\s*(["']?)(data:[^"')]+)\1\s*\)/g)) {

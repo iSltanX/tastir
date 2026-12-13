@@ -1,0 +1,202 @@
+{
+  "format": "tastir.contract/0.3",
+  "id": "on-tolerance",
+  "description": "Values on the declared tolerance, and a hundredth of a pixel past it.",
+  "profile": {
+    "id": "ui",
+    "version": "0"
+  },
+  "tokens": {
+    "size.body": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    }
+  },
+  "system": {
+    "scales": [
+      {
+        "id": "steps",
+        "unit": "css-px",
+        "definition": {
+          "method": "modular",
+          "base": 10,
+          "ratio": 1.2,
+          "min_step": 0,
+          "max_step": 2
+        }
+      }
+    ]
+  },
+  "roles": [
+    {
+      "id": "sizes",
+      "select": {
+        "elements": [
+          "s-above",
+          "s-below",
+          "s-past"
+        ]
+      }
+    },
+    {
+      "id": "steps",
+      "select": {
+        "elements": [
+          "m-on",
+          "m-past"
+        ]
+      }
+    },
+    {
+      "id": "inside",
+      "select": {
+        "elements": [
+          "out-on",
+          "out-past"
+        ]
+      }
+    },
+    {
+      "id": "off-0.3",
+      "select": {
+        "elements": [
+          "c0.3-on",
+          "c0.3-past"
+        ]
+      }
+    },
+    {
+      "id": "off-0.7",
+      "select": {
+        "elements": [
+          "c0.7-on",
+          "c0.7-past"
+        ]
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "size.token",
+      "applies_to": [
+        "sizes"
+      ],
+      "tolerance": {
+        "value": 0.1,
+        "unit": "css-px",
+        "reason": "the limit the members sit on"
+      },
+      "kind": {
+        "type": "size-in-tokens",
+        "property": "font-size",
+        "allowed": {
+          "tokens": [
+            "size.body"
+          ]
+        }
+      }
+    },
+    {
+      "id": "size.step",
+      "applies_to": [
+        "steps"
+      ],
+      "tolerance": {
+        "value": 0,
+        "unit": "css-px",
+        "reason": "the limit the members sit on"
+      },
+      "kind": {
+        "type": "size-in-tokens",
+        "property": "font-size",
+        "allowed": {
+          "scales": [
+            "steps"
+          ]
+        }
+      }
+    },
+    {
+      "id": "center.block.0.3",
+      "applies_to": [
+        "off-0.3"
+      ],
+      "tolerance": {
+        "value": 0.3,
+        "unit": "css-px",
+        "reason": "the limit the members sit on"
+      },
+      "kind": {
+        "type": "center",
+        "axis": "block",
+        "target": "box"
+      }
+    },
+    {
+      "id": "center.inline.0.3",
+      "applies_to": [
+        "off-0.3"
+      ],
+      "tolerance": {
+        "value": 0.3,
+        "unit": "css-px",
+        "reason": "the limit the members sit on"
+      },
+      "kind": {
+        "type": "center",
+        "axis": "inline",
+        "target": "box"
+      }
+    },
+    {
+      "id": "center.block.0.7",
+      "applies_to": [
+        "off-0.7"
+      ],
+      "tolerance": {
+        "value": 0.7,
+        "unit": "css-px",
+        "reason": "the limit the members sit on"
+      },
+      "kind": {
+        "type": "center",
+        "axis": "block",
+        "target": "box"
+      }
+    },
+    {
+      "id": "center.inline.0.7",
+      "applies_to": [
+        "off-0.7"
+      ],
+      "tolerance": {
+        "value": 0.7,
+        "unit": "css-px",
+        "reason": "the limit the members sit on"
+      },
+      "kind": {
+        "type": "center",
+        "axis": "inline",
+        "target": "box"
+      }
+    },
+    {
+      "id": "inside.box",
+      "applies_to": [
+        "inside"
+      ],
+      "tolerance": {
+        "value": 0.6,
+        "unit": "css-px",
+        "reason": "the limit the members sit on"
+      },
+      "kind": {
+        "type": "no-overflow",
+        "geometry": "layout"
+      }
+    }
+  ]
+}

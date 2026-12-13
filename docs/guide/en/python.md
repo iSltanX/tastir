@@ -121,6 +121,8 @@ print(findings["summary"])
 | `truncate(document, max_bytes)` | The document cut to the budget |
 
 - **All of them accept `as_object=True`** to return a Python object instead of JSON text.
+- **Tokens a contract has no place for** (colours, for example) are left out by `check` without a word, because its answer is the findings alone. The command line and the MCP server say what was left out and why. A rule that names such a token is an error everywhere.
+- **`truncate`** returns a document that fits whole but written anew: indented, with its keys in alphabetical order.
 - **`max_bytes=0`** (the default) means no limit. `tastir.AGENT_MAX_BYTES` is the declared agent budget: 32768.
 - **An unusable document** raises `ValueError` with the reason. For example, `tastir.check("{}", contract)`:
 

@@ -21,6 +21,8 @@
 //!   (`font-file-unavailable` when that is why, `geometry-unknown` otherwise), never a zero.
 //! - **Verdict:** `violation` when `|measured − expected| > tolerance`, `pass` otherwise, both in
 //!   the root unit (the contract's units are converted; `rem` and ratios without a base cannot be).
+//!   A deviation past the tolerance only by the binary representation of the numbers (16.1 − 16 is
+//!   `0.10000000000000142`) is on it, not past it ([`within_tolerance`]).
 //! - **The nearest allowed value** is the expected one. On a tie (a value halfway between two
 //!   allowed values) the one most other members sit on wins, then the smaller: the delta is
 //!   reported from the value the peers use, and the tie is stated in the evidence.
@@ -36,7 +38,7 @@ use serde_json::json;
 
 use crate::common::{
     Axis, Direction, ElementId, GeometryKind, LogicalEdge, Measured, Origin, Point, Quantity, Rect,
-    Unit, UnknownReason,
+    Unit, UnknownReason, within_tolerance,
 };
 use crate::contract::CenterContainer;
 use crate::contract::{
@@ -155,9 +157,8 @@ impl Checked {
     }
 }
 
-/// What a `center` rule asks, its offset already in the scene's unit.
-#[derive(Debug, Clone, Copy)]
 /// What a `size-in-tokens` rule asks for.
+#[derive(Debug, Clone, Copy)]
 struct SizeSpec<'r> {
     property: TypeProperty,
     allowed: &'r crate::contract::AllowedValues,
@@ -165,6 +166,8 @@ struct SizeSpec<'r> {
     descendants: bool,
 }
 
+/// What a `center` rule asks, its offset already in the scene's unit.
+#[derive(Debug, Clone, Copy)]
 struct CenterSpec {
     axis: Axis,
     target: CenterTarget,
@@ -225,7 +228,8 @@ impl From<MeasureError> for CheckError {
 ///   rule with fewer than two measurable members.
 /// - **`size-in-tokens`**: `font-size` is the size of each text run (the size the document set,
 ///   in the element frame's unit), or the computed `font-size` without runs; every distinct size
-///   must be allowed, and the farthest is reported. With `harmonized` (0.4), a run in the
+///   must be allowed, and the farthest is reported. Under CSS `zoom`, which no frame carries, both
+///   properties are judged as drawn: the computed value times the zoom. With `harmonized` (0.4), a run in the
 ///   secondary script of one of the contract's harmonizations is judged against those values,
 ///   every other run against `allowed`; with `descendants` (0.4), the runs of the elements below
 ///   the member in the scene are judged with its own (ADR-0017 §8). `line-height` is the
@@ -236,7 +240,9 @@ impl From<MeasureError> for CheckError {
 /// - **`spacing`**: members are ordered by their start on `axis`; each consecutive pair is one
 ///   finding on the later member (`elements = [later, earlier]`), measured as the signed gap
 ///   between their `geometry`; expected one of the allowed gaps (tokens, type scales or spacing
-///   scales).
+///   scales). A member whose `geometry` is unknown keeps its place, read from its layout box, and
+///   both pairs it is in abstain: its neighbours are not consecutive. When its layout box is
+///   unknown too, its place is, and every pair abstains.
 /// - **`center`**: the member in its parent's layout box (the root frame's extent without a
 ///   parent), along `axis`, by the named target (`box`, `ink` or `baseline`); expected the
 ///   declared `offset` (0 when absent); delta `measured − offset`.
@@ -425,6 +431,16 @@ fn expected_of(values: &[f64], unit: Unit) -> Expected {
             unit,
         },
     }
+}
+
+/// The CSS `zoom` in force on an element (`computed["zoom"]`, 1 when the adapter reports none): the
+/// computed lengths are without it, and the text is drawn at them times it.
+fn zoom(el: &crate::scene::Element) -> f64 {
+    el.computed
+        .get("zoom")
+        .and_then(|z| z.trim().parse::<f64>().ok())
+        .filter(|z| z.is_finite() && *z > 0.0)
+        .unwrap_or(1.0)
 }
 
 /// Parse a CSS length in px (`"16px"`).
@@ -783,7 +799,7 @@ impl<'a> Ctx<'a> {
                 ));
             }
             let delta = measured - choice;
-            if delta.abs() <= tol {
+            if within_tolerance(measured, choice, tol) {
                 return (
                     Outcome::Pass {
                         measured: q(measured, unit),
@@ -1082,7 +1098,7 @@ impl<'a> Ctx<'a> {
             }
             guard -= 1;
             if let Measured::Known(r) = self.view.rect(&p, GeometryKind::Layout)?
-                && (r.width() - size).abs() <= tol
+                && within_tolerance(r.width(), size, tol)
             {
                 let o = self.view.content_orientation(&p)?;
                 return Ok(Some((r, o, format!("`{p}`"))));
@@ -1090,7 +1106,7 @@ impl<'a> Ctx<'a> {
             cur = self.view.element(&p)?.parent.clone();
         }
         if let Some(r) = self.extent
-            && (r.width() - size).abs() <= tol
+            && within_tolerance(r.width(), size, tol)
         {
             let o = self.view.orientation(self.root_dir)?;
             return Ok(Some((r, o, "the root frame's extent".into())));
@@ -1144,7 +1160,7 @@ impl<'a> Ctx<'a> {
         let support = |v: f64| -> BTreeSet<usize> {
             known
                 .iter()
-                .filter(|(_, p, _)| (p - v).abs() <= tol)
+                .filter(|(_, p, _)| within_tolerance(*p, v, tol))
                 .map(|(i, _, _)| *i)
                 .collect()
         };
@@ -1213,7 +1229,7 @@ impl<'a> Ctx<'a> {
                     }
                     let reference = reference.expect("two known members");
                     let delta = p - reference;
-                    let outcome = if delta.abs() <= tol {
+                    let outcome = if within_tolerance(p, reference, tol) {
                         Outcome::Pass {
                             measured: q(p, self.unit),
                             expected: Expected::Value {
@@ -1329,7 +1345,7 @@ impl<'a> Ctx<'a> {
         }
         if sizes.is_empty()
             && let Some(px) = el.computed.get("font-size").and_then(|s| css_px(s))
-            && let Some(v) = convert(px, Unit::CssPx, self.unit, self.dpr)
+            && let Some(v) = convert(px * zoom(el), Unit::CssPx, self.unit, self.dpr)
         {
             sizes.push((v, None));
         }
@@ -1366,7 +1382,7 @@ impl<'a> Ctx<'a> {
     fn line_heights(&self, id: &ElementId) -> Result<Vec<f64>, CheckError> {
         let el = self.view.element(id)?;
         if let Some(px) = el.computed.get("line-height").and_then(|s| css_px(s))
-            && let Some(v) = convert(px, Unit::CssPx, self.unit, self.dpr)
+            && let Some(v) = convert(px * zoom(el), Unit::CssPx, self.unit, self.dpr)
         {
             return Ok(vec![v]);
         }
@@ -1593,21 +1609,37 @@ impl<'a> Ctx<'a> {
         let allowed =
             values::allowed_values(self.contract, allowed_spec, self.unit, self.dpr, None);
         self.report_problems(index, &allowed);
-        // Members that can be placed on the axis, in axis order; the others abstain.
+        // Members that can be placed on the axis, in axis order; the others abstain. A member
+        // whose `geometry` is unknown still stands between its neighbours: its layout box places
+        // it, and the pairs it is in abstain. Dropping it would join its neighbours into a pair
+        // that is not consecutive, and judge the gap across it.
         let mut placed: Vec<(usize, Rect, Orientation)> = Vec::new();
+        let mut unmeasured: BTreeMap<usize, Outcome> = BTreeMap::new();
+        let mut unplaced: Vec<&ElementId> = Vec::new();
         for (i, m) in members.iter().enumerate() {
             match m {
                 Member::Missing(_) => {
                     let (o, ev) = Self::inactive(m).expect("missing");
                     self.push(head, vec![m.id().clone()], o, ev, vec![]);
                 }
-                Member::Active(id) | Member::Excepted(id, _) => match self.rect(id, geometry)? {
-                    Ok(r) => placed.push((i, r, self.view.container_orientation(id)?)),
-                    Err(o) => {
-                        let (o, ev) = Self::inactive(m).unwrap_or((o, vec![]));
-                        self.push(head, vec![id.clone()], o, ev, vec![]);
+                Member::Active(id) | Member::Excepted(id, _) => {
+                    let (r, why) = match self.rect(id, geometry)? {
+                        Ok(r) => (r, None),
+                        Err(why) => match self.rect(id, GeometryKind::Layout)? {
+                            Ok(r) => (r, Some(why)),
+                            Err(_) => {
+                                let (o, ev) = Self::inactive(m).unwrap_or((why, vec![]));
+                                self.push(head, vec![id.clone()], o, ev, vec![]);
+                                unplaced.push(id);
+                                continue;
+                            }
+                        },
+                    };
+                    if let Some(why) = why {
+                        unmeasured.insert(i, why);
                     }
-                },
+                    placed.push((i, r, self.view.container_orientation(id)?));
+                }
             }
         }
         if axis == Axis::Inline
@@ -1641,10 +1673,12 @@ impl<'a> Ctx<'a> {
             let (i, r, _) = placed[0];
             let m = &members[i];
             let (o, ev) = Self::inactive(m).unwrap_or((
-                abstain(
-                    AbstainReason::InsufficientMembers,
-                    "a spacing needs two members on the axis",
-                ),
+                unmeasured.remove(&i).unwrap_or_else(|| {
+                    abstain(
+                        AbstainReason::InsufficientMembers,
+                        "a spacing needs two members on the axis",
+                    )
+                }),
                 vec![],
             ));
             self.push(
@@ -1663,6 +1697,13 @@ impl<'a> Ctx<'a> {
             .windows(2)
             .map(|w| mrect::gap(&w[0].1, &w[1].1, axis, w[1].2))
             .collect();
+        // The gaps the other pairs measured: an excepted member is no peer, and a member placed by
+        // its layout box has no gap of `geometry`.
+        let is_peer = |j: usize| {
+            placed[j..j + 2].iter().all(|(i, _, _)| {
+                matches!(members[*i], Member::Active(_)) && !unmeasured.contains_key(i)
+            })
+        };
         for (k, w) in placed.windows(2).enumerate() {
             let (ia, ra, _) = w[0];
             let (ib, rb, o) = w[1];
@@ -1682,6 +1723,23 @@ impl<'a> Ctx<'a> {
                 self.push(head, elements, o, ev, boxes);
                 continue;
             }
+            if let Some(o) = unmeasured.get(&ib).or_else(|| unmeasured.get(&ia)) {
+                self.push(head, elements, o.clone(), vec![], boxes);
+                continue;
+            }
+            // A member that could not be placed at all may stand between any two others.
+            if let Some(id) = unplaced.first() {
+                let o = abstain(
+                    AbstainReason::GeometryUnknown,
+                    format!(
+                        "where `{id}` stands on the axis is unknown, so whether `{}` and `{}` are consecutive is too",
+                        a.id(),
+                        b.id()
+                    ),
+                );
+                self.push(head, elements, o, vec![], boxes);
+                continue;
+            }
             // The gap, through the predicate (it reads the same rectangles).
             let gap = match measure::distance(&self.view, a.id(), b.id(), axis, geometry, o)? {
                 Measured::Known(m) => m.value.value,
@@ -1690,7 +1748,7 @@ impl<'a> Ctx<'a> {
             let peers: Vec<f64> = gaps
                 .iter()
                 .enumerate()
-                .filter(|(j, _)| *j != k)
+                .filter(|(j, _)| *j != k && is_peer(*j))
                 .map(|(_, g)| *g)
                 .collect();
             let (outcome, mut ev, choice) = self.judge(gap, &allowed, &peers, tol);
@@ -1832,7 +1890,7 @@ impl<'a> Ctx<'a> {
             value: offset,
             unit: self.unit,
         };
-        let outcome = if delta.abs() <= tol {
+        let outcome = if within_tolerance(measured, offset, tol) {
             Outcome::Pass {
                 measured: q(measured, self.unit),
                 expected,
@@ -1958,7 +2016,7 @@ impl<'a> Ctx<'a> {
                 value: offset,
                 unit: self.unit,
             };
-            let outcome = if delta.abs() <= tol {
+            let outcome = if within_tolerance(measured, offset, tol) {
                 Outcome::Pass {
                     measured: q(measured, self.unit),
                     expected,
@@ -2102,7 +2160,7 @@ impl<'a> Ctx<'a> {
                 data.insert("clipped".into(), clipped.into());
             }
             let measured = worst.0;
-            let outcome = if measured <= tol {
+            let outcome = if within_tolerance(measured, 0.0, tol) {
                 Outcome::Pass {
                     measured: q(measured, self.unit),
                     expected: Expected::Value {
@@ -2359,7 +2417,7 @@ fn proposed_match(allowed: &Allowed, measured: f64, tol: f64) -> Option<&Allowed
         .values
         .iter()
         .filter(|v| !v.adopted)
-        .find(|v| (measured - v.value).abs() <= tol)
+        .find(|v| within_tolerance(measured, v.value, tol))
 }
 
 /// Map a known value; keep an unknown.

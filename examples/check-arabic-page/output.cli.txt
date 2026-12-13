@@ -1,3 +1,4 @@
 probe: 10 elements, 1 web font file(s) -> <tmp>/fragment.json
+note: #title: ink not-computed (line 0: the browser synthesised the bold of face font-0, whose file has no such outlines)
 note: #paid: ink unsupported-by-adapter (lines unknown)
 check: 1 violation, 1 pass, 1 abstain

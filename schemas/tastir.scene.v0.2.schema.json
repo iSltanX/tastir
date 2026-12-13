@@ -129,6 +129,7 @@
         "paint_order": {
           "description": "Paint order: larger paints later (on top).",
           "format": "uint32",
+          "maximum": 4294967295,
           "minimum": 0,
           "type": "integer"
         },
@@ -862,12 +863,14 @@
         "cluster": {
           "description": "Start of the cluster this glyph belongs to, relative to the start of the text content.",
           "format": "uint32",
+          "maximum": 4294967295,
           "minimum": 0,
           "type": "integer"
         },
         "glyph_id": {
           "description": "Glyph id in the font.",
           "format": "uint32",
+          "maximum": 4294967295,
           "minimum": 0,
           "type": "integer"
         },
@@ -892,21 +895,29 @@
         "x_advance": {
           "description": "Horizontal advance.",
           "format": "int32",
+          "maximum": 2147483647,
+          "minimum": -2147483648,
           "type": "integer"
         },
         "x_offset": {
           "description": "Horizontal offset.",
           "format": "int32",
+          "maximum": 2147483647,
+          "minimum": -2147483648,
           "type": "integer"
         },
         "y_advance": {
           "description": "Vertical advance.",
           "format": "int32",
+          "maximum": 2147483647,
+          "minimum": -2147483648,
           "type": "integer"
         },
         "y_offset": {
           "description": "Vertical offset.",
           "format": "int32",
+          "maximum": 2147483647,
+          "minimum": -2147483648,
           "type": "integer"
         }
       },
@@ -1117,12 +1128,14 @@
         "end": {
           "description": "First offset excluded.",
           "format": "uint32",
+          "maximum": 4294967295,
           "minimum": 0,
           "type": "integer"
         },
         "start": {
           "description": "First offset included.",
           "format": "uint32",
+          "maximum": 4294967295,
           "minimum": 0,
           "type": "integer"
         },
@@ -1194,6 +1207,7 @@
         "line": {
           "description": "Index of the line the run sits on, when lines are known.",
           "format": "uint32",
+          "maximum": 4294967295,
           "minimum": 0,
           "type": [
             "integer",

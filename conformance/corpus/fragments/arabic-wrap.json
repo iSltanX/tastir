@@ -79,8 +79,11 @@
     "italic": false
    },
    "font_face": {
-    "unknown": "not-computed",
-    "detail": "no @font-face rule with this source was found"
+    "family": "plex_ar",
+    "weight": "auto",
+    "style": "auto",
+    "stretch": "auto",
+    "unicode_range": ""
    }
   },
   {
@@ -104,12 +107,15 @@
    "file_weight_class": 400,
    "variable": true,
    "synthesis": {
-    "unknown": "not-computed",
-    "detail": "variable font: whether weight or slant is synthesised depends on its axes and the @font-face descriptors"
+    "bold": false,
+    "italic": false
    },
    "font_face": {
-    "unknown": "not-computed",
-    "detail": "no @font-face rule with this source was found"
+    "family": "noto_ar",
+    "weight": "auto",
+    "style": "auto",
+    "stretch": "auto",
+    "unicode_range": ""
    }
   },
   {
@@ -137,8 +143,11 @@
     "italic": false
    },
    "font_face": {
-    "unknown": "not-computed",
-    "detail": "no @font-face rule with this source was found"
+    "family": "plex_la",
+    "weight": "auto",
+    "style": "auto",
+    "stretch": "auto",
+    "unicode_range": ""
    }
   }
  ],
@@ -993,8 +1002,8 @@
         "rect": {
          "x0": 999.265625,
          "y0": 22,
-         "x1": 1249.984375,
-         "y1": 92.390625
+         "x1": 999.265625,
+         "y1": 55
         },
         "line": 0
        },
@@ -1441,8 +1450,8 @@
         "rect": {
          "x0": 993.453125,
          "y0": 59.390625,
-         "x1": 1249.984375,
-         "y1": 129.78125
+         "x1": 993.453125,
+         "y1": 92.390625
         },
         "line": 1
        },
@@ -2273,8 +2282,8 @@
         "rect": {
          "x0": 682.4375,
          "y0": 15,
-         "x1": 939.984375,
-         "y1": 98.390625
+         "x1": 682.4375,
+         "y1": 61
         },
         "line": 0
        },
@@ -2609,8 +2618,8 @@
         "rect": {
          "x0": 730.640625,
          "y0": 52.390625,
-         "x1": 939.984375,
-         "y1": 135.78125
+         "x1": 730.640625,
+         "y1": 98.390625
         },
         "line": 1
        },
@@ -3500,8 +3509,8 @@
         "rect": {
          "x0": 1034.890625,
          "y0": 339.390625,
-         "x1": 1249.984375,
-         "y1": 409.78125
+         "x1": 1034.890625,
+         "y1": 372.390625
         },
         "line": 0
        },
@@ -3946,8 +3955,8 @@
         "rect": {
          "x0": 1029.609375,
          "y0": 302,
-         "x1": 1249.984375,
-         "y1": 372.390625
+         "x1": 1029.609375,
+         "y1": 335
         },
         "line": 0
        },
@@ -4658,10 +4667,10 @@
          "unit": "codepoint"
         },
         "rect": {
-         "x0": 30,
+         "x0": 228.71875,
          "y0": 304,
          "x1": 228.71875,
-         "y1": 370.390625
+         "y1": 333
         },
         "line": 0
        },
@@ -4994,10 +5003,10 @@
          "unit": "codepoint"
         },
         "rect": {
-         "x0": 30,
+         "x0": 262.296875,
          "y0": 341.390625,
          "x1": 262.296875,
-         "y1": 407.78125
+         "y1": 370.390625
         },
         "line": 1
        },
@@ -5316,10 +5325,10 @@
          "unit": "codepoint"
         },
         "rect": {
-         "x0": 30,
+         "x0": 259.390625,
          "y0": 378.78125,
          "x1": 259.390625,
-         "y1": 445.171875
+         "y1": 407.78125
         },
         "line": 2
        },

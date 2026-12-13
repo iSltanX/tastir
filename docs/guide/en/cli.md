@@ -31,6 +31,8 @@ Running `tastir` with no arguments prints the help, including a section that nam
 | 1 | Something was rejected: a violation, an invalid document in `validate`, a rejected edit, or an infeasible constraint |
 | 2 | Usage or input error, including an invalid document given to `check` |
 
+The code stays the same when the reader closes the output early, as in `tastir check … | head`.
+
 **And `measure` judges nothing,** so it never exits 1: it exits 0 with a valid scene, and **2** when measuring itself fails (the page or the fragment is missing, the browser or the probe did not run, or the scene it built is not valid).
 
 ## validate
@@ -239,9 +241,11 @@ The ink was 0.92px off centre; after re-measurement it is 0.014px off. The edit 
 | Centring | `--center <id> [--in <container>] --axis block\|inline --target ink\|box\|baseline --tolerance <px>` |
 | Request file | `--request request.json` (`tastir.repair-request/0.1`), for example `demos/m2-slides/badges.request.json` |
 
+**An explicit edit is one CSS declaration:** one property of one element. A value that holds `;`, `{` or `}`, or a bracket or quote that does not close, is refused before anything is measured. To change two properties, ask for two edits.
+
 **Centring an element in its own box** (`--in` naming the element itself, or its `container` in a request file) is refused before anything is measured. Moving the element moves its box with its text, so the deviation inside the box does not change. Give an explicit edit that moves the text inside the box instead (`padding`, say), which is checked against the objective, as the badge request `demos/m2-slides/badges.request.json` does.
 
-**Rejection reasons** include `sibling-moved` (another element moved), `wrap-changed` (text now breaks differently), `new-clip` (something is now clipped), `objective-not-met` (the objective is still outside its tolerance) and `no-effect` (the edit changed nothing).
+**Rejection reasons** include `sibling-moved` (another element moved), `wrap-changed` (text now breaks differently), `new-clip` (something is now clipped), `unverifiable` (the edit resized or restyled a rotated or vertical text, and its effect there cannot be read), `objective-not-met` (the objective is still outside its tolerance) and `no-effect` (the edit changed nothing).
 
 **Where the copy goes:** beside the page, as `<page>.repaired.html`. If you send it to another directory with `--out`, relative URLs in the page (fonts, images) resolve from the new directory, may fail to load, and get the edit rejected. The report's notes say so.
 

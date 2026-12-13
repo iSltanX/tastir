@@ -77,13 +77,13 @@ fi
 
 step "the reference record: the CLI built from the repository"
 cargo build -q --release --locked -p tastir-cli
-"$PY" conformance/run.py --impl "target/release/tastir conformance-impl" --record "$T/native.jsonl"
+"$PY" conformance/run.py --require-all --impl "target/release/tastir conformance-impl" --record "$T/native.jsonl"
 
 # ------------------------------------------------------------------------------------ the binary
 step "the binary, unpacked from its archive"
 CLI="$(echo "$T"/inside/cli/tastir-*/tastir"$EXE")"
 [ "$("$CLI" --version)" = "tastir $VERSION" ] || fail "the binary says $("$CLI" --version), not tastir $VERSION"
-"$PY" conformance/run.py --impl "'$CLI' conformance-impl" --record "$T/cli.jsonl"
+"$PY" conformance/run.py --require-all --impl "'$CLI' conformance-impl" --record "$T/cli.jsonl"
 same_as_native "$T/cli.jsonl" "the unpacked binary"
 mkdir "$T/cli-example"
 cp examples/research/clean.scene.json "$T/cli-example/scene.json"
@@ -103,7 +103,7 @@ cp tools/package/conformance_core.mjs tools/package/parity.mjs "$T/core/"
 
 step "@tastir/core: the conformance suite in Node"
 TASTIR_REQUESTS="$T/requests.jsonl" TASTIR_ANSWERS="$T/node-answers.jsonl" \
-  "$PY" conformance/run.py --impl "node '$T/core/conformance_core.mjs'" --record "$T/core.jsonl"
+  "$PY" conformance/run.py --require-all --impl "node '$T/core/conformance_core.mjs'" --record "$T/core.jsonl"
 same_as_native "$T/core.jsonl" "@tastir/core in Node $(node --version)"
 
 step "@tastir/core: the types, under tsc $TYPESCRIPT"
@@ -145,7 +145,7 @@ assert tastir.__version__ == sys.argv[2], tastir.__version__
 print("tastir", tastir.__version__, "from", tastir.__file__)' "$T/venv" "$VERSION"
 
 step "the wheel: the conformance suite"
-"$PY" conformance/run.py --impl "'$VPY' -I tools/conformance-py.py" --record "$T/python.jsonl"
+"$PY" conformance/run.py --require-all --impl "'$VPY' -I tools/conformance-py.py" --record "$T/python.jsonl"
 same_as_native "$T/python.jsonl" "the installed wheel"
 
 step "the wheel: the README's example"

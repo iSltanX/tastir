@@ -379,6 +379,96 @@ pub fn set_style(src: &str, tag: &StartTag, decls: &[(String, String)]) -> Strin
     }
 }
 
+/// Check that `property: value` is one CSS declaration and stays one wherever it is written: an
+/// edit changes one property of one element. A value that closed the declaration or its rule
+/// (`red; top: 0`, `red } #other { … }`) would change another property, or another element that
+/// nothing watches. The value is read as CSS tokenizes it (css-syntax-3): strings, comments,
+/// blocks, and unquoted `url(…)`, which holds no quote or parenthesis.
+pub fn one_declaration(property: &str, value: &str) -> Result<(), String> {
+    let name = property.strip_prefix("--").unwrap_or_else(|| {
+        property.strip_prefix('-').unwrap_or(property) // a vendor prefix
+    });
+    let starts = |c: char| c.is_ascii_alphabetic() || c == '_' || !c.is_ascii();
+    let continues = |c: char| starts(c) || c.is_ascii_digit() || c == '-';
+    let custom = property.starts_with("--");
+    if !name.chars().all(continues)
+        || !name.chars().next().is_some_and(|c| custom || starts(c))
+        || name.chars().any(|c| c.is_whitespace() || c.is_control())
+    {
+        return Err(format!("`{property}` is not the name of a CSS property"));
+    }
+    let refuse = |what: &str| {
+        Err(format!(
+            "the value `{value}` {what}: an edit is one declaration on one element (give each \
+             property an edit of its own). Nothing was measured or written"
+        ))
+    };
+    let mut blocks: Vec<char> = Vec::new();
+    let mut rest = value;
+    while let Some(c) = rest.chars().next() {
+        let after = &rest[c.len_utf8()..];
+        match c {
+            '"' | '\'' => {
+                let mut escaped = false;
+                let end = after.char_indices().find(|&(_, x)| {
+                    let ends = !escaped && (x == c || matches!(x, '\n' | '\r' | '\u{c}'));
+                    escaped = !escaped && x == '\\';
+                    ends
+                });
+                match end {
+                    Some((i, x)) if x == c => {
+                        rest = &after[i + 1..];
+                        continue;
+                    }
+                    _ => return refuse("has a string that does not end"),
+                }
+            }
+            '/' if after.starts_with('*') => match after[1..].find("*/") {
+                Some(i) => {
+                    rest = &after[1 + i + 2..];
+                    continue;
+                }
+                None => return refuse("has a comment that does not end"),
+            },
+            // An escape can spell any character of a name (`u\72l(`): a name that needs one can
+            // be written in a string.
+            '\\' => return refuse("has a backslash outside a string"),
+            '{' | '}' => return refuse(&format!("holds `{c}`")),
+            ';' if blocks.is_empty() => return refuse("holds `;`"),
+            '(' => {
+                let before = &value[..value.len() - rest.len()];
+                let name_at = before.rfind(|x: char| !continues(x)).map_or(0, |i| {
+                    i + before[i..].chars().next().map_or(0, char::len_utf8)
+                });
+                let quoted = after.trim_start().starts_with(['"', '\'']);
+                if before[name_at..].eq_ignore_ascii_case("url") && !quoted {
+                    let Some(end) = after.find(')') else {
+                        return refuse("has a `(` that does not close");
+                    };
+                    let url = after[..end].trim();
+                    if url.contains(['"', '\'', '(', '\\']) || url.contains(char::is_whitespace) {
+                        return refuse("has a `url(…)` to quote");
+                    }
+                    rest = &after[end + 1..];
+                    continue;
+                }
+                blocks.push(')');
+            }
+            '[' => blocks.push(']'),
+            ')' | ']' if blocks.pop() != Some(c) => {
+                return refuse(&format!("has a `{c}` that closes nothing"));
+            }
+            _ => {}
+        }
+        rest = after;
+    }
+    match blocks.pop() {
+        None => Ok(()),
+        Some(')') => refuse("has a `(` that does not close"),
+        Some(_) => refuse("has a `[` that does not close"),
+    }
+}
+
 /// Insert `<style data-tastir-repair>` with `css` at the end of the head: before `</head>`, else
 /// after `<head…>`, else after `<html…>`, else after the doctype, else at the start. Returns the
 /// edited source.
@@ -528,6 +618,72 @@ mod tests {
                 &[("top".into(), "1px".into())],
             );
             assert_eq!(out, format!("<b style=\"{expected}\">x</b>"));
+        }
+    }
+
+    #[test]
+    fn an_edit_is_one_declaration() {
+        for (property, value) in [
+            ("top", "-1.5px"),
+            ("-webkit-line-clamp", "2"),
+            ("--brand", "1"),
+            ("font-family", "\"IBM Plex Sans Arabic\", 'A; B } {', serif"),
+            ("content", r#""\201C \"; }""#),
+            ("width", "calc((100% - 2 * var(--gap, 8px)) / 3)"),
+            ("grid-template-columns", "[start] 1fr [end]"),
+            ("background", "url(data:image/png;base64,AA==) no-repeat"),
+            ("background", "URL( 'a;b.png' )"),
+            ("color", "red /* ; } */"),
+            ("color", "red !important"),
+        ] {
+            assert_eq!(
+                one_declaration(property, value),
+                Ok(()),
+                "{property}: {value}"
+            );
+        }
+        for (value, why) in [
+            ("red; letter-spacing: 3px", "holds `;`"),
+            ("red !important} #cancel{clip-path:inset(50%)", "holds `}`"),
+            ("{", "holds `{`"),
+            ("\"x", "a string that does not end"),
+            ("'x\n'", "a string that does not end"),
+            ("\"x\\", "a string that does not end"),
+            ("calc(1px", "a `(` that does not close"),
+            ("[a", "a `[` that does not close"),
+            ("1px)", "a `)` that closes nothing"),
+            ("(1px]", "a `]` that closes nothing"),
+            ("red /* x", "a comment that does not end"),
+            ("url(a", "a `(` that does not close"),
+            // Read as a string by a scanner that forgets `url(`, as two declarations by CSS.
+            (
+                "url(x') ; } #cancel{top:0} .q{content:')",
+                "a `url(…)` to quote",
+            ),
+            (
+                r"u\72l(x') ; } #cancel{top:0} .q{content:')",
+                "a backslash outside a string",
+            ),
+        ] {
+            let e = one_declaration("color", value).unwrap_err();
+            assert!(e.contains(why), "{value}: {e}");
+        }
+        for property in [
+            "",
+            "-",
+            "--",
+            "1a",
+            "color: red; top",
+            "a b",
+            "top}",
+            "*zoom",
+            "ا\u{a0}",
+        ] {
+            let e = one_declaration(property, "1px").unwrap_err();
+            assert!(
+                e.contains("is not the name of a CSS property"),
+                "{property}: {e}"
+            );
         }
     }
 }

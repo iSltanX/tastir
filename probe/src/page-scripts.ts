@@ -60,6 +60,11 @@ export type PageElement = {
     creates: string | null;
   };
   clipsDescendants: boolean;
+  /** The axes it clips on: `overflow: clip` on one axis leaves the other alone. */
+  clipsX: boolean;
+  clipsY: boolean;
+  /** The CSS `zoom` in force on the element (its own times its ancestors'): computed lengths do not include it, boxes do. */
+  zoom: number;
   cbForAbs: boolean;
   cbForFixed: boolean;
   opacity: number;
@@ -108,7 +113,8 @@ export function collectDom(): PageSnapshot {
   const rectArr = (r: DOMRect | DOMRectReadOnly): RectArray => [r.left, r.top, r.right, r.bottom];
   const rectsOf = (rg: Range): RectArray[] => Array.from(rg.getClientRects()).map(rectArr);
 
-  window.scrollTo(0, 0);
+  // At once, whatever `scroll-behavior` says: a smooth scroll would still be under way below.
+  window.scrollTo({ left: 0, top: 0, behavior: 'instant' });
   const root = document.documentElement;
   const all = Array.from(document.querySelectorAll('*'));
   const domIndexOf = new Map<Element, number>();
@@ -189,9 +195,27 @@ export function collectDom(): PageSnapshot {
     const cs = getComputedStyle(el);
     if (cs.display === 'none') return;
     if (cs.display === 'contents') {
+      // No box of its own: its children are laid out in its parent's, and so is its text, which is reported on it.
+      const texts = textsOf(el);
+      if (texts.some((t) => /\S/.test(t.data))) {
+        const elem = describe(el, cs, parentIndex, parentCs);
+        elem.texts = texts;
+        elements.push(elem);
+      }
       for (const c of Array.from(el.children)) visit(c, parentIndex, parentCs);
       return;
     }
+    const elem = describe(el, cs, parentIndex, parentCs);
+    elements.push(elem);
+    if (!elem.opaque) {
+      elem.texts = textsOf(el);
+      for (const c of Array.from(el.children)) visit(c, elem.index, cs);
+    }
+  };
+
+  /** What the browser says of one element, its text apart. */
+  const describe = (el: Element, cs: CSSStyleDeclaration, parentIndex: number, parentCs: CSSStyleDeclaration | null): PageElement => {
+    const tag = el.localName;
     const index = elements.length;
     const opaque = OPAQUE.has(tag) ? tag : null;
     const display = cs.display;
@@ -239,54 +263,60 @@ export function collectDom(): PageSnapshot {
       if (c && c !== 'none' && c !== 'normal') generated.push(pseudo);
     }
     const langEl = el.closest('[lang]');
-    const clips = !inlineNonAtomic && el !== root && (cs.overflowX !== 'visible' || cs.overflowY !== 'visible' || ['paint', 'strict', 'content'].some((t) => containTokens(cs).includes(t)));
+    const contained = ['paint', 'strict', 'content'].some((t) => containTokens(cs).includes(t));
+    const canClip = !inlineNonAtomic && el !== root && cs.display !== 'contents';
+    const clipsX = canClip && (cs.overflowX !== 'visible' || contained);
+    const clipsY = canClip && (cs.overflowY !== 'visible' || contained);
     const wc = willChange(cs);
     const transformish = hasTransformLike(cs) || wc.some((t) => ['transform', 'perspective', 'filter', 'translate', 'rotate', 'scale'].includes(t));
     const filterish = (cs.filter || 'none') !== 'none' || (cs.getPropertyValue('backdrop-filter') || 'none') !== 'none';
-    const elem: PageElement = {
+    return {
       index, domIndex: domIndexOf.get(el)!, tag, namespace: el.namespaceURI || '', parent: parentIndex, opaque, display,
       rect: rectArr(r), clientRects, ownLinear, own3d,
       padBox: { l: (el as HTMLElement).clientLeft || 0, t: (el as HTMLElement).clientTop || 0, w: (el as HTMLElement).clientWidth || 0, h: (el as HTMLElement).clientHeight || 0 },
       computed, lang: langEl ? langEl.getAttribute('lang') : null, anchor: anchorOf(el),
       stack: { position: cs.position, zIndex: cs.zIndex, float: cs.cssFloat, parentDisplay: parentCs ? parentCs.display : '', creates: createsStackingContext(el, cs, parentCs) },
-      clipsDescendants: clips,
+      clipsDescendants: clipsX || clipsY, clipsX, clipsY,
+      zoom: (el as any).currentCSSZoom ?? 1,
       cbForAbs: cs.position !== 'static' || transformish || filterish || containsLayoutOrPaint(cs),
       cbForFixed: transformish || filterish || containsLayoutOrPaint(cs),
       opacity: num(cs.opacity), generated, texts: [],
     };
-    elements.push(elem);
+  };
 
-    if (!opaque) {
-      const kids = Array.from(el.childNodes);
-      let lastText = -1; // child index of the previous text node reported, -1 for none
-      kids.forEach((n, ci) => {
-        if (n.nodeType === 3) {
-          const t = n as Text;
-          if (t.data.length === 0) return;
-          const rg = document.createRange();
-          rg.selectNodeContents(t);
-          const rects = rectsOf(rg).filter((q) => q[2] - q[0] > 0 || q[3] - q[1] > 0);
-          if (rects.length === 0) { skippedTextNodes++; return; }
-          const clusters: PageText['clusters'] = [];
-          const pieces = seg ? Array.from(seg.segment(t.data)) : Array.from(t.data).map((ch, i) => ({ index: i, segment: ch }));
-          let pos = 0;
-          for (const p of pieces) {
-            const s = (p as any).index !== undefined && seg ? (p as any).index : pos;
-            const e = s + (p as any).segment.length;
-            pos = e;
-            rg.setStart(t, s);
-            rg.setEnd(t, e);
-            clusters.push({ s, e, rects: rectsOf(rg) });
-          }
-          const between = kids.slice(lastText + 1, ci);
-          const joinsPrevious = lastText >= 0
-            && between.every((k) => k.nodeType === 8 || (k.nodeType === 3 && (k as Text).data.length === 0));
-          lastText = ci;
-          elem.texts.push({ childIndex: ci, data: t.data, rects, clusters, joinsPrevious });
+  /** The text nodes of an element that the browser laid out, with the rectangles of their clusters. */
+  const textsOf = (el: Element): PageText[] => {
+    const texts: PageText[] = [];
+    const kids = Array.from(el.childNodes);
+    let lastText = -1; // child index of the previous text node reported, -1 for none
+    kids.forEach((n, ci) => {
+      if (n.nodeType === 3) {
+        const t = n as Text;
+        if (t.data.length === 0) return;
+        const rg = document.createRange();
+        rg.selectNodeContents(t);
+        const rects = rectsOf(rg).filter((q) => q[2] - q[0] > 0 || q[3] - q[1] > 0);
+        if (rects.length === 0) { skippedTextNodes++; return; }
+        const clusters: PageText['clusters'] = [];
+        const pieces = seg ? Array.from(seg.segment(t.data)) : Array.from(t.data).map((ch, i) => ({ index: i, segment: ch }));
+        let pos = 0;
+        for (const p of pieces) {
+          const s = (p as any).index !== undefined && seg ? (p as any).index : pos;
+          const e = s + (p as any).segment.length;
+          pos = e;
+          rg.setStart(t, s);
+          rg.setEnd(t, e);
+          clusters.push({ s, e, rects: rectsOf(rg) });
         }
-      });
-      for (const c of Array.from(el.children)) visit(c, index, cs);
-    }
+        const between = kids.slice(lastText + 1, ci);
+        const joinsPrevious = lastText >= 0
+          && between.every((k) => k.nodeType === 8 || (k.nodeType === 3 && (k as Text).data.length === 0));
+        lastText = ci;
+        // A surrogate without its pair is drawn as U+FFFD, and is no character a document can hold. Offsets stay the same.
+        texts.push({ childIndex: ci, data: (t.data as any).toWellFormed(), rects, clusters, joinsPrevious });
+      }
+    });
+    return texts;
   };
   visit(root, -1, null);
 
@@ -390,7 +420,10 @@ export function measureBaselines(input: { requests: BaselineRequest[]; options: 
     const el = all[req.domIndex] as HTMLElement;
     const text = el.childNodes[req.childIndex] as Text;
     const original = text.data;
-    const wrapped = !options.naive && wrapDisplay.test(getComputedStyle(el).display);
+    // The box the text is laid out in: an element with `display: contents` has none.
+    let holder: Element = el;
+    while (getComputedStyle(holder).display === 'contents' && holder.parentElement) holder = holder.parentElement;
+    const wrapped = !options.naive && wrapDisplay.test(getComputedStyle(holder).display);
     const res: BaselineResult = { domIndex: req.domIndex, childIndex: req.childIndex, wrapped, lines: [] };
     req.ends.forEach((candidates, li) => {
       if (candidates === null) { res.lines.push({ unknown: 'not-applicable', detail: 'the line has no visible character to anchor a marker to' }); return; }
@@ -475,25 +508,38 @@ export type FontFaceRule = {
   stretch: string;
   unicodeRange: string;
   src: string;
+  /** The addresses `src` names, resolved against the style sheet. */
+  urls: string[];
   sheet: string | null;
 };
 
 export function collectFontFaceRules(): { rules: FontFaceRule[]; inaccessibleSheets: number } {
   const rules: FontFaceRule[] = [];
   let inaccessibleSheets = 0;
+  const urlsOf = (src: string, sheet: string | null) => {
+    const out: string[] = [];
+    for (const m of src.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s]*))\s*\)/g)) {
+      try { out.push(new URL(m[1] ?? m[2] ?? m[3] ?? '', sheet || document.baseURI).href); } catch { /* not an address */ }
+    }
+    return out;
+  };
   const walk = (list: CSSRuleList, sheet: string | null) => {
     for (const r of Array.from(list)) {
       if (r instanceof CSSFontFaceRule) {
         const s = r.style;
         rules.push({
           family: s.getPropertyValue('font-family').replace(/^["']|["']$/g, ''),
-          weight: s.getPropertyValue('font-weight') || 'normal',
-          style: s.getPropertyValue('font-style') || 'normal',
-          stretch: s.getPropertyValue('font-stretch') || 'normal',
+          // A descriptor the rule leaves out is `auto` (CSS Fonts 4 §4.4): the file's own range.
+          weight: s.getPropertyValue('font-weight') || 'auto',
+          style: s.getPropertyValue('font-style') || 'auto',
+          stretch: s.getPropertyValue('font-stretch') || 'auto',
           unicodeRange: s.getPropertyValue('unicode-range') || '',
           src: s.getPropertyValue('src'),
+          urls: urlsOf(s.getPropertyValue('src'), sheet),
           sheet,
         });
+      } else if (r instanceof CSSImportRule) {
+        try { if (r.styleSheet) walk(r.styleSheet.cssRules, r.styleSheet.href); } catch { inaccessibleSheets++; }
       } else if ((r as CSSGroupingRule).cssRules) {
         try { walk((r as CSSGroupingRule).cssRules, sheet); } catch { inaccessibleSheets++; }
       }

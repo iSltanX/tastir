@@ -56,6 +56,7 @@ PASSTHROUGH = "declared.passthrough/1"
 
 GRID_PARTS = ("columns", "column_width", "gutter", "margin_inline_start", "margin_inline_end")
 MOST_MULTIPLES = 4096
+MOST_COLUMNS = 4096
 MAX_SAMPLE_CHARS = 4096
 INK_AREA_TOLERANCE_PER_EM = 1e-5  # crates/tastir-core/src/plan/typography.rs, INK_AREA_TOLERANCE_PER_EM
 LARGEST_LENGTH = 2 ** 53
@@ -231,8 +232,8 @@ def solve_grid(container, unit, parts):
         raise NoGrid("below-minimum", show(x), show(least))
     if x.denominator != 1:
         raise NoGrid("not-an-integer", show(x))
-    if unknown == "columns" and x > 2 ** 32 - 1:
-        raise NoGrid("above-maximum", show(x), show(2 ** 32 - 1))
+    if unknown == "columns" and x > MOST_COLUMNS:
+        raise NoGrid("above-maximum", show(x), show(MOST_COLUMNS))
     return dict(parts, **{unknown: int(x)})
 
 

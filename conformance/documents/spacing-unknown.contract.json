@@ -1,0 +1,86 @@
+{
+  "format": "tastir.contract/0.3",
+  "id": "spacing-unknown",
+  "description": "Declared ink gaps, with a member whose ink is unknown.",
+  "profile": {
+    "id": "ui",
+    "version": "0"
+  },
+  "tokens": {
+    "space.line": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    }
+  },
+  "roles": [
+    {
+      "id": "placed",
+      "select": {
+        "elements": [
+          "u0",
+          "u1",
+          "u2",
+          "u3",
+          "u4"
+        ]
+      }
+    },
+    {
+      "id": "lost",
+      "select": {
+        "elements": [
+          "l0",
+          "l1",
+          "l2"
+        ]
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "placed.gaps",
+      "applies_to": [
+        "placed"
+      ],
+      "kind": {
+        "type": "spacing",
+        "axis": "block",
+        "geometry": "ink",
+        "allowed": {
+          "tokens": [
+            "space.line"
+          ]
+        }
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0"
+      }
+    },
+    {
+      "id": "lost.gaps",
+      "applies_to": [
+        "lost"
+      ],
+      "kind": {
+        "type": "spacing",
+        "axis": "block",
+        "geometry": "ink",
+        "allowed": {
+          "tokens": [
+            "space.line"
+          ]
+        }
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0"
+      }
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "format": "tastir.scene/0.2",
+  "source": {
+    "media": "html",
+    "uri": "conformance/generate.py: constructed page `zoomed-sizes-la` (synthetic RTL mirror)"
+  },
+  "adapter": {
+    "name": "conformance/generate.py mirror of: conformance/generate.py (geometry constructed, not measured)",
+    "version": "P0.2"
+  },
+  "root_frame": "page",
+  "frames": [
+    {
+      "id": "page",
+      "unit": "css-px",
+      "y_axis": "down",
+      "direction": "rtl",
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "device_pixel_ratio": 1,
+      "extent": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 720,
+        "y1": 240
+      }
+    }
+  ],
+  "fonts": [
+    {
+      "id": "f",
+      "requested": "system-ui",
+      "family": {
+        "unknown": "not-computed"
+      },
+      "file": {
+        "kind": "unresolved"
+      },
+      "sha256": {
+        "unknown": "font-file-unavailable"
+      },
+      "units_per_em": {
+        "unknown": "font-file-unavailable"
+      }
+    }
+  ],
+  "elements": [
+    {
+      "id": "z-body",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#z-body"
+      },
+      "frame": "page",
+      "paint_order": 0,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 272,
+            "y0": 40,
+            "x1": 672,
+            "y1": 76
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-size": "16px",
+        "line-height": "24px",
+        "zoom": "1.5"
+      },
+      "text": {
+        "content": "Measuring edges and intervals",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 29,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 24,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "z-box",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#z-box"
+      },
+      "frame": "page",
+      "paint_order": 1,
+      "tag": "div",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 272,
+            "y0": 100,
+            "x1": 672,
+            "y1": 136
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-size": "16px",
+        "line-height": "24px",
+        "zoom": "1.5"
+      }
+    },
+    {
+      "id": "z-plain",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#z-plain"
+      },
+      "frame": "page",
+      "paint_order": 2,
+      "tag": "p",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 272,
+            "y0": 160,
+            "x1": 672,
+            "y1": 184
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "computed": {
+        "font-size": "16px",
+        "line-height": "24px"
+      },
+      "text": {
+        "content": "Measuring edges and intervals",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 29,
+              "unit": "codepoint"
+            },
+            "script": "Latn",
+            "direction": "ltr",
+            "bidi_level": 0,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -295,6 +295,7 @@
         "columns": {
           "description": "Number of columns.",
           "format": "uint32",
+          "maximum": 4294967295,
           "minimum": 0,
           "type": "integer"
         },
@@ -1020,6 +1021,8 @@
             "max_step": {
               "description": "Highest step.",
               "format": "int32",
+              "maximum": 2147483647,
+              "minimum": -2147483648,
               "type": "integer"
             },
             "method": {
@@ -1029,6 +1032,8 @@
             "min_step": {
               "description": "Lowest step.",
               "format": "int32",
+              "maximum": 2147483647,
+              "minimum": -2147483648,
               "type": "integer"
             },
             "ratio": {

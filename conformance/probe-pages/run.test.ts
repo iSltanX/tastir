@@ -415,6 +415,70 @@ describe('web fonts through <base> (MR, PR.1)', () => {
   });
 });
 
+describe('boxes the page turns, scrolls, splits and scales', () => {
+  const at = () => run('pages/boxes.html', { viewport: { width: 800, height: 600 }, device_pixel_ratio: 1 });
+  const rectOf = (e: Json) => ['x0', 'y0', 'x1', 'y1'].map((k) => e.geometry.layout.rect[k]);
+  const close = (a: number[], b: number[], what: string) => a.forEach((v, i) => assert.ok(near(v, b[i], 1e-3), `${what}: ${a} vs ${b}`));
+
+  it('is a valid fragment, read at the origin of a page that scrolls smoothly on load', async () => {
+    const f = await at();
+    assert.deepEqual(validate(schema, f), []);
+    assert.deepEqual(f.page.scroll, { x: 0, y: 0 });
+    close(rectOf(byId(f, '#flat')), [40, 200, 240, 230], '#flat');
+  });
+  it('a child of a rotated box keeps its own size and place in it', async () => {
+    const f = await at();
+    const e = byId(f, '#inside');
+    assert.equal(e.frame, 'frame:#turned');
+    close(rectOf(e), [10, 10, 110, 30], '#inside');
+  });
+  it('the text of an element without a box is read on it, beside the box that holds it', async () => {
+    const f = await at();
+    const e = byId(f, '#boxless');
+    assert.equal(e.parent, '#flat');
+    assert.equal(e.geometry.layout.unknown, 'not-computed');
+    assert.equal(e.text.content.trim(), 'نص بلا صندوق');
+    assert.equal(typeof e.text.nodes[0].lines[0].baseline, 'number');
+    assert.equal(byId(f, '#bold').parent, '#flat');
+  });
+  it('the lines of two columns are apart, though at the same heights', async () => {
+    const f = await at();
+    const nodes = byId(f, '#columns').text.nodes;
+    const lines = nodes.flatMap((n: Json) => n.lines.map((l: Json) => l.box));
+    assert.equal(lines.length, 4);
+    assert.ok(near(lines[0].y0, lines[2].y0, 1e-3) && near(lines[1].y0, lines[3].y0, 1e-3));
+    // Right to left: the second column is the left one.
+    assert.ok(lines[2].x1 <= lines[0].x0 && lines[3].x1 <= lines[1].x0, JSON.stringify(lines));
+  });
+  it('a box that clips on one axis has no edge on the other', async () => {
+    const { clip, clip_by } = byId(await at(), '#tall');
+    assert.deepEqual(clip_by, ['#one-axis']);
+    assert.ok(near(clip.x0, 40, 1e-3) && near(clip.x1, 140, 1e-3), JSON.stringify(clip));
+    assert.ok(clip.y0 < -1e6 && clip.y1 > 1e6, JSON.stringify(clip));
+  });
+  it('a clip inside a zoomed box is in the pixels of the page, as boxes are', async () => {
+    const f = await at();
+    close(rectOf(byId(f, '#zoomed')), [40, 680, 240, 760], '#zoomed');
+    const e = byId(f, '#within');
+    assert.equal(e.zoom, 2);
+    close(['x0', 'y0', 'x1', 'y1'].map((k) => e.clip[k]), [50, 690, 230, 750], 'the padding box of #zoomed');
+  });
+  it('a text on a motion path or under a 3D transform has no lines in any frame', async () => {
+    const f = await at();
+    for (const id of ['#path', '#deep']) {
+      const e = byId(f, id);
+      assert.equal(e.geometry.layout.unknown, 'not-computed', id);
+      assert.equal(e.text.nodes[0].lines.unknown, 'unsupported-by-adapter', id);
+    }
+  });
+  it('a surrogate without its pair is the character the browser draws for it', async () => {
+    const f = await at();
+    const text = byId(f, '#lone').text;
+    assert.equal(text.content, 'قبل \ufffd بعد');
+    assert.equal(JSON.parse(JSON.stringify(f)).elements.length, f.elements.length);
+  });
+});
+
 describe('Arabic is the benchmark (charter 5.4, rule 10)', () => {
   it('the pages with Arabic text are at least as many as the pages with Latin text', async () => {
     const pages = (await readdir(join(HERE, 'pages'))).filter((f) => f.endsWith('.html') && !f.endsWith('.ref.html'));

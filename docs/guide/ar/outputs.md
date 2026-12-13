@@ -44,14 +44,14 @@ tastir check examples/research/drift.scene.json examples/research/template.contr
 tastir check examples/research/drift.scene.json examples/research/template.contract.json --max-bytes 3000
 ```
 
-المستند الكامل 20456 بايتًا، فيعود داخل مغلّف `tastir.truncated/0.1`. وهذا أوله، مختصرًا:
+المستند الكامل 20459 بايتًا، فيعود داخل مغلّف `tastir.truncated/0.1`. وهذا أوله، مختصرًا:
 
 ```json
 {
   "format": "tastir.truncated/0.1",
   "budget": {
     "complete": false,
-    "full_bytes": 20456,
+    "full_bytes": 20459,
     "hint": "ask again without a budget: --max-bytes 0 on the command line, max_bytes 0 in MCP and Python",
     "max_bytes": 3000,
     "omitted": [
@@ -68,6 +68,7 @@ tastir check examples/research/drift.scene.json examples/research/template.contr
 - **الخلاصة تبقى كاملة،** فتعرف أن هناك مخالفتين لم ترهما.
 - **العنصر يبقى كاملًا أو يُحذف كله،** ولا يُقطع من وسطه.
 - **المدخل نفسه والسقف نفسه يعطيان البايتات نفسها.**
+- **في MCP يشمل السقف الملاحظات** التي تعود بجانب المستند. فإن لم تتسع قُصّرت سطرًا سطرًا، وذكر سطر منها كم حُذف.
 
 ### في تقرير التخطيط
 
@@ -79,6 +80,6 @@ tastir check examples/research/drift.scene.json examples/research/template.contr
 tastir plan examples/intent/ui-bilingual.intent.json --profile examples/profiles/ui.profile.json --max-bytes agent
 ```
 
-يعود في 32604 بايتات والعقد فيه كامل، وتُحذف بنود إمكان التنفيذ الخمسة عشر كلها، ومنها البندان المتعذّران. و`omitted_by_class` يعدّهما، والخلاصة تقول `"infeasible": 2`.
+يعود في 32619 بايتًا والعقد فيه كامل، وتُحذف بنود إمكان التنفيذ الخمسة عشر كلها، ومنها البندان المتعذّران. و`omitted_by_class` يعدّهما، والخلاصة تقول `"infeasible": 2`.
 
 والصيغة كاملة في [صيغ البيانات](../../formats/README.md#سقف-الحجم-والمغلّف-المقطوع-p23).

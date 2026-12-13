@@ -24,9 +24,11 @@ Packages are built for four targets: **macOS (arm64), Linux (x86_64 and aarch64)
 
 The conformance suite has grown since: on commit `695d690`, on 2026-12-11, it passed on macOS (arm64) with **1006 cases of nine kinds**, 664 of them Arabic, and byte-identical answers from the native core, wasm32, MCP and Python. On the launch commit `8c6b71a`, on 2026-12-11, GitHub Actions passed CI on macOS, Linux and Windows, and built, installed and verified the packages on all four targets, measuring and repairing with the installed probe, its sandbox on.
 
+**After 0.1.0, before the next release:** on 2026-12-13 the conformance suite passed on macOS (arm64) with **1043 cases of nine kinds**, 684 of them Arabic, and so did every local gate, with a new one, `scripts/ink-gate.sh`. They have not run on Linux or Windows yet.
+
 **Not tested outside macOS:**
 
-- **The local gates do not run on Actions:** measurement accuracy against the browser's rendering (M1), the M2, MP, PP.2 and PP.3 gates, the repair acceptance, the adversarial probe pages and `scripts/surface-verify.sh`. Their figures below all come from **macOS (arm64) with Chromium 159.0.8154.6**.
+- **The local gates do not run on Actions:** measurement accuracy against the browser's rendering (M1 and `scripts/ink-gate.sh`), the M2, MP, PP.2 and PP.3 gates, the repair acceptance, the adversarial probe pages and `scripts/surface-verify.sh`. Their figures below all come from **macOS (arm64) with Chromium 159.0.8154.6**.
 - **The MCP tool timeout on Windows** is untested.
 - **System font resolution** has only been tried on macOS.
 - **Byte-for-byte reproducible builds** have been checked on macOS only.
@@ -37,7 +39,7 @@ On every platform, the Python wheel has been tested with 3.12 only.
 
 | Reference | What it is | How to repeat it |
 |---|---|---|
-| Conformance: `<kind>` (count) | Cases in [`conformance/cases/`](../conformance/README.md), passed by the Python oracle and the core. The native core, wasm32, MCP and Python give byte-identical answers. 1006 cases in total; all 664 Arabic ones pass, on macOS at `695d690` | `bash scripts/conformance.sh`. Needs a Python with `oracle/requirements.txt` (named in `PYTHON`), Node, and a maturin environment in `.venv-py`, without which the Python comparison is skipped |
+| Conformance: `<kind>` (count) | Cases in [`conformance/cases/`](../conformance/README.md), passed by the Python oracle and the core. The native core, wasm32, MCP and Python give byte-identical answers. 1043 cases in total; all 684 Arabic ones pass, on macOS on 2026-12-13 | `bash scripts/conformance.sh`. Needs a Python with `oracle/requirements.txt` (named in `PYTHON`), Node, and a maturin environment in `.venv-py`, without which the Python comparison is skipped |
 | Gate | An acceptance script in `scripts/` | Needs the browser; some also need the local research archive |
 | Test | A test file or function in `crates/` | `cargo test --workspace` |
 | V0, V1, VP, R1, R2, R3 | Gates and experiments of the research track, all of which need human participants | [Roadmap](roadmap.md#المسار-البحثي-الموسّع-بعد-الإصدار-01) (in Arabic) |
@@ -48,7 +50,7 @@ On 2026-12-10 the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptance and the
 
 | Capability | Status | Evidence | Limits |
 |---|---|---|---|
-| Scene from HTML (the probe in Chromium, then `tastir measure`) | **Stable** | `scripts/m1-gate.sh`: ink edge error against Chromium's raster over 576 edges of the test buttons has a 0.08px median and a 0.55px 95th percentile. `scripts/probe.sh`: 66/66 adversarial probe tests at `695d690`. Conformance: `fragment-scene` (39), building the scene from a probe fragment | Does not read `iframe`, shadow DOM or generated content; lines of rotated or vertical text are unknown; shaping across an element is not modelled. Chromium runs with its sandbox, so measuring fails where there is none until `TASTIR_PROBE_NO_SANDBOX=1` turns it off explicitly ([`probe/README.md`](../probe/README.md)) |
+| Scene from HTML (the probe in Chromium, then `tastir measure`) | **Stable** | `scripts/m1-gate.sh`: ink edge error against Chromium's raster over 576 edges of the test buttons has a 0.08px median and a 0.55px 95th percentile. `scripts/probe.sh`: 74/74 adversarial probe tests. `scripts/ink-gate.sh`: 40 texts set by CSS in as many ways, 30 of them with Arabic; all the ink given is within 0.55px of Chromium's raster, and what is not modelled is unknown. Conformance: `fragment-scene` (58), building the scene from a probe fragment | Does not read `iframe`, shadow DOM or generated content; lines of rotated or vertical text are unknown. The ink of a text is unknown where the font does not agree with the browser's placement: `letter-spacing` on Latin text, `text-transform`, font features, a synthesised bold or italic, joining across an element ([ADR-0025](adr/0025-ink-only-where-the-browser-put-it.md), in Arabic). Ink is the outlines of the letters alone, without underline, shadow or stroke, and includes what is clipped or hidden. Chromium runs with its sandbox, so measuring fails where there is none until `TASTIR_PROBE_NO_SANDBOX=1` turns it off explicitly ([`probe/README.md`](../probe/README.md)) |
 | Web fonts, including those loaded through `<base>` | **Stable** | Probe pages `base-fonts` and `base-late`, in `scripts/probe.sh` | A font the browser did not load is warned about, and its file is not measured |
 | Analytic ink after shaping, mark separation, script ink statistics | **Stable** | Conformance: `measure-text` (379), `glyph-bounds` (79), `mark-split` (55), `script-ink` (23), `ink-prediction` (144, against Chromium's raster within 0.75px) | — |
 | Geometry and predicates (logical edges, alignment, centring, moments) | **Stable** | Conformance: `outline-moments` (49). Property tests for mirroring, translation and scaling in `crates/tastir-core/src/logical.rs`, `geom/` and `measure/` | — |
@@ -57,7 +59,7 @@ On 2026-12-10 the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptance and the
 
 | Capability | Status | Evidence | Limits |
 |---|---|---|---|
-| Checking against a declared contract: six rules, three outcomes | **Stable** | Conformance: `check` (150, of which 88 contain Arabic and 76 Latin; every LTR case has an RTL mirror). `scripts/m2-gate.sh` | What is stable is the verdict mechanism. For its precision on real templates, see the next row |
+| Checking against a declared contract: six rules, three outcomes | **Stable** | Conformance: `check` (166, of which 96 contain Arabic and 84 Latin; every LTR case has an RTL mirror). `scripts/m2-gate.sh` | What is stable is the verdict mechanism. For its precision on real templates, see the next row |
 | Precision of the rules on real templates (false alarms, misses) | **Experimental** | Not measured. The V0 validity gate settles it ([roadmap](roadmap.md#v0--بوابة-الصلاحية)) | — |
 | The 0.5px tolerance in the bundled profiles' rules | **Experimental** | An uncalibrated assumption (ا-2), for V0 to settle | Change it in your contract |
 | Centring on a named target: `box`, `ink` or `baseline` | **Stable** | Conformance: the `ck-center-*` cases, on Arabic and Latin buttons whose ink was measured on Chromium's raster | — |
@@ -70,7 +72,7 @@ On 2026-12-10 the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptance and the
 
 | Capability | Status | Evidence | Limits |
 |---|---|---|---|
-| Verification by re-measurement, with side effect detection (`verify`) | **Stable** | Tests in `crates/tastir-core/src/verify.rs`. `scripts/m2-repair.sh`: 11 cases (7 rejections, 4 acceptances), all judged as expected | — |
+| Verification by re-measurement, with side effect detection (`verify`) | **Stable** | Tests in `crates/tastir-core/src/verify.rs`. `scripts/m2-repair.sh`: 11 cases (7 rejections, 4 acceptances), all judged as expected | An edit that resizes or restyles a rotated or vertical text is rejected (`unverifiable`), since its lines are unknown. Paint order is not checked: an element that comes to lie over another without moving is not seen |
 | Repair on explicit request (`repair`) | **Stable** | [ADR-0007](adr/0007-no-repair-without-remeasurement.md). `scripts/m2-repair.sh`: after repairing to the `ink` target with a 0.75px tolerance, button labels fall within it on the new raster, 96/96 Arabic and 48/48 Latin | Local CSS edits in HTML only |
 | Automatic repair without a request | **Not in 0.1** | [ADR-0019](adr/0019-product-readiness-apart-from-extended-validation.md): waits for a rule that passes the precision gate (V0) | — |
 | `propose`: inferring a draft contract from a page | **Not in 0.1** | ADR-0019: depends on the R2 research track | — |
@@ -79,7 +81,7 @@ On 2026-12-10 the M1, M2, MP, PP.2 and PP.3 gates, the repair acceptance and the
 
 | Capability | Status | Evidence | Limits |
 |---|---|---|---|
-| Intent, profile, a derivation for every value, feasibility findings | **Stable** | [ADR-0016](adr/0016-intent-profile-derivation.md). Conformance: `plan` (88, of which 72 contain Arabic and 58 Latin). `scripts/mp-gate.sh` | — |
+| Intent, profile, a derivation for every value, feasibility findings | **Stable** | [ADR-0016](adr/0016-intent-profile-derivation.md). Conformance: `plan` (90, of which 74 contain Arabic and 58 Latin). `scripts/mp-gate.sh` | — |
 | Sample length limit (4096 code points), abstaining with `sample-too-long` | **Stable** | `crates/tastir-surface/tests/plan_limits.rs` and 12 `pl-sample-*` conformance cases. [ADR-0020](adr/0020-sample-limit-and-tool-timeout.md) | The limit is per sample, not on the number of samples |
 | Type scale with pixel-aware rounding, and the `opsz` axis | **Stable** | [ADR-0017](adr/0017-typographic-planning.md) §1, `plan` conformance | — |
 | Line height free of ink collisions | **Stable** within what was measured | `scripts/pp2-gate.sh`: no pair of lines collides at the planned height on the test corpus at 16px, for the characters the font covers | One pair in a subset build of Roboto Flex collides at every height: its characters are not in the font, so the browser draws them with a system font. Characters the font has no glyph for are left out, and the plan reports how much of the advance the font covers in a `coverage` fact; below half, the line height is not planned |

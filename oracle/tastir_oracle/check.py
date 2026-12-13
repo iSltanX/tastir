@@ -16,16 +16,24 @@ Semantics, briefly:
   an id absent from the scene abstains; an excepted member abstains and is nobody's peer;
   a proposed rule or grid abstains on every member.
 - verdict: violation when |measured - expected| > tolerance, else pass; the expected value is the
-  nearest allowed one; a value that meets only a proposed allowed value abstains.
-- unknown geometry abstains.
+  nearest allowed one; a value that meets only a proposed allowed value abstains. A deviation past
+  the tolerance only by the binary representation of the numbers is on it (docs/formats/README.md:
+  a slack of 1e-9 of the larger number, and of 1 at least).
+- unknown geometry abstains; in `spacing` it keeps its member's place between its neighbours.
 """
 import math
+import re
 
 INCH = {"css-px": 1 / 96, "pt": 1 / 72, "mm": 1 / 25.4}
 
 
 class Unsupported(Exception):
     pass
+
+
+def within(measured, expected, tol):
+    """The one comparison with a declared tolerance every rule makes."""
+    return abs(measured - expected) <= tol + max(abs(measured), abs(expected), 1) / 10 ** 9
 
 
 # ------------------------------------------------------------------ units and values
@@ -105,9 +113,9 @@ def judge(measured, allowed, tol):
     adopted = [v for v, a in allowed if a]
     proposed = [v for v, a in allowed if not a]
     if adopted:
-        if min(abs(measured - v) for v in adopted) <= tol:
+        if any(within(measured, v, tol) for v in adopted):
             return "pass"
-        if any(abs(measured - v) <= tol for v in proposed):
+        if any(within(measured, v, tol) for v in proposed):
             return "abstain"
         return "violation"
     return "abstain"
@@ -175,28 +183,66 @@ def span(r, d, axis):
 
 # ------------------------------------------------------------------ roles
 
-def parse_steps(sel):
-    steps = [s.strip() for s in sel.split(">")]
+CSS_SPACE = " \t\n\r\f"
+ESCAPE = re.compile(r"\\(?:([0-9a-fA-F]{1,6})[ \t\n\r\f]?|(.))", re.S)
+
+
+def tokens(sel):
+    """The selector as (character, escaped) pairs: an escape of CSS Syntax 3 (a backslash and up to six hex
+    digits, ended by a white space if there is one, or a backslash and any other character) is one character
+    that is never syntax."""
+    out, at = [], 0
+    while at < len(sel):
+        m = ESCAPE.match(sel, at) if sel[at] == "\\" else None
+        if m:
+            n = int(m.group(1), 16) if m.group(1) else None
+            out.append((m.group(2) if n is None else
+                        chr(n) if 0 < n <= 0x10FFFF and not 0xD800 <= n <= 0xDFFF else "\ufffd", True))
+            at = m.end()
+        else:
+            if sel[at] != "\\":
+                out.append((sel[at], False))
+            at += 1
+    return out
+
+
+def cut(toks, sep):
+    parts, depth = [[]], 0
+    for t in toks:
+        if t == ("(", False):
+            depth += 1
+        elif t == (")", False):
+            depth = max(depth - 1, 0)
+        if t == (sep, False) and depth == 0:
+            parts.append([])
+        else:
+            parts[-1].append(t)
+    return parts
+
+
+def parse_steps(toks):
     out = []
-    for s in steps:
-        if not s or any(c.isspace() for c in s):
+    for step in cut(toks, ">"):
+        while step and not step[0][1] and step[0][0] in CSS_SPACE:
+            step = step[1:]
+        while step and not step[-1][1] and step[-1][0] in CSS_SPACE:
+            step = step[:-1]
+        syntax = {c for c, escaped in step if not escaped}
+        s = "".join(c for c, _ in step)
+        if not step or syntax & set(CSS_SPACE):
             return None
-        if s.startswith("#"):
-            if any(c in s[1:] for c in ".[:#"):
+        if step[0] == ("#", False):
+            if len(step) == 1 or {c for c, escaped in step[1:] if not escaped} & set(".[:#"):
                 return None
             out.append(("id", s[1:], None))
-        elif s == "*":
+        elif step == [("*", False)]:
             out.append(("any", None, None))
         else:
             tag, _, pseudo = s.partition(":")
-            if not tag.replace("-", "").isalnum() or not tag[0].isalpha():
+            if any(escaped for _, escaped in step) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9-]*", tag):
                 return None
-            if pseudo:
-                ok = False
-                for p in ("nth-of-type(", "nth-child("):
-                    if pseudo.startswith(p) and pseudo.endswith(")") and pseudo[len(p):-1].isdigit():
-                        ok = True
-                if not ok:
+            if pseudo or s.endswith(":"):
+                if not re.fullmatch(r"nth-(of-type|child)\([0-9]+\)", pseudo):
                     return None
                 out.append(("tag", tag.lower(), ":" + pseudo))
             else:
@@ -215,10 +261,11 @@ def step_ok(c, a):
 
 
 def css_members(page, selector):
-    if "+" in selector or "~" in selector:
+    toks = tokens(selector)
+    if len(cut(toks, "+")) > 1 or len(cut(toks, "~")) > 1:
         return []
     chains = []
-    for part in selector.split(","):
+    for part in cut(toks, ","):
         steps = parse_steps(part)
         if steps is None:
             return []  # unresolvable: selects nothing
@@ -228,7 +275,7 @@ def css_members(page, selector):
         a = page.els[eid].get("anchor", {})
         if a.get("kind") != "css-selector":
             continue
-        asteps = parse_steps(a["selector"])
+        asteps = parse_steps(tokens(a["selector"]))
         if asteps is None:
             continue
         if any(len(c) == len(asteps) and all(step_ok(x, y) for x, y in zip(c, asteps)) for c in chains):
@@ -309,11 +356,11 @@ def align_edge(page, contract, kind, members, state, tol):
             p = page.els[e].get("parent")
             while p:  # nearest ancestor of the grid's inline size
                 pr = rect_of(page.els[p], "layout")
-                if pr and abs((pr[2] - pr[0]) - size) <= tol:
+                if pr and within(pr[2] - pr[0], size, tol):
                     box, d = pr, page.els[p]["direction"]
                     break
                 p = page.els[p].get("parent")
-            if box is None and page.extent and abs((page.extent[2] - page.extent[0]) - size) <= tol:
+            if box is None and page.extent and within(page.extent[2] - page.extent[0], size, tol):
                 box, d = page.extent, page.dir
             if r is None or box is None:
                 res.append((e, "abstain"))
@@ -332,12 +379,21 @@ def align_edge(page, contract, kind, members, state, tol):
     unknown = [(e, "abstain") for e in active if e not in pos]
     if len(pos) < 2 or (edge.startswith("inline") and len(dirs) > 1):
         return res + unknown + [(e, "abstain") for e in pos]
-    groups = [frozenset(f for f, q in pos.items() if abs(q - v) <= tol) for v in pos.values()]
+    groups = [frozenset(f for f, q in pos.items() if within(q, v, tol)) for v in pos.values()]
     top = max(len(g) for g in groups)
     if len({g for g in groups if len(g) == top}) > 1:
         return res + unknown + [(e, "abstain") for e in pos]
     ref = min(v for v, g in zip(pos.values(), groups) if len(g) == top)
-    return res + unknown + [(e, "pass" if abs(v - ref) <= tol else "violation") for e, v in pos.items()]
+    return res + unknown + [(e, "pass" if within(v, ref, tol) else "violation") for e, v in pos.items()]
+
+
+def zoom(el):
+    """The CSS zoom in force on the element: computed lengths are without it."""
+    try:
+        z = float((el.get("computed") or {}).get("zoom", "1"))
+    except ValueError:
+        return 1.0
+    return z if math.isfinite(z) and z > 0 else 1.0
 
 
 def px(s):
@@ -383,7 +439,7 @@ def size_in_tokens(page, contract, kind, members, state, tol):
         sizes = sorted({v for v, s in runs if s not in secondary})
         second = sorted({v for v, s in runs if s in secondary})
         if not runs and px((el.get("computed") or {}).get("font-size")) is not None:
-            sizes = [convert(px(el["computed"]["font-size"]), "css-px", page.unit, page.dpr)]
+            sizes = [convert(px(el["computed"]["font-size"]) * zoom(el), "css-px", page.unit, page.dpr)]
         if font_size:
             if not sizes and not second:
                 res.append((e, "abstain"))
@@ -399,7 +455,7 @@ def size_in_tokens(page, contract, kind, members, state, tol):
             base = sizes[0] if sizes else None
             lh = px((el.get("computed") or {}).get("line-height"))
             if lh is not None:
-                values = [lh]
+                values = [lh * zoom(el)]
             else:
                 # The distinct baselines of all the element's lines in block order: a line that an
                 # inline element splits is listed once per text node, at one baseline (MR, PR.1).
@@ -416,31 +472,36 @@ def size_in_tokens(page, contract, kind, members, state, tol):
 
 
 def spacing(page, contract, kind, members, state, tol):
+    """The gap between each two members that follow one another on the axis, on the later one. Who
+    follows whom is read from the geometry the rule names, or from the layout box of a member that
+    has none: that member is still there, so its neighbours do not follow one another, and the two
+    gaps beside it are unknown. A member with no box at all could be anywhere: no gap is known."""
     axis, geom = kind["axis"], kind["geometry"]
     allowed = allowed_values(contract, kind["allowed"], page.unit, page.dpr, None)
-    res, placed = [], []
+    res, line, lost = [], [], False
     for e in members:
         if state[e] == "missing":
             res.append((e, "abstain"))
             continue
-        r = rect_of(page.els[e], geom)
-        if r is None:
+        box = rect_of(page.els[e], geom)
+        place = box or rect_of(page.els[e], "layout")
+        if place is None:
             res.append((e, "abstain"))
+            lost = True
         else:
-            placed.append((e, r, page.container_dir(e)))
-    if axis == "inline" and len({d for _, _, d in placed}) > 1:
-        return res + [(e, "abstain") for e, _, _ in placed]
-    placed.sort(key=lambda p: span(p[1], p[2], axis)[0])  # stable: role order on ties
-    if len(placed) == 1:
-        return res + [(placed[0][0], "abstain")]
-    for (a, ra, _), (b, rb, d) in zip(placed, placed[1:]):
-        if state[a] != "active" or state[b] != "active":
+            line.append((e, box, place, page.container_dir(e)))
+    if axis == "inline" and len({d for *_, d in line}) > 1:
+        return res + [(e, "abstain") for e, *_ in line]
+    line.sort(key=lambda m: span(m[2], m[3], axis)[0])  # stable: role order on ties
+    if len(line) == 1:
+        return res + [(line[0][0], "abstain")]
+    for (a, box_a, _, _), (b, box_b, _, d) in zip(line, line[1:]):
+        if lost or box_a is None or box_b is None or state[a] != "active" or state[b] != "active":
             res.append((b, "abstain"))
             continue
-        a0, a1 = span(ra, d, axis)
-        b0, b1 = span(rb, d, axis)
-        gap = max(b0 - a1, a0 - b1)
-        res.append((b, judge(gap, allowed, tol)))
+        a0, a1 = span(box_a, d, axis)
+        b0, b1 = span(box_b, d, axis)
+        res.append((b, judge(max(b0 - a1, a0 - b1), allowed, tol)))
     return res
 
 
@@ -477,7 +538,7 @@ def center(page, contract, kind, members, state, tol):
                 res.append((e, "abstain"))
                 continue
             measured = lines[0]["baseline"] - (box[1] + box[3]) / 2
-        res.append((e, "pass" if abs(measured - offset) <= tol else "violation"))
+        res.append((e, "pass" if within(measured, offset, tol) else "violation"))
     return res
 
 
@@ -494,7 +555,7 @@ def no_overflow(page, contract, kind, members, state, tol):
         clip = el.get("clip")
         if clip:
             worst = max(worst, clip["x0"] - r[0], r[2] - clip["x1"], clip["y0"] - r[1], r[3] - clip["y1"])
-        res.append((e, "pass" if worst <= tol else "violation"))
+        res.append((e, "pass" if within(worst, 0, tol) else "violation"))
     return res
 
 

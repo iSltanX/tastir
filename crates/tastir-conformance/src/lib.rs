@@ -459,11 +459,9 @@ impl<S: FontSource> Implementation<S> {
     /// projected by [`plan_output`].
     fn plan(&mut self, input: &Value) -> Outcome {
         let intent: tastir_core::intent::Intent =
-            serde_json::from_value(field(input, "intent")?.clone())
-                .map_err(|e| format!("intent: {e}"))?;
+            tastir_core::read(field(input, "intent")?).map_err(|e| format!("intent: {e}"))?;
         let profile: tastir_core::profile::Profile =
-            serde_json::from_value(field(input, "profile")?.clone())
-                .map_err(|e| format!("profile: {e}"))?;
+            tastir_core::read(field(input, "profile")?).map_err(|e| format!("profile: {e}"))?;
         let mut fonts = tastir_core::plan::FontSet::new();
         for f in &intent.fonts {
             let Some(file) = &f.file else { continue };
@@ -601,11 +599,10 @@ impl<S: FontSource> Implementation<S> {
 /// `check`: the contract on the scene, as `{findings: [{rule, element, status}]}`. A finding is
 /// keyed by its subject, the first of its elements (for `spacing`, the later member of the pair).
 fn check(input: &Value) -> Outcome {
-    let scene: tastir_core::scene::Scene = serde_json::from_value(field(input, "scene")?.clone())
-        .map_err(|e| format!("scene: {e}"))?;
+    let scene: tastir_core::scene::Scene =
+        tastir_core::read(field(input, "scene")?).map_err(|e| format!("scene: {e}"))?;
     let contract: tastir_core::contract::Contract =
-        serde_json::from_value(field(input, "contract")?.clone())
-            .map_err(|e| format!("contract: {e}"))?;
+        tastir_core::read(field(input, "contract")?).map_err(|e| format!("contract: {e}"))?;
     let checked = tastir_core::check::check(&scene, &contract).map_err(|e| e.to_string())?;
     let findings: Vec<Value> = checked
         .findings

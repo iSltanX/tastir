@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Conformance runner: any implementation, one language-neutral protocol. Standard library only.
 
-    python3 conformance/run.py --impl "<command>" [--kind K] [--case GLOB] [--record FILE]
+    python3 conformance/run.py --impl "<command>" [--kind K] [--case GLOB] [--require-all] [--record FILE]
 
 The command runs once for the whole run, with the repository root as its working directory (font paths
 in the cases are repo-relative). Leading `NAME=value` words of the command are environment variables.
@@ -17,8 +17,10 @@ With --record, every raw response line of the implementation (capabilities first
 sent, in suite order) is written verbatim to FILE: two implementations that must agree byte for byte
 (native and wasm32) are compared with `cmp` on their records.
 
-Exit status: 1 on any failure, error, malformed case, broken mirror pairing or broken Arabic-count rule;
-0 otherwise. Unsupported and skipped cases are reported but are not failures.
+Exit status: 1 on any failure, error, malformed case, broken mirror pairing or broken Arabic-count rule,
+and when no case was selected; 0 otherwise. Unsupported and skipped cases are reported but are not
+failures, unless --require-all: the gates of this repository give it, so that a kind an implementation
+stops answering does not pass for a kind it answers.
 """
 import argparse
 import fnmatch
@@ -129,6 +131,8 @@ def inline(value):
 
 def num_diff(expected, actual, tol, path=""):
     """Differences between two JSON values; numbers may differ by up to `tol` (exact when tol is None)."""
+    if isinstance(expected, bool) != isinstance(actual, bool):  # True == 1 in Python, not in JSON
+        return [f"{path or 'value'}: expected {expected!r}, got {actual!r}"]
     if expected is None or actual is None:
         return [] if expected is None and actual is None else [f"{path or 'value'}: expected {expected!r}, got {actual!r}"]
     if is_number(expected) and is_number(actual):
@@ -160,10 +164,13 @@ def compare_check(case, inp, output):
     got_list = output.get("findings")
     if not isinstance(got_list, list):
         return ["findings: missing or not a list"]
-    got, errs = {}, []
+    got, errs = {}, [f"{k}: not a field of the output" for k in sorted(set(output) - {"findings"})]
     for f in got_list:
-        if not (isinstance(f, dict) and {"rule", "element", "status"} <= set(f)) or f["status"] not in STATUSES:
+        if not (isinstance(f, dict) and {"rule", "element", "status"} == set(f)) or f["status"] not in STATUSES:
             errs.append(f"findings: malformed entry {f!r}")
+            continue
+        if f["rule"] not in types:
+            errs.append(f"findings {f['rule']}/{f['element']}: the contract has no such rule")
             continue
         if types.get(f["rule"]) in wanted:  # statuses are compared only for the rule types the case lists
             if (f["rule"], f["element"]) in got:
@@ -190,6 +197,7 @@ def compare(case, inp, output):
             continue
         tol = case["tolerance"].get(field, {}).get("value")
         errs += num_diff(expected, output[field], tol, field)
+    errs += [f"{field}: not a field of the output" for field in sorted(set(output) - set(case["expected"]))]
     return errs
 
 
@@ -287,14 +295,18 @@ def main():
     ap.add_argument("--impl", required=True, help="command that speaks the JSON Lines protocol")
     ap.add_argument("--kind", help="run one kind only")
     ap.add_argument("--case", help="run the cases whose id matches this glob")
+    ap.add_argument("--require-all", action="store_true",
+                    help="fail when a selected case is unsupported or skipped")
     ap.add_argument("--timeout", type=float, default=120, help="seconds to wait for each response")
     ap.add_argument("--record", help="write every raw response line of the implementation to this file")
     args = ap.parse_args()
 
     cases, errors = load_cases()
-    if not cases and not errors:
-        errors.append("no cases found under conformance/cases")
     selected = [c for c in cases if (not args.kind or c["kind"] == args.kind) and (not args.case or fnmatch.fnmatch(c["id"], args.case))]
+    if not selected:
+        for e in errors:
+            print(e)
+        sys.exit("no case selected: nothing was run" if cases else "no cases found under conformance/cases")
     failures, outcome = [], {}  # outcome[id] = pass | fail | unsupported | skipped
 
     impl = Impl(args.impl)
@@ -381,7 +393,11 @@ def main():
         for e in errors:
             print("  " + e)
 
-    bad = bool(failures or errors or mirror or not rule_ok)
+    unanswered = total["unsupported"] + total["skipped"] if args.require_all else 0
+    if unanswered:
+        print(f"\n--require-all: {unanswered} selected cases were not answered")
+
+    bad = bool(failures or errors or mirror or not rule_ok or unanswered)
     print("\nresult: " + ("FAILED" if bad else "ok"))
     sys.exit(1 if bad else 0)
 

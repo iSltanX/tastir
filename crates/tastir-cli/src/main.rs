@@ -28,6 +28,20 @@ use std::process::ExitCode;
 
 use tastir_core::Document;
 
+mod out;
+
+// The standard macros of these names panic when nobody reads what they write (`tastir check … |
+// head`): every command prints through `out` instead.
+macro_rules! print {
+    ($($arg:tt)*) => { $crate::out::stdout(format_args!($($arg)*)) };
+}
+macro_rules! println {
+    ($($arg:tt)*) => { $crate::out::stdout(format_args!("{}\n", format_args!($($arg)*))) };
+}
+macro_rules! eprintln {
+    ($($arg:tt)*) => { $crate::out::stderr(format_args!("{}\n", format_args!($($arg)*))) };
+}
+
 mod check;
 mod html_edit;
 mod mcp;

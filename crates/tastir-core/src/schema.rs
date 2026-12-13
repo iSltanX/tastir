@@ -8,7 +8,29 @@
 use schemars::schema_for;
 use serde_json::Value;
 
+/// Write the range of every integer the types hold in 32 bits: `format` alone (`uint32`,
+/// `int32`) constrains nothing for a validator, and a number past it is refused by the reader.
+fn bound_integers(v: &mut Value) {
+    match v {
+        Value::Object(o) => {
+            let range = match o.get("format").and_then(Value::as_str) {
+                Some("uint32") => Some((0, i64::from(u32::MAX))),
+                Some("int32") => Some((i64::from(i32::MIN), i64::from(i32::MAX))),
+                _ => None,
+            };
+            if let Some((low, high)) = range {
+                o.entry("minimum").or_insert_with(|| low.into());
+                o.entry("maximum").or_insert_with(|| high.into());
+            }
+            o.values_mut().for_each(bound_integers);
+        }
+        Value::Array(items) => items.iter_mut().for_each(bound_integers),
+        _ => {}
+    }
+}
+
 fn tag(mut v: Value, id: &str) -> Value {
+    bound_integers(&mut v);
     if let Some(obj) = v.as_object_mut() {
         obj.insert(
             "$id".into(),

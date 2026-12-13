@@ -188,6 +188,7 @@
             "max_chars": {
               "description": "Most characters per line.",
               "format": "uint32",
+              "maximum": 4294967295,
               "minimum": 0,
               "type": [
                 "integer",
@@ -197,6 +198,7 @@
             "min_chars": {
               "description": "Fewest characters per line.",
               "format": "uint32",
+              "maximum": 4294967295,
               "minimum": 0,
               "type": [
                 "integer",
@@ -232,6 +234,7 @@
             "lines": {
               "description": "Most lines.",
               "format": "uint32",
+              "maximum": 4294967295,
               "minimum": 0,
               "type": "integer"
             },
@@ -495,6 +498,7 @@
         "columns": {
           "description": "Number of columns.",
           "format": "uint32",
+          "maximum": 4294967295,
           "minimum": 0,
           "type": [
             "integer",
@@ -700,6 +704,8 @@
         "type_step": {
           "description": "The step of the type scale this role is set at: `k` in `base · ratio^k` for a modular\nscale, the 0-based index into the values for an explicit one.",
           "format": "int32",
+          "maximum": 2147483647,
+          "minimum": -2147483648,
           "type": [
             "integer",
             "null"
@@ -918,6 +924,8 @@
             "max_step": {
               "description": "Highest step.",
               "format": "int32",
+              "maximum": 2147483647,
+              "minimum": -2147483648,
               "type": "integer"
             },
             "method": {
@@ -927,6 +935,8 @@
             "min_step": {
               "description": "Lowest step.",
               "format": "int32",
+              "maximum": 2147483647,
+              "minimum": -2147483648,
               "type": "integer"
             },
             "ratio": {

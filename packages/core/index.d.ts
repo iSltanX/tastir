@@ -1,4 +1,7 @@
-/** A document given as its JSON text (kept byte for byte) or as an object (`JSON.stringify`). */
+/**
+ * A document given as its JSON text (kept byte for byte) or as an object (`JSON.stringify`). An
+ * object that holds NaN or Infinity, which JSON cannot write, throws {@link TastirError}.
+ */
 export type TastirDocument = string | object;
 
 /** What a tool could not do: an unusable document, a missing font, or a trapped engine. */
@@ -106,7 +109,10 @@ export interface Tastir {
   measureText(font: string, text: string, options?: MeasureTextOptions & AsText): string;
   measureText(font: string, text: string, options: MeasureTextOptions & AsObject): Record<string, unknown>;
 
-  /** Cut a document to a size budget, explicitly. */
+  /**
+   * Cut a document to a size budget, explicitly. One that fits comes back whole, written anew:
+   * indented, with the keys in alphabetical order.
+   */
   truncate(document: TastirDocument, maxBytes: number, options?: AsText): string;
   truncate(document: TastirDocument, maxBytes: number, options: AsObject): Record<string, unknown>;
 

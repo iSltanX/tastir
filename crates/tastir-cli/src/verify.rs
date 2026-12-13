@@ -84,7 +84,7 @@ pub fn command(args: &[String], usage: &str) -> ExitCode {
         let objectives: Vec<Objective> = match &objectives_path {
             Some(p) => std::fs::read_to_string(p)
                 .map_err(|e| e.to_string())
-                .and_then(|t| serde_json::from_str(&t).map_err(|e| e.to_string()))
+                .and_then(|t| tastir_surface::verify::objectives_from_text(&t))
                 .map_err(|e| format!("{}: {e}", p.display()))?,
             None => Vec::new(),
         };

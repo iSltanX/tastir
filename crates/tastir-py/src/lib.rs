@@ -195,7 +195,8 @@ mod tastir {
             tastir_surface::check::read_scene("before", &text_of(before)?).map_err(fail)?;
         let after = tastir_surface::check::read_scene("after", &text_of(after)?).map_err(fail)?;
         let objectives = match opt_text(objectives)? {
-            Some(t) => serde_json::from_str(&t).map_err(|e| fail(format!("objectives: {e}")))?,
+            Some(t) => tastir_surface::verify::objectives_from_text(&t)
+                .map_err(|e| fail(format!("objectives: {e}")))?,
             None => Vec::new(),
         };
         let targets = targets
@@ -294,7 +295,8 @@ mod tastir {
 
     /// Cut a document to a size budget, explicitly (a tastir.truncated/0.1 envelope that names what
     /// it left out), as `max_bytes` does on `check` and `verify`. A document that fits, a budget
-    /// of 0, and a format without lists to cut come back unchanged.
+    /// of 0, and a format without lists to cut come back whole, written anew: indented, with the
+    /// keys in alphabetical order.
     #[pyfunction]
     #[pyo3(signature = (document, max_bytes, *, as_object=false))]
     fn truncate<'py>(

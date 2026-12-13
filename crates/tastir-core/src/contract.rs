@@ -11,6 +11,16 @@ use crate::common::{
     Unit,
 };
 
+/// The furthest a step of a modular scale may be from its base, either way. Every step is computed
+/// and compared with every measurement, so a range without a bound is a document of a few bytes
+/// that never finishes checking. Far above any type scale; `validate` refuses past it
+/// (`over-limit`), on contracts, intents and profiles alike.
+pub const MOST_STEPS: i32 = 4096;
+
+/// The most columns a grid may have, for the same reason: every column line is computed. The
+/// planner solves no grid past it either.
+pub const MOST_COLUMNS: u32 = 4096;
+
 /// Format tag of a contract document.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub enum ContractFormat {

@@ -1,7 +1,7 @@
 //! Units and allowed values: what a contract's numbers mean in the scene's root unit, and the
 //! verdict of a measured value against a set of allowed values within a tolerance.
 
-use crate::common::{Origin, Unit};
+use crate::common::{Origin, Unit, within_tolerance};
 use crate::contract::{
     AllowedValues, Contract, RoundingMode, ScaleDefinition, TokenUnit, TokenValue,
 };
@@ -56,19 +56,24 @@ pub fn scale_values(
             min_step,
             max_step,
         } => {
+            // One pass each way from step 0, each step from the one before it.
             let mut out = Vec::new();
-            for k in *min_step..=*max_step {
-                let mut v = *base;
-                if k >= 0 {
-                    for _ in 0..k {
-                        v *= ratio;
-                    }
-                } else {
-                    for _ in 0..(-k) {
-                        v /= ratio;
-                    }
+            let mut v = *base;
+            for k in (*min_step..0).rev() {
+                v /= ratio;
+                if k <= *max_step {
+                    out.push(v);
                 }
-                out.push(v);
+            }
+            out.reverse();
+            let mut v = *base;
+            for k in 0..=*max_step {
+                if k > 0 {
+                    v *= ratio;
+                }
+                if k >= *min_step {
+                    out.push(v);
+                }
             }
             out
         }
@@ -236,7 +241,12 @@ pub fn nearest(
     if tied.len() == 1 {
         return Some((tied[0], false));
     }
-    let support = |v: f64| peers.iter().filter(|p| (*p - v).abs() <= tolerance).count();
+    let support = |v: f64| {
+        peers
+            .iter()
+            .filter(|p| within_tolerance(**p, v, tolerance))
+            .count()
+    };
     let mut choice = tied[0];
     for &v in &tied[1..] {
         if support(v) > support(choice) {
@@ -282,6 +292,45 @@ mod tests {
             scale_values(&d, Some(&r)),
             vec![13.0, 16.0, 20.0, 25.0, 31.0, 39.0]
         );
+    }
+
+    /// Each step is computed from the one before it, and is the value that repeated
+    /// multiplication from step 0 gives, to the bit: the definition every build shares.
+    #[test]
+    fn a_modular_scale_is_the_repeated_product_to_the_bit() {
+        let by_definition = |base: f64, ratio: f64, k: i32| {
+            let mut v = base;
+            for _ in 0..k.unsigned_abs() {
+                if k > 0 { v *= ratio } else { v /= ratio }
+            }
+            v
+        };
+        for base in [1.0, 16.0, 0.1, 13.37] {
+            for ratio in [1.25, 1.2, 1.618033988749895, 1.0001, 3.0] {
+                for (min_step, max_step) in [
+                    (0, 0),
+                    (-3, 4),
+                    (2, 9),
+                    (-9, -2),
+                    (-60, 60),
+                    (300, 302),
+                    (3, 2),
+                ] {
+                    let d = ScaleDefinition::Modular {
+                        base,
+                        ratio,
+                        min_step,
+                        max_step,
+                    };
+                    let want: Vec<u64> = (min_step..=max_step)
+                        .map(|k| by_definition(base, ratio, k).to_bits())
+                        .collect();
+                    let got: Vec<u64> =
+                        scale_values(&d, None).iter().map(|v| v.to_bits()).collect();
+                    assert_eq!(got, want, "{base} × {ratio}^[{min_step}, {max_step}]");
+                }
+            }
+        }
     }
 
     #[test]

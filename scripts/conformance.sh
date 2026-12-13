@@ -33,21 +33,21 @@ else
 fi
 
 step "the oracle passes every case"
-"$PY" conformance/run.py --impl "$PY -I oracle"
+"$PY" conformance/run.py --require-all --impl "$PY -I oracle"
 
-step "the Rust implementation (native) passes every case it supports"
-"$PY" conformance/run.py --impl "target/release/tastir conformance-impl" --record "$RECORDS/native.jsonl"
+step "the Rust implementation (native) passes every case"
+"$PY" conformance/run.py --require-all --impl "target/release/tastir conformance-impl" --record "$RECORDS/native.jsonl"
 
-step "the Rust implementation (wasm32, in Node) passes every case it supports"
-"$PY" conformance/run.py --impl "node tools/conformance-wasm.mjs $WASM" --record "$RECORDS/wasm.jsonl"
+step "the Rust implementation (wasm32, in Node) passes every case"
+"$PY" conformance/run.py --require-all --impl "node tools/conformance-wasm.mjs $WASM" --record "$RECORDS/wasm.jsonl"
 
 step "native and wasm32 answers are identical, byte for byte"
 cmp "$RECORDS/native.jsonl" "$RECORDS/wasm.jsonl"
 echo "identical: $(wc -l < "$RECORDS/native.jsonl" | tr -d ' ') response lines, sha256 $(
   "$PY" -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$RECORDS/native.jsonl")"
 
-step "the Rust implementation through the MCP server (tastir mcp --conformance, JSON-RPC) passes every case it supports"
-"$PY" conformance/run.py --impl "$PY -I tools/conformance-mcp.py target/release/tastir" --record "$RECORDS/mcp.jsonl"
+step "the Rust implementation through the MCP server (tastir mcp --conformance, JSON-RPC) passes every case"
+"$PY" conformance/run.py --require-all --impl "$PY -I tools/conformance-mcp.py target/release/tastir" --record "$RECORDS/mcp.jsonl"
 
 step "native and MCP answers are identical, byte for byte"
 cmp "$RECORDS/native.jsonl" "$RECORDS/mcp.jsonl"
@@ -59,8 +59,8 @@ if [ -x "$PYENV/bin/maturin" ]; then
   PYENV_ABS="$(cd "$PYENV" && pwd)"
   VIRTUAL_ENV="$PYENV_ABS" PATH="$PYENV_ABS/bin:$PATH" maturin develop --release --locked -m crates/tastir-py/Cargo.toml
 
-  step "the Python binding passes every case it supports"
-  "$PY" conformance/run.py --impl "$PYENV_ABS/bin/python -I tools/conformance-py.py" --record "$RECORDS/python.jsonl"
+  step "the Python binding passes every case"
+  "$PY" conformance/run.py --require-all --impl "$PYENV_ABS/bin/python -I tools/conformance-py.py" --record "$RECORDS/python.jsonl"
 
   step "native and Python answers are identical, byte for byte"
   cmp "$RECORDS/native.jsonl" "$RECORDS/python.jsonl"
@@ -72,6 +72,12 @@ elif [ "${TASTIR_PY_REQUIRED:-0}" = "1" ]; then
 else
   step "the Python binding: SKIPPED, not passed (no environment with maturin at $PYENV; see the header of this script)"
 fi
+
+step "the JavaScript face of the core refuses what it must (packages/core/test)"
+node --test packages/core/test/*.test.mjs
+
+step "the runner's own tests: what it must catch, and --require-all"
+"$PY" -I conformance/run_test.py
 
 step "the runner rejects a deliberately wrong implementation"
 if "$PY" conformance/run.py --impl "$PY -I conformance/impls/broken.py" > /dev/null; then

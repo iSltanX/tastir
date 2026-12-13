@@ -916,6 +916,47 @@ def gen_plan(w, rust):
           + ", ".join(f"{k} {v:.3g}" for k, v in sorted(worst.items())))
 
 
+# ---- the most columns a grid may have -------------------------------------------------------------------
+#
+# Columns of 1 px left to be counted, in a container of 4096 px and in one of 4097: the first is planned, and
+# the second is infeasible (`above-maximum`, against 4096), since a contract may not hold it. An implementation
+# without the limit plans both.
+
+def gen_plan_column_limit(w, rust):
+    profile = json.loads((ROOT / "examples/profiles/slides.profile.json").read_text(encoding="utf-8"))
+    part = {"column_width": 1, "gutter": 0, "margin_inline_start": 0, "margin_inline_end": 0}
+
+    def intent(absolute, direction):
+        doc = plan_geometry_intent("grid-most-columns", "plex_ar", {"narrow": part, "wide": part},
+                                   {"base_unit": {"value": 16, "unit": "css-px"}}, absolute, direction)
+        doc["space"]["entries"] = [{"id": "narrow", "inline_size": 4096}, {"id": "wide", "inline_size": 4097}]
+        return doc
+
+    for direction in ("ltr", "rtl"):
+        given = {"intent": intent(True, direction), "profile": profile}
+        expected = oracle_plan(given)
+        if sorted(expected["grids"]) != ["narrow"] or expected["grids"]["narrow"][2] != 4096:
+            sys.exit(f"grid-most-columns: the oracle planned {expected['grids']}")
+        case_id = f"pl-grid-most-columns-{direction}"
+        rust.compare(case_id, "plan", given, expected, TOL_PLAN)
+        annotations = {"direction": direction, "methods": "grid.integer-solve/1 (ADR-0018); crates/tastir-core/src/plan",
+                       "cross_checked_against": "tastir conformance-impl (Rust)"}
+        if direction == "rtl":
+            annotations["mirror_of"] = "pl-grid-most-columns-ltr"
+        w.json(f"cases/plan/{case_id}.json", {
+            "id": case_id,
+            "kind": "plan",
+            "scripts": ["Arab"],
+            "source": "conformance/generate.py#gen_plan_column_limit (constructed)",
+            "input": {"intent": intent(False, direction),
+                      "profile": {"$ref": "conformance/documents/plan-slides.profile.json"}},
+            "expected": expected,
+            "tolerance": TOL_PLAN,
+            "annotations": annotations,
+        })
+    print("plan (the most columns of a grid): 2 cases")
+
+
 # ---------------------------------------------------------------- ink-prediction (D2)
 
 TOL_INK = {
@@ -1806,6 +1847,185 @@ def gen_check_spacing(w):
     return n
 
 
+# ---- spacing with a member whose geometry is unknown ---------------------------------------------------
+#
+# Two stacks of lines on the block axis, the rule reading their ink, the allowed gap 16 px. In `placed` the
+# third member's ink is unknown and its layout box is known: it stands between its neighbours, so both pairs
+# it is in abstain and the other two gaps (16 px) pass. An implementation that drops it joins `u1` to `u3`
+# and reports a gap of 72 px. In `lost` the second member has no box at all: it could stand between any two,
+# so its own finding and every pair abstain.
+
+def gen_check_spacing_unknown(w):
+    ids = {"placed": [f"u{i}" for i in range(5)], "lost": [f"l{i}" for i in range(3)]}
+    contract = contract_doc(
+        "spacing-unknown", "Declared ink gaps, with a member whose ink is unknown.",
+        [{"id": role, "select": {"elements": members}} for role, members in ids.items()],
+        [{"id": f"{role}.gaps", "applies_to": [role],
+          "kind": {"type": "spacing", "axis": "block", "geometry": "ink", "allowed": {"tokens": ["space.line"]}},
+          "tolerance": TOL_RULE} for role in ids],
+        tokens={"space.line": {"$type": "dimension", "$value": {"value": 16, "unit": "px"}}})
+    exp = {("placed.gaps", "u1"): "pass", ("placed.gaps", "u2"): "abstain", ("placed.gaps", "u3"): "abstain",
+           ("placed.gaps", "u4"): "pass", ("lost.gaps", "l1"): "abstain", ("lost.gaps", "l2"): "abstain"}
+    n = 0
+    for lang in ("ar", "la"):
+        wd = WORDS[lang]
+        els = []
+        for role, x0 in (("placed", 48), ("lost", 384)):
+            for i, eid in enumerate(ids[role]):
+                y0 = 40 + 56 * i
+                unknown = (role, i) in (("placed", 2), ("lost", 1))
+                els.append(line_el(eid, "p", x0, y0, 280, 40, lang, wd["lead"], len(els),
+                                   ink={"unknown": "font-file-unavailable"} if unknown else R(x0, y0, x0 + 280, y0 + 40)))
+                if (role, i) == ("lost", 1):
+                    del els[-1]["geometry"]["layout"]
+        emit(w, f"spacing-unknown-{lang}", [wd["script"]], "conformance/generate.py#gen_check_spacing_unknown (constructed)",
+             page(f"spacing-unknown-{lang}", 720, 360, els), contract, exp,
+             {"rule_family": "spacing", "lang": lang, "unknown": "a member whose ink is unknown keeps its place"},
+             contract_name="spacing-unknown")
+        n += 2
+    return n
+
+
+# ---- sizes under CSS zoom -------------------------------------------------------------------------------
+#
+# Under `zoom: 1.5` (which the scene carries in `computed`, as no frame does) a text of computed size 16 px on a
+# line height of 24 px is drawn at 24 px on 36 px. Both properties are judged as drawn, and the ratio of the two
+# is what the document wrote: `z-body` passes the tokens 24 px and 1.5; `z-box`, without a run, is judged on its
+# computed size times the zoom; `z-plain`, drawn at 16 px on 24 px, passes the ratio and violates the size.
+
+def gen_check_zoom(w):
+    members = ["z-body", "z-box", "z-plain"]
+    size = lambda rid, prop, token: {  # noqa: E731
+        "id": rid, "applies_to": ["zoomed"], "tolerance": TOL_RULE,
+        "kind": {"type": "size-in-tokens", "property": prop, "allowed": {"tokens": [token]}}}
+    contract = contract_doc(
+        "zoomed-sizes", "Sizes and line heights of a page with a zoomed part, judged as drawn.",
+        [{"id": "zoomed", "select": {"elements": members}}],
+        [size("type.size", "font-size", "size.body"), size("type.leading", "line-height", "line.ratio")],
+        tokens={"size.body": {"$type": "dimension", "$value": {"value": 24, "unit": "px"}},
+                "line.ratio": {"$type": "number", "$value": 1.5}})
+    exp = {("type.size", "z-body"): "pass", ("type.size", "z-box"): "pass", ("type.size", "z-plain"): "violation",
+           ("type.leading", "z-body"): "pass", ("type.leading", "z-box"): "pass", ("type.leading", "z-plain"): "pass"}
+    n = 0
+    for lang in ("ar", "la"):
+        wd = WORDS[lang]
+        styled = lambda zoom: {"font-size": "16px", "line-height": "24px", **({"zoom": zoom} if zoom else {})}  # noqa: E731
+        els = [line_el("z-body", "p", 48, 40, 400, 36, lang, wd["lead"], 0, size=24, computed=styled("1.5")),
+               element("z-box", "box", R(48, 100, 448, 136), 1, computed=styled("1.5")),
+               line_el("z-plain", "p", 48, 160, 400, 24, lang, wd["lead"], 2, size=16, computed=styled(None))]
+        emit(w, f"zoomed-sizes-{lang}", [wd["script"]], "conformance/generate.py#gen_check_zoom (constructed)",
+             page(f"zoomed-sizes-{lang}", 720, 240, els), contract, exp,
+             {"rule_family": "size-in-tokens", "lang": lang, "zoom": "sizes under CSS zoom are judged as drawn"},
+             contract_name="zoomed-sizes")
+        n += 2
+    return n
+
+
+# ---- ids that CSS escapes -------------------------------------------------------------------------------
+#
+# Sections whose ids a selector writes with escapes, as `CSS.escape` does (the probe's anchors): a first
+# digit, a space, a full stop, a comma. Each section holds two paragraphs; the rule selects the second of
+# the first section, every child of the others, and one section itself. The paragraphs that stick out of
+# their section by 8 px violate. An implementation that takes the space ending the escape `\\32 ` for the
+# descendant combinator selects nothing of `2024`, and has no finding to show for it.
+
+def gen_check_escaped_ids(w):
+    def css(i):
+        esc = "".join(c if c.isalnum() or ord(c) > 127 else "\\" + c for c in i)
+        return "#" + (f"\\3{esc[0]} {esc[1:]}" if esc[0].isdigit() else esc)
+
+    n = 0
+    for lang, ids in (("ar", ["2024", "باب أول", "فصل.1", "a,b"]), ("la", ["2024", "part one", "chapter.1", "a,b"])):
+        wd = WORDS[lang]
+        els, exp = [], {}
+        for k, i in enumerate(ids):
+            y = 24 + 96 * k
+            els.append(element(f"s{k}", "box", R(48, y, 448, y + 80), len(els), anchor=css(i), tag="section"))
+            for j in (1, 2):
+                wide = 8 if (k + j) % 2 else 0
+                els.append(line_el(f"s{k}-p{j}", "p", 48, y + 40 * (j - 1), 400 + wide, 40, lang, wd["cards"][j], len(els),
+                                   parent=f"s{k}", anchor=f"{css(i)} > p:nth-of-type({j})"))
+                if k or j == 2:
+                    exp[("inside", f"s{k}-p{j}")] = "violation" if wide else "pass"
+        exp[("inside", "s3")] = "pass"
+        contract = contract_doc(
+            f"escaped-ids-{lang}", "Roles selected by ids that CSS writes with escapes.",
+            [{"id": "parts", "select": {"css": [f"{css(ids[0])} > p:nth-of-type(2)", f"{css(ids[1])} > p, {css(ids[2])} > *",
+                                                 f"{css(ids[3])} > p", css(ids[3])]}}],
+            [{"id": "inside", "applies_to": ["parts"], "kind": {"type": "no-overflow", "geometry": "layout"},
+              "tolerance": TOL_RULE}])
+        emit(w, f"escaped-ids-{lang}", [wd["script"]], "conformance/generate.py#gen_check_escaped_ids (constructed)",
+             page(f"escaped-ids-{lang}", 720, 440, els), contract, exp,
+             {"rule_family": "select", "lang": lang, "ids": "ids a selector writes with CSS escapes"})
+        n += 2
+    return n
+
+
+# ---- a deviation equal to the declared tolerance --------------------------------------------------------
+#
+# `on` is the tolerance as written, on either side of the expected value; `past` is a hundredth of a pixel
+# more. In binary64 some of these differences come out above the tolerance (16.1 - 16 is
+# 0.10000000000000142) and some below (16 - 15.9 is 0.09999999999999964): the verdict does not depend on
+# which, nor on the mirror, whose coordinates round their own way.
+#   size     16.1 and 15.9 against 16, 14.4 against the modular step 10 x 1.2^2, tolerance 0.1 and 0
+#   center   a box 0.3 px and 0.7 px off the centre line of its parent, tolerance as much, both axes
+#   inside   a box 0.6 px out of its parent on the inline axis, tolerance 0.6
+
+def gen_check_on_tolerance(w):
+    tol = lambda v: {"value": v, "unit": "css-px", "reason": "the limit the members sit on"}  # noqa: E731
+    size = lambda rid, role, allowed, t: {  # noqa: E731
+        "id": rid, "applies_to": [role], "tolerance": tol(t),
+        "kind": {"type": "size-in-tokens", "property": "font-size", "allowed": allowed}}
+    center = lambda axis, v: {  # noqa: E731
+        "id": f"center.{axis}.{v}", "applies_to": [f"off-{v}"], "tolerance": tol(v),
+        "kind": {"type": "center", "axis": axis, "target": "box"}}
+    sizes = {"s-above": 16.1, "s-below": 15.9, "s-past": 16.11}
+    steps = {"m-on": 14.4, "m-past": 14.41}
+    roles = [{"id": "sizes", "select": {"elements": list(sizes)}}, {"id": "steps", "select": {"elements": list(steps)}},
+             {"id": "inside", "select": {"elements": ["out-on", "out-past"]}}]
+    rules = [size("size.token", "sizes", {"tokens": ["size.body"]}, 0.1), size("size.step", "steps", {"scales": ["steps"]}, 0)]
+    for v in (0.3, 0.7):
+        roles.append({"id": f"off-{v}", "select": {"elements": [f"c{v}-on", f"c{v}-past"]}})
+        rules += [center("block", v), center("inline", v)]
+    rules.append({"id": "inside.box", "applies_to": ["inside"], "tolerance": tol(0.6),
+                  "kind": {"type": "no-overflow", "geometry": "layout"}})
+    contract = contract_doc(
+        "on-tolerance", "Values on the declared tolerance, and a hundredth of a pixel past it.", roles, rules,
+        tokens={"size.body": {"$type": "dimension", "$value": {"value": 16, "unit": "px"}}},
+        system={"scales": [{"id": "steps", "unit": "css-px",
+                            "definition": {"method": "modular", "base": 10, "ratio": 1.2, "min_step": 0, "max_step": 2}}]})
+    exp = {("size.token", "s-above"): "pass", ("size.token", "s-below"): "pass", ("size.token", "s-past"): "violation",
+           ("size.step", "m-on"): "pass", ("size.step", "m-past"): "violation",
+           ("inside.box", "out-on"): "pass", ("inside.box", "out-past"): "violation"}
+    for v in (0.3, 0.7):
+        for axis in ("block", "inline"):
+            exp[(f"center.{axis}.{v}", f"c{v}-on")] = "pass"
+            exp[(f"center.{axis}.{v}", f"c{v}-past")] = "violation"
+    n = 0
+    for lang in ("ar", "la"):
+        wd = WORDS[lang]
+        els = [line_el(eid, "p", 48, 24 + 32 * i, 400, 24, lang, wd["lead"], i, size=v)
+               for i, (eid, v) in enumerate({**sizes, **steps}.items())]
+        y = 200
+        for v in (0.3, 0.7):
+            for name, off in ((f"c{v}-on", v), (f"c{v}-past", v + 0.01)):
+                els.append(element(f"{name}-box", "box", R(48, y, 248, y + 40), len(els)))
+                els.append(line_el(name, "span", 88 + off, y + 10 + off, 120, 20, lang, wd["cards"][0], len(els),
+                                   parent=f"{name}-box"))
+                y += 56
+        for name, off in (("out-on", 0.6), ("out-past", 0.61)):
+            els.append(element(f"{name}-box", "box", R(333, y, 533, y + 40), len(els)))
+            els.append(line_el(name, "span", 413 + off, y + 10, 120, 20, lang, wd["cards"][1], len(els),
+                               parent=f"{name}-box"))
+            y += 56
+        emit(w, f"on-tolerance-{lang}", [wd["script"]], "conformance/generate.py#gen_check_on_tolerance (constructed)",
+             page(f"on-tolerance-{lang}", 720, 560, els), contract, exp,
+             {"rule_family": "tolerance", "lang": lang, "tolerance": "a deviation equal to the tolerance as written"},
+             contract_name="on-tolerance")
+        n += 2
+    return n
+
+
 # ---- center: the D2 buttons (measured) ---------------------------------------------------------------
 #
 # Each case is one D2 group (font × size, 16 buttons) from the Chromium probe: button boxes and label runs
@@ -2301,7 +2521,8 @@ def gen_check_normal_leading(w):
 
 
 def gen_check_rules(w):
-    n = gen_check_align(w) + gen_check_size(w) + gen_check_spacing(w) + gen_check_center(w) + gen_check_center_self(w) + gen_check_buttons(w) \
+    n = gen_check_align(w) + gen_check_size(w) + gen_check_spacing(w) + gen_check_spacing_unknown(w) \
+        + gen_check_on_tolerance(w) + gen_check_escaped_ids(w) + gen_check_zoom(w) + gen_check_center(w) + gen_check_center_self(w) + gen_check_buttons(w) \
         + gen_check_fonts(w) + gen_check_harmonized(w) + gen_check_inner_frame(w) + gen_check_normal_leading(w)
     print(f"check (six rules): {n} cases ({n // 2} LTR + {n // 2} RTL mirrors)")
 
@@ -2385,22 +2606,64 @@ def varied(fragment, key):
 
 
 # Synthetic fragments: the edges of the conversion, which real pages rarely show. Each is one text
-# element, with a cluster rectangle per code point (`width` px apart, in visual order) on one or
-# more lines, every face of one font file of the suite.
+# element on one or more lines, every face of one font file of the suite, with the rectangle a browser
+# would give each code point: the advance of its glyph cluster (HarfBuzz on the stretch of one face), shared
+# evenly among the code points of a ligature, rounded to 1/64 px as layout rounds.
 
-def synthetic_fragment(*, text, lang, direction, faces, segments, lines, size="16px", collapsed=(), width=8.0):
+def advances(text, stretches, size):
+    """{code point index: advance in px} of `text`, each stretch `(start, end, font, rtl)` shaped alone."""
+    import uharfbuzz as hb
+    out = {}
+    for a, b, font, rtl in stretches:
+        buf = hb.Buffer()
+        buf.add_codepoints([ord(c) if c not in "\t\n" else 0x20 for c in text], a, b - a)
+        buf.direction = "rtl" if rtl else "ltr"
+        buf.guess_segment_properties()
+        hb.shape(font.hb, buf)
+        glyphs = {}
+        for info, pos in zip(buf.glyph_infos, buf.glyph_positions):
+            glyphs[info.cluster] = glyphs.get(info.cluster, 0) + pos.x_advance * size / font.units_per_em
+        starts = sorted(glyphs) + [b]
+        for k, at in enumerate(starts[:-1]):
+            n = starts[k + 1] - at
+            out.update({cp: glyphs[at] / n for cp in range(at, at + n)})
+    return out
+
+
+def synthetic_fragment(*, text, lang, direction, faces, segments, lines, size="16px", collapsed=(), drawn=None,
+                       letter=0.0, word=0.0, computed=None, zoom=None):
     """`faces`: [(id, font key, weight, variations, kind)]; `segments`: [(start, end, face id)];
-    `lines`: [(start, end, baseline)]; `collapsed`: code points without a rectangle."""
+    `lines`: [(start, end, baseline)]; `collapsed`: code points without a rectangle; `drawn`: {face id: the
+    location the browser draws it at} where that is not its weight and variations; `letter` and `word`: space
+    added after every code point, and after every white space."""
+    from tastir_oracle.text import load_font
+    rtl = direction == "rtl"
+    px = (float(size[:-2]) if size.endswith("px") else 16.0) * (zoom or 1.0)
+    drawn_by = {}
+    for fid, key, weight, variations, _kind in faces:
+        axes = {a.axisTag for a in load_font(str(font_source(key))).tt["fvar"].axes} if "fvar" in load_font(str(font_source(key))).tt else ()
+        at = (drawn or {}).get(fid) or ({**({"wght": weight} if "wght" in axes else {}), **variations})
+        drawn_by[fid] = load_font(str(font_source(key)), at or None)
+    any_face = next(iter(drawn_by.values()))
     clusters, x = [], 40.0
     line_boxes = []
     for li, (a, b, baseline) in enumerate(lines):
         cps = list(range(a, b))
-        order = list(reversed(cps)) if direction == "rtl" else cps
+        order = list(reversed(cps)) if rtl else cps
         left = x
+        # The browser shapes a line: its stretches of one face, up to the white space collapsed at its end.
+        stretches, cuts = [], sorted({a, b} | {c for s0, e0, _f in segments for c in (s0, e0) if a < c < b}
+                                     | {c + d for c in collapsed for d in (0, 1) if a < c + d < b})
+        for s0, e0 in zip(cuts, cuts[1:]):
+            fid = next((f for p0, q0, f in segments if p0 <= s0 < q0), None)
+            stretches.append((s0, e0, drawn_by.get(fid, any_face), rtl))
+        width = advances(text, stretches, px)
         for cp in order:
-            rect = None if cp in collapsed else {"x0": x, "y0": baseline - 14.0, "x1": x + width, "y1": baseline + 4.0}
+            w = 0.0 if cp in collapsed else width[cp] + letter + (word if text[cp].isspace() else 0.0)
+            at = lambda v: round(v * 64) / 64  # noqa: E731
+            rect = None if cp in collapsed else {"x0": at(x), "y0": baseline - 14.0, "x1": at(x + w), "y1": baseline + 4.0}
             clusters.append((cp, {"range": {"start": cp, "end": cp + 1, "unit": "codepoint"}, "rect": rect, "line": li}))
-            x += width if cp not in collapsed else 0.0
+            x += w
         line_boxes.append({"range": {"start": a, "end": b, "unit": "codepoint"},
                            "box": {"x0": left, "y0": baseline - 14.0, "x1": x, "y1": baseline + 4.0},
                            "baseline": baseline})
@@ -2435,7 +2698,8 @@ def synthetic_fragment(*, text, lang, direction, faces, segments, lines, size="1
             "direction": direction, "language": lang,
             "geometry": {"layout": {"rect": {"x0": 40, "y0": 0, "x1": 400, "y1": 200}, "source": "adapter"}},
             "clip": None, "paint": {"color": "rgb(0, 0, 0)", "background": None, "opacity": 1},
-            "computed": {"font-size": size, "direction": direction},
+            "computed": {"font-size": size, "direction": direction, **(computed or {})},
+            **({"zoom": zoom} if zoom else {}),
             "text": {"content": text, "nodes": [{
                 "range": {"start": 0, "end": n, "unit": "codepoint"}, "font": segments[0][2],
                 "segments": [{"range": {"start": a, "end": b, "unit": "codepoint"}, "font": f} for a, b, f in segments],
@@ -2544,6 +2808,64 @@ def edge_cases():
          synthetic_fragment(**ar, faces=[web("font-0", "plex_ar")], segments=[(0, A, "font-0")],
                             lines=[(0, A, 30.0)]),
          "no font given: the face is unavailable (font-file-unavailable), as when its file is missing")
+
+    # What CSS does to a text that its font does not: the clusters are where the browser put them, and the ink is
+    # given only where the shaping agrees.
+    for script, base, key, n in (("Arab", ar, "plex_ar", A), ("Latn", la, "plex_la", L)):
+        tag = "ar" if script == "Arab" else "la"
+        one = dict(faces=[web("font-0", key)], segments=[(0, n, "font-0")], lines=[(0, n, 30.0)])
+        text = base["text"]
+        feed = text.index(" ")
+        case(f"letter-spacing-{tag}", script, key,
+             synthetic_fragment(**base, **one, letter=2.0, computed={"letter-spacing": "2px"}),
+             "2 px after every letter: no word is where the font puts it, so the ink is not-computed and the run has "
+             "its text and face alone")
+        case(f"justified-{tag}", script, key,
+             synthetic_fragment(**base, **one, word=12.5, computed={"text-align": "justify"}),
+             "12.5 px more at every space: each word is where the font puts it, from its own first cluster")
+        case(f"source-line-feed-{tag}", script, key,
+             synthetic_fragment(**{**base, "text": text[:feed] + "\n" + text[feed + 1:]}, **one),
+             "a line feed in the source between two words, collapsed to a space: it ends no paragraph")
+
+        def hanging(f):
+            # As the browser gives it: no width, at the end of the line.
+            last = f["elements"][0]["text"]["nodes"][0]["clusters"][-1]
+            edge = 40.0 if f["page"]["direction"] == "rtl" else f["elements"][0]["text"]["nodes"][0]["lines"][0]["box"]["x1"]
+            last["rect"] = {"x0": edge, "y0": 16.0, "x1": edge, "y1": 34.0}
+        case(f"hanging-space-{tag}", script, key,
+             synthetic_fragment(**base, **one, collapsed={n - 1}),
+             "the space a line ends with has a rectangle of no width: it is left out, and moves nothing", hanging)
+        case(f"features-{tag}", script, key,
+             synthetic_fragment(**base, **one, computed={"font-feature-settings": '"ss01", "kern" 1'}),
+             "a stylistic set the core does not apply: the advances may agree, the glyphs may not (not-computed)")
+        case(f"default-features-{tag}", script, key,
+             synthetic_fragment(**base, **one, computed={"font-feature-settings": '"kern" 1, "liga" on, "smcp" 0'}),
+             "default features asked on and another asked off is what every shaper does: the ink is given")
+        case(f"zoom-{tag}", script, key,
+             synthetic_fragment(**base, **one, zoom=1.5),
+             "under zoom 1.5 the text is drawn at 24 px, its computed font-size 16 px")
+
+        def faked(which):
+            def mutate(f):
+                f["fonts"][0]["synthesis"] = {"bold": which == "bold", "italic": which == "italic"}
+            return mutate
+        case(f"synthesised-{tag}", script, key, synthetic_fragment(**base, **one),
+             "a bold the browser synthesised keeps the advances and thickens the ink: not-computed",
+             faked("bold" if script == "Arab" else "italic"))
+
+        def short_box(f):
+            f["elements"][0]["geometry"]["layout"]["rect"].update(
+                {"x0": 100} if f["page"]["direction"] == "rtl" else {"x1": 100})
+        case(f"ellipsis-{tag}", script, key,
+             synthetic_fragment(**base, **one, computed={"text-overflow": "ellipsis", "overflow-x": "hidden"}),
+             "a line longer than its box, whose end the browser replaces by an ellipsis: not-computed", short_box)
+
+    def declared(f):
+        f["fonts"][0]["font_face"] = {"family": "noto_ar", "weight": "400 600", "style": "normal", "stretch": "normal", "unicode_range": ""}
+    case("declared-weight-ar", "Arab", "noto_ar",
+         synthetic_fragment(**ar, faces=[web("font-0", "noto_ar", 900)], segments=[(0, A, "font-0")],
+                            lines=[(0, A, 30.0)], drawn={"font-0": {"wght": 600}}),
+         "font-weight 900 from a face whose rule declares 400 to 600 is drawn at wght 600", declared)
     return out
 
 
@@ -2623,6 +2945,7 @@ def generate(out):
         gen_mark_split(w, rust)
         gen_script_ink(w, rust)
         gen_plan(w, rust)
+        gen_plan_column_limit(w, rust)
         gen_fragment_scene(w, rust)
     finally:
         rust.impl.close()

@@ -50,7 +50,6 @@ use std::time::{Duration, Instant};
 
 use serde_json::{Map, Value, json};
 use tastir_core::common::ElementId;
-use tastir_core::verify::Objective;
 use tastir_surface::budget::{self, AGENT_MAX_BYTES};
 use tastir_surface::check::{Format, Source};
 
@@ -121,7 +120,7 @@ fn strings(description: &str) -> Value {
 fn max_bytes() -> Value {
     json!({
         "type": "integer", "minimum": 0, "default": AGENT_MAX_BYTES,
-        "description": "Size budget for the returned text, in bytes. Over it the result is a tastir.truncated/0.1 envelope: the summary and the most important items (violations first), and an explicit list of what was left out. 0 returns the whole document."
+        "description": "Size budget for the returned text, in bytes. Over it the result is a tastir.truncated/0.1 envelope: the summary and the most important items (violations first), and an explicit list of what was left out; the notes beside it are cut too, and say so. 0 returns everything."
     })
 }
 
@@ -503,21 +502,13 @@ fn check_tool(a: &Args) -> Answer {
         },
         &tokens,
     )?;
-    let mut blocks = vec![budget::finish(
-        tastir_surface::check::render(&run, format),
-        a.max_bytes(),
-    )];
     // The check's own notes are in the findings' `diagnostics`; the tokens' are only here.
     let from_tokens = run.notes.len() - run.checked.notes.len();
-    if from_tokens > 0 {
-        blocks.push(
-            run.notes[..from_tokens]
-                .iter()
-                .map(|n| format!("note: {n}\n"))
-                .collect(),
-        );
-    }
-    Ok(blocks)
+    Ok(budget::finish_with_notes(
+        tastir_surface::check::render(&run, format),
+        &note_lines(&run.notes[..from_tokens]),
+        a.max_bytes(),
+    ))
 }
 
 fn plan_tool(a: &Args) -> Answer {
@@ -558,13 +549,13 @@ fn plan_tool(a: &Args) -> Answer {
         std::fs::write(p, tastir_surface::plan::render_contract(&report))
             .map_err(|e| format!("{p}: {e}"))?;
     }
-    let mut tail: String = notes.iter().map(|n| format!("note: {n}\n")).collect();
-    tail.push_str(&tastir_surface::plan::summary_line(&report));
-    tail.push('\n');
-    Ok(vec![
-        budget::finish(tastir_surface::plan::render(&report), a.max_bytes()),
-        tail,
-    ])
+    let mut tail = note_lines(&notes);
+    tail.push(tastir_surface::plan::summary_line(&report));
+    Ok(budget::finish_with_notes(
+        tastir_surface::plan::render(&report),
+        &tail,
+        a.max_bytes(),
+    ))
 }
 
 fn verify_tool(a: &Args) -> Answer {
@@ -578,8 +569,8 @@ fn verify_tool(a: &Args) -> Answer {
         .filter_map(Value::as_str)
         .map(|s| ElementId(s.to_owned()))
         .collect();
-    let objectives: Vec<Objective> =
-        serde_json::from_value(Value::Array(a.list("objectives").to_vec()))
+    let objectives =
+        tastir_surface::verify::read_objectives(&Value::Array(a.list("objectives").to_vec()))
             .map_err(|e| format!("objectives: {e}"))?;
     let v = tastir_surface::verify::diff(&before, &after, targets, objectives, a.f64("tolerance"))?;
     Ok(vec![budget::finish(
@@ -723,9 +714,14 @@ fn probe_args(a: &Args, args: &mut Vec<String>) {
     }
 }
 
-fn stderr_notes(stderr: &str) -> Option<String> {
-    let t = stderr.trim();
-    (!t.is_empty()).then(|| format!("{t}\n"))
+/// What a command said on standard error, line by line.
+fn stderr_notes(stderr: &str) -> Vec<String> {
+    stderr.trim().lines().map(str::to_owned).collect()
+}
+
+/// Notes as the command line writes them.
+fn note_lines(notes: &[String]) -> Vec<String> {
+    notes.iter().map(|n| format!("note: {n}")).collect()
 }
 
 /// `measure` of a fragment the probe wrote: the shared conversion, in this process, with the fonts
@@ -752,14 +748,11 @@ fn measure_fragment_tool(a: &Args, fragment: &str) -> Answer {
     }
     let measured = tastir_surface::measure::valid(measured)
         .map_err(|e| format!("measure failed:\n{notes}{e}"))?;
-    let mut blocks = vec![tastir_surface::measure::render(
-        &measured.scene,
+    Ok(budget::finish_with_notes(
+        tastir_surface::measure::scene_text(&measured.scene),
+        &note_lines(&measured.notes),
         a.max_bytes(),
-    )];
-    if !notes.is_empty() {
-        blocks.push(notes);
-    }
-    Ok(blocks)
+    ))
 }
 
 fn measure_tool(a: &Args, limit: Option<Duration>) -> Answer {
@@ -790,9 +783,11 @@ fn measure_tool(a: &Args, limit: Option<Duration>) -> Answer {
         return Err(format!("measure failed (exit {code}):\n{}", stderr.trim()));
     }
     let text = std::fs::read_to_string(&out).map_err(|e| format!("{}: {e}", out.display()))?;
-    let mut blocks = vec![budget::finish(text, a.max_bytes())];
-    blocks.extend(stderr_notes(&stderr));
-    Ok(blocks)
+    Ok(budget::finish_with_notes(
+        text,
+        &stderr_notes(&stderr),
+        a.max_bytes(),
+    ))
 }
 
 fn repair_tool(a: &Args, limit: Option<Duration>) -> Answer {
@@ -873,9 +868,11 @@ fn repair_tool(a: &Args, limit: Option<Duration>) -> Answer {
     }
     let text =
         std::fs::read_to_string(&report).map_err(|e| format!("{}: {e}", report.display()))?;
-    let mut blocks = vec![budget::finish(text, a.max_bytes())];
-    blocks.extend(stderr_notes(&stderr));
-    Ok(blocks)
+    Ok(budget::finish_with_notes(
+        text,
+        &stderr_notes(&stderr),
+        a.max_bytes(),
+    ))
 }
 
 // ------------------------------------------------------------------------------------- the server
@@ -970,20 +967,29 @@ fn server_info() -> Value {
 }
 
 impl Server {
-    /// Answer one JSON-RPC message; `None` for notifications and responses.
+    /// Answer one JSON-RPC message; `None` for notifications and responses. What is none of the
+    /// three is an invalid request, answered so that its sender does not wait for ever.
     fn handle(&mut self, msg: &Value) -> Option<Value> {
+        let invalid = |id: &Value, why: &str| Some(error(id, -32600, why, None));
         let Some(obj) = msg.as_object() else {
-            return Some(error(
-                &Value::Null,
-                -32600,
-                "a JSON-RPC message is an object",
-                None,
-            ));
+            return invalid(&Value::Null, "a JSON-RPC message is an object");
         };
-        let Some(method) = obj.get("method").and_then(Value::as_str) else {
-            return None; // a response to a request we never made
+        let id = obj.get("id");
+        if id.is_some_and(|id| !(id.is_string() || id.is_number() || id.is_null())) {
+            return invalid(&Value::Null, "an `id` is a string or a number");
+        }
+        let method = match obj.get("method") {
+            Some(Value::String(method)) => method.as_str(),
+            // A response to a request we never made.
+            None if obj.contains_key("result") || obj.contains_key("error") => return None,
+            _ => {
+                return invalid(
+                    id.unwrap_or(&Value::Null),
+                    "a request names its `method`, a string",
+                );
+            }
         };
-        let id = obj.get("id")?; // no id: a notification, never answered
+        let id = id?; // no id: a notification, never answered
         let params = obj.get("params").cloned().unwrap_or(Value::Null);
         // The stateless form: the version rides in the request's `_meta`.
         let stateless = match params
@@ -1126,26 +1132,40 @@ pub fn run(args: &[String]) -> ExitCode {
         conformance: conformance.then(tastir_surface::fonts::conformance),
         timeout: (timeout_s > 0).then(|| Duration::from_secs(timeout_s)),
     };
-    let stdin = std::io::stdin();
-    let mut stdout = std::io::stdout().lock();
-    for line in stdin.lock().lines() {
-        let line = match line {
-            Ok(l) => l,
+    serve(
+        &mut server,
+        std::io::stdin().lock(),
+        std::io::stdout().lock(),
+    )
+}
+
+/// Answer the messages of `input`, one a line, on `output`, until `input` ends. A line that is not
+/// JSON (or not UTF-8) is answered as the parse error it is, and the next one is read.
+fn serve(server: &mut Server, mut input: impl BufRead, mut output: impl Write) -> ExitCode {
+    let mut line = Vec::new();
+    loop {
+        line.clear();
+        match input.read_until(b'\n', &mut line) {
+            Ok(0) => return ExitCode::SUCCESS,
+            Ok(_) => {}
             Err(e) => {
                 eprintln!("stdin: {e}");
                 return ExitCode::from(2);
             }
-        };
-        if line.trim().is_empty() {
+        }
+        if line.trim_ascii().is_empty() {
             continue;
         }
-        let reply = match serde_json::from_str::<Value>(&line) {
+        let reply = match serde_json::from_slice::<Value>(&line) {
             Err(e) => Some(error(
                 &Value::Null,
                 -32700,
                 &format!("Parse error: {e}"),
                 None,
             )),
+            Ok(Value::Array(batch)) if batch.is_empty() => {
+                Some(error(&Value::Null, -32600, "an empty batch", None))
+            }
             Ok(Value::Array(batch)) => {
                 let replies: Vec<Value> = batch.iter().filter_map(|m| server.handle(m)).collect();
                 (!replies.is_empty()).then_some(Value::Array(replies))
@@ -1153,14 +1173,13 @@ pub fn run(args: &[String]) -> ExitCode {
             Ok(msg) => server.handle(&msg),
         };
         if let Some(r) = reply
-            && writeln!(stdout, "{r}")
-                .and_then(|()| stdout.flush())
+            && writeln!(output, "{r}")
+                .and_then(|()| output.flush())
                 .is_err()
         {
             return ExitCode::from(2);
         }
     }
-    ExitCode::SUCCESS
 }
 
 #[cfg(test)]
@@ -1793,5 +1812,149 @@ mod tests {
         let reply = text(&r);
         assert!(reply.starts_with("{\"kinds\":["), "{reply}");
         assert!(!reply.contains('\n'));
+    }
+
+    /// What `serve` answers to these lines, one value a reply.
+    fn served(lines: &[&[u8]]) -> Vec<Value> {
+        let mut out = Vec::new();
+        let input = lines.join(&b'\n');
+        serve(&mut server(), input.as_slice(), &mut out);
+        String::from_utf8(out)
+            .unwrap()
+            .lines()
+            .map(|l| serde_json::from_str(l).unwrap())
+            .collect()
+    }
+
+    /// A byte that is not UTF-8 is a parse error like any other, and the next line is answered:
+    /// it used to end the server.
+    #[test]
+    fn a_line_that_is_not_utf8_is_a_parse_error_and_the_server_goes_on() {
+        let replies = served(&[
+            b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\",\"params\":{\"x\":\"\xff\"}}",
+            b"\xff\xfe",
+            b"",
+            b"  \r",
+            b"{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"ping\"}\r",
+        ]);
+        assert_eq!(replies.len(), 3, "{replies:?}");
+        assert_eq!(replies[0]["error"]["code"], -32700);
+        assert_eq!(replies[0]["id"], Value::Null);
+        assert_eq!(replies[1]["error"]["code"], -32700);
+        assert_eq!(replies[2]["id"], 2);
+        assert_eq!(replies[2]["result"], json!({}));
+    }
+
+    /// What is neither a request, a notification nor a response is answered as invalid: its
+    /// sender used to wait for ever.
+    #[test]
+    fn an_invalid_request_is_answered() {
+        for (line, id) in [
+            (r#"{"jsonrpc":"2.0","id":1}"#, json!(1)),
+            (r#"{"jsonrpc":"2.0","id":"ب","method":5}"#, json!("ب")),
+            (r#"{"jsonrpc":"2.0","method":null}"#, Value::Null),
+            (r#"{}"#, Value::Null),
+            (r#"5"#, Value::Null),
+            (r#"[]"#, Value::Null),
+            (
+                r#"{"jsonrpc":"2.0","id":{"a":1},"method":"ping"}"#,
+                Value::Null,
+            ),
+            (r#"{"jsonrpc":"2.0","id":[1],"method":"ping"}"#, Value::Null),
+        ] {
+            let replies = served(&[line.as_bytes()]);
+            assert_eq!(replies.len(), 1, "{line}: {replies:?}");
+            assert_eq!(replies[0]["error"]["code"], -32600, "{line}");
+            assert_eq!(replies[0]["id"], id, "{line}");
+        }
+        // In a batch, beside what is valid.
+        let replies = served(&[br#"[1,{"jsonrpc":"2.0","id":3,"method":"ping"}]"#]);
+        assert_eq!(replies[0][0]["error"]["code"], -32600);
+        assert_eq!(replies[0][1]["id"], 3);
+        // Notifications and responses are not answered.
+        for silent in [
+            r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#,
+            r#"{"jsonrpc":"2.0","id":9,"result":{}}"#,
+            r#"{"jsonrpc":"2.0","id":9,"error":{"code":1,"message":"x"}}"#,
+            r#"[{"jsonrpc":"2.0","method":"notifications/initialized"}]"#,
+        ] {
+            assert_eq!(
+                served(&[silent.as_bytes()]),
+                Vec::<Value>::new(),
+                "{silent}"
+            );
+        }
+    }
+
+    /// `max_bytes` bounds everything a tool returns: the notes beside the document are in it.
+    #[test]
+    fn the_notes_beside_a_document_are_inside_max_bytes() {
+        let size = |r: &Value| -> usize {
+            r["result"]["content"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|b| b["text"].as_str().unwrap().len())
+                .sum()
+        };
+        // One token a file: a note for each, which nothing groups.
+        let mut tokens = Vec::new();
+        for i in 0..60 {
+            let path = format!("{}{i}", "colour-of-a-long-name-".repeat(4));
+            tokens.push(json!({path: {"$type": "color", "$value": "#fff"}}));
+        }
+        let mut s = server();
+        let args = |max: u64| json!({"scene_path": SCENE, "contract_path": CONTRACT, "tokens": tokens, "max_bytes": max});
+        let whole = tool(&mut s, "check", args(0));
+        let notes = whole["result"]["content"][1]["text"].as_str().unwrap();
+        assert_eq!(notes.lines().count(), 60);
+        let cut = tool(&mut s, "check", args(3000));
+        assert!(size(&cut) <= 3000, "{} bytes", size(&cut));
+        let v: Value = serde_json::from_str(text(&cut)).unwrap();
+        assert_eq!(v["document"]["summary"]["violation"], 3);
+        assert_eq!(v["budget"]["max_bytes"], 3000);
+        let notes = cut["result"]["content"][1]["text"].as_str().unwrap();
+        assert!(notes.contains("left out by max_bytes"), "{notes}");
+        // A file of colours is one note, whatever their number.
+        let many: Map<String, Value> = (0..10_000)
+            .map(|i| (format!("c{i}"), json!({"$type": "color", "$value": "#fff"})))
+            .collect();
+        let r = tool(
+            &mut s,
+            "check",
+            json!({"scene_path": SCENE, "contract_path": CONTRACT, "tokens": [many]}),
+        );
+        let notes = r["result"]["content"][1]["text"].as_str().unwrap();
+        assert!(notes.contains("10000 tokens not imported"), "{notes}");
+        assert!(size(&r) <= AGENT_MAX_BYTES);
+    }
+
+    /// A token file that asks for endless work, and a contract that does, are tool errors: the
+    /// first used to abort the server, the second to leave it `busy:` for good.
+    #[test]
+    fn a_document_cannot_take_the_server_down() {
+        let mut s = server();
+        let mut contract: Value =
+            serde_json::from_str(&std::fs::read_to_string(CONTRACT).unwrap()).unwrap();
+        contract["system"]["scales"][0]["definition"]["max_step"] = json!(i32::MAX);
+        let r = tool(
+            &mut s,
+            "check",
+            json!({"scene_path": SCENE, "contract": contract}),
+        );
+        assert_eq!(r["result"]["isError"], true);
+        assert!(text(&r).contains("[over-limit]"), "{}", text(&r));
+        let tokens = json!({"a": {"b": {"$extends": "{a}"}}});
+        let r = tool(
+            &mut s,
+            "check",
+            json!({"scene_path": SCENE, "contract_path": CONTRACT, "tokens": [tokens]}),
+        );
+        assert_eq!(r["result"]["isError"], true);
+        assert!(
+            text(&r).contains("`$extends` cycle through `a`"),
+            "{}",
+            text(&r)
+        );
     }
 }

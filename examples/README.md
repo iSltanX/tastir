@@ -21,28 +21,20 @@
 
 ### التثبيت
 
-> **الإصدار 0.1 لم يُنشر بعد.** تبني الحزم من المستودع. ولا تثبّت من npm ولا PyPI حزمةً بهذه الأسماء، فهي لم تُحجز.
-
-ابنِ الحزم في جذر المستودع:
+الإصدار 0.1.0 منشور على npm وPyPI وcrates.io. ثبّت سطر الأوامر أولًا: `cargo install tastir-cli --locked`، أو [الملف التنفيذي من صفحة الإصدار](../docs/guide/ar/README.md#الملف-التنفيذي-من-صفحة-الإصدار). ثم انسخ المستودع، وضع الأمثلة وخطوطها في مجلد مستقل تثبّت فيه بقية الحزم:
 
 ```bash
-bash scripts/package.sh
-```
-
-ثم في مجلد جديد، وضع مسار المستودع مكان `/path/to/tastir`:
-
-```bash
-mkdir conformance
-cp -R /path/to/tastir/examples .
-cp -R /path/to/tastir/conformance/fonts conformance/
+git clone https://github.com/iSltanX/tastir
+mkdir -p tastir-examples/conformance
+cp -R tastir/examples tastir-examples/
+cp -R tastir/conformance/fonts tastir-examples/conformance/
+cd tastir-examples
 npm init -y
-npm install /path/to/tastir/target/package/dist/tastir-core-0.1.0.tgz /path/to/tastir/target/package/dist/tastir-probe-0.1.0.tgz
-npx playwright-core@1.65.2 install chromium-headless-shell
+npm install @tastir/core @tastir/probe
+npx playwright-core install chromium-headless-shell
 python3 -m venv .venv
 . .venv/bin/activate
-pip install /path/to/tastir/target/package/dist/tastir-0.1.0-*.whl
-tar -xzf /path/to/tastir/target/package/dist/tastir-0.1.0-*.tar.gz
-export PATH="$(echo $PWD/tastir-0.1.0-*):$PATH"
+pip install tastir
 ```
 
 ثم ادخل مجلد المثال وشغّله:
@@ -72,7 +64,7 @@ abstain   #paid     not-applicable
 {
   "mcpServers": {
     "tastir": {
-      "command": "/path/to/project/tastir-0.1.0-aarch64-apple-darwin/tastir",
+      "command": "/path/to/bin/tastir",
       "args": ["mcp"],
       "env": { "TASTIR_PROBE": "/path/to/project/node_modules/@tastir/probe/dist/cli.js" }
     }
@@ -85,10 +77,11 @@ abstain   #paid     not-applicable
 ### للمساهم
 
 ```bash
+bash scripts/package.sh
 bash scripts/examples.sh
 ```
 
-يثبّت الحزم المبنية في مشروع مؤقت خارج المستودع، ويشغّل الأمثلة كلها، ويفشل إن تغيّر مخرج أحدها. وبعد تغيير مقصود: `bash scripts/examples.sh --update`.
+الأول يبني الحزم من المستودع، والثاني يثبّت الحزم المبنية في مشروع مؤقت خارج المستودع، ويشغّل الأمثلة كلها، ويفشل إن تغيّر مخرج أحدها. وبعد تغيير مقصود: `bash scripts/examples.sh --update`.
 
 ---
 
@@ -111,28 +104,20 @@ The other folders (`intent/`, `planned/`, `profiles/`, `research/` and so on) ar
 
 ### Install
 
-> **0.1 is not published yet.** You build the packages from the repository. Do not install packages with these names from npm or PyPI: the names are not reserved.
-
-Build the packages at the repository root:
+Version 0.1.0 is on npm, PyPI and crates.io. Install the command line first: `cargo install tastir-cli --locked`, or [the binary from the release page](../docs/guide/en/README.md#the-binary-from-the-release-page). Then clone the repository, and put the examples and their fonts in a folder of their own, where you install the other packages:
 
 ```bash
-bash scripts/package.sh
-```
-
-Then, in a new folder, with the repository's path in place of `/path/to/tastir`:
-
-```bash
-mkdir conformance
-cp -R /path/to/tastir/examples .
-cp -R /path/to/tastir/conformance/fonts conformance/
+git clone https://github.com/iSltanX/tastir
+mkdir -p tastir-examples/conformance
+cp -R tastir/examples tastir-examples/
+cp -R tastir/conformance/fonts tastir-examples/conformance/
+cd tastir-examples
 npm init -y
-npm install /path/to/tastir/target/package/dist/tastir-core-0.1.0.tgz /path/to/tastir/target/package/dist/tastir-probe-0.1.0.tgz
-npx playwright-core@1.65.2 install chromium-headless-shell
+npm install @tastir/core @tastir/probe
+npx playwright-core install chromium-headless-shell
 python3 -m venv .venv
 . .venv/bin/activate
-pip install /path/to/tastir/target/package/dist/tastir-0.1.0-*.whl
-tar -xzf /path/to/tastir/target/package/dist/tastir-0.1.0-*.tar.gz
-export PATH="$(echo $PWD/tastir-0.1.0-*):$PATH"
+pip install tastir
 ```
 
 Then go into an example and run it:
@@ -162,7 +147,7 @@ The example pages load their fonts from `conformance/fonts/`. If you move an exa
 {
   "mcpServers": {
     "tastir": {
-      "command": "/path/to/project/tastir-0.1.0-aarch64-apple-darwin/tastir",
+      "command": "/path/to/bin/tastir",
       "args": ["mcp"],
       "env": { "TASTIR_PROBE": "/path/to/project/node_modules/@tastir/probe/dist/cli.js" }
     }
@@ -175,7 +160,8 @@ See the [MCP guide](../docs/guide/en/mcp.md).
 ### For contributors
 
 ```bash
+bash scripts/package.sh
 bash scripts/examples.sh
 ```
 
-It installs the built packages into a temporary project outside the repository, runs every example, and fails if any output changed. After an intended change: `bash scripts/examples.sh --update`.
+The first builds the packages from the repository. The second installs the built packages into a temporary project outside the repository, runs every example, and fails if any output changed. After an intended change: `bash scripts/examples.sh --update`.

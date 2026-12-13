@@ -8,21 +8,23 @@ import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { collectDom, collectFontFaceRules, measureBaselines, unwrapClusters, wrapClusters } from './page-scripts.ts';
-import type { BaselineRequest, PageElement, PageSnapshot, WrapRequest } from './page-scripts.ts';
+import type { BaselineRequest, FontFaceRule, PageElement, PageSnapshot, WrapRequest } from './page-scripts.ts';
 import {
   IDENTITY, apply, intersect, invert, isAxisAligned, mapRect, mulLinear, multiply, quadFrame, rect, rectFromArray, round6, sameLinear, union,
 } from './geometry.ts';
 import type { Linear, Matrix, Rect } from './geometry.ts';
-import { assignLines, exactBands, groupBands, offsetMap, utf16ToCodepoint } from './text.ts';
+import { assignLines, clusterRect, exactBands, lineBands, offsetMap, utf16ToCodepoint } from './text.ts';
 import { paintOrder } from './paint-order.ts';
 import { launchChromium } from './browser.ts';
 import { sandboxOffWarning } from './sandbox.ts';
-import { dataUrlFonts, loadSystemFontIndex, readFontFile, sniffSfntExtension, webFontFromBytes } from './fonts.ts';
+import { dataUrlFonts, familyList, loadSystemFontIndex, readFontFile, sniffSfntExtension, synthesis, webFontFromBytes, weightRange } from './fonts.ts';
 import type { FontInfo } from './fonts.ts';
 import type { SystemFontIndex, WebFont } from './fonts.ts';
 
 export const FRAGMENT_FORMAT = 'tastir.probe-fragment/0.1';
 const XHTML = 'http://www.w3.org/1999/xhtml';
+/** Beyond every coordinate the engine lays out (its layout unit is 1/64 px in 32 bits). */
+const FARTHEST = 2 ** 25;
 const PKG = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { name: string; version: string; dependencies: Record<string, string> };
 
 export type ProbeOptions = {
@@ -71,17 +73,13 @@ function parseWeight(v: string): number | null {
   return Number.isFinite(n) ? n : v === 'bold' ? 700 : v === 'normal' ? 400 : null;
 }
 
-/** Faux bold / faux italic: what the browser must synthesise when the file does not have the requested weight or slant (font-synthesis: auto). */
-function addSynthesis(rec: Record<string, unknown>, info: FontInfo, weight: number | null, style: string): void {
+/** Faux bold / faux italic: what the browser synthesises when the face does not have the weight or slant asked for. */
+function addSynthesis(rec: Record<string, unknown>, info: FontInfo, synth: ReturnType<typeof synthesis>): void {
   rec.file_weight_class = info.weightClass ?? unknown('not-computed', 'no OS/2 table');
   rec.variable = info.variable;
-  if (info.variable) {
-    rec.synthesis = unknown('not-computed', 'variable font: whether weight or slant is synthesised depends on its axes and the @font-face descriptors');
-    return;
-  }
   rec.synthesis = {
-    bold: weight !== null && info.weightClass !== null ? weight >= 600 && info.weightClass < 600 : unknown('not-computed', 'weight or file weight class unknown'),
-    italic: info.italic !== null ? style !== 'normal' && !info.italic : unknown('not-computed', 'no OS/2 table'),
+    bold: synth.bold ?? unknown('not-computed', 'the weight of the file, or the one asked for, is unknown, or the system chose the instance of a variable font'),
+    italic: synth.italic ?? unknown('not-computed', 'whether the file is upright is unknown, or its slant is an axis'),
   };
 }
 
@@ -118,6 +116,15 @@ export async function probe(opts: ProbeOptions): Promise<{ fragment: Record<stri
     await page.evaluate(() => document.fonts.ready);
     if (opts.settleMs) await page.waitForTimeout(opts.settleMs);
     await Promise.all(pendingBodies);
+    // The scene is the page at its origin, whatever its address or its scripts scrolled to: so is the picture.
+    // A smooth scroll under way goes on over an instant one: hold the origin until the page stays there.
+    await page.evaluate(async () => {
+      for (let frame = 0, still = 0; frame < 240 && still < 3; frame++) {
+        window.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+        await new Promise((r) => requestAnimationFrame(r));
+        still = window.scrollX === 0 && window.scrollY === 0 ? still + 1 : 0;
+      }
+    });
     if (opts.screenshotPath) {
       await mkdir(dirname(resolve(opts.screenshotPath)), { recursive: true });
       // The viewport only, one pixel per device pixel (Playwright's defaults otherwise, as the
@@ -143,6 +150,7 @@ export async function probe(opts: ProbeOptions): Promise<{ fragment: Record<stri
 
     const snap: PageSnapshot = await page.evaluate(collectDom);
     const els = snap.elements;
+    if (snap.scroll.x !== 0 || snap.scroll.y !== 0) throw new Error(`the page is scrolled to ${snap.scroll.x}, ${snap.scroll.y} and does not go back to its origin: its boxes cannot be read in page coordinates`);
 
     const aux = await page.evaluate(() => ({
       animations: document.getAnimations().length,
@@ -260,6 +268,7 @@ export async function probe(opts: ProbeOptions): Promise<{ fragment: Record<stri
     const geomNote: (string | null)[] = [];
     const cumLinear: Linear[] = []; // linear part of the cumulative CSS transform, exact
     const non3d: boolean[] = []; // a 3D transform somewhere up the chain
+    const unframed: boolean[] = []; // no affine frame maps the element, or one that holds it, to the page
     for (const e of els) {
       const parentFrame = e.parent < 0 ? 0 : frameOf[e.parent];
       const pf = frames[parentFrame];
@@ -267,11 +276,14 @@ export async function probe(opts: ProbeOptions): Promise<{ fragment: Record<stri
       const lin: Linear = isInlineBox(e) || !e.ownLinear ? parentLin : mulLinear(parentLin, e.ownLinear);
       cumLinear.push(lin);
       non3d.push((e.parent >= 0 && non3d[e.parent]) || e.own3d);
+      unframed.push((e.parent >= 0 && unframed[e.parent]) || non3d[e.index]);
       let fi = parentFrame;
       let note: string | null = null;
       let lay: Rect | null = null;
       let qr: Rect | null = null;
-      if (isInlineBox(e)) {
+      if (e.display === 'contents') {
+        note = 'display: contents: the element has no box';
+      } else if (isInlineBox(e)) {
         const inv = invert(pf.cum);
         if (inv && isAxisAligned(pf.cum)) lay = mapRect(inv, rectFromArray(e.rect));
         else note = 'an inline box inside a rotated or skewed frame: its client rect is an axis-aligned bound in page space and cannot be mapped back exactly';
@@ -289,13 +301,16 @@ export async function probe(opts: ProbeOptions): Promise<{ fragment: Record<stri
             fi = frames.length - 1;
             lay = rect(0, 0, fit.w, fit.h);
           } else {
-            // Same linear part as the frame it lives in: only a translation apart. Keep the exact size the quad gave.
-            lay = mapRect(invert(pf.cum)!, qr);
+            // Same linear part as the frame it lives in: only a translation apart. Its corner and the size the quad gave,
+            // not its bounds in the page, which are wider than it where the frame is turned.
+            const at = apply(invert(pf.cum)!, { x: fit.m[4], y: fit.m[5] });
+            lay = rect(at.x, at.y, at.x + fit.w, at.y + fit.h);
           }
         } else if (non3d[e.index]) {
           note = 'the element is under a 3D transform: its box is not described by an affine frame';
         } else if (q) {
-          note = 'the border box is not the image of a rectangle under the CSS transform (perspective projection, or a degenerate scale)';
+          note = 'the border box is not the image of a rectangle under the CSS transform (perspective projection, a motion path, or a degenerate scale)';
+          unframed[e.index] = true;
         } else {
           note = 'no box model: the browser reported no box for this element';
           if (isAxisAligned(pf.cum) && invert(pf.cum)) lay = mapRect(invert(pf.cum)!, rectFromArray(e.rect));
@@ -321,13 +336,19 @@ export async function probe(opts: ProbeOptions): Promise<{ fragment: Record<stri
       const lay = layout[i];
       const f = frames[frameOf[i]];
       if (!lay) return null;
-      const bl = parseFloat(e.computed['border-left-width']) || 0, br = parseFloat(e.computed['border-right-width']) || 0;
-      const bt = parseFloat(e.computed['border-top-width']) || 0, bb = parseFloat(e.computed['border-bottom-width']) || 0;
+      // Computed lengths and `client*` are without the zoom in force; the box is with it.
+      const z = e.zoom;
+      const px = (p: string) => (parseFloat(e.computed[p]) || 0) * z;
+      const bl = px('border-left-width'), br = px('border-right-width');
+      const bt = px('border-top-width'), bb = px('border-bottom-width');
+      const pad = { l: e.padBox.l * z, t: e.padBox.t * z, w: e.padBox.w * z, h: e.padBox.h * z };
       const expW = lay.x1 - lay.x0 - bl - br, expH = lay.y1 - lay.y0 - bt - bb;
-      const useExp = Math.abs(e.padBox.w - expW) < 1 && Math.abs(e.padBox.h - expH) < 1;
-      const l = useExp ? bl : e.padBox.l, t = useExp ? bt : e.padBox.t;
-      const w = useExp ? expW : e.padBox.w, h = useExp ? expH : e.padBox.h;
-      return mapRect(f.cum, rect(lay.x0 + l, lay.y0 + t, lay.x0 + l + w, lay.y0 + t + h));
+      const useExp = Math.abs(pad.w - expW) < Math.max(1, z) && Math.abs(pad.h - expH) < Math.max(1, z);
+      const l = useExp ? bl : pad.l, t = useExp ? bt : pad.t;
+      const w = useExp ? expW : pad.w, h = useExp ? expH : pad.h;
+      const box = rect(lay.x0 + l, lay.y0 + t, lay.x0 + l + w, lay.y0 + t + h);
+      // An axis it does not clip on (`overflow: clip visible`) has no edge there: the farthest the engine lays out.
+      return mapRect(f.cum, rect(e.clipsX ? box.x0 : -FARTHEST, e.clipsY ? box.y0 : -FARTHEST, e.clipsX ? box.x1 : FARTHEST, e.clipsY ? box.y1 : FARTHEST));
     };
     const container = (i: number): number => {
       const e = els[i];
@@ -381,11 +402,12 @@ export async function probe(opts: ProbeOptions): Promise<{ fragment: Record<stri
         const inv = invert(f.cum);
         const plan: NodePlan = { el: e, ti, offsets, baseCp: bases[ti], lines: [], clusterLine: [], clusterRect: [], ok: true, why: null };
         plans.push(plan);
+        if (unframed[e.index]) { plan.ok = false; plan.why = 'the text is under a transform no affine frame describes (3D, perspective or a motion path)'; return; }
         if (!inv || !isDiagonal(f.cum)) { plan.ok = false; plan.why = 'the text is inside a rotated or skewed frame: client rects are axis-aligned bounds in page space'; return; }
         if (e.computed['writing-mode'] !== 'horizontal-tb') { plan.ok = false; plan.why = `writing-mode ${e.computed['writing-mode']} is outside version 0 (horizontal-tb only)`; return; }
         const nodeRects = t.rects.map((r) => mapRect(inv, rectFromArray(r)));
-        const bands = groupBands(nodeRects);
-        const clusters = t.clusters.map((c) => ({ s: c.s, e: c.e, rect: c.rects.length ? mapRect(inv, union(c.rects.map(rectFromArray))!) : null }));
+        const bands = lineBands(nodeRects);
+        const clusters = t.clusters.map((c) => ({ s: c.s, e: c.e, rect: c.rects.length ? mapRect(inv, clusterRect(c.rects.map(rectFromArray))!) : null }));
         const lineOf = assignLines(clusters, bands);
         plan.clusterLine = lineOf;
         plan.clusterRect = clusters.map((c) => c.rect);
@@ -450,11 +472,32 @@ export async function probe(opts: ProbeOptions): Promise<{ fragment: Record<stri
     const fontFiles = new Map<string, Buffer>();
     type FaceRec = Record<string, unknown> & { id: string };
     const faces = new Map<string, FaceRec>();
+    // The `@font-face` rule a web font is drawn by: one whose source is the file, of a family the element asks for
+    // (the first in its list), and of those the one that declares the weight asked for.
+    const ruleFor = (e: PageElement, files: WebFont[], weight: number | null): FontFaceRule | null => {
+      const sources = new Set(files.map((w) => w.url));
+      const families = familyList(e.computed['font-family']).map((f) => f.toLowerCase());
+      const named = ruleInfo.rules
+        .filter((r) => r.urls.some((u) => sources.has(u)) || dataUrlFonts(r.src).some((d) => sources.has(d.url)))
+        .map((r) => ({ r, at: families.indexOf(r.family.toLowerCase()) }))
+        .filter(({ at }) => at >= 0)
+        .sort((a, b) => a.at - b.at);
+      const same = named.filter(({ at }) => at === named[0].at).map(({ r }) => r);
+      const declares = (r: FontFaceRule) => { const w = weightRange(r.weight); return weight !== null && w !== null && w[0] <= weight && weight <= w[1]; };
+      return same.find(declares) ?? same[0] ?? null;
+    };
     const faceFor = async (pf: PlatformFont, e: PageElement): Promise<string> => {
       const weight = parseWeight(e.computed['font-weight']);
       const style = e.computed['font-style'];
       const variations = parseVariations(e.computed['font-variation-settings']);
-      const key = JSON.stringify([pf.postScriptName, pf.isCustomFont, weight, style, variations]);
+      const request = { weight, style, synthesisWeight: e.computed['font-synthesis-weight'], synthesisStyle: e.computed['font-synthesis-style'] };
+      // A variable face drawn at a named instance is reported by the instance's PostScript name.
+      const matches = !pf.isCustomFont ? [] : webFonts.filter((w) => w.info.postscriptName === pf.postScriptName
+        || w.info.instancePostscriptNames.includes(pf.postScriptName));
+      const rule = pf.isCustomFont ? ruleFor(e, matches, weight) : null;
+      // The same file under two rules is two faces: what they declare decides the weight drawn and what is synthesised.
+      const key = JSON.stringify([pf.postScriptName, pf.isCustomFont, weight, style, variations, rule && [rule.weight, rule.style],
+        request.synthesisWeight, request.synthesisStyle]);
       const known = faces.get(key);
       if (known) return known.id;
       const id = `font-${faces.size}`;
@@ -463,9 +506,6 @@ export async function probe(opts: ProbeOptions): Promise<{ fragment: Record<stri
         ...(weight !== null ? { weight } : {}), style, variations,
       } as FaceRec;
       if (pf.isCustomFont) {
-        // A variable face drawn at a named instance is reported by the instance's PostScript name.
-        const matches = webFonts.filter((w) => w.info.postscriptName === pf.postScriptName
-          || w.info.instancePostscriptNames.includes(pf.postScriptName));
         const distinct = [...new Set(matches.map((m) => m.sha256))];
         if (distinct.length === 1) {
           const w = matches[0];
@@ -475,10 +515,9 @@ export async function probe(opts: ProbeOptions): Promise<{ fragment: Record<stri
           rec.format = w.info.format;
           rec.units_per_em = w.info.unitsPerEm ?? unknown('not-computed', 'the font has no readable head table');
           fontFiles.set(w.sha256, w.bytes);
-          addSynthesis(rec, w.info, weight, style);
+          addSynthesis(rec, w.info, synthesis(w.info, request, rule, true));
           if (opts.fontsDir) rec.bytes_path = `${w.sha256}.${sniffSfntExtension(w.bytes)}`;
-          const desc = ruleInfo.rules.find((r) => r.src.includes(w.url.length > 120 ? w.url.slice(0, 60) : w.url));
-          rec.font_face = desc ? { family: desc.family, weight: desc.weight, style: desc.style, stretch: desc.stretch, unicode_range: desc.unicodeRange } : unknown('not-computed', 'no @font-face rule with this source was found');
+          rec.font_face = rule ? { family: rule.family, weight: rule.weight, style: rule.style, stretch: rule.stretch, unicode_range: rule.unicodeRange } : unknown('not-computed', 'no @font-face rule with this source was found');
         } else {
           rec.file = { kind: 'unresolved' };
           const why = distinct.length === 0
@@ -500,7 +539,7 @@ export async function probe(opts: ProbeOptions): Promise<{ fragment: Record<stri
             rec.format = h.info.format;
             rec.units_per_em = h.info.unitsPerEm ?? unknown('not-computed', 'the file has no readable head table');
             if (h.info.postscriptName !== pf.postScriptName) warnings.push(`the file ${paths[0]} does not contain a face named ${pf.postScriptName} (it reports ${h.info.postscriptName})`);
-            addSynthesis(rec, h.info, weight, style);
+            addSynthesis(rec, h.info, synthesis(h.info, request, null, false));
           } else {
             rec.sha256 = unknown('font-file-unavailable', `the file ${paths[0]} could not be read`);
             rec.units_per_em = unknown('font-file-unavailable', 'no file');
@@ -559,6 +598,7 @@ export async function probe(opts: ProbeOptions): Promise<{ fragment: Record<stri
         },
         computed: e.computed,
         ...(e.lang ? { language: e.lang } : {}),
+        ...(e.zoom !== 1 ? { zoom: round6(e.zoom) } : {}),
         ...(e.opaque ? { opaque: e.opaque } : {}),
         ...(e.generated.length ? { generated_content: e.generated } : {}),
       };

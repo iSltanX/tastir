@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>ink against the raster: how CSS sets a text</title>
+<!-- One text per cell of a 3-column grid, each in a way that puts its letters elsewhere than the font alone would, or
+     draws other outlines. scripts/ink-gate.sh compares the ink of every text in the scene with the pixels of its cell.
+     `data-ink` says what the scene must do: `known` (the ink is given, and is where the browser drew it) or `unknown`
+     (the core does not model what CSS asks, and says so instead of giving a number that is off). -->
+<style>
+@font-face{font-family:plex_ar;src:url("../fonts/IBMPlexSansArabic-Regular.otf")}
+@font-face{font-family:plex_la;src:url("../fonts/IBMPlexSans-Regular.otf")}
+@font-face{font-family:amiri;src:url("../fonts/Amiri-Regular.ttf")}
+@font-face{font-family:noto_ar;src:url("../fonts/NotoSansArabic.ttf")}
+@font-face{font-family:noto_mid;font-weight:400 600;src:url("../fonts/NotoSansArabic.ttf")}
+@font-face{font-family:plex_as_bold;font-weight:700;src:url("../fonts/IBMPlexSansArabic-Regular.otf")}
+@font-face{font-family:plex_wide;size-adjust:140%;src:url("../fonts/IBMPlexSansArabic-Regular.otf")}
+html,body{margin:0;background:#fff;color:#000}
+body{display:grid;grid-template-columns:repeat(3,400px);grid-auto-rows:120px}
+.cell{overflow:hidden;position:relative}
+.t{position:absolute;inset:14px 40px auto 40px;margin:0;font:24px/1.6 plex_ar}
+.la{font-family:plex_la;direction:ltr}
+.two{font-family:plex_la,plex_ar;direction:ltr;white-space:nowrap}
+</style>
+<body>
+<div class="cell"><p id="plain-ar" class="t" data-ink="known">قِياسُ الحَوافِّ والمسافات</p></div>
+<div class="cell"><p id="wrap-ar" class="t" data-ink="known">هندسة الصفحة قياس الحواف والمسافات على الصفحة الأولى</p></div>
+<div class="cell"><p id="wrap-la" class="t la" data-ink="known">The geometry of a page, measured edge by edge</p></div>
+<div class="cell"><p id="source-lines-ar" class="t" data-ink="known">
+    قياس الحواف
+    والمسافات
+  </p></div>
+<div class="cell"><p id="source-lines-la" class="t la" data-ink="known">
+    Measuring edges
+    and	intervals
+  </p></div>
+<div class="cell"><p id="justify-ar" class="t" data-ink="known" style="text-align:justify;text-align-last:justify">قياس الحواف والمسافات</p></div>
+<div class="cell"><p id="justify-la" class="t la" data-ink="known" style="text-align:justify;text-align-last:justify">Edges and intervals</p></div>
+<div class="cell"><p id="word-spacing-ar" class="t" data-ink="known" style="word-spacing:14px">قياس ١٢ حافة و٣ مسافات</p></div>
+<div class="cell"><p id="number-between-fonts" class="t two" data-ink="known">Total المجموع 250 SAR</p></div>
+<div class="cell"><p id="number-in-brackets" class="t two" data-ink="known">Name: محمد (3) ok</p></div>
+<div class="cell"><p id="break-ar" class="t" data-ink="known">مِيمِ<br>فَلا</p></div>
+<div class="cell"><p id="pre-ar" class="t" data-ink="known" style="white-space:pre;line-height:1.2">سطر	أول
+
+سطر ثالث</p></div>
+<div class="cell"><p id="plaintext-ar" class="t" data-ink="known" style="direction:ltr;unicode-bidi:plaintext;white-space:pre-line;line-height:1.5">قياس page ثم
+the page ثم قياس</p></div>
+<div class="cell"><p id="zoom-ar" class="t" data-ink="known" style="zoom:1.25">مشاركة الصفحة</p></div>
+<div class="cell"><p id="zoom-la" class="t la" data-ink="known" style="zoom:.8">Share this page</p></div>
+<div class="cell"><p id="scale-ar" class="t" data-ink="known" style="transform:scale(.8)">قياس الحواف والمسافات</p></div>
+<div class="cell"><p id="weight-range-ar" class="t" data-ink="known" style="font-family:noto_mid;font-weight:900">قياس الحواف</p></div>
+<div class="cell"><p id="weight-auto-ar" class="t" data-ink="known" style="font-family:noto_ar;font-weight:900">قياس الحواف</p></div>
+<div class="cell"><p id="declared-bold-ar" class="t" data-ink="known" style="font-family:plex_as_bold;font-weight:700">قياس الحواف</p></div>
+<div class="cell"><p id="no-synthesis-ar" class="t" data-ink="known" style="font-weight:700;font-synthesis:none">قياس الحواف</p></div>
+<div class="cell"><div class="t"><span id="contents-ar" data-ink="known" style="display:contents">نص بلا صندوق</span></div></div>
+<div class="cell"><p id="columns-ar" class="t" data-ink="known" style="columns:2;column-gap:40px;font-size:18px">قياس الحواف والمسافات على صفحة من عمودين</p></div>
+<!-- Chromium spaces no letters that join. -->
+<div class="cell"><p id="letter-spacing-ar" class="t" data-ink="known" style="letter-spacing:4px">تباعد الحروف</p></div>
+<div class="cell"><p id="amiri-marks" class="t" data-ink="known" style="font-family:amiri;font-size:30px">طُلَّابٌ كُتَّابٌ</p></div>
+
+<!-- The hyphen the browser draws at the break is in no text. -->
+<div class="cell"><p id="soft-hyphen-la" class="t la" data-ink="unknown" style="width:120px">Typo&shy;graphical</p></div>
+<div class="cell"><p id="letter-spacing-la" class="t la" data-ink="unknown" style="letter-spacing:.05em">Letter spacing</p></div>
+<div class="cell"><p id="uppercase-la" class="t la" data-ink="unknown" style="text-transform:uppercase">Save the page</p></div>
+<div class="cell"><p id="small-caps-la" class="t la" data-ink="unknown" style="font-variant-caps:small-caps">Save the page</p></div>
+<div class="cell"><p id="features-ar" class="t" data-ink="unknown" style="font-family:amiri;font-feature-settings:'ss01'">قياس الحواف</p></div>
+<div class="cell"><p id="faux-bold-ar" class="t" data-ink="unknown" style="font-weight:700">قياس الحواف</p></div>
+<div class="cell"><p id="faux-italic-ar" class="t" data-ink="unknown" style="font-style:italic">قياس الحواف</p></div>
+<div class="cell"><p id="faux-variable-italic-ar" class="t" data-ink="unknown" style="font-family:noto_ar;font-style:italic">قياس الحواف</p></div>
+<div class="cell"><p id="size-adjust-face-ar" class="t" data-ink="unknown" style="font-family:plex_wide">قياس الحواف</p></div>
+<div class="cell"><p id="size-adjust-la" class="t la" data-ink="unknown" style="font-size-adjust:.8">Save the page</p></div>
+<div class="cell"><p id="ellipsis-ar" class="t" data-ink="unknown" style="width:120px;right:40px;left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">قياس الحواف والمسافات</p></div>
+<div class="cell"><p class="t" style="width:120px;right:40px;left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span id="ellipsis-inline-ar" data-ink="unknown">قياس الحواف والمسافات</span></p></div>
+<div class="cell"><p id="inline-join-ar" class="t" data-ink="unknown">بيت<wbr>بيت</p></div>
+<div class="cell"><p class="t la"><bdo id="override-la" dir="rtl" data-ink="unknown">Save the page</bdo></p></div>
+<div class="cell"><p id="turned-ar" class="t" data-ink="unknown" style="transform:rotate(-4deg)">قياس الحواف</p></div>
+<div class="cell" style="perspective:400px"><p id="turned-3d-ar" class="t" data-ink="unknown" style="transform:rotateY(40deg)">قياس الحواف</p></div>
+</body>
+</html>

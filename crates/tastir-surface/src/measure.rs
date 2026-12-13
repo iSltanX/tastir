@@ -215,7 +215,8 @@ mod tests {
         tastir_core::typeset::sha256_hex(&std::fs::read(path).unwrap())
     }
 
-    /// «حفظ Save»: an Arabic word in Plex Arabic, then a Latin one in Plex (two faces on one line).
+    /// «حفظ Save»: an Arabic word in Plex Arabic, then a Latin one in Plex (two faces on one line),
+    /// each cluster as wide as its glyph at 16 px.
     fn fragment() -> Value {
         let cluster = |a: u32, x0: f64, x1: f64| {
             json!({"range": {"start": a, "end": a + 1, "unit": "codepoint"},
@@ -250,9 +251,9 @@ mod tests {
                                  {"range": {"start": 4, "end": 8, "unit": "codepoint"}, "font": "font-1"}],
                     "lines": [{"range": {"start": 0, "end": 8, "unit": "codepoint"},
                                "box": {"x0": 10, "y0": 10, "x1": 100, "y1": 30}, "baseline": 25}],
-                    "clusters": [cluster(0, 90.0, 100.0), cluster(1, 80.0, 90.0), cluster(2, 70.0, 80.0),
-                                 cluster(3, 66.0, 70.0), cluster(4, 10.0, 20.0), cluster(5, 20.0, 30.0),
-                                 cluster(6, 30.0, 40.0), cluster(7, 40.0, 50.0)]
+                    "clusters": [cluster(0, 89.856, 100.0), cluster(1, 82.784, 89.856), cluster(2, 70.192, 82.784),
+                                 cluster(3, 66.416, 70.192), cluster(4, 32.176, 41.472), cluster(5, 41.472, 49.888),
+                                 cluster(6, 49.888, 57.632), cluster(7, 57.632, 66.416)]
                 }]}
             }],
             "diagnostics": {}

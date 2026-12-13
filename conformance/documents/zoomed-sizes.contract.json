@@ -1,0 +1,76 @@
+{
+  "format": "tastir.contract/0.3",
+  "id": "zoomed-sizes",
+  "description": "Sizes and line heights of a page with a zoomed part, judged as drawn.",
+  "profile": {
+    "id": "ui",
+    "version": "0"
+  },
+  "tokens": {
+    "size.body": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "line.ratio": {
+      "$type": "number",
+      "$value": 1.5
+    }
+  },
+  "roles": [
+    {
+      "id": "zoomed",
+      "select": {
+        "elements": [
+          "z-body",
+          "z-box",
+          "z-plain"
+        ]
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "type.size",
+      "applies_to": [
+        "zoomed"
+      ],
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0"
+      },
+      "kind": {
+        "type": "size-in-tokens",
+        "property": "font-size",
+        "allowed": {
+          "tokens": [
+            "size.body"
+          ]
+        }
+      }
+    },
+    {
+      "id": "type.leading",
+      "applies_to": [
+        "zoomed"
+      ],
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0"
+      },
+      "kind": {
+        "type": "size-in-tokens",
+        "property": "line-height",
+        "allowed": {
+          "tokens": [
+            "line.ratio"
+          ]
+        }
+      }
+    }
+  ]
+}

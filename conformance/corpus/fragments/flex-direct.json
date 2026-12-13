@@ -79,8 +79,11 @@
     "italic": false
    },
    "font_face": {
-    "unknown": "not-computed",
-    "detail": "no @font-face rule with this source was found"
+    "family": "plex_ar",
+    "weight": "auto",
+    "style": "auto",
+    "stretch": "auto",
+    "unicode_range": ""
    }
   },
   {
@@ -108,8 +111,11 @@
     "italic": false
    },
    "font_face": {
-    "unknown": "not-computed",
-    "detail": "no @font-face rule with this source was found"
+    "family": "plex_la",
+    "weight": "auto",
+    "style": "auto",
+    "stretch": "auto",
+    "unicode_range": ""
    }
   }
  ],

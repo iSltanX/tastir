@@ -309,6 +309,131 @@ fn semantic_validation_catches_what_a_schema_cannot() {
     assert!(semantic_codes(&bad_grid).contains(&"grid-does-not-add-up"));
 }
 
+/// Every place of `v` that holds an object or a number, as JSON pointers.
+fn places(v: &Value, at: String, out: &mut Vec<String>) {
+    match v {
+        Value::Object(o) => {
+            out.push(at.clone());
+            for (k, x) in o {
+                let k = k.replace('~', "~0").replace('/', "~1");
+                places(x, format!("{at}/{k}"), out);
+            }
+        }
+        Value::Array(items) => {
+            for (i, x) in items.iter().enumerate() {
+                places(x, format!("{at}/{i}"), out);
+            }
+        }
+        Value::Number(_) => out.push(at),
+        _ => {}
+    }
+}
+
+/// The reader refuses what the schema refuses. serde reads a struct from an array of its fields in
+/// order, so a rectangle written `[x, y, width, height]` was read as `[x0, y0, x1, y1]` and judged;
+/// and an integer past 32 bits was refused by the reader alone.
+#[test]
+fn the_reader_and_the_schema_agree_on_arrays_for_objects_and_on_integers() {
+    let (mut arrays, mut large) = (0, 0);
+    for path in examples() {
+        let name = path.display();
+        let v: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        let validator = jsonschema::validator_for(&schema_for(v["format"].as_str().unwrap()))
+            .expect("schema compiles");
+        let reads = |v: &Value| Document::from_json(&v.to_string()).map(|_| ());
+        let mut all = Vec::new();
+        places(&v, String::new(), &mut all);
+        for at in all.iter().filter(|p| !p.is_empty()) {
+            let here = v.pointer(at).unwrap();
+            let mut m = v.clone();
+            if let Some(o) = here.as_object() {
+                let fields: Vec<Value> = o.values().cloned().collect();
+                for list in [fields, Vec::new()] {
+                    *m.pointer_mut(at).unwrap() = Value::Array(list);
+                    if validator.is_valid(&m) {
+                        continue; // a value of any shape (a derivation's input)
+                    }
+                    let e = reads(&m).map(|()| "read").unwrap_err().to_string();
+                    assert!(e.starts_with("invalid document: "), "{name} {at}: {e}");
+                    arrays += 1;
+                }
+            } else {
+                *m.pointer_mut(at).unwrap() = json!(1u64 << 40);
+                assert_eq!(validator.is_valid(&m), reads(&m).is_ok(), "{name} {at}");
+                large += u32::from(!validator.is_valid(&m));
+            }
+        }
+    }
+    assert!(arrays > 500 && large > 50, "{arrays} {large}");
+
+    // The place is named, and the verdict it would have changed is not given.
+    let boxed = mutate("examples/research/clean.scene.json", |v| {
+        v["elements"][3]["geometry"]["layout"]["rect"] = json!([20, 10, 190, 30]);
+    });
+    let e = Document::from_json(&boxed.to_string()).unwrap_err();
+    assert_eq!(
+        e.to_string(),
+        "invalid document: invalid type: an array at `/elements/3/geometry/layout/rect`, expected an object"
+    );
+    // A list left out of what is written because it is empty is still a list.
+    let empty = mutate("examples/research/template.contract.json", |v| {
+        v["roles"][0]["select"]["css"] = json!([]);
+        v["derivations"] = json!([]);
+    });
+    assert!(Document::from_json(&empty.to_string()).is_ok());
+}
+
+/// A few bytes must not ask for a computation without end: the steps of a modular scale and the
+/// columns of a grid are bounded, in a contract, an intent and a profile. `validate` used to pass
+/// them, and `check` never finished.
+#[test]
+fn steps_and_columns_have_a_limit() {
+    let limit = |rel: &str, at: &str, edge: i64, past: i64| {
+        for (n, over) in [(edge, false), (past, true)] {
+            let v = mutate(rel, |v| *v.pointer_mut(at).unwrap() = json!(n));
+            assert_eq!(
+                semantic_codes(&v).contains(&"over-limit"),
+                over,
+                "{rel} {at} = {n}: {:?}",
+                semantic_codes(&v)
+            );
+        }
+    };
+    let contract = "examples/research/template.contract.json";
+    limit(contract, "/system/scales/0/definition/max_step", 4096, 4097);
+    limit(
+        contract,
+        "/system/scales/0/definition/min_step",
+        -4096,
+        -4097,
+    );
+    limit(
+        contract,
+        "/system/scales/0/definition/min_step",
+        -1,
+        i64::from(i32::MIN),
+    );
+    limit(contract, "/system/grids/0/columns", 4096, 4_294_967_295);
+    let intent = "examples/intent/ui-bilingual.intent.json";
+    limit(
+        intent,
+        "/choices/type_scale/definition/max_step",
+        4096,
+        2_147_483_647,
+    );
+    limit(intent, "/choices/grids/compact/columns", 4096, 4097);
+    let profile = "examples/profiles/ui.profile.json";
+    let with_choices = |max_step: i64, columns: i64| {
+        mutate(profile, |v| {
+            v["planning"]["choices"]["type_scale"] = json!({"unit": "css-px", "definition": {"method": "modular", "base": 16, "ratio": 1.25, "min_step": 0, "max_step": max_step}});
+            v["planning"]["choices"]["grid"] = json!({"columns": columns});
+        })
+    };
+    assert!(!semantic_codes(&with_choices(4096, 4096)).contains(&"over-limit"));
+    let over = semantic_codes(&with_choices(4097, 4097));
+    assert_eq!(over.iter().filter(|c| **c == "over-limit").count(), 2);
+}
+
 #[test]
 fn drift_findings_name_the_three_injected_defects() {
     let f = match Document::from_json(
@@ -333,6 +458,37 @@ fn drift_findings_name_the_three_injected_defects() {
             ("grid.panels", "panel-1"),
             ("grid.masthead", "title"),
             ("type.sizes", "label-2")
+        ]
+    );
+}
+
+/// Frames whose parents lead back to themselves map no coordinate to the root. The scene used to
+/// validate, and then `check` failed on it.
+#[test]
+fn a_circle_of_frames_is_not_a_valid_scene() {
+    let text = std::fs::read_to_string(repo().join("examples/research/clean.scene.json")).unwrap();
+    let mut s: Scene = serde_json::from_str(&text).unwrap();
+    let frame = |id: &str, parent: &str| {
+        let mut f = s.frames[0].clone();
+        f.id = id.into();
+        f.parent = Some(parent.into());
+        f.direction = None;
+        f
+    };
+    let (a, b, into, fine) = (
+        frame("a", "b"),
+        frame("b", "a"),
+        frame("into", "a"),
+        frame("fine", s.root_frame.as_str()),
+    );
+    s.frames.extend([a, b, into, fine]);
+    let issues = tastir_core::validate::scene(&s);
+    let got: Vec<(&str, &str)> = issues.iter().map(|i| (i.path.as_str(), i.code)).collect();
+    assert_eq!(
+        got,
+        [
+            ("/frames/1/parent", "frame-cycle"),
+            ("/frames/2/parent", "frame-cycle")
         ]
     );
 }

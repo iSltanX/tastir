@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl" style="scroll-behavior:smooth">
+<meta charset="utf-8">
+<title>boxes the page turns, scrolls, splits and scales</title>
+<!-- What a page does to its boxes besides laying them out. Every number the test expects comes from this CSS:
+     a child without a transform of its own inside a rotated box keeps its size and place there; a page that scrolled
+     smoothly on load is read at its origin; text whose element has no box (`display: contents`) is still read; two
+     columns are four lines, not two; `overflow: clip` on one axis has no edge on the other; a box on a motion path or
+     under a 3D transform is in no affine frame; a surrogate without its pair is U+FFFD; a clip inside a zoomed box. -->
+<style>
+@font-face{font-family:plex_ar;src:url("../../fonts/IBMPlexSansArabic-Regular.otf")}
+html,body{margin:0}
+body{position:relative;height:3000px;font:20px/30px plex_ar}
+body>div{position:absolute;box-sizing:border-box}
+#turned{left:40px;top:40px;width:200px;height:80px;transform:rotate(10deg)}
+#inside{position:absolute;left:10px;top:10px;width:100px;height:20px}
+#flat{left:40px;top:200px;width:200px;height:30px}
+#columns{left:40px;top:260px;width:240px;height:60px;columns:2;column-gap:40px;column-fill:auto;white-space:pre-line}
+#one-axis{left:40px;top:360px;width:100px;height:30px;overflow-x:clip;overflow-y:visible}
+#tall{height:90px}
+#path{left:40px;top:500px;width:100px;height:30px;offset-path:path("M 0 0 L 100 60");offset-distance:50%}
+#deep{left:300px;top:500px;width:100px;height:30px;transform:rotateY(40deg)}
+#lone{left:40px;top:600px;width:200px;height:30px}
+#zoomed{left:20px;top:340px;width:100px;height:40px;zoom:2;border:5px solid;overflow:hidden}
+</style>
+<body>
+<div id="turned"><div id="inside"></div></div>
+<div id="flat"><span id="boxless" style="display:contents">نص بلا صندوق <b id="bold">هنا</b></span></div>
+<div id="columns">سطر أول
+سطر ثان
+سطر ثالث
+سطر رابع</div>
+<div id="one-axis"><div id="tall">نص</div></div>
+<div id="path">نص</div>
+<div id="deep">نص</div>
+<div id="lone"></div>
+<div id="zoomed"><div id="within">نص</div></div>
+<script>
+document.getElementById('lone').textContent = 'قبل \ud800 بعد';
+window.scrollTo(0, 900);
+</script>
+</body>
+</html>

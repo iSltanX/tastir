@@ -1,0 +1,61 @@
+{
+  "id": "ck-spacing-unknown-la-rtl",
+  "kind": "check",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/generate.py#gen_check_spacing_unknown (constructed)",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/spacing-unknown-la.rtl.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/spacing-unknown.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "spacing"
+    ],
+    "findings": [
+      {
+        "rule": "lost.gaps",
+        "element": "l1",
+        "status": "abstain"
+      },
+      {
+        "rule": "lost.gaps",
+        "element": "l2",
+        "status": "abstain"
+      },
+      {
+        "rule": "placed.gaps",
+        "element": "u1",
+        "status": "pass"
+      },
+      {
+        "rule": "placed.gaps",
+        "element": "u2",
+        "status": "abstain"
+      },
+      {
+        "rule": "placed.gaps",
+        "element": "u3",
+        "status": "abstain"
+      },
+      {
+        "rule": "placed.gaps",
+        "element": "u4",
+        "status": "pass"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "rule_family": "spacing",
+    "lang": "la",
+    "unknown": "a member whose ink is unknown keeps its place",
+    "direction": "rtl",
+    "mirror_of": "ck-spacing-unknown-la-ltr"
+  }
+}

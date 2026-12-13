@@ -6,7 +6,8 @@ use std::collections::{BTreeSet, HashSet};
 
 use crate::common::{Measured, Origin, Provenance, Rect};
 use crate::contract::{
-    AlignTarget, Contract, ContractFormat, Grid, InputSource, RuleKind, TokenType, TokenValue,
+    AlignTarget, Contract, ContractFormat, Grid, InputSource, MOST_COLUMNS, MOST_STEPS, RuleKind,
+    TokenType, TokenValue,
 };
 use crate::findings::Findings;
 use crate::scene::Scene;
@@ -55,6 +56,30 @@ impl Out {
                 path,
                 "rect-ill-formed",
                 "a rectangle needs finite extremes with x0 <= x1 and y0 <= y1",
+            );
+        }
+    }
+    /// The steps of a modular scale stay within [`MOST_STEPS`] of its base.
+    fn modular_steps(&mut self, path: &str, min_step: i32, max_step: i32) {
+        for (name, step) in [("min_step", min_step), ("max_step", max_step)] {
+            if step.unsigned_abs() > MOST_STEPS.unsigned_abs() {
+                self.push(
+                    format!("{path}/{name}"),
+                    "over-limit",
+                    format!(
+                        "step {step} is over {MOST_STEPS} steps from the base, the most a modular scale computes"
+                    ),
+                );
+            }
+        }
+    }
+    /// A grid has at most [`MOST_COLUMNS`] columns.
+    fn grid_columns(&mut self, path: &str, columns: u32) {
+        if columns > MOST_COLUMNS {
+            self.push(
+                format!("{path}/columns"),
+                "over-limit",
+                format!("{columns} columns: a grid has at most {MOST_COLUMNS}"),
             );
         }
     }
@@ -125,6 +150,34 @@ pub fn scene(s: &Scene) -> Vec<Issue> {
         }
         if let Some(r) = &f.extent {
             o.rect(format!("{p}/extent"), r);
+        }
+    }
+    // Every frame reaches the root: a circle of parents maps no coordinate anywhere.
+    let parents: std::collections::HashMap<&str, &str> = s
+        .frames
+        .iter()
+        .filter_map(|f| f.parent.as_ref().map(|p| (f.id.as_str(), p.as_str())))
+        .collect();
+    for (i, f) in s.frames.iter().enumerate() {
+        let mut at = parents.get(f.id.as_str());
+        let mut steps = 0;
+        while let Some(p) = at {
+            if *p == f.id.as_str() {
+                o.push(
+                    format!("/frames/{i}/parent"),
+                    "frame-cycle",
+                    format!(
+                        "the frame `{}` is inside itself: its parents lead back to it",
+                        f.id
+                    ),
+                );
+                break;
+            }
+            steps += 1;
+            if steps > s.frames.len() {
+                break; // it leads into a circle it is not in, reported on the frames that are
+            }
+            at = parents.get(p);
         }
     }
     for (i, f) in s.fonts.iter().enumerate() {
@@ -514,6 +567,7 @@ pub fn contract(c: &Contract) -> Vec<Issue> {
                         "a modular scale needs base > 0, ratio > 1 and min_step <= max_step",
                     );
                 }
+                o.modular_steps(&format!("{p}/definition"), *min_step, *max_step);
             }
         }
         provenance(
@@ -525,6 +579,7 @@ pub fn contract(c: &Contract) -> Vec<Issue> {
     }
     for (i, g) in sys.grids.iter().enumerate() {
         let p = format!("/system/grids/{i}");
+        o.grid_columns(&p, g.columns);
         let total = grid_total(g);
         if !grid_adds_up(g) {
             o.push(

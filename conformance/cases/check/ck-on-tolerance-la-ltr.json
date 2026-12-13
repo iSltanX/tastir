@@ -1,0 +1,107 @@
+{
+  "id": "ck-on-tolerance-la-ltr",
+  "kind": "check",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/generate.py#gen_check_on_tolerance (constructed)",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/on-tolerance-la.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/on-tolerance.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "center",
+      "no-overflow",
+      "size-in-tokens"
+    ],
+    "findings": [
+      {
+        "rule": "center.block.0.3",
+        "element": "c0.3-on",
+        "status": "pass"
+      },
+      {
+        "rule": "center.block.0.3",
+        "element": "c0.3-past",
+        "status": "violation"
+      },
+      {
+        "rule": "center.block.0.7",
+        "element": "c0.7-on",
+        "status": "pass"
+      },
+      {
+        "rule": "center.block.0.7",
+        "element": "c0.7-past",
+        "status": "violation"
+      },
+      {
+        "rule": "center.inline.0.3",
+        "element": "c0.3-on",
+        "status": "pass"
+      },
+      {
+        "rule": "center.inline.0.3",
+        "element": "c0.3-past",
+        "status": "violation"
+      },
+      {
+        "rule": "center.inline.0.7",
+        "element": "c0.7-on",
+        "status": "pass"
+      },
+      {
+        "rule": "center.inline.0.7",
+        "element": "c0.7-past",
+        "status": "violation"
+      },
+      {
+        "rule": "inside.box",
+        "element": "out-on",
+        "status": "pass"
+      },
+      {
+        "rule": "inside.box",
+        "element": "out-past",
+        "status": "violation"
+      },
+      {
+        "rule": "size.step",
+        "element": "m-on",
+        "status": "pass"
+      },
+      {
+        "rule": "size.step",
+        "element": "m-past",
+        "status": "violation"
+      },
+      {
+        "rule": "size.token",
+        "element": "s-above",
+        "status": "pass"
+      },
+      {
+        "rule": "size.token",
+        "element": "s-below",
+        "status": "pass"
+      },
+      {
+        "rule": "size.token",
+        "element": "s-past",
+        "status": "violation"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "rule_family": "tolerance",
+    "lang": "la",
+    "tolerance": "a deviation equal to the tolerance as written",
+    "direction": "ltr"
+  }
+}

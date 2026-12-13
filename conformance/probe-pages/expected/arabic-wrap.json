@@ -74,6 +74,7 @@
     "content": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ، الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، الرَّحْمَٰنِ الرَّحِيمِ، مَالِكِ يَوْمِ الدِّينِ",
     "nodes": [
      {
+      "joins_previous": false,
       "faces": [
        {
         "postscript_name": "IBMPlexSansArabic",
@@ -401,7 +402,7 @@
          50
         ],
         "x0": 519.265625,
-        "x1": 769.984375,
+        "x1": 519.265625,
         "line": 0
        },
        {
@@ -689,7 +690,7 @@
          104
         ],
         "x0": 513.453125,
-        "x1": 769.984375,
+        "x1": 513.453125,
         "line": 1
        },
        {
@@ -840,6 +841,7 @@
     "content": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ، الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، الرَّحْمَٰنِ الرَّحِيمِ، مَالِكِ يَوْمِ الدِّينِ",
     "nodes": [
      {
+      "joins_previous": false,
       "faces": [
        {
         "postscript_name": "NotoSansArabic-Regular",
@@ -1167,7 +1169,7 @@
          50
         ],
         "x0": 202.4375,
-        "x1": 459.984375,
+        "x1": 202.4375,
         "line": 0
        },
        {
@@ -1383,7 +1385,7 @@
          92
         ],
         "x0": 250.640625,
-        "x1": 459.984375,
+        "x1": 250.640625,
         "line": 1
        },
        {
@@ -1606,6 +1608,7 @@
     "content": "هذه فقرة فيها  ثم تنتهي بسلام",
     "nodes": [
      {
+      "joins_previous": false,
       "faces": [
        {
         "postscript_name": "IBMPlexSansArabic",
@@ -1767,6 +1770,7 @@
       ]
      },
      {
+      "joins_previous": false,
       "faces": [
        {
         "postscript_name": "IBMPlexSansArabic",
@@ -1900,7 +1904,7 @@
          24
         ],
         "x0": 554.890625,
-        "x1": 769.984375,
+        "x1": 554.890625,
         "line": 0
        },
        {
@@ -1970,6 +1974,7 @@
     "content": "كلمات مميزة تمتد على سطرين",
     "nodes": [
      {
+      "joins_previous": false,
       "faces": [
        {
         "postscript_name": "IBMPlexSansArabic",
@@ -2121,7 +2126,7 @@
          12
         ],
         "x0": 549.609375,
-        "x1": 769.984375,
+        "x1": 549.609375,
         "line": 0
        },
        {
@@ -2272,6 +2277,7 @@
     "content": "The quick brown fox jumps over the lazy dog and keeps running past the old stone bridge",
     "nodes": [
      {
+      "joins_previous": false,
       "faces": [
        {
         "postscript_name": "IBMPlexSans",
@@ -2522,7 +2528,7 @@
          19,
          20
         ],
-        "x0": 30,
+        "x0": 228.71875,
         "x1": 228.71875,
         "line": 0
        },
@@ -2738,7 +2744,7 @@
          43,
          44
         ],
-        "x0": 30,
+        "x0": 262.296875,
         "x1": 262.296875,
         "line": 1
        },
@@ -2945,7 +2951,7 @@
          66,
          67
         ],
-        "x0": 30,
+        "x0": 259.390625,
         "x1": 259.390625,
         "line": 2
        },

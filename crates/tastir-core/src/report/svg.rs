@@ -76,8 +76,13 @@ pub fn base64(bytes: &[u8]) -> String {
     out
 }
 
+/// Text for an attribute or an element of the SVG. A character XML 1.0 has no place for, even
+/// escaped (a control character, U+FFFE, U+FFFF), is written U+FFFD: an id may hold one, and the
+/// drawing must still open.
 fn esc(s: &str) -> String {
-    s.replace('&', "&amp;")
+    let allowed = |c: char| matches!(c, '\t' | '\n' | '\r' | '\u{20}'..='\u{FFFD}' | '\u{10000}'..='\u{10FFFF}');
+    s.replace(|c: char| !allowed(c), "\u{FFFD}")
+        .replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")
         .replace('"', "&quot;")
@@ -286,5 +291,17 @@ mod tests {
         png.extend(440u32.to_be_bytes());
         assert_eq!(png_size(&png), Some((720, 440)));
         assert_eq!(png_size(b"GIF89a................."), None);
+    }
+
+    /// XML 1.0 has no place for most control characters, even escaped: a drawing that held one did
+    /// not open.
+    #[test]
+    fn text_holds_only_what_xml_may_hold() {
+        assert_eq!(esc("a<b>&\"c\""), "a&lt;b&gt;&amp;&quot;c&quot;");
+        assert_eq!(
+            esc("x\u{0}\u{1}\u{b}\u{1f}\u{fffe}\u{ffff}y"),
+            "x\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}y"
+        );
+        assert_eq!(esc("حَفِظَ\t\n\r 😀\u{202e}"), "حَفِظَ\t\n\r 😀\u{202e}");
     }
 }

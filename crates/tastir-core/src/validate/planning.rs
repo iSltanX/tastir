@@ -151,6 +151,12 @@ fn choices(o: &mut Out, c: &Choices, s: &ChoiceScope<'_>) {
             }
             _ => {}
         }
+        if let Some(crate::contract::ScaleDefinition::Modular {
+            min_step, max_step, ..
+        }) = &t.definition
+        {
+            o.modular_steps(&format!("{b}/type_scale/definition"), *min_step, *max_step);
+        }
         if let Some(r) = &t.rounding
             && !positive(r.step)
         {
@@ -255,6 +261,9 @@ fn choices(o: &mut Out, c: &Choices, s: &ChoiceScope<'_>) {
                 "out-of-range",
                 "a grid has at least one column",
             );
+        }
+        if let Some(n) = g.columns {
+            o.grid_columns(&p, n);
         }
     };
     if let Some(g) = &c.grid {

@@ -1,0 +1,60 @@
+{
+  "id": "ck-zoomed-sizes-ar-ltr",
+  "kind": "check",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/generate.py#gen_check_zoom (constructed)",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/zoomed-sizes-ar.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/zoomed-sizes.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "size-in-tokens"
+    ],
+    "findings": [
+      {
+        "rule": "type.leading",
+        "element": "z-body",
+        "status": "pass"
+      },
+      {
+        "rule": "type.leading",
+        "element": "z-box",
+        "status": "pass"
+      },
+      {
+        "rule": "type.leading",
+        "element": "z-plain",
+        "status": "pass"
+      },
+      {
+        "rule": "type.size",
+        "element": "z-body",
+        "status": "pass"
+      },
+      {
+        "rule": "type.size",
+        "element": "z-box",
+        "status": "pass"
+      },
+      {
+        "rule": "type.size",
+        "element": "z-plain",
+        "status": "violation"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "rule_family": "size-in-tokens",
+    "lang": "ar",
+    "zoom": "sizes under CSS zoom are judged as drawn",
+    "direction": "ltr"
+  }
+}

@@ -1,0 +1,543 @@
+{
+  "format": "tastir.scene/0.2",
+  "source": {
+    "media": "html",
+    "uri": "conformance/generate.py: constructed page `escaped-ids-ar`"
+  },
+  "adapter": {
+    "name": "conformance/generate.py (geometry constructed, not measured)",
+    "version": "P2.1"
+  },
+  "root_frame": "page",
+  "frames": [
+    {
+      "id": "page",
+      "unit": "css-px",
+      "y_axis": "down",
+      "direction": "ltr",
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "device_pixel_ratio": 1,
+      "extent": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 720,
+        "y1": 440
+      }
+    }
+  ],
+  "fonts": [
+    {
+      "id": "f",
+      "requested": "system-ui",
+      "family": {
+        "unknown": "not-computed"
+      },
+      "file": {
+        "kind": "unresolved"
+      },
+      "sha256": {
+        "unknown": "font-file-unavailable"
+      },
+      "units_per_em": {
+        "unknown": "font-file-unavailable"
+      }
+    }
+  ],
+  "elements": [
+    {
+      "id": "s0",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#\\32 024"
+      },
+      "frame": "page",
+      "paint_order": 0,
+      "tag": "section",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 24,
+            "x1": 448,
+            "y1": 104
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "s0-p1",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#\\32 024 > p:nth-of-type(1)"
+      },
+      "frame": "page",
+      "parent": "s0",
+      "paint_order": 1,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 24,
+            "x1": 456,
+            "y1": 64
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "المسافة",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 7,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s0-p2",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#\\32 024 > p:nth-of-type(2)"
+      },
+      "frame": "page",
+      "parent": "s0",
+      "paint_order": 2,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 64,
+            "x1": 448,
+            "y1": 104
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "الإيقاع",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 7,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s1",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#باب\\ أول"
+      },
+      "frame": "page",
+      "paint_order": 3,
+      "tag": "section",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 120,
+            "x1": 448,
+            "y1": 200
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "s1-p1",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#باب\\ أول > p:nth-of-type(1)"
+      },
+      "frame": "page",
+      "parent": "s1",
+      "paint_order": 4,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 120,
+            "x1": 448,
+            "y1": 160
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "المسافة",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 7,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s1-p2",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#باب\\ أول > p:nth-of-type(2)"
+      },
+      "frame": "page",
+      "parent": "s1",
+      "paint_order": 5,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 160,
+            "x1": 456,
+            "y1": 200
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "الإيقاع",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 7,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#فصل\\.1"
+      },
+      "frame": "page",
+      "paint_order": 6,
+      "tag": "section",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 216,
+            "x1": 448,
+            "y1": 296
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "s2-p1",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#فصل\\.1 > p:nth-of-type(1)"
+      },
+      "frame": "page",
+      "parent": "s2",
+      "paint_order": 7,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 216,
+            "x1": 456,
+            "y1": 256
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "المسافة",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 7,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s2-p2",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#فصل\\.1 > p:nth-of-type(2)"
+      },
+      "frame": "page",
+      "parent": "s2",
+      "paint_order": 8,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 256,
+            "x1": 448,
+            "y1": 296
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "الإيقاع",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 7,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "kind": "box",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#a\\,b"
+      },
+      "frame": "page",
+      "paint_order": 9,
+      "tag": "section",
+      "direction": "ltr",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 312,
+            "x1": 448,
+            "y1": 392
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      }
+    },
+    {
+      "id": "s3-p1",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#a\\,b > p:nth-of-type(1)"
+      },
+      "frame": "page",
+      "parent": "s3",
+      "paint_order": 10,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 312,
+            "x1": 448,
+            "y1": 352
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "المسافة",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 7,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s3-p2",
+      "kind": "text",
+      "anchor": {
+        "kind": "css-selector",
+        "selector": "#a\\,b > p:nth-of-type(2)"
+      },
+      "frame": "page",
+      "parent": "s3",
+      "paint_order": 11,
+      "tag": "p",
+      "direction": "rtl",
+      "geometry": {
+        "layout": {
+          "rect": {
+            "x0": 48,
+            "y0": 352,
+            "x1": 456,
+            "y1": 392
+          },
+          "source": "adapter"
+        },
+        "ink": {
+          "unknown": "not-computed"
+        }
+      },
+      "text": {
+        "content": "الإيقاع",
+        "lines": [],
+        "runs": [
+          {
+            "range": {
+              "start": 0,
+              "end": 7,
+              "unit": "codepoint"
+            },
+            "script": "Arab",
+            "direction": "rtl",
+            "bidi_level": 1,
+            "font": "f",
+            "font_size": 16,
+            "origin": {
+              "unknown": "not-computed"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -36,7 +36,7 @@
 - **العربية معيار للقبول، وتخضع لمعايير الدقة نفسها التي تخضع لها اللاتينية.** في اختبارات المطابقة، حالات العربية في كل نوع لا تقل عن حالات اللاتينية، واجتازت كلها: 664 من 664.
 - **تقول «لا أعرف».** لكل نتيجة حالة من ثلاث: مخالفة، أو مطابقة، أو امتناع عن الحكم مع سببه.
 - **لا إصلاح بلا إعادة قياس.** التعديل الذي يحرّك عنصرًا آخر أو يغيّر التفاف النص يُرفض، ويُذكر السبب.
-- **جواب واحد أيًّا كانت طريقة الاستعمال:** النواة الأصلية، وwasm32، وخادم MCP، وربط Python، تعطي أجوبة متطابقة بايتًا ببايت في اختبارات المطابقة (1006 حالات).
+- **جواب واحد أيًّا كانت طريقة الاستعمال:** النواة الأصلية، وwasm32، وخادم MCP، وربط Python، تعطي أجوبة متطابقة بايتًا ببايت في اختبارات المطابقة (1043 حالة).
 
 ### التثبيت
 
@@ -278,7 +278,7 @@ A badge from the [slide deck demo](demos/m2-slides/README.md#english) as Chromiu
 - **Arabic is an acceptance criterion, held to the same accuracy standards as Latin.** In the conformance suite, every kind of case has at least as many Arabic cases as Latin ones, and all of them pass: 664 of 664.
 - **It can say "I don't know".** Every finding is a violation, a pass, or an abstention with its reason.
 - **No repair without re-measurement.** An edit that moves another element or changes how text wraps is rejected, with the reason.
-- **One answer whatever the surface:** the native core, wasm32, the MCP server and the Python binding give byte-identical answers on the conformance suite (1006 cases).
+- **One answer whatever the surface:** the native core, wasm32, the MCP server and the Python binding give byte-identical answers on the conformance suite (1043 cases).
 
 ### Install
 

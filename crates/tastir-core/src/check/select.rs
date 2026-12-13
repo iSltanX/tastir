@@ -6,7 +6,9 @@
 //!
 //! - a selector list (`a, b`) is the union of its selectors;
 //! - a selector is a chain of compound steps joined by the child combinator `>`;
-//! - a step is `#id`, `tag`, `*`, `tag:nth-of-type(n)` or `tag:nth-child(n)`;
+//! - a step is `#id`, `tag`, `*`, `tag:nth-of-type(n)` or `tag:nth-child(n)`; an id may hold CSS
+//!   escapes (CSS Syntax 3 §4.3.7), as the probe writes them with `CSS.escape`: `#\32 024` is the
+//!   element whose id is `2024`, and the space that ends the escape is no combinator;
 //! - a chain matches an element when the element's anchor has as many steps and each step
 //!   matches: `#id` and the `:nth-*` forms match only the same step in the anchor, `tag` matches
 //!   the anchor steps `tag`, `tag:nth-of-type(n)` and `tag:nth-child(n)` (ASCII case-insensitive),
@@ -36,66 +38,89 @@ enum Step {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Unresolvable(pub String);
 
-/// Split on `sep` outside backslash escapes and parentheses, keeping escapes in the parts.
-fn split_top(s: &str, sep: char) -> Vec<String> {
-    let mut parts = vec![String::new()];
-    let mut depth = 0usize;
-    let mut chars = s.chars();
-    while let Some(c) = chars.next() {
-        match c {
-            '\\' => {
-                let last = parts.last_mut().expect("never empty");
-                last.push(c);
-                if let Some(n) = chars.next() {
-                    last.push(n);
-                }
-            }
-            '(' => {
-                depth += 1;
-                parts.last_mut().expect("never empty").push(c);
-            }
-            ')' => {
-                depth = depth.saturating_sub(1);
-                parts.last_mut().expect("never empty").push(c);
-            }
-            c if c == sep && depth == 0 => parts.push(String::new()),
-            c => parts.last_mut().expect("never empty").push(c),
-        }
-    }
-    parts
+/// A character of a selector: written as itself, or by an escape (and then never syntax).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Unit {
+    Plain(char),
+    Escaped(char),
 }
 
-/// Remove CSS backslash escapes (`\.` → `.`). Hex escapes are kept verbatim: the probe writes ids
-/// with `CSS.escape`, and the same text on both sides compares equal either way.
-fn unescape(s: &str) -> String {
-    let mut out = String::new();
-    let mut chars = s.chars();
+/// White space as CSS has it: a no-break space is a character of an id like any other.
+fn is_css_space(c: char) -> bool {
+    matches!(c, ' ' | '\t' | '\n' | '\r' | '\u{c}')
+}
+
+/// Read a selector's characters, escapes decoded (CSS Syntax 3 §4.3.7): `\` and up to six hex
+/// digits, with one white space after them taken as their end, is that code point (U+FFFD for
+/// zero, a surrogate or a value past Unicode); `\` and anything else is that character.
+fn units(s: &str) -> Vec<Unit> {
+    let mut out = Vec::new();
+    let mut chars = s.chars().peekable();
     while let Some(c) = chars.next() {
-        if c == '\\' {
-            if let Some(n) = chars.next() {
-                if n.is_ascii_hexdigit() {
-                    out.push('\\');
-                }
-                out.push(n);
+        if c != '\\' {
+            out.push(Unit::Plain(c));
+            continue;
+        }
+        let mut code = 0u32;
+        let mut digits = 0;
+        while digits < 6
+            && let Some(d) = chars.peek().and_then(|c| c.to_digit(16))
+        {
+            code = code * 16 + d;
+            digits += 1;
+            chars.next();
+        }
+        if digits > 0 {
+            if chars.peek().is_some_and(|c| is_css_space(*c)) {
+                chars.next();
             }
-        } else {
-            out.push(c);
+            let decoded = char::from_u32(code).filter(|c| *c != '\0');
+            out.push(Unit::Escaped(decoded.unwrap_or('\u{FFFD}')));
+        } else if let Some(n) = chars.next() {
+            out.push(Unit::Escaped(n));
         }
     }
     out
 }
 
-/// True when `s` contains one of `chars` outside a backslash escape.
-fn has_unescaped(s: &str, chars: &[char]) -> bool {
-    let mut it = s.chars();
-    while let Some(c) = it.next() {
-        if c == '\\' {
-            it.next();
-        } else if chars.contains(&c) {
-            return true;
+/// The text the units stand for.
+fn text(units: &[Unit]) -> String {
+    units
+        .iter()
+        .map(|u| match u {
+            Unit::Plain(c) | Unit::Escaped(c) => *c,
+        })
+        .collect()
+}
+
+fn is_plain_space(u: &Unit) -> bool {
+    matches!(u, Unit::Plain(c) if is_css_space(*c))
+}
+
+/// The units without the white space around them (an escaped space is not white space).
+fn trimmed(units: &[Unit]) -> &[Unit] {
+    let start = units.iter().take_while(|u| is_plain_space(u)).count();
+    let end = units.iter().rev().take_while(|u| is_plain_space(u)).count();
+    &units[start..units.len().max(start + end) - end]
+}
+
+/// Split on `sep` outside escapes and parentheses.
+fn split_top(units: &[Unit], sep: char) -> Vec<&[Unit]> {
+    let mut parts = Vec::new();
+    let (mut depth, mut start) = (0usize, 0);
+    for (i, u) in units.iter().enumerate() {
+        match u {
+            Unit::Plain('(') => depth += 1,
+            Unit::Plain(')') => depth = depth.saturating_sub(1),
+            Unit::Plain(c) if *c == sep && depth == 0 => {
+                parts.push(&units[start..i]);
+                start = i + 1;
+            }
+            _ => {}
         }
     }
-    false
+    parts.push(&units[start..]);
+    parts
 }
 
 fn is_tag(s: &str) -> bool {
@@ -104,32 +129,38 @@ fn is_tag(s: &str) -> bool {
         && c.all(|x| x.is_ascii_alphanumeric() || x == '-')
 }
 
-fn parse_step(raw: &str) -> Result<Step, Unresolvable> {
-    let s = raw.trim();
-    if s.is_empty() {
+fn parse_step(raw: &[Unit]) -> Result<Step, Unresolvable> {
+    let units = trimmed(raw);
+    let s = text(units);
+    if units.is_empty() {
         return Err(Unresolvable("an empty step".into()));
     }
-    if s.chars().any(char::is_whitespace) {
+    if units.iter().any(is_plain_space) {
         return Err(Unresolvable(format!(
             "`{s}`: the descendant combinator (a space) is outside the subset; use `>`"
         )));
     }
-    if let Some(id) = s.strip_prefix('#') {
-        if id.is_empty() || has_unescaped(id, &['.', '[', ':', '#']) {
+    if let [Unit::Plain('#'), id @ ..] = units {
+        if id.is_empty()
+            || id
+                .iter()
+                .any(|u| matches!(u, Unit::Plain('.' | '[' | ':' | '#')))
+        {
             return Err(Unresolvable(format!(
                 "`{s}`: only a bare `#id` step is resolvable"
             )));
         }
-        return Ok(Step::Id(unescape(id)));
+        return Ok(Step::Id(text(id)));
     }
-    if s == "*" {
+    if units == [Unit::Plain('*')] {
         return Ok(Step::Any);
     }
     let (tag, rest) = match s.find(':') {
         Some(i) => (&s[..i], &s[i..]),
-        None => (s, ""),
+        None => (s.as_str(), ""),
     };
-    if !is_tag(tag) {
+    // Escapes are for ids: decoded in a tag, one would pass for syntax (an escaped `:`).
+    if !is_tag(tag) || units.iter().any(|u| matches!(u, Unit::Escaped(_))) {
         return Err(Unresolvable(format!(
             "`{s}`: classes, attributes and other compound forms are outside the subset (`#id`, `tag`, `*`, `tag:nth-of-type(n)`, `tag:nth-child(n)`)"
         )));
@@ -157,23 +188,28 @@ fn parse_step(raw: &str) -> Result<Step, Unresolvable> {
     })
 }
 
-fn parse_chain(s: &str) -> Result<Vec<Step>, Unresolvable> {
+fn parse_chain(units: &[Unit]) -> Result<Vec<Step>, Unresolvable> {
     for bad in ['+', '~'] {
-        if split_top(s, bad).len() > 1 {
+        if split_top(units, bad).len() > 1 {
             return Err(Unresolvable(format!(
-                "`{s}`: the sibling combinator `{bad}` is outside the subset"
+                "`{}`: the sibling combinator `{bad}` is outside the subset",
+                text(trimmed(units))
             )));
         }
     }
-    split_top(s, '>').iter().map(|p| parse_step(p)).collect()
+    split_top(units, '>').into_iter().map(parse_step).collect()
 }
 
 /// Parse a contract selector (a selector list) into chains.
 fn parse_list(s: &str) -> Result<Vec<Vec<Step>>, Unresolvable> {
-    if s.trim().is_empty() {
+    let units = units(s);
+    if trimmed(&units).is_empty() {
         return Err(Unresolvable("an empty selector".into()));
     }
-    split_top(s, ',').iter().map(|p| parse_chain(p)).collect()
+    split_top(&units, ',')
+        .into_iter()
+        .map(parse_chain)
+        .collect()
 }
 
 fn step_matches(contract: &Step, anchor: &Step) -> bool {
@@ -225,7 +261,9 @@ impl Resolver {
                 .iter()
                 .map(|e| {
                     let steps = match &e.anchor {
-                        SourceAnchor::CssSelector { selector } => parse_chain(selector).ok(),
+                        SourceAnchor::CssSelector { selector } => {
+                            parse_chain(&units(selector)).ok()
+                        }
                         _ => None,
                     };
                     (e.id.clone(), steps)
@@ -289,7 +327,7 @@ mod tests {
         Resolver {
             anchors: anchors
                 .iter()
-                .map(|(id, a)| (ElementId::from(*id), parse_chain(a).ok()))
+                .map(|(id, a)| (ElementId::from(*id), parse_chain(&units(a)).ok()))
                 .collect(),
             ids: anchors.iter().map(|(id, _)| ElementId::from(*id)).collect(),
         }
@@ -340,6 +378,65 @@ mod tests {
         ] {
             assert!(r.css(s).is_err(), "{s:?} should be unresolvable");
         }
+    }
+
+    /// Ids as `CSS.escape` writes them (the probe's anchors): a first digit as a hex escape that a
+    /// space ends, a space and punctuation after a backslash. Every anchor selects its element,
+    /// and an id written another way in CSS is the same id.
+    #[test]
+    fn escaped_ids_are_the_ids_they_stand_for() {
+        let r = resolver(&[
+            ("year", r"#\32 024"),
+            ("p1", r"#\32 024 > p:nth-of-type(1)"),
+            ("dash", r"#-\35 x"),
+            ("space", r"#two\ words"),
+            ("dot", r"#a\.b > p"),
+            ("child", r"#a\>b"),
+            ("list", r"#a\,b"),
+            ("paren", r"#\(p > p"),
+            ("ar", "#قسم > p"),
+            ("nbsp", "#a\u{a0}b"),
+        ]);
+        for (id, anchor) in [
+            ("year", r"#\32 024"),
+            ("p1", r"#\32 024 > p:nth-of-type(1)"),
+            ("dash", r"#-\35 x"),
+            ("space", r"#two\ words"),
+            ("dot", r"#a\.b > p"),
+            ("child", r"#a\>b"),
+            ("list", r"#a\,b"),
+            ("paren", r"#\(p > p"),
+            ("ar", "#قسم > p"),
+            ("nbsp", "#a\u{a0}b"),
+            // The same ids escaped otherwise.
+            ("year", r"#\000032024"),
+            ("year", "#\\32\t024 "),
+            ("space", r"#two\20 words"),
+            ("ar", r"#\642 \633 \645 > P"),
+        ] {
+            assert_eq!(r.css(anchor), Ok(vec![ElementId::from(id)]), "{anchor}");
+        }
+        // A space that ends no escape is still the descendant combinator, and an escaped
+        // character is never syntax.
+        for s in [
+            r"#\32 024 p",
+            r"#two words",
+            r"#a.b",
+            "#a\\",
+            r"p\.x",
+            r"#x p\>q",
+            r"\*",
+            r"p\:nth-child(1)",
+        ] {
+            if let Ok(ids) = r.css(s) {
+                assert!(ids.is_empty(), "{s}: {ids:?}");
+            }
+        }
+        assert!(r.css(r"#\32 024 p").is_err());
+        assert_eq!(
+            text(&units(r"\0 \D800 \110000 \41")),
+            "\u{FFFD}\u{FFFD}\u{FFFD}A"
+        );
     }
 
     #[test]

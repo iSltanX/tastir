@@ -118,21 +118,28 @@ pub(crate) fn scale_steps(
             ratio,
             min_step,
             max_step,
-        } => (*min_step..=*max_step)
-            .map(|k| {
-                let mut v = *base;
-                if k >= 0 {
-                    for _ in 0..k {
-                        v *= ratio;
-                    }
-                } else {
-                    for _ in 0..(-k) {
-                        v /= ratio;
-                    }
+        } => {
+            // One pass each way from step 0, each step from the one before it.
+            let mut out = Vec::new();
+            let mut v = *base;
+            for k in (*min_step..0).rev() {
+                v /= ratio;
+                if k <= *max_step {
+                    out.push((k, v));
                 }
-                (k, v)
-            })
-            .collect(),
+            }
+            out.reverse();
+            let mut v = *base;
+            for k in 0..=*max_step {
+                if k > 0 {
+                    v *= ratio;
+                }
+                if k >= *min_step {
+                    out.push((k, v));
+                }
+            }
+            out
+        }
     };
     raw.into_iter()
         .map(|(k, v)| {

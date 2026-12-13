@@ -7,11 +7,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { OffsetError, assignLines, codepointToUtf16, exactBands, groupBands, offsetMap, utf16ToCodepoint } from '../src/text.ts';
+import { OffsetError, assignLines, clusterRect, codepointToUtf16, exactBands, groupBands, lineBands, offsetMap, utf16ToCodepoint } from '../src/text.ts';
 import { IDENTITY, apply, intersect, invert, isAxisAligned, mapRect, mulLinear, multiply, quadFrame, round6, sameLinear } from '../src/geometry.ts';
 import { paintOrder } from '../src/paint-order.ts';
 import type { PaintNode } from '../src/paint-order.ts';
-import { dataUrlFonts, parseFontBytes, sha256Hex } from '../src/fonts.ts';
+import { dataUrlFonts, familyList, parseFontBytes, sha256Hex, synthesis, weightRange } from '../src/fonts.ts';
+import type { FontInfo } from '../src/fonts.ts';
 import { validate } from '../src/schema-validate.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -234,5 +235,73 @@ describe('variable fonts: named instances (found by the M2 gate deck)', () => {
     assert.ok(noto.instancePostscriptNames.includes('NotoSansArabic-Bold'), noto.instancePostscriptNames.join(' '));
     const plex = parseFontBytes(readFileSync(join(root, 'conformance/fonts/IBMPlexSansArabic-Regular.otf')));
     assert.deepEqual(plex.instancePostscriptNames, []);
+  });
+});
+
+describe('what the browser synthesises of a face', () => {
+  // As Chromium 159 drew them (scripts/ink-gate.sh compares such texts with the raster).
+  const file = (weightClass: number, over: Partial<FontInfo> = {}): FontInfo => ({
+    format: 'sfnt', postscriptName: 'F', family: 'F', fullName: 'F', unitsPerEm: 1000, collection: false, faceIndex: null,
+    weightClass, italic: false, instancePostscriptNames: [], variable: false, axes: {}, ...over,
+  });
+  const variable = file(400, { variable: true, axes: { wght: [100, 900] } });
+  const ask = (weight: number, style = 'normal', synth = 'auto') => ({ weight, style, synthesisWeight: synth, synthesisStyle: synth });
+  const rule = (weight: string, style = 'auto') => ({ weight, style });
+
+  it('a bold: asked for, not declared, and not in the file', () => {
+    const bold = (f: FontInfo, weight: number, declared: string, synth = 'auto') => synthesis(f, ask(weight, 'normal', synth), rule(declared), true).bold;
+    assert.equal(bold(file(400), 700, 'auto'), true);
+    assert.equal(bold(file(400), 600, 'auto'), true);
+    assert.equal(bold(file(400), 500, 'auto'), false);
+    assert.equal(bold(file(400), 700, '700'), false); // the rule says the file is the bold
+    assert.equal(bold(file(700), 700, 'auto'), false);
+    assert.equal(bold(file(700), 700, '400'), false); // a bold file is not emboldened again
+    assert.equal(bold(file(400), 700, 'auto', 'none'), false);
+    assert.equal(bold(variable, 900, 'auto'), false); // its axis reaches the weight
+    assert.equal(bold(variable, 900, '100 900'), false);
+    assert.equal(bold(variable, 900, '400'), true);
+    assert.equal(bold(variable, 900, '100 500'), true);
+    assert.equal(bold(variable, 900, '400 600'), false);
+  });
+  it('an italic: from 14 degrees, from an upright face', () => {
+    const italic = (f: FontInfo, style: string, declared = 'auto', synth = 'auto') => synthesis(f, ask(400, style, synth), rule('auto', declared), true).italic;
+    assert.equal(italic(file(400), 'italic'), true);
+    assert.equal(italic(file(400), 'oblique 10deg'), false);
+    assert.equal(italic(file(400), 'oblique 15deg'), true);
+    assert.equal(italic(file(400), 'italic', 'italic'), false);
+    assert.equal(italic(file(400, { italic: true }), 'italic'), false);
+    assert.equal(italic(file(400), 'italic', 'auto', 'none'), false);
+    assert.equal(italic(variable, 'italic'), true);
+    assert.equal(italic(file(400, { variable: true, axes: { slnt: [-10, 0] } }), 'italic'), null);
+  });
+  it('a system font has what its file has; the instance of a variable one is the system\'s to choose', () => {
+    assert.deepEqual(synthesis(file(400), ask(700, 'italic'), null, false), { bold: true, italic: true });
+    assert.deepEqual(synthesis(variable, ask(700, 'italic'), null, false), { bold: null, italic: null });
+  });
+  it('reads descriptors, family lists and axes', () => {
+    assert.deepEqual(weightRange('400 600'), [400, 600]);
+    assert.deepEqual(weightRange('bold'), [700, 700]);
+    assert.equal(weightRange('auto'), null);
+    assert.deepEqual(familyList('"Noto Sans, Arabic", plex_ar, \'a b\', serif'), ['Noto Sans, Arabic', 'plex_ar', 'a b', 'serif']);
+    const noto = parseFontBytes(readFileSync(join(FONTS, 'NotoSansArabic.ttf')));
+    assert.deepEqual(noto.axes.wght, [100, 900]);
+  });
+});
+
+describe('clusters and columns', () => {
+  const r = (x0: number, y0: number, x1: number, y1: number) => ({ x0, y0, x1, y1 });
+  it('a cluster at a line break is on one line, not across two', () => {
+    // The space a line breaks at: no width, at the end of one line and at the start of the next.
+    assert.deepEqual(clusterRect([r(50, 0, 50, 20), r(300, 20, 300, 40)]), r(50, 0, 50, 20));
+    // The letter after a soft hyphen: its own rectangle is on the next line.
+    assert.deepEqual(clusterRect([r(90, 0, 90, 20), r(0, 20, 12, 40)]), r(0, 20, 12, 40));
+    assert.deepEqual(clusterRect([r(0, 0, 10, 20), r(10, 0, 20, 20)]), r(0, 0, 20, 20));
+    assert.equal(clusterRect([]), null);
+  });
+  it('text that goes on above where it was is in another column', () => {
+    const bands = lineBands([r(200, 0, 300, 20), r(200, 20, 300, 40), r(0, 0, 100, 20), r(0, 20, 100, 40)]);
+    assert.deepEqual(bands.map((b) => b.rect), [r(200, 0, 300, 20), r(200, 20, 300, 40), r(0, 0, 100, 20), r(0, 20, 100, 40)]);
+    const clusters = [r(280, 0, 300, 20), r(280, 20, 300, 40), r(80, 0, 100, 20), r(80, 20, 100, 40)];
+    assert.deepEqual(assignLines(clusters.map((rect, i) => ({ s: i, e: i + 1, rect })), bands), [0, 1, 2, 3]);
   });
 });

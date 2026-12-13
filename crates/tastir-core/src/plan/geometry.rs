@@ -22,7 +22,7 @@
 //! taken whole (ADR-0016).
 
 use crate::common::{Quantity, SystemId, Unit};
-use crate::contract::{Grid, Rhythm, SpacingScale};
+use crate::contract::{Grid, MOST_COLUMNS, Rhythm, SpacingScale};
 use crate::intent::GridChoice;
 
 use super::out::{Input, Out};
@@ -459,12 +459,12 @@ fn solve_one(container: f64, unit: Unit, p: Parts) -> Result<Complete, Unsolved>
             );
         }
         let columns = room / pitch;
-        let Ok(columns) = u32::try_from(columns) else {
+        let Some(columns) = u32::try_from(columns).ok().filter(|n| *n <= MOST_COLUMNS) else {
             return infeasible(
                 FeasibilityReason::AboveMaximum,
                 count(columns as f64),
-                Some(count(f64::from(u32::MAX))),
-                "more columns than a grid holds".to_owned(),
+                Some(count(f64::from(MOST_COLUMNS))),
+                format!("{columns} columns: a grid has at most {MOST_COLUMNS}"),
             );
         };
         return done(columns, w, g, start, end);
@@ -1032,6 +1032,19 @@ mod tests {
         assert_eq!(
             solve(120.0, U, without(one, 2)),
             Some(Err(Unsolved::Undetermined))
+        );
+        // More columns than a contract may hold (`validate` refuses past it): 4096, not 4097.
+        let thin = Parts {
+            column_width: Some(1.0),
+            ..parts(1, 1, 1, 0, 0)
+        };
+        assert_eq!(
+            solve(8191.0, U, without(thin, 0)).unwrap().unwrap().columns,
+            MOST_COLUMNS
+        );
+        assert_eq!(
+            reason(8193.0, without(thin, 0)),
+            FeasibilityReason::AboveMaximum
         );
         // Beyond what binary64 holds exactly.
         assert_eq!(reason(1e17, without(p, 1)), FeasibilityReason::AboveMaximum);

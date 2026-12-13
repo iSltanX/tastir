@@ -9,6 +9,17 @@ use tastir_core::verify::{Objective, Verification, VerifyRequest};
 /// The default tolerance below which a geometry has not moved, in CSS px: 1/64.
 pub const LAYOUT_UNIT: f64 = 1.0 / 64.0;
 
+/// The objectives of a request, read as strictly as a document ([`tastir_core::read`]).
+pub fn read_objectives(value: &serde_json::Value) -> Result<Vec<Objective>, String> {
+    tastir_core::read(value).map_err(|e| e.to_string())
+}
+
+/// [`read_objectives`] from JSON text.
+pub fn objectives_from_text(text: &str) -> Result<Vec<Objective>, String> {
+    let value = serde_json::from_str(text).map_err(|e| e.to_string())?;
+    read_objectives(&value)
+}
+
 /// The default verification tolerance, with its reason.
 pub fn default_tolerance(value: Option<f64>) -> Tolerance {
     match value {

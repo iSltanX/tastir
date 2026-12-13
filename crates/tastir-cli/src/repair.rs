@@ -191,8 +191,9 @@ fn parse(args: &[String]) -> Result<Options, String> {
             "--request" => {
                 let path = value()?;
                 let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
-                let r: RepairRequest =
-                    serde_json::from_str(&text).map_err(|e| format!("{path}: {e}"))?;
+                let r: RepairRequest = serde_json::from_str(&text)
+                    .and_then(|v: Value| tastir_core::read(&v))
+                    .map_err(|e| format!("{path}: {e}"))?;
                 if r.format != repair::REQUEST_FORMAT {
                     return Err(format!("{path}: not a {} document", repair::REQUEST_FORMAT));
                 }
@@ -238,6 +239,10 @@ fn parse(args: &[String]) -> Result<Options, String> {
             "the edit of `{}` needs --property and --value",
             e.element
         ));
+    }
+    for e in &o.request.edits {
+        html_edit::one_declaration(&e.property, &e.value)
+            .map_err(|why| format!("the edit of `{}`: {why}", e.element))?;
     }
     if !o.centers.is_empty() && (o.axis.is_none() || o.target.is_none() || o.tolerance.is_none()) {
         return Err("--center needs --axis, --target and --tolerance".into());
@@ -438,9 +443,19 @@ fn px(v: f64) -> String {
 }
 
 /// Did the computed value become the declared one? `None` when the adapter does not report the
-/// property or the two cannot be compared as written.
+/// property or the two cannot be compared as written: a keyword compares with a keyword only, for
+/// a browser computes many of them to something else (`red` to `rgb(255, 0, 0)`, `bold` to `700`,
+/// and `inherit` to whatever the parent has). The re-measurement still judges such an edit, and
+/// `no-effect` rejects one that changed nothing.
 fn took_effect(declared: &str, computed: Option<&String>) -> Option<bool> {
     let computed = computed?;
+    let keyword = |s: &str| {
+        let s = s.trim();
+        !s.is_empty() && s.chars().all(|c| c.is_ascii_alphabetic() || c == '-')
+    };
+    let resolved_elsewhere = ["inherit", "initial", "unset", "revert", "revert-layer"]
+        .iter()
+        .any(|k| declared.trim().eq_ignore_ascii_case(k));
     let num = |s: &str| {
         s.trim()
             .strip_suffix("px")
@@ -448,11 +463,7 @@ fn took_effect(declared: &str, computed: Option<&String>) -> Option<bool> {
     };
     match (num(declared), num(computed)) {
         (Some(a), Some(b)) => Some((a - b).abs() <= LAYOUT_UNIT),
-        _ if declared
-            .trim()
-            .chars()
-            .all(|c| c.is_ascii_alphabetic() || c == '-') =>
-        {
+        _ if keyword(declared) && keyword(computed) && !resolved_elsewhere => {
             Some(declared.trim().eq_ignore_ascii_case(computed.trim()))
         }
         _ => None,
@@ -952,6 +963,20 @@ mod tests {
         assert_eq!(took_effect("relative", c("relative").as_ref()), Some(true));
         assert_eq!(took_effect("relative", c("static").as_ref()), Some(false));
         assert_eq!(took_effect("1em", c("16px").as_ref()), None);
+        // A keyword the browser computes to something else is not comparable as written: these
+        // were applied, and used to be rejected as `edit-not-applied`.
+        for (declared, computed) in [
+            ("red", "rgb(255, 0, 0)"),
+            ("transparent", "rgba(0, 0, 0, 0)"),
+            ("bold", "700"),
+            ("auto", "0px"),
+            ("inherit", "relative"),
+            ("REVERT-layer", "static"),
+        ] {
+            assert_eq!(took_effect(declared, c(computed).as_ref()), None);
+        }
+        assert_eq!(took_effect("Hidden", c("hidden").as_ref()), Some(true));
+        assert_eq!(took_effect("hidden", c("visible").as_ref()), Some(false));
         assert_eq!(took_effect("16px", None), None);
     }
 
@@ -1042,5 +1067,55 @@ mod tests {
         let mut o = parse(&args(&[])).unwrap();
         o.centers[0].container = Some(ElementId("#card".into()));
         assert!(refuse_self_centring(&o).is_ok());
+    }
+
+    /// A value that holds another declaration, or closes the rule and opens one for another
+    /// element, is refused before anything is measured, from the flags (which the MCP server
+    /// uses) and from a request file. `clip-path` on the neighbour used to be accepted as a repair.
+    #[test]
+    fn an_edit_of_more_than_its_property_is_refused_before_measuring() {
+        let escape = "red !important} #cancel{clip-path:inset(50%)";
+        let args = |rest: &[&str]| -> Vec<String> {
+            ["absent.html", "--via", "rule"]
+                .iter()
+                .chain(rest)
+                .map(|s| s.to_string())
+                .collect()
+        };
+        let flags = args(&[
+            "--element",
+            "#save",
+            "--property",
+            "color",
+            "--value",
+            escape,
+        ]);
+        let e = parse(&flags).err().expect("refused");
+        assert!(e.starts_with("the edit of `#save`: the value"), "{e}");
+        assert!(e.contains("Nothing was measured or written"), "{e}");
+        let file = std::env::temp_dir().join(format!("tastir-request-{}.json", std::process::id()));
+        let request = |edit: Value| {
+            let doc = json!({"format": repair::REQUEST_FORMAT, "edits": [edit]});
+            std::fs::write(&file, doc.to_string()).unwrap();
+            parse(&args(&["--request", &file.to_string_lossy()]))
+                .map(|_| ())
+                .map_err(|e| e.to_string())
+        };
+        let edit = |property: &str, value: &str| json!({"element": "#save", "property": property, "value": value});
+        assert!(request(edit("color", "red")).is_ok());
+        assert!(
+            request(edit("color", escape))
+                .unwrap_err()
+                .contains("holds `}`")
+        );
+        assert!(
+            request(edit("color: red; top", "0"))
+                .unwrap_err()
+                .contains("is not the name of a CSS property")
+        );
+        // A request is read as strictly as the formats: an edit is an object.
+        let e = request(json!(["#save", "color", "red"])).unwrap_err();
+        assert!(e.contains("an array at `/edits/0`"), "{e}");
+        let _ = std::fs::remove_file(&file);
     }
 }

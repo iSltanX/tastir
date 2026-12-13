@@ -1,0 +1,61 @@
+{
+  "id": "ck-zoomed-sizes-la-rtl",
+  "kind": "check",
+  "scripts": [
+    "Latn"
+  ],
+  "source": "conformance/generate.py#gen_check_zoom (constructed)",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/zoomed-sizes-la.rtl.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/zoomed-sizes.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "size-in-tokens"
+    ],
+    "findings": [
+      {
+        "rule": "type.leading",
+        "element": "z-body",
+        "status": "pass"
+      },
+      {
+        "rule": "type.leading",
+        "element": "z-box",
+        "status": "pass"
+      },
+      {
+        "rule": "type.leading",
+        "element": "z-plain",
+        "status": "pass"
+      },
+      {
+        "rule": "type.size",
+        "element": "z-body",
+        "status": "pass"
+      },
+      {
+        "rule": "type.size",
+        "element": "z-box",
+        "status": "pass"
+      },
+      {
+        "rule": "type.size",
+        "element": "z-plain",
+        "status": "violation"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "rule_family": "size-in-tokens",
+    "lang": "la",
+    "zoom": "sizes under CSS zoom are judged as drawn",
+    "direction": "rtl",
+    "mirror_of": "ck-zoomed-sizes-la-ltr"
+  }
+}

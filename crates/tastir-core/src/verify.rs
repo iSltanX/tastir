@@ -17,9 +17,16 @@
 //!     line, targets included;
 //!   - a new clip (`new-clip`): a geometry now sticks out of its element's clip rectangle further
 //!     than it did, targets included;
-//!   - a non-target geometry that was known became unknown (`unverifiable`), an element appeared
-//!     or disappeared, or the computed style of a non-target that did not move changed
-//!     (`style-changed`: the edit reached an element it was not aimed at).
+//!   - the edit cannot be verified somewhere (`unverifiable`): a non-target geometry that was
+//!     known became unknown; or the lines of a text are unknown on one side; or they are unknown
+//!     on both (the text is rotated, skewed or vertical) and the edit resized or restyled a target
+//!     holding it, so its wrapping and its clipping may have changed unseen;
+//!   - an element appeared or disappeared, or the computed style of a non-target that did not move
+//!     changed (`style-changed`: the edit reached an element it was not aimed at).
+//!
+//! A box in a frame that is rotated or skewed relative to the root has no image as a box, so the
+//! predicates read it as unknown. Whether it *moved* is still a question with an exact answer: its
+//! corners are compared, point by point ([`Shape::Corners`]).
 //!
 //! The [`Verdict`] accepts the edit only when there is no side effect, every objective is met
 //! after it, and the targets changed at all (`no-effect` otherwise). A repair is never declared
@@ -33,7 +40,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use crate::common::{Axis, ElementId, GeometryKind, LogicalEdge, Measured, Quantity, Rect, Unit};
+use crate::common::{
+    Axis, ElementId, GeometryKind, LogicalEdge, Measured, Point, Quantity, Rect, Unit,
+    within_tolerance,
+};
 use crate::contract::{CenterTarget, Tolerance};
 use crate::geom::edges::{LogicalRect, Orientation};
 use crate::geom::frames::{self, FrameTree};
@@ -215,7 +225,8 @@ impl Ord for Part {
     }
 }
 
-/// A geometry as it was: a rectangle, or the physical y of a baseline.
+/// A geometry as it was, in the root frame: a rectangle, or the physical y of a baseline; in a
+/// frame rotated or skewed relative to the root, where neither exists, the points that draw it.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum Shape {
@@ -223,6 +234,62 @@ pub enum Shape {
     Rect(Rect),
     /// A baseline: its y in the root frame.
     Baseline(f64),
+    /// A rectangle of a rotated or skewed frame: its four corners in the root frame, the images of
+    /// `(x0, y0)`, `(x1, y0)`, `(x1, y1)` and `(x0, y1)`.
+    Corners([Point; 4]),
+    /// A baseline of a rotated or skewed frame: its two ends in the root frame, at the `x0` and the
+    /// `x1` of its line.
+    Ends([Point; 2]),
+}
+
+impl Shape {
+    /// The points that draw the shape: four corners, two ends, or none for a level baseline.
+    fn points(&self) -> Vec<Point> {
+        match self {
+            Shape::Rect(r) => corners(&kurbo::Affine::IDENTITY, r).to_vec(),
+            Shape::Baseline(_) => Vec::new(),
+            Shape::Corners(p) => p.to_vec(),
+            Shape::Ends(p) => p.to_vec(),
+        }
+    }
+
+    /// The lengths of the two sides of a box, whichever way it is turned.
+    fn sides(&self) -> Option<(f64, f64)> {
+        let length = |a: Point, b: Point| (b.x - a.x).hypot(b.y - a.y);
+        match self {
+            Shape::Rect(r) => Some((r.width(), r.height())),
+            Shape::Corners([a, b, c, _]) => Some((length(*a, *b), length(*b, *c))),
+            Shape::Baseline(_) | Shape::Ends(_) => None,
+        }
+    }
+}
+
+fn image(t: &kurbo::Affine, x: f64, y: f64) -> Point {
+    let p = *t * kurbo::Point::new(x, y);
+    Point { x: p.x, y: p.y }
+}
+
+/// The corners of `r` under `t`, in the order of [`Shape::Corners`].
+fn corners(t: &kurbo::Affine, r: &Rect) -> [Point; 4] {
+    [(r.x0, r.y0), (r.x1, r.y0), (r.x1, r.y1), (r.x0, r.y1)].map(|(x, y)| image(t, x, y))
+}
+
+/// The smallest rectangle holding `points`.
+fn bounds(points: &[Point]) -> Rect {
+    points.iter().fold(
+        Rect {
+            x0: f64::INFINITY,
+            y0: f64::INFINITY,
+            x1: f64::NEG_INFINITY,
+            y1: f64::NEG_INFINITY,
+        },
+        |r, p| Rect {
+            x0: r.x0.min(p.x),
+            y0: r.y0.min(p.y),
+            x1: r.x1.max(p.x),
+            y1: r.y1.max(p.y),
+        },
+    )
 }
 
 /// How far each logical edge moved (after − before), positive toward the end of its axis. A
@@ -264,9 +331,11 @@ pub struct Displacement {
     pub before: Shape,
     /// After the edit, in the root frame.
     pub after: Shape,
-    /// How far each logical edge moved.
+    /// How far each logical edge moved. Between shapes given by points, the edges of the smallest
+    /// rectangle holding them.
     pub shift: EdgeShift,
-    /// The largest of those shifts.
+    /// The largest of those shifts. Between shapes given by points, the farthest any point moved
+    /// along an axis: a box can turn inside the same bounds.
     pub max_abs: f64,
     /// Unit of every number above.
     pub unit: Unit,
@@ -388,7 +457,8 @@ pub enum SideEffect {
     WrapChanged(WrapChange),
     /// A geometry is newly cut by its clip.
     NewClip(NewClip),
-    /// A geometry of a non-target that was known is no longer: the edit cannot be verified there.
+    /// The edit cannot be verified there: a geometry of a non-target that was known is no longer,
+    /// or a text whose lines are unknown may have wrapped or been clipped differently.
     Unverifiable(ElementChange),
     /// A non-target's computed style changed.
     StyleChanged(ElementChange),
@@ -467,7 +537,8 @@ pub enum Reason {
     WrapChanged,
     /// A geometry is newly cut by a clip.
     NewClip,
-    /// A non-target geometry became unknown.
+    /// The edit could not be verified somewhere: a non-target geometry became unknown, or the
+    /// lines of a text the edit resized or restyled are unknown.
     Unverifiable,
     /// A non-target's computed style changed.
     StyleChanged,
@@ -632,34 +703,51 @@ fn parts(
 ) -> Result<BTreeMap<Part, Measured<Shape>>, VerifyError> {
     let mut out = BTreeMap::new();
     let g = &e.geometry;
-    for (kind, present) in [
-        (GeometryKind::Layout, g.layout.is_some()),
-        (GeometryKind::Ink, g.ink.is_some()),
-        (GeometryKind::Control, g.control.is_some()),
-        (GeometryKind::Visible, g.visible.is_some()),
+    let t = tree.to_root(&e.frame)?;
+    // The rectangles as given, in the element's own frame: what a turned frame's corners map.
+    let own = |m: &Option<Measured<crate::scene::Geometry>>| {
+        m.as_ref().map(|m| m.known().map(|g| g.rect))
+    };
+    for (kind, given) in [
+        (GeometryKind::Layout, g.layout.map(|g| Some(g.rect))),
+        (GeometryKind::Ink, own(&g.ink)),
+        (GeometryKind::Control, own(&g.control)),
+        (
+            GeometryKind::Visible,
+            g.visible.as_ref().map(|m| m.known().map(|v| v.rect)),
+        ),
     ] {
-        if present {
-            let m = match view.rect(&e.id, kind)? {
-                Measured::Known(r) => Measured::Known(Shape::Rect(r)),
-                Measured::Unknown(u) => Measured::Unknown(u),
-            };
-            out.insert(Part::Element { geometry: kind }, m);
-        }
+        let Some(given) = given else { continue };
+        let m = match (view.rect(&e.id, kind)?, given) {
+            (Measured::Known(r), _) => Measured::Known(Shape::Rect(r)),
+            (Measured::Unknown(_), Some(r)) if r.is_well_formed() => {
+                Measured::Known(Shape::Corners(corners(&t, &r)))
+            }
+            (Measured::Unknown(u), _) => Measured::Unknown(u),
+        };
+        out.insert(Part::Element { geometry: kind }, m);
     }
     if let Some(text) = &e.text {
-        let t = tree.to_root(&e.frame)?;
         let [_, b, c, d, _, f] = t.as_coeffs();
         let upright = b.abs() <= 1e-12 * d.abs() && c.abs() <= 1e-12 * d.abs();
         for (i, line) in text.lines.iter().enumerate() {
             let i = i as u32;
-            let rect = match frames::exact_rect(&t, &line.layout) {
-                Some(r) if line.layout.is_well_formed() => Measured::Known(Shape::Rect(r)),
-                _ => Measured::unknown(crate::common::UnknownReason::NotApplicable),
+            let l = &line.layout;
+            let rect = if !l.is_well_formed() {
+                Measured::unknown(crate::common::UnknownReason::NotApplicable)
+            } else {
+                Measured::Known(match frames::exact_rect(&t, l) {
+                    Some(r) => Shape::Rect(r),
+                    None => Shape::Corners(corners(&t, l)),
+                })
             };
             out.insert(Part::LineLayout { line: i }, rect);
             let baseline = match line.baseline {
                 Measured::Known(y) if y.is_finite() && upright => {
                     Measured::Known(Shape::Baseline(d * y + f))
+                }
+                Measured::Known(y) if y.is_finite() && l.is_well_formed() => {
+                    Measured::Known(Shape::Ends([image(&t, l.x0, y), image(&t, l.x1, y)]))
                 }
                 Measured::Known(_) => {
                     Measured::unknown(crate::common::UnknownReason::NotApplicable)
@@ -672,6 +760,67 @@ fn parts(
     Ok(out)
 }
 
+/// True when a text draws something and its lines are unknown: the adapter could not read them (a
+/// rotated, skewed or vertical text), so neither can its wrapping or its clipping be compared.
+fn lines_unread(t: &crate::scene::TextBlock) -> bool {
+    t.lines.is_empty() && t.content.chars().any(|c| !c.is_whitespace())
+}
+
+/// Computed properties that cannot change how the text inside a box of the same size wraps or is
+/// clipped: where the box is, how it is painted, and the sizes (the box itself is compared).
+fn keeps_the_text_as_it_is(property: &str) -> bool {
+    matches!(
+        property,
+        "position"
+            | "top"
+            | "right"
+            | "bottom"
+            | "left"
+            | "float"
+            | "z-index"
+            | "transform"
+            | "transform-origin"
+            | "opacity"
+            | "visibility"
+            | "color"
+            | "background-color"
+            | "background-image"
+            | "text-decoration-line"
+            | "width"
+            | "height"
+            | "min-width"
+            | "min-height"
+            | "max-width"
+            | "max-height"
+    ) || property.starts_with("margin-")
+}
+
+/// True when the edit may have set the text of an element anew: its box changed size (beyond
+/// `eps`), or a computed property that text layout reads changed.
+fn reflowed(
+    before: &BTreeMap<Part, Measured<Shape>>,
+    after: &BTreeMap<Part, Measured<Shape>>,
+    style: &[StyleChange],
+    eps: f64,
+) -> bool {
+    let part = Part::Element {
+        geometry: GeometryKind::Layout,
+    };
+    let sides = |m: &BTreeMap<Part, Measured<Shape>>| {
+        m.get(&part)
+            .and_then(Measured::known)
+            .and_then(Shape::sides)
+    };
+    let resized = match (sides(before), sides(after)) {
+        (Some((w0, h0)), Some((w1, h1))) => {
+            !(within_tolerance(w1, w0, eps) && within_tolerance(h1, h0, eps))
+        }
+        (None, None) => false,
+        _ => true,
+    };
+    resized || style.iter().any(|c| !keeps_the_text_as_it_is(&c.property))
+}
+
 fn displacement(
     part: Part,
     before: Shape,
@@ -679,23 +828,37 @@ fn displacement(
     o: Orientation,
     unit: Unit,
 ) -> Option<Displacement> {
-    let shift = match (before, after) {
-        (Shape::Rect(b), Shape::Rect(a)) => logical_shift(&b, &a, o),
+    let (shift, max_abs) = match (before, after) {
+        (Shape::Rect(b), Shape::Rect(a)) => {
+            let s = logical_shift(&b, &a, o);
+            (s, s.max_abs())
+        }
         (Shape::Baseline(b), Shape::Baseline(a)) => {
             let d = block_of(a, o.y_axis) - block_of(b, o.y_axis);
-            EdgeShift {
+            let s = EdgeShift {
                 block_start: d,
                 block_end: d,
                 ..EdgeShift::default()
-            }
+            };
+            (s, s.max_abs())
         }
-        _ => return None,
+        (b, a) => {
+            let (b, a) = (b.points(), a.points());
+            // A level baseline against a turned one: the line's rectangle says what moved.
+            if b.len() != a.len() || b.is_empty() {
+                return None;
+            }
+            let farthest = b.iter().zip(&a).fold(0.0_f64, |m, (p, q)| {
+                m.max((q.x - p.x).abs()).max((q.y - p.y).abs())
+            });
+            (logical_shift(&bounds(&b), &bounds(&a), o), farthest)
+        }
     };
     Some(Displacement {
         part,
         before,
         after,
-        max_abs: shift.max_abs(),
+        max_abs,
         shift,
         unit,
     })
@@ -799,9 +962,13 @@ pub fn diff(
     let targets: BTreeSet<&ElementId> = request.targets.iter().collect();
     let rel = relations(before, &targets);
 
-    let mut changes = Vec::new();
+    let mut changes: Vec<ElementChange> = Vec::new();
     let mut side_effects = Vec::new();
     let mut matched = 0;
+    let mut reflowed_targets: BTreeSet<&ElementId> = BTreeSet::new();
+    // The texts of the targets whose lines are unknown on both sides, with where their change is
+    // (or would be) in `changes`.
+    let mut unread: Vec<(&Element, usize)> = Vec::new();
     for eb in &before.elements {
         let relation = rel.get(&eb.id).copied().unwrap_or(Relation::Other);
         let Some(ea) = ia.get(&eb.id) else {
@@ -826,7 +993,7 @@ pub fn diff(
             match (pb.get(part), pa.get(part)) {
                 (Some(Measured::Known(b)), Some(Measured::Known(a))) => {
                     if let Some(d) = displacement(*part, *b, *a, o, unit)
-                        && d.max_abs > eps
+                        && !within_tolerance(d.max_abs, 0.0, eps)
                     {
                         change.moved.push(d);
                     }
@@ -856,8 +1023,23 @@ pub fn diff(
             }
         }
 
-        // Wrapping: line count and line ranges, for every text (targets included).
-        if let (Some(t0), Some(t1)) = (&eb.text, &ea.text) {
+        // Wrapping: line count and line ranges, for every text (targets included). Lines unknown on
+        // one side compare with nothing; unknown on both, with nothing either, which matters when
+        // the edit may have set the text anew (decided after the loop: the target may hold it).
+        let mut unverifiable = false;
+        if relation.is_target() && reflowed(&pb, &pa, &change.style, eps) {
+            reflowed_targets.insert(&eb.id);
+        }
+        if let (Some(t0), Some(t1)) = (&eb.text, &ea.text)
+            && t0.content == t1.content
+            && (lines_unread(t0) || lines_unread(t1))
+        {
+            if lines_unread(t0) != lines_unread(t1) {
+                unverifiable = true;
+            } else if relation.is_target() {
+                unread.push((eb, changes.len()));
+            }
+        } else if let (Some(t0), Some(t1)) = (&eb.text, &ea.text) {
             let ranges = |t: &crate::scene::TextBlock| -> Vec<[u32; 2]> {
                 t.lines
                     .iter()
@@ -907,7 +1089,10 @@ pub fn diff(
                     LogicalEdge::BlockEnd,
                 ]
                 .iter()
-                .any(|e| after_clip.get(*e) > before_clip.get(*e) + eps);
+                .any(|e| {
+                    let (b, a) = (before_clip.get(*e), after_clip.get(*e));
+                    a > b && !within_tolerance(a, b, eps)
+                });
                 if grew {
                     side_effects.push(SideEffect::NewClip(NewClip {
                         element: eb.id.clone(),
@@ -928,13 +1113,15 @@ pub fn diff(
             if !change.moved.is_empty() {
                 side_effects.push(SideEffect::SiblingMoved(change.clone()));
             }
-            if change
+            unverifiable |= change
                 .known
                 .iter()
-                .any(|k| k.known_before && !k.known_after)
-            {
-                side_effects.push(SideEffect::Unverifiable(change.clone()));
-            }
+                .any(|k| k.known_before && !k.known_after);
+        }
+        if unverifiable {
+            side_effects.push(SideEffect::Unverifiable(change.clone()));
+        }
+        if !relation.is_target() {
             // Some computed values are resolved from the layout (`width`, `transform-origin`):
             // they follow a move, which is reported already. A style change on an element that
             // did not move is the edit reaching where it was not aimed.
@@ -943,6 +1130,34 @@ pub fn diff(
             }
         }
         changes.push(change);
+    }
+    // A text whose lines are unknown, in a target the edit resized or restyled (itself, or one that
+    // holds it): its wrapping and its clipping may have changed, and nothing says so.
+    for (e, at) in unread {
+        let mut holder = Some(&e.id);
+        let mut steps = 0;
+        while let Some(id) = holder {
+            if reflowed_targets.contains(id) {
+                let change = changes
+                    .get(at)
+                    .filter(|c| c.element == e.id)
+                    .cloned()
+                    .unwrap_or_else(|| ElementChange {
+                        element: e.id.clone(),
+                        relation: rel.get(&e.id).copied().unwrap_or(Relation::Other),
+                        moved: Vec::new(),
+                        known: Vec::new(),
+                        style: Vec::new(),
+                    });
+                side_effects.push(SideEffect::Unverifiable(change));
+                break;
+            }
+            steps += 1;
+            if steps > before.elements.len() {
+                break;
+            }
+            holder = ib.get(id).and_then(|e| e.parent.as_ref());
+        }
     }
     for ea in &after.elements {
         if !ib.contains_key(&ea.id) {
@@ -957,7 +1172,7 @@ pub fn diff(
     for obj in &request.objectives {
         let (b, a) = (deviation(&vb, obj)?, deviation(&va, obj)?);
         let tol = obj.tolerance().value;
-        let met = |m: &Measured<f64>| m.known().map(|v| v.abs() <= tol);
+        let met = |m: &Measured<f64>| m.known().map(|v| within_tolerance(*v, 0.0, tol));
         let trend = match (b.known(), a.known()) {
             (Some(b), Some(a)) if a.abs() < b.abs() - eps => Trend::Improved,
             (Some(b), Some(a)) if a.abs() > b.abs() + eps => Trend::Worsened,
@@ -1427,6 +1642,211 @@ mod tests {
             .insert("width".into(), "63px".into());
         let v = diff(&before, &after, &request()).unwrap();
         assert_eq!(v.verdict.reasons, vec![Reason::SiblingMoved]);
+    }
+
+    /// A page with a target and a badge (with a text inside it) in a frame turned by `angle`
+    /// radians about the badge's corner, which sits at `(x, y)`.
+    fn turned(direction: Direction, angle: f64, x: f64, y: f64) -> Scene {
+        let mut badge_text = el("badge-text", Some("badge"), r(0.0, 0.0, 80.0, 30.0));
+        badge_text.ink = Some(r(4.0, 6.0, 70.0, 24.0));
+        badge_text.lines = vec![(0, 4, r(0.0, 0.0, 80.0, 30.0), 22.0)];
+        badge_text.text = "شارة";
+        let mut s = scene(
+            direction,
+            &[
+                el("target", None, r(10.0, 10.0, 110.0, 40.0)),
+                el("badge", None, r(0.0, 0.0, 80.0, 30.0)),
+                badge_text,
+            ],
+        );
+        let (c, n) = (angle.cos(), angle.sin());
+        s.frames.push(Frame {
+            id: "turned".into(),
+            parent: Some("page".into()),
+            unit: Unit::CssPx,
+            y_axis: YAxis::Down,
+            direction: None,
+            transform: [c, n, -n, c, x, y],
+            device_pixel_ratio: None,
+            extent: None,
+        });
+        for e in &mut s.elements[1..] {
+            e.frame = "turned".into();
+        }
+        s
+    }
+
+    fn aimed_at(id: &str) -> VerifyRequest {
+        VerifyRequest {
+            targets: vec![id.into()],
+            tolerance: tol(0.5),
+            objectives: vec![],
+        }
+    }
+
+    /// The elements of the side effects of one reason.
+    fn touched(v: &Verification, reason: Reason) -> Vec<&str> {
+        v.side_effects
+            .iter()
+            .filter(|s| s.reason() == reason)
+            .map(|s| match s {
+                SideEffect::SiblingMoved(c)
+                | SideEffect::Unverifiable(c)
+                | SideEffect::StyleChanged(c) => c.element.as_str(),
+                SideEffect::WrapChanged(w) => w.element.as_str(),
+                SideEffect::NewClip(n) => n.element.as_str(),
+                SideEffect::Appeared { element } | SideEffect::Disappeared { element, .. } => {
+                    element.as_str()
+                }
+            })
+            .collect()
+    }
+
+    /// A box in a rotated frame reads as unknown to the predicates, on both sides of an edit, so
+    /// its move used to go unseen and the edit was accepted.
+    #[test]
+    fn a_rotated_sibling_that_moved_is_seen_by_its_corners() {
+        for direction in [Direction::Ltr, Direction::Rtl] {
+            let before = turned(direction, -0.14, 200.0, 80.0);
+            let mut after = turned(direction, -0.14, 200.0, 140.0);
+            after.elements[0].geometry.layout = Some(Geometry {
+                rect: r(10.0, 10.0, 110.0, 44.0),
+                source: GeometrySource::Adapter,
+            });
+            let v = diff(&before, &after, &aimed_at("target")).unwrap();
+            assert_eq!(v.verdict.reasons, [Reason::SiblingMoved], "{direction:?}");
+            assert_eq!(touched(&v, Reason::SiblingMoved), ["badge", "badge-text"]);
+            let SideEffect::SiblingMoved(c) = &v.side_effects[1] else {
+                panic!("{:?}", v.side_effects);
+            };
+            // Every geometry of the text: its box, its ink, its line and its baseline.
+            assert_eq!(c.moved.len(), 4);
+            for d in &c.moved {
+                assert!((d.max_abs - 60.0).abs() < 1e-9, "{d:?}");
+                assert!((d.shift.block_start - 60.0).abs() < 1e-9);
+                assert!(d.shift.inline_start.abs() < 1e-9);
+            }
+            assert!(matches!(c.moved[0].before, Shape::Corners(_)));
+            assert!(matches!(c.moved[3].before, Shape::Ends(_)));
+            // Left where it was, it is no side effect.
+            let mut still = before.clone();
+            still.elements[0] = after.elements[0].clone();
+            let v = diff(&before, &still, &aimed_at("target")).unwrap();
+            assert!(v.verdict.accepted, "{:?}", v.verdict);
+        }
+    }
+
+    /// A box can turn inside the same bounds: no edge of its bounding box moves, its corners do.
+    #[test]
+    fn a_box_that_turns_inside_the_same_bounds_moved() {
+        // A square turned by +a and by -a about its centre has the same bounding box.
+        let square = |a: f64| {
+            let (c, n) = (a.cos(), a.sin());
+            let mut s = turned(Direction::Ltr, a, 0.0, 0.0);
+            s.elements.truncate(2);
+            s.elements[1].geometry.layout = Some(Geometry {
+                rect: r(-20.0, -20.0, 20.0, 20.0),
+                source: GeometrySource::Adapter,
+            });
+            s.frames[1].transform = [c, n, -n, c, 200.0, 100.0];
+            s
+        };
+        let v = diff(&square(0.3), &square(-0.3), &aimed_at("badge")).unwrap();
+        let moved = &v.changes[0].moved[0];
+        assert!(moved.shift.max_abs() < 1e-9, "{moved:?}");
+        assert!(moved.max_abs > 10.0, "{moved:?}");
+        let v = diff(&square(0.3), &square(-0.3), &aimed_at("target")).unwrap();
+        assert!(v.verdict.reasons.contains(&Reason::SiblingMoved));
+    }
+
+    /// The probe reads no line of a rotated or vertical text. An edit that resizes or restyles a
+    /// target holding one may wrap it anew or clip it, and nothing would say so.
+    #[test]
+    fn a_text_whose_lines_are_unknown_is_unverifiable_once_its_target_is_set_anew() {
+        let unread = |style: &[(&str, &str)], layout: Rect, x: f64| {
+            let mut s = turned(Direction::Rtl, -0.14, x, 80.0);
+            s.elements[2].text.as_mut().unwrap().lines.clear();
+            s.elements[1].geometry.layout = Some(Geometry {
+                rect: layout,
+                source: GeometrySource::Adapter,
+            });
+            for (k, v) in style {
+                s.elements[1].computed.insert((*k).into(), (*v).into());
+            }
+            s
+        };
+        let same = r(0.0, 0.0, 80.0, 30.0);
+        let before = unread(
+            &[("font-size", "16px"), ("color", "rgb(0, 0, 0)")],
+            same,
+            200.0,
+        );
+        // A larger font, or a narrower box: the text inside the badge may have wrapped.
+        for after in [
+            unread(
+                &[("font-size", "22px"), ("color", "rgb(0, 0, 0)")],
+                same,
+                200.0,
+            ),
+            unread(
+                &[("font-size", "16px"), ("color", "rgb(0, 0, 0)")],
+                r(0.0, 0.0, 60.0, 30.0),
+                200.0,
+            ),
+        ] {
+            let v = diff(&before, &after, &aimed_at("badge")).unwrap();
+            assert_eq!(v.verdict.reasons, [Reason::Unverifiable]);
+            assert_eq!(touched(&v, Reason::Unverifiable), ["badge-text"]);
+        }
+        // Moved or repainted, its size and its type as they were: nothing can have wrapped.
+        let after = unread(
+            &[("font-size", "16px"), ("color", "rgb(255, 0, 0)")],
+            same,
+            208.0,
+        );
+        let v = diff(&before, &after, &aimed_at("badge")).unwrap();
+        assert!(v.verdict.accepted, "{:?}", v.verdict);
+        // Lines known on one side only compare with nothing: not a wrap that changed.
+        let mut read = before.clone();
+        read.elements[2].text = turned(Direction::Rtl, 0.0, 0.0, 0.0).elements[2]
+            .text
+            .clone();
+        let v = diff(&read, &before, &aimed_at("badge")).unwrap();
+        assert_eq!(v.verdict.reasons, [Reason::Unverifiable]);
+        // A text of spaces draws nothing, and has no line to read.
+        let blank = |s: &Scene| {
+            let mut s = s.clone();
+            s.elements[2].text.as_mut().unwrap().content = " \n ".into();
+            s
+        };
+        let after = unread(
+            &[("font-size", "22px"), ("color", "rgb(0, 0, 0)")],
+            same,
+            200.0,
+        );
+        let v = diff(&blank(&before), &blank(&after), &aimed_at("badge")).unwrap();
+        assert!(v.verdict.accepted, "{:?}", v.verdict);
+    }
+
+    /// A shift that is the tolerance as written is within it, whichever way its decimals round.
+    #[test]
+    fn a_shift_equal_to_the_tolerance_is_not_a_move() {
+        let at = |x: f64| scene(Direction::Ltr, &[el("a", None, r(x, 0.0, x + 10.0, 10.0))]);
+        let request = VerifyRequest {
+            targets: vec![],
+            tolerance: tol(0.1),
+            objectives: vec![],
+        };
+        assert!(
+            diff(&at(16.0), &at(16.1), &request)
+                .unwrap()
+                .changes
+                .is_empty()
+        );
+        assert_eq!(
+            diff(&at(16.0), &at(16.2), &request).unwrap().changes.len(),
+            1
+        );
     }
 
     #[test]

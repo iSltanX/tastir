@@ -44,14 +44,14 @@ A single scene can run to hundreds of kilobytes, and an agent's context is limit
 tastir check examples/research/drift.scene.json examples/research/template.contract.json --max-bytes 3000
 ```
 
-The full document is 20456 bytes, so it comes back in a `tastir.truncated/0.1` envelope. Its start, abridged:
+The full document is 20459 bytes, so it comes back in a `tastir.truncated/0.1` envelope. Its start, abridged:
 
 ```json
 {
   "format": "tastir.truncated/0.1",
   "budget": {
     "complete": false,
-    "full_bytes": 20456,
+    "full_bytes": 20459,
     "hint": "ask again without a budget: --max-bytes 0 on the command line, max_bytes 0 in MCP and Python",
     "max_bytes": 3000,
     "omitted": [
@@ -68,6 +68,7 @@ The full document is 20456 bytes, so it comes back in a `tastir.truncated/0.1` e
 - **The summary is kept whole,** so you know there are two violations you have not seen.
 - **An item is kept or dropped,** never cut in half.
 - **The same input and limit give the same bytes.**
+- **Over MCP the limit covers the notes too,** the ones returned beside the document. When they do not fit they are cut line by line, and one line says how many were left out.
 
 ### In a plan report
 
@@ -79,6 +80,6 @@ The UI example under `--max-bytes agent`:
 tastir plan examples/intent/ui-bilingual.intent.json --profile examples/profiles/ui.profile.json --max-bytes agent
 ```
 
-It comes back in 32604 bytes with the whole contract, and all fifteen feasibility items are dropped, including the two infeasible ones. `omitted_by_class` counts them, and the summary says `"infeasible": 2`.
+It comes back in 32619 bytes with the whole contract, and all fifteen feasibility items are dropped, including the two infeasible ones. `omitted_by_class` counts them, and the summary says `"infeasible": 2`.
 
 The full format is described in [data formats](../../formats/README.md#سقف-الحجم-والمغلّف-المقطوع-p23) (in Arabic).

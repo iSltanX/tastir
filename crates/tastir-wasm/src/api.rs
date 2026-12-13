@@ -123,7 +123,8 @@ fn verify(request: &Value) -> Result<String, String> {
     let objectives = match option(request, "objectives") {
         Some(v) => {
             let t = v.as_str().ok_or("`objectives` is a string")?;
-            serde_json::from_str(t).map_err(|e| format!("objectives: {e}"))?
+            tastir_surface::verify::objectives_from_text(t)
+                .map_err(|e| format!("objectives: {e}"))?
         }
         None => Vec::new(),
     };

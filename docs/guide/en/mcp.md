@@ -60,7 +60,7 @@ The call returns a tool result whose text is the document. Abridged:
   "format": "tastir.truncated/0.1",
   "budget": {
     "complete": false,
-    "full_bytes": 20456,
+    "full_bytes": 20459,
     "max_bytes": 3000,
     "omitted": [
       {"path": "/findings", "total": 20, "kept": 1, "omitted": 19,

@@ -1,0 +1,39 @@
+{
+  "format": "tastir.contract/0.3",
+  "id": "escaped-ids-ar",
+  "description": "Roles selected by ids that CSS writes with escapes.",
+  "profile": {
+    "id": "ui",
+    "version": "0"
+  },
+  "roles": [
+    {
+      "id": "parts",
+      "select": {
+        "css": [
+          "#\\32 024 > p:nth-of-type(2)",
+          "#باب\\ أول > p, #فصل\\.1 > *",
+          "#a\\,b > p",
+          "#a\\,b"
+        ]
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "inside",
+      "applies_to": [
+        "parts"
+      ],
+      "kind": {
+        "type": "no-overflow",
+        "geometry": "layout"
+      },
+      "tolerance": {
+        "value": 0.5,
+        "unit": "css-px",
+        "reason": "half a CSS pixel absorbs sub-pixel layout rounding; assumption ا-2, measured in gate V0"
+      }
+    }
+  ]
+}

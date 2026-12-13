@@ -590,6 +590,7 @@
         "columns": {
           "description": "Number of columns.",
           "format": "uint32",
+          "maximum": 4294967295,
           "minimum": 0,
           "type": "integer"
         },
@@ -839,30 +840,35 @@
         "abstain": {
           "description": "Feasibility items by verdict.",
           "format": "uint32",
+          "maximum": 4294967295,
           "minimum": 0,
           "type": "integer"
         },
         "feasible": {
           "description": "Feasibility items by verdict.",
           "format": "uint32",
+          "maximum": 4294967295,
           "minimum": 0,
           "type": "integer"
         },
         "infeasible": {
           "description": "Feasibility items by verdict.",
           "format": "uint32",
+          "maximum": 4294967295,
           "minimum": 0,
           "type": "integer"
         },
         "planned": {
           "description": "Values in the contract (tokens, system primitives, rules).",
           "format": "uint32",
+          "maximum": 4294967295,
           "minimum": 0,
           "type": "integer"
         },
         "unplanned": {
           "description": "Entries of `unplanned`.",
           "format": "uint32",
+          "maximum": 4294967295,
           "minimum": 0,
           "type": "integer"
         }
@@ -1369,6 +1375,8 @@
             "max_step": {
               "description": "Highest step.",
               "format": "int32",
+              "maximum": 2147483647,
+              "minimum": -2147483648,
               "type": "integer"
             },
             "method": {
@@ -1378,6 +1386,8 @@
             "min_step": {
               "description": "Lowest step.",
               "format": "int32",
+              "maximum": 2147483647,
+              "minimum": -2147483648,
               "type": "integer"
             },
             "ratio": {

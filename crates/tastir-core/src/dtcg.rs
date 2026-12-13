@@ -11,14 +11,20 @@
 //!   no type is guessed from a value.
 //! - References: a `$value` that is exactly `"{group.token}"` aliases a whole token (never a
 //!   group); a `$value` that is `{"$ref": "#/json/pointer/$value"}` aliases the token the pointer
-//!   reaches. Chains are followed to an explicit value; a cycle is an error naming every token in
+//!   reaches, percent-encoded as a URI fragment is (RFC 6901). Chains are followed to an explicit
+//!   value, over at most [`MOST_ALIASES`] references; a cycle is an error naming every token in
 //!   it. A pointer into part of a value is not supported (reported, not guessed).
 //! - `$extends` on a group (a curly reference to another group): the group gets the extended
-//!   group's tokens and subgroups, its own children winning at the same name; cycles are errors.
+//!   group's tokens and subgroups, its own children winning at the same name. A cycle is an error,
+//!   through a group that contains the one extending it as through one that extends it back; and
+//!   so is a file whose `$extends` copy over [`MOST_COPIED`] tokens and groups, or nest them over
+//!   [`MOST_DEPTH`] deep.
 //! - Types carried into a Tastir contract: `dimension` (`{value, unit}`, units `px` and `rem`),
 //!   `number`, `fontFamily` (a name or a list of names) and `fontWeight` (a number in [1, 1000]
 //!   or one of the specification's aliases, mapped to its number). Every other type (`color`,
-//!   `duration`, `cubicBezier`, the composite types) is skipped and listed, not dropped silently.
+//!   `duration`, `cubicBezier`, the composite types) is skipped, and listed in
+//!   [`ImportedTokens::skipped`]. The command line and the MCP server say what was skipped; the
+//!   Python binding and `@tastir/core`, whose answer is the findings alone, do not.
 //! - `$description` and `$extensions` are kept verbatim; Tastir's own provenance is read from
 //!   `$extensions["org.tastir"]` (a value without one is `declared`: the designer wrote the file).
 //!   `$deprecated` has no place in a Tastir token and is listed as not carried.
@@ -137,97 +143,173 @@ struct Raw {
     deprecated: bool,
 }
 
-/// Resolve `$extends` of every group in place (deep, own children win).
-fn extend_groups(root: &Value) -> Result<Value, Vec<DtcgError>> {
-    fn group_at<'v>(root: &'v Value, path: &str) -> Option<&'v Value> {
-        let mut cur = root;
+/// The most tokens and groups the `$extends` of one file may copy. What a chain of `$extends`
+/// yields can double at every link, so a file of a kilobyte could ask for millions of tokens.
+pub const MOST_COPIED: usize = 65_536;
+
+/// The deepest groups may nest once every `$extends` is followed (JSON itself is read to a depth
+/// of 128): the resolution is recursive, and its stack is bounded with it.
+pub const MOST_DEPTH: usize = 256;
+
+/// The most references between an alias and its value: each alias records the tokens it was
+/// resolved through.
+pub const MOST_ALIASES: usize = 256;
+
+/// `$extends` of every group, resolved: deep, a group's own children winning.
+struct Extends<'a> {
+    root: &'a Value,
+    /// The groups being resolved, outermost first. A group that needs one of them, by containing
+    /// it or by extending it, needs itself.
+    open: Vec<String>,
+    /// How many `$extends` are being followed: what is resolved inside one is a copy.
+    following: usize,
+    copied: usize,
+    errors: Vec<DtcgError>,
+    /// A limit was passed and reported: nothing more is resolved.
+    stopped: bool,
+}
+
+impl<'a> Extends<'a> {
+    fn group_at(&self, path: &str) -> Option<&'a Map<String, Value>> {
+        let mut cur = self.root.as_object()?;
         for seg in path.split('.') {
-            cur = cur.as_object()?.get(seg)?;
+            cur = cur.get(seg)?.as_object()?;
         }
-        cur.as_object()
-            .filter(|o| !o.contains_key("$value"))
-            .map(|_| cur)
+        (!cur.contains_key("$value")).then_some(cur)
     }
-    fn merge(base: &Value, own: &Value) -> Value {
-        match (base, own) {
-            (Value::Object(b), Value::Object(o))
-                if !o.contains_key("$value") && !b.contains_key("$value") =>
-            {
-                let mut out = b.clone();
-                out.remove("$extends");
-                for (k, v) in o {
-                    let merged = match b.get(k) {
-                        Some(bv) if !k.starts_with('$') => merge(bv, v),
-                        _ => v.clone(),
-                    };
-                    out.insert(k.clone(), merged);
+
+    fn stop(&mut self, path: &str, message: String) {
+        if !self.stopped {
+            self.errors.push(err(path, message));
+        }
+        self.stopped = true;
+    }
+
+    /// `over` laid on `base`, both resolved: `over` wins at the same name, group by group.
+    fn lay(base: Map<String, Value>, over: Map<String, Value>) -> Map<String, Value> {
+        let mut out = base;
+        for (k, v) in over {
+            let merged = match (out.remove(&k), v) {
+                (Some(Value::Object(b)), Value::Object(o))
+                    if !k.starts_with('$')
+                        && !b.contains_key("$value")
+                        && !o.contains_key("$value") =>
+                {
+                    Value::Object(Self::lay(b, o))
                 }
-                Value::Object(out)
-            }
-            _ => own.clone(),
+                (_, v) => v,
+            };
+            out.insert(k, merged);
         }
+        out
     }
-    fn walk(
-        root: &Value,
-        node: &Value,
+
+    /// The group `own` at `path`, on top of what its place inherits from a group extended higher
+    /// up (`inherited`, already resolved).
+    fn group(
+        &mut self,
+        own: &Map<String, Value>,
         path: &str,
-        stack: &mut Vec<String>,
-        errors: &mut Vec<DtcgError>,
-    ) -> Value {
-        let Value::Object(obj) = node else {
-            return node.clone();
-        };
-        if obj.contains_key("$value") {
-            return node.clone();
+        inherited: Map<String, Value>,
+    ) -> Map<String, Value> {
+        if self.open.len() >= MOST_DEPTH {
+            self.stop(
+                path,
+                format!("groups nest over {MOST_DEPTH} deep once `$extends` is followed"),
+            );
         }
-        let mut node = node.clone();
-        if let Some(ext) = obj.get("$extends") {
+        if self.stopped {
+            return Map::new();
+        }
+        self.open.push(path.to_owned());
+        let mut out = inherited;
+        if let Some(ext) = own.get("$extends") {
             let target = ext
                 .as_str()
                 .and_then(|s| s.strip_prefix('{'))
                 .and_then(|s| s.strip_suffix('}'));
             match target {
-                None => errors.push(err(path, "`$extends` is a reference `{group.path}`")),
-                Some(t) if stack.iter().any(|s| s == t) || t == path => {
-                    errors.push(err(path, format!("`$extends` cycle through `{t}`")));
-                }
-                Some(t) => match group_at(root, t) {
-                    None => errors.push(err(
+                None => self
+                    .errors
+                    .push(err(path, "`$extends` is a reference `{group.path}`")),
+                Some(t) if self.open.iter().any(|s| s == t) => self
+                    .errors
+                    .push(err(path, format!("`$extends` cycle through `{t}`"))),
+                Some(t) => match self.group_at(t) {
+                    None => self.errors.push(err(
                         path,
                         format!("`$extends` names `{t}`, which is not a group"),
                     )),
                     Some(base) => {
-                        stack.push(path.to_owned());
-                        let base = walk(root, base, t, stack, errors);
-                        stack.pop();
-                        node = merge(&base, &node);
+                        self.following += 1;
+                        let base = self.group(base, t, Map::new());
+                        self.following -= 1;
+                        out = Self::lay(base, out);
                     }
                 },
             }
         }
-        let Value::Object(obj) = &node else {
-            unreachable!()
-        };
-        let mut out = Map::new();
-        for (k, v) in obj {
+        for (k, v) in own {
             if k == "$extends" {
                 continue;
             }
-            let child = if k.starts_with('$') && k != "$root" {
-                v.clone()
-            } else {
-                walk(root, v, &join(path, k), stack, errors)
+            let resolved = match v {
+                Value::Object(child) if !k.starts_with('$') && !child.contains_key("$value") => {
+                    self.copy(path);
+                    let inherited = match out.remove(k) {
+                        Some(Value::Object(i)) if !i.contains_key("$value") => i,
+                        _ => Map::new(),
+                    };
+                    Value::Object(self.group(child, &join(path, k), inherited))
+                }
+                Value::Object(_) if !k.starts_with('$') || k == "$root" => {
+                    self.copy(path);
+                    v.clone()
+                }
+                _ => v.clone(),
             };
-            out.insert(k.clone(), child);
+            if self.stopped {
+                break;
+            }
+            out.insert(k.clone(), resolved);
         }
-        Value::Object(out)
+        self.open.pop();
+        out
     }
-    let mut errors = Vec::new();
-    let out = walk(root, root, "", &mut Vec::new(), &mut errors);
-    if errors.is_empty() {
+
+    /// Count a token or a group that an `$extends` copies.
+    fn copy(&mut self, path: &str) {
+        if self.following == 0 {
+            return;
+        }
+        self.copied += 1;
+        if self.copied > MOST_COPIED {
+            self.stop(
+                path,
+                format!("the `$extends` of the file copy over {MOST_COPIED} tokens and groups"),
+            );
+        }
+    }
+}
+
+/// Resolve `$extends` of every group (deep, own children win).
+fn extend_groups(root: &Value) -> Result<Value, Vec<DtcgError>> {
+    let mut x = Extends {
+        root,
+        open: Vec::new(),
+        following: 0,
+        copied: 0,
+        errors: Vec::new(),
+        stopped: false,
+    };
+    let out = match root.as_object() {
+        Some(o) if !o.contains_key("$value") => Value::Object(x.group(o, "", Map::new())),
+        _ => root.clone(),
+    };
+    if x.errors.is_empty() {
         Ok(out)
     } else {
-        Err(errors)
+        Err(x.errors)
     }
 }
 
@@ -309,6 +391,25 @@ fn collect(
     }
 }
 
+/// `s` with every `%XX` read as the byte it stands for (a `%` that begins none is itself);
+/// `None` when the bytes are not UTF-8.
+fn percent_decoded(s: &str) -> Option<String> {
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        let byte = (b[i] == b'%')
+            .then(|| b.get(i + 1..i + 3))
+            .flatten()
+            .filter(|h| h.iter().all(u8::is_ascii_hexdigit))
+            .and_then(|h| std::str::from_utf8(h).ok())
+            .and_then(|h| u8::from_str_radix(h, 16).ok());
+        out.push(byte.unwrap_or(b[i]));
+        i += if byte.is_some() { 3 } else { 1 };
+    }
+    String::from_utf8(out).ok()
+}
+
 /// The token a `$value` aliases, if it is a reference.
 fn alias_of(value: &Value, path: &str) -> Result<Option<String>, DtcgError> {
     match value {
@@ -320,12 +421,24 @@ fn alias_of(value: &Value, path: &str) -> Result<Option<String>, DtcgError> {
                 .get("$ref")
                 .and_then(Value::as_str)
                 .ok_or_else(|| err(path, "`$ref` is a string"))?;
-            let p = p.strip_prefix('#').unwrap_or(p);
+            // `#…` is a JSON Pointer in a URI fragment: percent-encoded there (RFC 6901, section 6).
+            let (p, fragment) = match p.strip_prefix('#') {
+                Some(rest) => (rest, true),
+                None => (p, false),
+            };
             let segs: Vec<String> = p
                 .split('/')
                 .skip(1)
-                .map(|s| s.replace("~1", "/").replace("~0", "~"))
-                .collect();
+                .map(|s| {
+                    let s = if fragment {
+                        percent_decoded(s)
+                            .ok_or_else(|| err(path, format!("`$ref` `#{p}` is not UTF-8")))?
+                    } else {
+                        s.to_owned()
+                    };
+                    Ok(s.replace("~1", "/").replace("~0", "~"))
+                })
+                .collect::<Result<_, DtcgError>>()?;
             match segs.split_last() {
                 Some((last, rest)) if last == "$value" && !rest.is_empty() => {
                     Ok(Some(rest.join(".")))
@@ -453,12 +566,22 @@ pub fn import(doc: &Value) -> Result<ImportedTokens, Vec<DtcgError>> {
         // Follow the alias chain to an explicit value.
         let mut chain: Vec<String> = Vec::new();
         let mut cur = path.clone();
-        let mut alias_type: Option<String> = None;
+        // Its own type, else that of the token it references (which is found the same way), else,
+        // at the explicit value, that of the closest group.
+        let mut ty: Option<String> = None;
         let resolved = loop {
             let node = &raw[&cur];
+            if ty.is_none() {
+                ty = node.own_type.clone();
+            }
             match alias_of(&node.value, &cur) {
                 Err(e) => break Err(e),
-                Ok(None) => break Ok(node),
+                Ok(None) => {
+                    if ty.is_none() {
+                        ty = node.group_type.clone();
+                    }
+                    break Ok(node);
+                }
                 Ok(Some(target)) => {
                     if target == *path || chain.contains(&target) {
                         let mut cycle = chain.clone();
@@ -468,16 +591,21 @@ pub fn import(doc: &Value) -> Result<ImportedTokens, Vec<DtcgError>> {
                             format!("circular reference: {} → {target}", cycle.join(" → ")),
                         ));
                     }
-                    let Some(t) = raw.get(&target) else {
+                    if chain.len() >= MOST_ALIASES {
+                        break Err(err(
+                            path,
+                            format!(
+                                "over {MOST_ALIASES} references to the value, at `{{{target}}}`"
+                            ),
+                        ));
+                    }
+                    if !raw.contains_key(&target) {
                         break Err(err(
                             &cur,
                             format!(
                                 "`{{{target}}}` names no token (a reference names a whole token, never a group)"
                             ),
                         ));
-                    };
-                    if alias_type.is_none() {
-                        alias_type = t.own_type.clone().or_else(|| t.group_type.clone());
                     }
                     chain.push(target.clone());
                     cur = target;
@@ -491,12 +619,7 @@ pub fn import(doc: &Value) -> Result<ImportedTokens, Vec<DtcgError>> {
                 continue;
             }
         };
-        let ty = r
-            .own_type
-            .clone()
-            .or(alias_type)
-            .or_else(|| r.group_type.clone());
-        let Some(ty) = ty else {
+        let Some(ty) = ty.or_else(|| r.group_type.clone()) else {
             errors.push(err(
                 path,
                 "the token has no `$type`, its alias has none, and no group declares one",
@@ -523,7 +646,7 @@ pub fn import(doc: &Value) -> Result<ImportedTokens, Vec<DtcgError>> {
         };
         let extensions = match &r.extensions {
             None => None,
-            Some(e) => match serde_json::from_value::<TokenExtensions>(e.clone()) {
+            Some(e) => match crate::read::<TokenExtensions>(e) {
                 Ok(x) => Some(x),
                 Err(e) => {
                     errors.push(err(path, format!("`$extensions`: {e}")));
@@ -690,5 +813,140 @@ mod tests {
         );
         let cyc = json!({"a": {"$extends": "{b}"}, "b": {"$extends": "{a}"}});
         assert!(import(&cyc).is_err());
+    }
+
+    fn errors(doc: Value) -> String {
+        let list = import(&doc).unwrap_err();
+        list.iter().map(|e| format!("{e}\n")).collect()
+    }
+
+    /// `$extends` to a group that contains the one extending it: the group would contain itself.
+    /// It used to recurse until the stack overflowed, which aborts the process on every surface.
+    #[test]
+    fn extending_a_group_that_contains_the_extending_one_is_a_cycle() {
+        let x = json!({"$type": "number", "$value": 1});
+        let e = errors(json!({"a": {"x": x, "b": {"$extends": "{a}"}}}));
+        assert_eq!(e, "a.b: `$extends` cycle through `a`\n");
+        // Further up, and through another group.
+        let e = errors(json!({"a": {"b": {"c": {"$extends": "{a}"}}, "x": x}}));
+        assert!(e.contains("a.b.c: `$extends` cycle through `a`"), "{e}");
+        let e = errors(json!({"a": {"b": {"$extends": "{c}"}}, "c": {"d": {"$extends": "{a}"}}}));
+        assert!(e.contains("c.d: `$extends` cycle through `a`"), "{e}");
+        let e = errors(json!({"خط": {"عربي": {"$extends": "{خط}"}}}));
+        assert!(e.contains("خط.عربي: `$extends` cycle through `خط`"), "{e}");
+        // A group may extend one inside it, or a sibling: no group contains itself.
+        let ok = json!({"a": {"$extends": "{a.b}", "b": {"x": x}}, "c": {"d": {"$extends": "{c.e}"}, "e": {"y": x}}});
+        let got = import(&ok).unwrap();
+        let paths: Vec<&str> = got.tokens.keys().map(String::as_str).collect();
+        assert_eq!(paths, ["a.b.x", "a.x", "c.d.y", "c.e.y"]);
+    }
+
+    /// Each link of a chain of `$extends` can double what it yields: a kilobyte used to take
+    /// gigabytes. The copies, their depth and the references of an alias are bounded, by name.
+    #[test]
+    fn what_extends_and_aliases_yield_is_bounded() {
+        let x = json!({"$type": "number", "$value": 1});
+        let doubling = |links: usize| {
+            let mut doc = Map::new();
+            doc.insert("g0".into(), json!({"x": x}));
+            for i in 1..=links {
+                let up = format!("{{g{}}}", i - 1);
+                doc.insert(
+                    format!("g{i}"),
+                    json!({"l": {"$extends": up}, "r": {"$extends": up}}),
+                );
+            }
+            Value::Object(doc)
+        };
+        assert_eq!(import(&doubling(4)).unwrap().tokens.len(), 31);
+        let e = errors(doubling(40));
+        assert!(
+            e.contains(&format!("copy over {MOST_COPIED} tokens and groups")),
+            "{e}"
+        );
+        let chain = |links: usize| {
+            let mut doc = Map::new();
+            doc.insert("g0000".into(), json!({"x": x}));
+            for i in 1..=links {
+                doc.insert(
+                    format!("g{i:04}"),
+                    json!({"$extends": format!("{{g{:04}}}", i - 1)}),
+                );
+            }
+            Value::Object(doc)
+        };
+        assert_eq!(import(&chain(100)).unwrap().tokens.len(), 101);
+        let mut deep = chain(2000);
+        // The deepest first, so that the depth is reached before the copies are counted.
+        deep["a"] = json!({"$extends": "{g2000}"});
+        let e = errors(deep);
+        assert!(e.contains(&format!("nest over {MOST_DEPTH} deep")), "{e}");
+        let aliases = |links: usize| {
+            let mut doc = Map::new();
+            doc.insert("t0000".into(), x.clone());
+            for i in 1..=links {
+                doc.insert(
+                    format!("t{i:04}"),
+                    json!({"$value": format!("{{t{:04}}}", i - 1)}),
+                );
+            }
+            Value::Object(doc)
+        };
+        assert!(import(&aliases(MOST_ALIASES)).is_ok());
+        let e = errors(aliases(MOST_ALIASES + 1));
+        assert!(
+            e.contains(&format!("over {MOST_ALIASES} references to the value")),
+            "{e}"
+        );
+        // A large file without `$extends` copies nothing: no limit applies to it.
+        let many: Map<String, Value> = (0..=MOST_COPIED)
+            .map(|i| (format!("t{i}"), x.clone()))
+            .collect();
+        assert_eq!(
+            import(&Value::Object(many)).unwrap().tokens.len(),
+            MOST_COPIED + 1
+        );
+    }
+
+    /// An alias has the type of the token it references, found the same way, before that of a
+    /// group: an alias of an alias used to take the type of the first one's group.
+    #[test]
+    fn an_alias_of_an_alias_has_the_type_of_the_value() {
+        let got = import(&json!({
+            "space": {"$type": "dimension", "ratio": {"$value": "{number.lead}"}},
+            "number": {"$type": "number", "lead": {"$value": 1.5}},
+            "leading": {"$value": "{space.ratio}"}
+        }))
+        .unwrap();
+        for path in ["space.ratio", "leading"] {
+            assert_eq!(got.tokens[path].token_type, TokenType::Number, "{path}");
+            assert_eq!(got.tokens[path].value, TokenValue::Number(1.5), "{path}");
+        }
+        assert_eq!(
+            got.origins["leading"].aliases,
+            ["space.ratio", "number.lead"]
+        );
+    }
+
+    /// `$ref` is a JSON Pointer in a URI fragment: percent-encoded (RFC 6901, section 6), as any
+    /// name that is not ASCII has to be.
+    #[test]
+    fn a_ref_is_read_as_a_uri_fragment() {
+        let size = json!({"$type": "dimension", "$value": {"value": 16, "unit": "px"}});
+        let doc = |pointer: &str| json!({"my group": {"x": size}, "خط": {"متن": size}, "50%": {"x": size}, "y": {"$value": {"$ref": pointer}}});
+        for pointer in [
+            "#/my%20group/x/$value",
+            "#/my group/x/$value",
+            "#/%D8%AE%D8%B7/%d9%85%d8%aa%d9%86/$value",
+            "#/خط/متن/$value",
+            "#/50%25/x/$value",
+            "#/50%/x/$value",
+            "#/my%20group/x/%24value",
+        ] {
+            let got = import(&doc(pointer)).unwrap_or_else(|e| panic!("{pointer}: {e:?}"));
+            assert_eq!(got.tokens["y"].token_type, TokenType::Dimension);
+        }
+        assert!(errors(doc("#/%FF/x/$value")).contains("is not UTF-8"));
+        assert!(errors(doc("#/absent/x/$value")).contains("`{absent.x}` names no token"));
     }
 }

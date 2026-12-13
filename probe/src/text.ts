@@ -49,6 +49,33 @@ export function codepointToUtf16(map: OffsetMap, offset: number): number {
 export type Band = { rect: Rect; fragments: Rect[] };
 
 /**
+ * The rectangle of a cluster, from the client rects the browser gives for its range. At a line break it gives a
+ * cluster two: one with no width where the previous line ends, and its own on the next (after a soft hyphen), or two
+ * with no width (the space the line breaks at), the first where the text before it ends. A union of them would span
+ * both lines.
+ */
+export function clusterRect(rects: Rect[]): Rect | null {
+  const drawn = rects.filter((r) => r.x1 - r.x0 > 0);
+  return drawn.length > 0 ? union(drawn) : (rects[0] ?? null);
+}
+
+/**
+ * The lines of a text node, in order. The browser lists its client rects line by line; where the next one lies wholly
+ * above the one before it the text went on in another column (or another fragment of its container), whose lines are
+ * beside the previous ones, not on them.
+ */
+export function lineBands(rects: Rect[]): Band[] {
+  const columns: Rect[][] = [[]];
+  let last: Rect | null = null;
+  for (const r of rects) {
+    if (last && r.y1 <= last.y0) columns.push([]);
+    columns[columns.length - 1].push(r);
+    if (r.y1 - r.y0 > 0) last = r;
+  }
+  return columns.flatMap((c) => groupBands(c));
+}
+
+/**
  * Groups the client rects of a text node into lines. Two rects are on one line when their vertical
  * extents overlap by more than `minOverlap` of the shorter one: rects of mixed fonts on one line have
  * different heights (each font brings its own ascent and descent) but overlap almost entirely, while
@@ -108,8 +135,10 @@ export function assignLines(clusters: ClusterIn[], bands: Band[]): number[] {
       const cy = (c.rect.y0 + c.rect.y1) / 2;
       bands.forEach((b, i) => {
         const ov = Math.min(b.rect.y1, c.rect.y1) - Math.max(b.rect.y0, c.rect.y0);
-        // Overlap decides; ties (and zero-height rects) go to the band whose centre is nearest.
-        const score = ov - Math.abs((b.rect.y0 + b.rect.y1) / 2 - cy) * 1e-6;
+        // Overlap decides, then the side (the lines of two columns are at the same heights); ties (and zero-height
+        // rects) go to the band whose centre is nearest.
+        const aside = Math.max(b.rect.x0 - c.rect!.x1, c.rect!.x0 - b.rect.x1, 0);
+        const score = ov - aside * 1e-3 - Math.abs((b.rect.y0 + b.rect.y1) / 2 - cy) * 1e-6;
         if (score > bestOv) { bestOv = score; best = i; }
       });
       line = best;

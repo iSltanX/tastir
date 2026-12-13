@@ -1,0 +1,70 @@
+{
+  "id": "ck-escaped-ids-ar-ltr",
+  "kind": "check",
+  "scripts": [
+    "Arab"
+  ],
+  "source": "conformance/generate.py#gen_check_escaped_ids (constructed)",
+  "input": {
+    "scene": {
+      "$ref": "conformance/documents/escaped-ids-ar.scene.json"
+    },
+    "contract": {
+      "$ref": "conformance/documents/escaped-ids-ar.contract.json"
+    }
+  },
+  "expected": {
+    "rule_types": [
+      "no-overflow"
+    ],
+    "findings": [
+      {
+        "rule": "inside",
+        "element": "s0-p2",
+        "status": "pass"
+      },
+      {
+        "rule": "inside",
+        "element": "s1-p1",
+        "status": "pass"
+      },
+      {
+        "rule": "inside",
+        "element": "s1-p2",
+        "status": "violation"
+      },
+      {
+        "rule": "inside",
+        "element": "s2-p1",
+        "status": "violation"
+      },
+      {
+        "rule": "inside",
+        "element": "s2-p2",
+        "status": "pass"
+      },
+      {
+        "rule": "inside",
+        "element": "s3",
+        "status": "pass"
+      },
+      {
+        "rule": "inside",
+        "element": "s3-p1",
+        "status": "pass"
+      },
+      {
+        "rule": "inside",
+        "element": "s3-p2",
+        "status": "violation"
+      }
+    ]
+  },
+  "tolerance": {},
+  "annotations": {
+    "rule_family": "select",
+    "lang": "ar",
+    "ids": "ids a selector writes with CSS escapes",
+    "direction": "ltr"
+  }
+}

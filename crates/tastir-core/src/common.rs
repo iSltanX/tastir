@@ -133,6 +133,21 @@ pub struct Point {
     pub y: f64,
 }
 
+/// The slack a comparison with a tolerance absorbs, per unit of the larger number compared (and
+/// at least of 1): the binary representation of decimal numbers (`16.1 − 16` is
+/// `0.10000000000000142`), not a design tolerance. The slack the planning methods compare with.
+const REPRESENTATION_SLACK: f64 = 1e-9;
+
+/// True when `measured` is within `tolerance` of `expected`: `|measured − expected| <= tolerance`,
+/// a difference that only the binary representation of the two numbers puts past the tolerance
+/// counted as on it. Without it a value exactly on the declared limit passes or fails by which way
+/// its decimals happen to round (16.1 against 16 ± 0.1 would fail, 15.9 would pass). Every verdict
+/// against a declared tolerance goes through here. A number that is not finite is within nothing.
+pub fn within_tolerance(measured: f64, expected: f64, tolerance: f64) -> bool {
+    let slack = REPRESENTATION_SLACK * measured.abs().max(expected.abs()).max(1.0);
+    slack.is_finite() && (measured - expected).abs() <= tolerance + slack
+}
+
 /// Why a value is not known. The unknown is an explicit value, never a zero or a missing field.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
@@ -275,5 +290,38 @@ impl Provenance {
     /// True for the default provenance (declared, without derivation).
     pub fn is_default(&self) -> bool {
         *self == Provenance::default()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A deviation equal to the tolerance as written is within it on both sides and at every
+    /// magnitude, whichever way binary64 rounds it; anything a design could mean is still past it.
+    #[test]
+    fn a_deviation_equal_to_its_tolerance_is_within_it() {
+        for tenths in 1..=9 {
+            let tol = f64::from(tenths) / 10.0;
+            for base in [0.0, 1.0, 16.0, 333.0, 1280.0, 100_000.0] {
+                assert!(within_tolerance(base + tol, base, tol), "{base} + {tol}");
+                assert!(within_tolerance(base - tol, base, tol), "{base} - {tol}");
+                assert!(!within_tolerance(base + tol + 0.001, base, tol));
+                assert!(!within_tolerance(base - tol - 0.001, base, tol));
+            }
+        }
+        // Repeated multiplication (a modular scale) against the decimal a page declares.
+        assert_ne!(10.0 * 1.2 * 1.2, 14.4);
+        assert!(within_tolerance(14.4, 10.0 * 1.2 * 1.2, 0.0));
+        assert!(!within_tolerance(14.41, 10.0 * 1.2 * 1.2, 0.0));
+    }
+
+    #[test]
+    fn a_number_that_is_not_finite_is_within_nothing() {
+        for v in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert!(!within_tolerance(v, 0.0, 1.0));
+            assert!(!within_tolerance(0.0, v, 1.0));
+            assert!(!within_tolerance(v, v, 1.0));
+        }
     }
 }

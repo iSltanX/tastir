@@ -26,7 +26,7 @@ tastir-core = { path = "crates/tastir-core", version = "=0.1.0" }
 tastir-conformance = { path = "crates/tastir-conformance", version = "=0.1.0" }
 tastir-surface = { path = "crates/tastir-surface", version = "=0.1.0" }
 serde = { version = "1.0.228", features = ["derive"] }
-serde_json = "1.0.150"
+serde_json = { version = "1.0.150", features = ["float_roundtrip"] }
 schemars = "1.2.3"
 jsonschema = { version = "0.65", default-features = false }
 proptest = "1.12"

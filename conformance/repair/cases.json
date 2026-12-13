@@ -38,7 +38,7 @@
      "expect": {"accepted": true, "reasons": [], "page_replaced": true}},
     {"id": "center-zoom-ar", "script": "Arab", "page": "pages/zoom-ar.html",
      "args": ["--center", "#share > span", "--axis", "block", "--target", "ink",
-              "--tolerance", "0.75", "--reason", "examples/buttons/labels.contract.json, rule label.block.ink"],
+              "--tolerance", "0.25", "--reason", "tighter than the rule label.block.ink: the projection alone leaves 0.75 px under zoom 1.5"],
      "expect": {"accepted": true, "reasons": [], "min_trials": 2}}
   ]
 }

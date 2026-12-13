@@ -16,10 +16,14 @@ export class TastirError extends Error {
   }
 }
 
-const textOf = (document) => (typeof document === 'string' ? document : JSON.stringify(document));
+// `JSON.stringify` turns NaN and Infinity into null, which would silently mean "not given": a
+// document that holds one is refused, as Python refuses it, and so is an option.
+function finite(key, value) {
+  if (typeof value !== 'number' || Number.isFinite(value)) return value;
+  throw new TastirError(`the document holds ${value} at \`${key}\`: JSON has no such number`);
+}
+const textOf = (document) => (typeof document === 'string' ? document : JSON.stringify(document, finite));
 
-// Options are checked here because `JSON.stringify` turns NaN and Infinity into null, which would
-// silently mean "the default".
 function flag(value, name) {
   if (typeof value === 'boolean') return value;
   throw new TastirError(`${name} must be true or false`);
@@ -157,7 +161,10 @@ class Tastir {
     return this.#call({ op: 'measure-text', font, text, variations: variations ?? null }, asObject);
   }
 
-  /** Cut a document to a size budget, explicitly (a tastir.truncated/0.1 envelope). */
+  /**
+   * Cut a document to a size budget, explicitly (a tastir.truncated/0.1 envelope). One that fits
+   * comes back whole, written anew: indented, with the keys in alphabetical order.
+   */
   truncate(document, maxBytes, { asObject = false } = {}) {
     return this.#call({ op: 'truncate', document: textOf(document), max_bytes: budget(maxBytes) }, asObject);
   }
