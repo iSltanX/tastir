@@ -332,6 +332,10 @@ for page in ar la; do
   without_uris "$M/$page.core.findings.json" "$M/$page.core.no-uri.json"
   cmp "$M/$page.repo.no-uri.json" "$M/$page.core.no-uri.json"
   summary="$("$PY" -I -c 'import json,sys; s=json.load(open(sys.argv[1],encoding="utf-8"))["summary"]; print("%d violation, %d pass, %d abstain" % (s["violation"], s["pass"], s["abstain"]))' "$M/$page.core.findings.json")"
+  # The same pages, so the same verdict on every platform. The surfaces agreeing with each other does not show it: on
+  # Linux they once agreed on abstaining, where the browser had rounded the place of every letter.
+  case "$page" in ar) expected="4 violation, 10 pass, 0 abstain" ;; la) expected="2 violation, 12 pass, 0 abstain" ;; esac
+  [ "$summary" = "$expected" ] || fail "$page: $summary; every platform must give $expected"
   echo "$page: one scene from the CLI, the binary, @tastir/core and the wheel, sha256 $(sha "$M/$page.repo.scene.json"); one verdict: $summary"
 done
 

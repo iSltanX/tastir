@@ -29,7 +29,7 @@ For a violation whose correct value the contract settles, `tastir repair` edits 
 
 Tastir and its packages have been built and tested on **macOS (Apple silicon, arm64), Linux (x86_64 and aarch64) and Windows (x86_64)**, with Chromium 159.0.8154.6. The Linux binary and wheel need glibc 2.28 or later, and were tested on Ubuntu 24.04.
 
-**Tried on macOS only:** measurement accuracy against the browser's rendering, the acceptance gates, and system font resolution. **The MCP tool timeout is untested on Windows.** The [capability matrix](../../capabilities.en.md#platforms) has the details.
+**Accuracy against the browser's rendering** was checked on all four platforms for 40 texts, within 0.55px. **Tried on macOS only:** the wider accuracy measurements, the other acceptance gates, and system font resolution. **The MCP tool timeout is untested on Windows.** The [capability matrix](../../capabilities.en.md#platforms) has the details.
 
 The commands in this guide are written for macOS and Linux.
 

@@ -202,7 +202,7 @@ check: 0 violation, 11 pass, 0 abstain
 
 - **ما لم يُعايَر على بشر موسوم تجريبيًّا:** المواءمة بين الكتابتين، وملاءمة ارتفاع السطر المخطَّط للعين، وهامش السماح الافتراضي، وهدف توسيط العربية. فلا هدف افتراضيًّا لتوسيط العربية ولا لمواءمة اللاتيني معها: تعلنه أنت.
 - **دقة القواعد على قوالب حقيقية** (الإنذار الكاذب وما يفوتها) **لم تُقَس بعد،** ولا نفع حلقة الفحص للوكلاء.
-- **دقة القياس مقارنةً برسم المتصفح قيست على macOS وحده.** أما الحزم فبُنيت وجُرِّبت على المنصات الأربع.
+- **دقة القياس مقارنةً برسم المتصفح** فُحصت على المنصات الأربع في 40 نصًّا، وأقصى خطأ 0.55px. أما القياس الأوسع، على أزرار الاختبار و301 صفحة، فعلى macOS وحده.
 - **قياس الصفحات وإصلاحها** من سطر الأوامر وخادم MCP، ويحتاجان فوق الملف التنفيذي Node 24.16 أو أحدث، والمسبار، وChromium. أما ربط Python و<code dir="ltr">@tastir/core</code> فيحوّلان قراءة المسبار إلى بيانات المشهد، ولا يشغّلان متصفحًا.
 - **الإصلاح** تعديل CSS موضعي في HTML وحده، ولا يحدث إلا بطلبك.
 
@@ -396,7 +396,7 @@ If your client cannot find it, give the binary's absolute path. The server gives
 
 - **Anything not yet calibrated with people is labelled experimental:** cross-script harmonization, whether the planned line heights look right, the default tolerance, and the centring target for Arabic. There is no default target for centring Arabic or for harmonizing Latin with it: you declare it.
 - **How precise the rules are on real templates** (false alarms and misses) **has not been measured,** nor has whether the check loop helps agents.
-- **Measurement accuracy against the browser's rendering has been measured on macOS only.** The packages were built and tested on all four platforms.
+- **Measurement accuracy against the browser's rendering** has been checked on all four platforms for 40 texts, within 0.55px. The wider measurements, on the test buttons and on 301 pages, were made on macOS only.
 - **Measuring and repairing pages** is for the command line and the MCP server, and needs, besides the binary, Node 24.16 or later, the probe and Chromium. Python and `@tastir/core` turn a probe fragment into a scene, and run no browser.
 - **Repair** makes local CSS edits in HTML only, and only when you ask.
 

@@ -98,6 +98,8 @@ jobs:
         env:
           TASTIR_VERIFY_REPRO: ${{ matrix.repro }}
         run: bash scripts/package-verify.sh
+      - name: The ink it gives is where Chromium draws it
+        run: bash scripts/ink-gate.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tastir-${{ matrix.target }}
@@ -149,7 +151,7 @@ jobs:
       # The probe runs Chromium with its sandbox (TASTIR_PROBE_NO_SANDBOX=1 is the exit, not used here). Ubuntu
       # 24.04 may restrict unprivileged user namespaces through AppArmor, and Chromium's sandbox needs them:
       # lift that restriction on this throwaway runner, so the verification measures with the sandbox on, as
-      # users do by default. Not yet run on Actions (the repository is private and Actions is off for now).
+      # users do by default.
       - name: Let Chromium's sandbox use user namespaces
         run: |
           if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
@@ -158,6 +160,8 @@ jobs:
       # Verified on the runner, another distribution than the one the binary was built in.
       - name: Install each package cleanly and verify it
         run: bash scripts/package-verify.sh
+      - name: The ink it gives is where Chromium draws it
+        run: bash scripts/ink-gate.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tastir-${{ matrix.target }}

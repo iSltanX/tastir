@@ -22,6 +22,7 @@
 - **الحبر يُعلن حيث يوافق الخطُّ المتصفحَ وحده:** تقارن النواة موضع كل حرف بما رسمه المتصفح ضمن 0.5px. وما يغيّره CSS ولا يحاكيه تسطير (`letter-spacing` في اللاتينية، و`text-transform`، و`font-size-adjust`، وميزات الخط، والغامق أو المائل الذي يجسّمه المتصفح، وعلامة الحذف) صار حبره مجهولًا بسببه، وكان رقمًا خاطئًا.
 - **تُقاس الآن** نصوص كان حبرها خاطئًا: `justify`، و`word-spacing`، و`zoom`، والأعمدة، و`unicode-bidi: plaintext`، والأرقام بعد كلمة عربية في سطر بخطين، ووزن خط متغير خارج مدى قاعدته.
 - سطر جديد داخل مصدر الفقرة لم يعد يُفشل قياس الصفحة.
+- **على Linux** يضع المسبار الحروف حيث يضعها على macOS وWindows. كان Chromium هناك يقرّب عرض كل حرف إلى بكسل كامل، فتنزاح الأسطر بضعة بكسلات، ويبتعد الرسم عن الحبر المعلن.
 - العنصر داخل عنصر مدوَّر يُقرأ بمقاسه هو، وكان يُقرأ أوسع منه.
 - تُقرأ نصوص `display: contents`، والصفحات التي تمرّر نفسها عند التحميل. والقصّ على محور واحد (`overflow-x: clip`) لا يقصّ المحور الآخر.
 
@@ -55,7 +56,7 @@
 
 **للمساهمين**
 
-- `scripts/ink-gate.sh`: اختبار قبول يقارن حبر النصوص برسم Chromium.
+- `scripts/ink-gate.sh`: اختبار قبول يقارن حبر النصوص برسم Chromium. ويعمل على المنصات الأربع مع بناء الحزم، ومعه فحص أن الصفحة نفسها تأخذ الحكم نفسه عليها كلها.
 - مشغّل المطابقة يكشف الحقل الزائد والقاعدة الغريبة، وخيار `--require-all` يُفشل كل حالة لم يُجَب عنها. وصارت الحالات 1043، منها 684 عربية.
 - اختبارات القبول تستعمل مسبار المستودع، ولو كان على الجهاز مسبار آخر مثبَّت. وكانت تأخذ المثبَّت أولًا.
 - `tools/check_versions.py` يفحص أيضًا أرقام الإصدار في روابط التثبيت وأوامره في الأدلة، وعنوان ملاحظات الإصدار.
@@ -175,6 +176,7 @@ Fixes from a review of all of 0.1.0. The main one: `tastir measure` gave wrong i
 - **Ink is given only where the font and the browser agree:** the core compares the place of every letter with the browser's, within 0.5px. What CSS changes and Tastir does not model (`letter-spacing` on Latin text, `text-transform`, `font-size-adjust`, font features, a bold or an italic the browser synthesises, an ellipsis) now has unknown ink, with the reason. It used to be a wrong number.
 - **Now measured,** where the ink was wrong: `justify`, `word-spacing`, `zoom`, columns, `unicode-bidi: plaintext`, numbers after an Arabic word on a line of two fonts, and a variable font asked for a weight outside the range its rule declares.
 - A line feed in the source of a paragraph no longer fails the whole page.
+- **On Linux** the probe places letters where it does on macOS and Windows. Chromium used to round the advance of every letter to a whole pixel there, which moved lines by a few pixels and the drawing away from the ink given.
 - An element inside a rotated one is read at its own size. It used to be read larger.
 - Text in `display: contents` elements is read, and so are pages that scroll themselves on load. Clipping on one axis (`overflow-x: clip`) no longer clips the other.
 
@@ -208,7 +210,7 @@ Fixes from a review of all of 0.1.0. The main one: `tastir measure` gave wrong i
 
 **For contributors**
 
-- `scripts/ink-gate.sh`: a gate that compares the ink of texts with Chromium's raster.
+- `scripts/ink-gate.sh`: a gate that compares the ink of texts with Chromium's raster. It runs on all four platforms when the packages are built, with a check that the same page gets the same verdict on each.
 - The conformance runner catches extra fields and unknown rules, and `--require-all` fails on every unanswered case. The suite now has 1043 cases, 684 of them Arabic.
 - The gates use the checkout's probe even where another one is installed on the machine. They used to take the installed one first.
 - `tools/check_versions.py` also checks the version in the install links and commands of the guides, and the title of the release notes.
